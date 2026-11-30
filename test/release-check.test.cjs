@@ -65,12 +65,13 @@ test('a release’s notes are its own part of the changelog, fit to be read on i
   assert.throws(() => notesFor('## [Unreleased]\n- Something.', '2.0.0', { repository: 'o/r', tag: 'v2.0.0' }), /no dated section/);
 });
 
-test('this version has notes, and they warn about 3.11', () => {
+test('this version has notes, and they open with who must update, and the warning about 3.11', () => {
   const notes = readNotes({});
-  const first = notes.split('\n\n').slice(0, 2).join(' ');
-  if (require('../package.json').version === '3.12.0') {
-    assert.match(first, /Update every computer you use to 3\.12/);
-    assert.match(first, /Don't use 3\.11's Trash button/);
+  const [first, second] = notes.split('\n\n');
+  if (require('../package.json').version === '3.12.1') {
+    assert.match(first, /^\*\*On 3\.10\.0, 3\.11\.0 or 3\.12\.0\? Update:\*\* .*a password project could stay unlocked\.$/);
+    assert.match(second, /Update every computer you use\./);
+    assert.match(second, /Don't use 3\.11's Trash button/);
   }
 });
 

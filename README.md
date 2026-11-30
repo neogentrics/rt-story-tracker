@@ -76,6 +76,8 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 ## Download
 
 > [!IMPORTANT]
+> **On 3.10.0, 3.11.0 or 3.12.0? Update:** 3.12.1 fixes a fault where a password project could stay unlocked.
+>
 > **Updating from 3.11? Update every computer you use.** Once 3.12 has opened your projects, 3.11 can't open them, which keeps it
 > from saving over new formatting. 3.11 shows one without its name, as **“This project didn't open.”** **Don't use 3.11's Trash
 > button on it:** open it in 3.12.

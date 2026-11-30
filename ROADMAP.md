@@ -39,7 +39,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.9](#v39--records-with-the-suite) | Records, with the suite | ✅ Released ([3.9.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.9.0)) |
 | [v3.10](#v310--versions-of-a-record) | Versions of a record | ✅ Released ([3.10.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.10.0)) |
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
-| [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0)) |
+| [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), then [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1)) |
 | [v3.13](#v313--connect-claude) | Connect Claude | Planned |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | Planned |
 | [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
@@ -309,6 +309,10 @@ attachments. Issues 37 to 40, and 42 to 49.
 
 ✅ **Released as [3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0).** Version 3.11 can't open a project
 once 3.12 has, so it can't save over a chapter whose formatting it doesn't know.
+
+✅ **Then [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1).** It fixes a fault where a password project
+could stay unlocked, so update. It also fixes [issue 70](https://github.com/neogentrics/rt-story-tracker/issues/70): how record pages
+open and save, and the lock screen's background.
 
 🙋 Moved up from the Hear it and say it release, because a tester wants her chapters read to her. It reads with offline voices, so nothing leaves the computer, and it's built into this app, with no other app needed. The engine that makes the speech comes from the [shared code module](#ongoing--polish--distribution), `recon-core`. The controls, highlighting, audio export, saved settings and pronunciation list are this app's own. Issue 41.
 
