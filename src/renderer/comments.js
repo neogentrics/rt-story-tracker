@@ -58,7 +58,8 @@ export class CommentsPanel {
   }
 
   async load(chapterId) {
-    this.comments = await this.api.listComments(chapterId);
+    // A chapter that can't be shown in full has no marks to hang its comments on, and removing one would change it.
+    this.comments = this.page.unread ? [] : await this.api.listComments(chapterId);
     this.form.hidden = true;
     this.pending = null;
     this.render();
@@ -91,7 +92,7 @@ export class CommentsPanel {
   // The selection is held here until the note is saved, because typing in the box moves focus off the page.
   start() {
     const { editor } = this.page;
-    if (!editor) return;
+    if (!editor || this.page.unread) return;
     const { from, to, empty } = editor.state.selection;
     if (empty) {
       this.onError('Select some words first, then add a comment.');

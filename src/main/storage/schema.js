@@ -175,6 +175,14 @@ const STEPS = [
       `);
     },
   },
+  {
+    // This step changes no tables. It raises the project's number so that 3.11 and earlier won't open it. Their pages don't know
+    // highlighting, letter colours, superscript or subscript, and a chapter with any of them opened there as an empty page, which the
+    // first word typed then saved over the chapter. A later version that adds anything this one's pages don't know needs a step of
+    // its own, for the same reason.
+    version: 9,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

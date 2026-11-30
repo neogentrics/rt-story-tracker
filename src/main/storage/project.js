@@ -506,8 +506,7 @@ class Project {
   }
 
   // Read aloud's pronunciation list. It holds character names, so it lives inside the project, encrypted with the rest of it. Its table
-  // is made when a list is first saved, outside the numbered steps in schema.js on purpose: version 3.11 ignores a table it doesn't
-  // know, where a new step would stop it opening the project at all. So a later step must not take this name for something else.
+  // is made when a list is first saved, not by a numbered step in schema.js. So a later step must not take this name for something else.
   pronunciations() {
     if (!this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'read_aloud'").get()) return [];
     const row = this.db.prepare("SELECT value FROM read_aloud WHERE name = 'pronunciations'").get();

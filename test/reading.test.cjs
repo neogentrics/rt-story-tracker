@@ -133,7 +133,7 @@ test('the pronunciation list keeps whole rows, each word once, and changes only 
   assert.equal(applyPronunciation('Siobhan met Siobhanna.', list), 'shi-VAWN met Siobhanna.');
 });
 
-test('the list is kept inside the project, encrypted, with no step that would stop 3.11 opening it', () => {
+test('the list is kept inside the project, encrypted, in a table made when it’s first needed', () => {
   const root = tempDir();
   const space = new Workspace(new Library(path.join(root, 'library')));
   spaces.push(space);
