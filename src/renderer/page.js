@@ -12,6 +12,9 @@ import { FindHighlight } from './find-plugin.js';
 import { icon } from './icons.js';
 import { MentionMark, mentionSuggestions } from './mentions.js';
 import { ReadingMark } from './reading-mark.js';
+import { Subscript, Superscript } from './script-marks.js';
+import { StyleMenu } from './style-menu.js';
+import { HEADING_LEVELS } from './text-styles.js';
 
 const COUNT_DELAY_MS = 250;
 
@@ -35,11 +38,15 @@ const alignIcon = (lines) => {
   return icon;
 };
 
-const heading = (level) => ({
-  label: `Heading ${level}`,
-  face: `H${level}`,
-  run: (chain) => chain.toggleHeading({ level }),
-  active: (editor) => editor.isActive('heading', { level }),
+// A letter with a small one raised or lowered beside it.
+const scriptFace = (tag) => () => el('span', { 'aria-hidden': 'true' }, 'x', el(tag, {}, '2'));
+
+const letters = (label, mark, face, style) => ({
+  label,
+  face,
+  class: style,
+  run: (chain) => chain.toggleMark(mark),
+  active: (editor) => editor.isActive(mark),
 });
 
 const align = (value, label, lines) => ({
@@ -55,10 +62,13 @@ const TOOLS = [
     { label: 'Redo', face: () => icon('redo'), run: (chain) => chain.redo(), active: () => false },
   ],
   [
-    { label: 'Bold', face: 'B', class: 'face-bold', run: (chain) => chain.toggleBold(), active: (editor) => editor.isActive('bold') },
-    { label: 'Italic', face: 'I', class: 'face-italic', run: (chain) => chain.toggleItalic(), active: (editor) => editor.isActive('italic') },
+    letters('Bold', 'bold', 'B', 'face-bold'),
+    letters('Italic', 'italic', 'I', 'face-italic'),
+    letters('Underline', 'underline', 'U', 'face-underline'),
+    letters('Strikethrough', 'strike', 'S', 'face-strike'),
+    letters('Subscript', 'subscript', scriptFace('sub'), 'face-script'),
+    letters('Superscript', 'superscript', scriptFace('sup'), 'face-script'),
   ],
-  [heading(1), heading(2), heading(3)],
   [
     { label: 'Bulleted list', face: () => icon('bullets'), run: (chain) => chain.toggleBulletList(), active: (editor) => editor.isActive('bulletList') },
     { label: 'Numbered list', face: () => icon('numbers'), run: (chain) => chain.toggleOrderedList(), active: (editor) => editor.isActive('orderedList') },
@@ -86,6 +96,7 @@ export class Page {
     this.countTimer = null;
     this.buttons = [];
     this.colourTools = new ColourTools({ editor: () => this.editor });
+    this.styleMenu = new StyleMenu({ editor: () => this.editor });
 
     this.saver = new Saver({
       read: () => ({ id: this.chapterId, title: this.titleInput.value, body: JSON.stringify(this.editor.getJSON()) }),
@@ -96,7 +107,7 @@ export class Page {
     this.toolbar = el(
       'div',
       { class: 'toolbar', role: 'toolbar', 'aria-label': 'Formatting' },
-      this.buildTools(this.colourTools.root),
+      this.buildTools({ styles: this.styleMenu.root, colours: this.colourTools.root }),
       onRead
         ? el(
           'div',
@@ -168,8 +179,8 @@ export class Page {
     return this.editor.state.doc.textBetween(from, to, '\n');
   }
 
-  // `afterLetters` goes after bold and italic.
-  buildTools(afterLetters) {
+  // In Word's order: styles go before the letters, and the colours right after them.
+  buildTools({ styles, colours }) {
     const groups = TOOLS.map((group) =>
       el(
         'div',
@@ -193,8 +204,8 @@ export class Page {
         }),
       ),
     );
-    groups.splice(2, 0, afterLetters);
-    return groups;
+    const [history, marks, ...rest] = groups;
+    return [history, styles, marks, colours, ...rest];
   }
 
   showEditor(visible) {
@@ -215,6 +226,7 @@ export class Page {
       button.setAttribute('aria-pressed', String(tool.active(this.editor)));
     }
     this.colourTools.update();
+    this.styleMenu.update();
   }
 
   scheduleCount() {
@@ -241,8 +253,10 @@ export class Page {
       element: this.host,
       injectCSS: false,
       extensions: [
-        StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [1, 2, 3] } }),
+        StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: HEADING_LEVELS } }),
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
+        Superscript,
+        Subscript,
         CommentMark,
         MentionMark.configure({ onOpen: (id) => this.onLookUp?.(id) }),
         mentionSuggestions({ api: this.api, onError: this.onError }),

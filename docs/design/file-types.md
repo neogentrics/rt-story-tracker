@@ -125,10 +125,28 @@ in an `attachments` folder beside the backups instead, so a gigabyte of pictures
 
 Exported with version 1 of our own layout. A file is one `rtstory` element holding `book` elements. A `book` has `detail`
 elements (`name` attribute), then `part` and `chapter` elements (`id` and `title` attributes, with chapters inside a part
-where the book has parts). A chapter holds `p` and `heading` (`level`, 1 to 3) with an optional `align`, plus `list` (`type`
+where the book has parts). A chapter holds `p` and `heading` (`level`, 1 to 6, where 4 to 6 are from 3.12) with an optional `align`, plus `list` (`type`
 is `bulleted` or `numbered`) of `item`, `quote` and `break`. Inline text can hold `br`, and `span` with a `style` of any of
-`bold`, `italic`, `underline` and `strike`, separated by spaces. A `span` can also have a `color`, for the letters, and a
+`bold`, `italic`, `underline`, `strike`, `subscript` and `superscript` (the last two from 3.12), separated by spaces. A `span` can also have a `color`, for the letters, and a
 `highlight`, each as `#rrggbb`. From 3.12.
+
+## Letter styles and headings
+
+From 3.12. A chapter's headings sit below the book's title and the chapter's title, so a Heading 1 on the page is the third level
+in a file. The table says where each format departs from that.
+
+| Format | Underline, strikethrough, subscript, superscript | Heading 1 to 6 | Block quote |
+|---|---|---|---|
+| Word | Word's own | Word's Heading 3 to 8 | Word's Quote style |
+| OpenDocument | Yes | Outline levels 3 to 8 | A quote style |
+| Rich text | Yes | Outline levels 3 to 8 | An indent, which this app's import doesn't read |
+| Web page, e-book, print PDF | `u`, `s`, `sub`, `sup` | `h3` to `h6`; 5 and 6 are `h6` with a class | `blockquote` |
+| Markdown | `<u>`, `~~`, `<sub>`, `<sup>` | `###` to `######`; 4 to 6 are all `######` | `>` |
+| XML | Named in `style` | `level` 1 to 6 | `quote` |
+| Plain text | Words only | Words only | Words only |
+
+Import reads a file's own levels, 1 to 6, and takes anything deeper as 6. So a book exported from this app and imported again has
+its headings two levels down: Heading 1 comes back as Heading 3, and Heading 4 to 6 as Heading 6.
 
 ## Colour
 

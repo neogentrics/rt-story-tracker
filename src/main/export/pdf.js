@@ -13,7 +13,7 @@ const { TRIM_SIZES } = require('../../shared/details');
 const { PAGE_FONTS } = require('../../shared/themes');
 const { authorOf, copyrightLines, matterOf } = require('./model');
 const { gutterFor } = require('./office');
-const { documentHtml, escapeXml } = require('./text-formats');
+const { SMALL_HEADINGS, documentHtml, escapeXml } = require('./text-formats');
 
 const OUTSIDE_MARGIN = 0.5;
 const TOP_MARGIN = 0.8;
@@ -59,9 +59,11 @@ function pageCss(layout, gutter, book) {
   .chapter { break-before: page; }
   .chapter > h2 { text-align: center; font-weight: normal; font-size: 1.6em; line-height: 1.2; margin: 1.6em 0 1.4em; break-after: avoid; }
   .chapter p { margin: 0; text-indent: 1.4em; text-align: justify; orphans: 2; widows: 2; }
-  .chapter h2 + p, .chapter h3 + p, .chapter h4 + p, .chapter h5 + p, .chapter hr + p { text-indent: 0; }
+  .chapter h2 + p, .chapter h3 + p, .chapter h4 + p, .chapter h5 + p, .chapter h6 + p, .chapter hr + p { text-indent: 0; }
   ${layout.dropCaps ? '.chapter > h2 + p::first-letter { float: left; font-size: 3.1em; line-height: .85; padding: .06em .08em 0 0; }' : ''}
-  h3, h4, h5 { font-size: 1.1em; margin: 1.2em 0 .5em; break-after: avoid; }
+  h3, h4, h5, h6 { font-size: 1.1em; margin: 1.2em 0 .5em; break-after: avoid; }
+  h4 { font-size: 1.05em; } h5, h6 { font-size: 1em; }
+  ${SMALL_HEADINGS}
   hr { width: 30%; margin: 1.2em auto; border: 0; border-top: 1px solid #000; }
   blockquote { margin: 1em 1.5em; } ul, ol { margin: .8em 0 .8em 1.5em; padding: 0; } li p { text-indent: 0 !important; }
   .align-center { text-align: center !important; text-indent: 0 !important; }

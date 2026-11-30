@@ -5,7 +5,7 @@
 // ones meant for print, and the author's own, which never leave here.
 const { audienceOf, showValue, versionLabel } = require('../../shared/records');
 const { toDocument } = require('../../shared/text');
-const { documentHtml, documentMarkdown, escapeXml } = require('./text-formats');
+const { SMALL_HEADINGS, documentHtml, documentMarkdown, escapeXml } = require('./text-formats');
 
 // source: { title, number, values, authorNotes, printNotes, fields, versioning, revision, draft, changes }. `fields` and
 // `versioning` come from the version when it was frozen, so a printed version is what was frozen, whatever the kind is now.
@@ -75,6 +75,7 @@ const STYLE = `
   dd { margin: 0; }
   p { margin: 0 0 .6em; white-space: pre-wrap; }
   .notes { margin-top: 1em; }
+  ${SMALL_HEADINGS}
 `;
 
 function recordsHtml(pages, title = 'Records') {

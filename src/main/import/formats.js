@@ -5,8 +5,8 @@ const path = require('node:path');
 const { XMLParser } = require('fast-xml-parser');
 const { strFromU8, unzipSync } = require('fflate');
 const { countWords } = require('../../shared/text');
-const { htmlToBlocks, newContext } = require('./html');
-const { parseRtf } = require('./rtf');
+const { asParagraph, htmlToBlocks, newContext } = require('./html');
+const { parseRtf, withoutBold } = require('./rtf');
 
 const MAX_UNZIPPED = 1024 * 1024 * 1024;
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', processEntities: true, htmlEntities: false, removeNSPrefix: true });
@@ -103,6 +103,10 @@ const WORD_STYLES = [
   ...TITLE_STYLES.map((name) => `p[style-name='${name}'] => h1.book-title:fresh`),
   ...CHAPTER_STYLES.map((name) => `p[style-name='${name}'] => h1:fresh`),
   "p[style-name^='Subhead'] => h3:fresh",
+  // Mammoth knows Word's Heading 1 to 6 by itself. Anything deeper is the smallest heading.
+  ...[7, 8, 9].map((number) => `p[style-name='heading ${number}'] => h6:fresh`),
+  // Paragraphs one after another in a quote style make one quote.
+  ...['Quote', 'Intense Quote', 'Block Text'].map((name) => `p[style-name='${name}'] => blockquote > p:fresh`),
   "p[style-name^='TOC'] => !",
   "p[style-name='RT Centre'] => p.align-center:fresh",
   "p[style-name='RT Right'] => p.align-right:fresh",
@@ -236,6 +240,16 @@ const ODT_LEFT_OUT = new Set(['text:table-of-content', 'text:tracked-changes', '
 const nameOf = (node) => Object.keys(node).find((key) => key !== ':@');
 const attrOf = (node, name) => node[':@']?.[`@_${name}`];
 
+// OpenDocument says where raised or lowered words sit as "super" or "sub", or as how far up the line, then how big.
+function scriptOf(position) {
+  const place = String(position ?? '').trim().split(/\s+/)[0];
+  if (place === 'super') return 'superscript';
+  if (place === 'sub') return 'subscript';
+  const height = Number.parseFloat(place);
+  if (height > 0) return 'superscript';
+  return height < 0 ? 'subscript' : null;
+}
+
 function odtStyles(tree) {
   const styles = {};
   const walk = (nodes) => {
@@ -243,6 +257,7 @@ function odtStyles(tree) {
       const name = nameOf(node);
       if (name === 'style:style') {
         const props = node[name].find((child) => nameOf(child) === 'style:text-properties');
+        const place = scriptOf(attrOf(props ?? {}, 'style:text-position'));
         styles[attrOf(node, 'style:name')] = {
           parent: attrOf(node, 'style:parent-style-name'),
           level: attrOf(node, 'style:default-outline-level'),
@@ -250,6 +265,8 @@ function odtStyles(tree) {
           italic: attrOf(props ?? {}, 'fo:font-style') === 'italic',
           underline: Boolean(attrOf(props ?? {}, 'style:text-underline-style') && attrOf(props ?? {}, 'style:text-underline-style') !== 'none'),
           strike: Boolean(attrOf(props ?? {}, 'style:text-line-through-style') && attrOf(props ?? {}, 'style:text-line-through-style') !== 'none'),
+          superscript: place === 'superscript',
+          subscript: place === 'subscript',
         };
       } else if (Array.isArray(node[name])) {
         walk(node[name]);
@@ -269,6 +286,8 @@ function odtRole(styles, name) {
     if (CHAPTER_STYLES.some((style) => style.toLowerCase() === plain.toLowerCase())) return { level: 1 };
     if (/^subhead/i.test(plain)) return { level: 3 };
     if (heading) return { level: Number(heading) };
+    // "Quotations" is LibreOffice's own name for it.
+    if (/^(quote|quotations)$/i.test(plain)) return { quote: true };
   }
   return null;
 }
@@ -276,7 +295,7 @@ function odtRole(styles, name) {
 function marksOf(styles, name) {
   const marks = [];
   for (let style = styles[name]; style; style = styles[style.parent]) {
-    for (const mark of ['bold', 'italic', 'underline', 'strike']) if (style[mark]) marks.push(mark);
+    for (const mark of ['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript']) if (style[mark]) marks.push(mark);
   }
   return marks;
 }
@@ -292,7 +311,10 @@ function odtInline(nodes, marks, styles, out) {
     } else if (name === 'text:s' || name === 'text:tab') {
       out.push({ type: 'text', text: ' ' });
     } else if (name === 'text:span') {
-      odtInline(node[name], [...marks, ...marksOf(styles, attrOf(node, 'text:style-name'))], styles, out);
+      const own = marksOf(styles, attrOf(node, 'text:style-name'));
+      // Raised or lowered, never both: what's said closest to the words counts.
+      const outer = own.some((mark) => mark === 'superscript' || mark === 'subscript') ? marks.filter((mark) => mark !== 'superscript' && mark !== 'subscript') : marks;
+      odtInline(node[name], [...outer, ...own], styles, out);
     } else if (name === 'draw:frame') {
       if (node[name].some((child) => nameOf(child) === 'draw:image')) out.pictures = (out.pictures ?? 0) + 1;
     } else if (Array.isArray(node[name]) && name !== 'office:annotation') {
@@ -313,12 +335,18 @@ function odtBlocks(nodes, styles, context) {
       const clean = content.filter((item) => item.type !== 'text' || item.text.trim() || content.length > 1);
       if (!clean.some((item) => item.type === 'text' && item.text.trim())) continue;
       const role = name === 'text:h' ? { level: Number(attrOf(node, 'text:outline-level') ?? 1) } : odtRole(styles, attrOf(node, 'text:style-name'));
-      if (role) {
+      if (role?.quote) {
+        // Paragraphs one after another in a quote style make one quote.
+        const last = blocks.at(-1);
+        if (last?.fromStyle) last.content.push({ type: 'paragraph', content: clean });
+        else blocks.push({ type: 'blockquote', fromStyle: true, content: [{ type: 'paragraph', content: clean }] });
+      } else if (role) {
         blocks.push({
           type: 'heading',
           attrs: { level: role.level },
           ...(role.bookTitle ? { bookTitle: true } : {}),
-          content: clean.map((item) => (item.type === 'text' ? { type: 'text', text: item.text } : item)),
+          // A heading is bold by being one, so that mark goes. The rest, such as an underlined word, stays.
+          content: clean.map((item) => (item.type === 'text' ? withoutBold(item) : item)),
         });
       } else {
         blocks.push({ type: 'paragraph', content: clean });
@@ -327,7 +355,7 @@ function odtBlocks(nodes, styles, context) {
       const items = node[name]
         .filter((child) => nameOf(child) === 'text:list-item')
         .map((child) => {
-          const content = odtBlocks(child['text:list-item'], styles, context).filter((block) => block.type !== 'heading');
+          const content = odtBlocks(child['text:list-item'], styles, context).map(asParagraph);
           return { type: 'listItem', content: content.length ? content : [{ type: 'paragraph' }] };
         });
       if (items.length) blocks.push({ type: 'bulletList', content: items });
@@ -335,7 +363,7 @@ function odtBlocks(nodes, styles, context) {
       blocks.push(...odtBlocks(node[name], styles, context));
     }
   }
-  return blocks;
+  return blocks.map(({ fromStyle, ...block }) => block);
 }
 
 function readOdt(bytes) {
