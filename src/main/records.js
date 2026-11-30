@@ -35,6 +35,19 @@ const parseVersion = (item) => {
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const quote = (text) => (text ? `“${text}”` : 'empty');
 
+// Saved notes without the settings that are empty. An editor writes a setting it knows even when there's nothing in it, so the same
+// notes can be saved with or without one, and that's no change.
+const withoutEmpty = (body) => {
+  const document = parseDocument(body ?? '');
+  if (!document) return body ?? '';
+  return JSON.stringify(document, (key, value) => {
+    if (key !== 'attrs' || !value) return value;
+    const set = Object.entries(value).filter(([, setting]) => setting !== null);
+    return set.length ? Object.fromEntries(set) : undefined;
+  });
+};
+const sameNotes = (a, b) => withoutEmpty(a) === withoutEmpty(b);
+
 // What changed between the last frozen version and the record now. Two lists, because what changed in an author-only field is
 // itself author-only: the printed list names print fields and nothing else.
 function changesBetween(type, last, now, names) {
@@ -49,8 +62,8 @@ function changesBetween(type, last, now, names) {
     const text = `${field.name}: ${quote(showValue(field, before, names))} → ${quote(showValue(field, after, names))}`;
     out[audienceOf(type, field) === 'print' ? 'print' : 'author'].push(field.kind === 'longtext' ? `${field.name} changed` : text);
   }
-  if (!same(last.printNotes ?? '', now.printNotes ?? '')) out.print.push('Notes changed');
-  if (!same(last.body ?? '', now.authorNotes ?? '')) out.author.push('Author notes changed');
+  if (!sameNotes(last.printNotes, now.printNotes)) out.print.push('Notes changed');
+  if (!sameNotes(last.body, now.authorNotes)) out.author.push('Author notes changed');
   return out;
 }
 
@@ -416,7 +429,7 @@ class Records {
       const last = versions.at(-1);
       const authorNotes = item.body;
       if (last && same(last.values, now.values) && last.title === item.title && last.recordNumber === now.number
-        && (last.printNotes ?? '') === now.printNotes && last.body === authorNotes) {
+        && sameNotes(last.printNotes, now.printNotes) && sameNotes(last.body, authorNotes)) {
         throw new Error(`Nothing has changed since version ${last.number}.`);
       }
       const names = (other) => this.project.getItem(other)?.title ?? '';

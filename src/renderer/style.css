@@ -355,6 +355,11 @@ textarea {
   background: linear-gradient(140deg, var(--bar-start), var(--bar-end));
 }
 
+/* The lock screen and the failure screen have no bar above them, so nothing else gives them the window's height. */
+#app > .home {
+  height: 100%;
+}
+
 .home-card {
   width: min(34rem, 100%);
   padding: 2.25rem 2.4rem;

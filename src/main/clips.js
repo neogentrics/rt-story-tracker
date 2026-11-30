@@ -67,7 +67,8 @@ function sourceLine(source) {
   return parts.join(', ');
 }
 
-// The front matter kept at the top of the chapter as lines of words, in a fixed order. v3.12 reads them back into a record.
+// The front matter kept at the top of the chapter as lines of words, in a fixed order, so that Research records (v3.15) can read
+// them back.
 function sourceBlocks(source) {
   return CLIP_FIELDS
     .filter((key) => source[key] !== undefined)

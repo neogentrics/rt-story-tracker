@@ -174,6 +174,20 @@ test('a correction is written against a frozen version, and goes with the next o
   assert.deepEqual(records.get(record.id).corrections, [], 'it’s recorded, so it’s no longer waiting');
 });
 
+test('notes saved with empty settings aren’t a change, and real changes to alignment are', () => {
+  const { records, record, bookOne, bookTwo } = setUp();
+  const notes = (attrs) => JSON.stringify({ type: 'doc', content: [{ type: 'paragraph', ...(attrs ? { attrs } : {}), content: [{ type: 'text', text: 'The same words.' }] }] });
+  records.save({ id: record.id, notes: notes(), printNotes: notes() });
+  records.freeze({ id: record.id, bookId: bookOne });
+  // As an editor that knows alignment writes a line that has none.
+  records.save({ id: record.id, notes: notes({ textAlign: null }), printNotes: notes({ textAlign: null }) });
+  assert.throws(() => records.freeze({ id: record.id, bookId: bookTwo }), /Nothing has changed since version 1/);
+  records.save({ id: record.id, notes: notes({ textAlign: 'center' }), printNotes: notes({ textAlign: 'right' }) });
+  const frozen = records.freeze({ id: record.id, bookId: bookTwo });
+  const { changes } = records.getVersion(frozen.versions[1].id);
+  assert.deepEqual([changes.print, changes.author], [['Notes changed'], ['Author notes changed']]);
+});
+
 test('canon lock asks first: a locked record changes only when the author has said yes', () => {
   const { records, record, f } = setUp();
   records.save({ id: record.id, locked: true });

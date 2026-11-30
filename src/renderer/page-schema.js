@@ -11,11 +11,12 @@ import { Subscript, Superscript } from './script-marks.js';
 import { HEADING_LEVELS } from './text-styles.js';
 
 const kit = (levels) => StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels } });
+const aligned = () => TextAlign.configure({ types: ['heading', 'paragraph'] });
 
 // A chapter. The colours come after the comment and the record link, so their spans go around these.
 export const chapterContent = ({ onOpenRecord } = {}) => [
   kit(HEADING_LEVELS),
-  TextAlign.configure({ types: ['heading', 'paragraph'] }),
+  aligned(),
   Superscript,
   Subscript,
   CommentMark,
@@ -24,11 +25,10 @@ export const chapterContent = ({ onOpenRecord } = {}) => [
   TextColourMark,
 ];
 
-// A record's notes. They can be imported or pasted with raised and lowered words in them, so the editor has to know those.
-export const notesContent = ({ onOpenRecord } = {}) => [kit([2, 3]), Superscript, Subscript, MentionMark.configure({ onOpen: onOpenRecord })];
+// A record's notes. They can be imported or pasted with raised and lowered words and aligned lines in them, so the editor has to
+// know those, or the next save would lose them. Record pages have no alignment buttons, but the editor's own keys work. (Alignment
+// needed no new step: 3.12.0, which doesn't hold it in notes, shows such notes and drops only the alignment.)
+export const notesContent = ({ onOpenRecord } = {}) => [kit([2, 3]), aligned(), Superscript, Subscript, MentionMark.configure({ onOpen: onOpenRecord })];
 
 // A record's notes for print, which link to nothing.
-export const printNotesContent = () => [kit([2, 3]), Superscript, Subscript];
-
-// Records have no alignment buttons, and notes brought in with alignment lose only that.
-export const NOTES_LEAVE_OUT = ['textAlign'];
+export const printNotesContent = () => [kit([2, 3]), aligned(), Superscript, Subscript];

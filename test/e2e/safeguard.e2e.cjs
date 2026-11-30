@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const until = require('./until.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-safeguard-'));
@@ -104,7 +105,7 @@ const openRow = async (window, title) => {
   await window.click('.ProseMirror');
   await window.keyboard.press('ControlOrMeta+End');
   await window.keyboard.type(' More.');
-  await window.waitForFunction(async (id) => (await window.storyTracker.loadChapter(id)).body.includes('More.'), known, { timeout: 15000 });
+  await until(window, async (id) => (await window.storyTracker.loadChapter(id)).body.includes('More.'), known);
 
   // Beside another page, it keeps only the button that closes it. The other page keeps all its tools.
   await window.locator('#chapter-list .row', { hasText: 'From later' }).hover();

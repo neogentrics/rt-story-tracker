@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { THEMES } = require('../../src/shared/themes');
+const until = require('./until.cjs');
 const { frames, measure } = require('./measure.cjs');
 
 const root = path.join(__dirname, '..', '..');
@@ -93,7 +94,7 @@ const PASSWORD = 'nine quiet lanterns';
   const set = async (changes) => {
     await window.evaluate((wanted) => window.storyTracker.saveSettings(wanted), changes);
     await menu(app, 'settings-changed');
-    await window.waitForFunction(async () => {
+    await until(window, async () => {
       const saved = await window.storyTracker.settings();
       return saved.theme === 'system' || document.documentElement.dataset.theme === saved.theme;
     });
