@@ -1,4 +1,5 @@
 import { IdleClock } from '../shared/idle.js';
+import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
 import { applyLook } from './look.js';
 import { openAbout } from './about-dialog.js';
@@ -22,6 +23,11 @@ const remember = {
 };
 
 const IDLE_CHECK_MS = 15000;
+// A lock that has waited this long for saving says what it's doing.
+const SAY_SAVING_MS = 1000;
+// What the lock screen says when the lock couldn't wait for saving. It names nothing in the project, because it's locked.
+const SAVED_ANYWAY = 'Saving didn’t finish in time, so the project was locked. What was on the page was saved as it locked.';
+const MAYBE_UNSAVED = 'Saving didn’t finish in time, so the project was locked anyway. Your latest changes may not be saved. When you open it, check what you were working on.';
 const idle = new IdleClock();
 
 let room = null;
@@ -59,23 +65,54 @@ function showSecurity() {
   }).catch((error) => room?.showMessage(error.message));
 }
 
-// Whatever was open goes with the project. Unsaved words are saved first, and if they can't be, it stays open.
-async function lockProject() {
+let locking = null;
+
+// One lock at a time, however many times it's asked for while the pages are saving.
+function lockProject() {
+  locking ??= saveThenLock().finally(() => {
+    locking = null;
+  });
+  return locking;
+}
+
+// Whatever was open goes with the project. Unsaved words are saved first, and if saving fails, it stays open. But a lock doesn't
+// wait forever: when saving doesn't finish in time, every page tries once more, and the project locks whether or not that worked.
+async function saveThenLock() {
   if (!room || !lockedOpen) return;
-  const { projectId } = room;
+  const held = room;
+  const { projectId } = held;
+  let said = false;
+  const saying = setTimeout(() => {
+    said = true;
+    held.showInfo('Saving your latest changes before locking…');
+  }, SAY_SAVING_MS);
+  let note = null;
   try {
-    await room.flush();
+    if (!(await within(held.flush(), LOCK_WAIT_MS)).done) {
+      // However the last try goes wrong, the lock goes ahead.
+      const saved = await within(held.saveNow(), LAST_SAVE_MS).then((last) => last.done && last.value, () => false);
+      note = saved ? SAVED_ANYWAY : MAYBE_UNSAVED;
+    }
   } catch (error) {
-    room.showMessage(`Stayed open, because your latest changes aren’t saved yet: ${error.message}`);
+    held.showMessage(`Stayed open, because your latest changes aren’t saved yet: ${error.message}`);
+    return;
+  } finally {
+    clearTimeout(saying);
+  }
+  // The project was left while this waited.
+  if (room !== held) return;
+  if (!(await api.lockNow())) {
+    if (said) held.clearMessage();
     return;
   }
-  if (!(await api.lockNow())) return;
+  // A page that's still trying mustn't save later, over the project once it's open again.
+  held.stopSaving();
   stopShortcutCapture();
   document.querySelectorAll('dialog').forEach((dialog) => dialog.remove());
-  room.leave();
+  held.leave();
   room = null;
   lockedOpen = false;
-  await showLock({ id: projectId, stay: true });
+  await showLock({ id: projectId, stay: true, note });
 }
 
 function watchForIdle() {
@@ -99,7 +136,7 @@ async function opened(result) {
 }
 
 // stay is for a project that has just been locked: opening it again straight away would undo that.
-async function showLock({ id, title, stay = false }) {
+async function showLock({ id, title, stay = false, note = null }) {
   const info = await api.lockInfo(id);
   if (!stay && info.computer.quick && !info.computer.code) {
     try {
@@ -112,6 +149,7 @@ async function showLock({ id, title, stay = false }) {
   renderLock(root, {
     title: title ?? (info.label || 'Locked project'),
     computer: info.computer,
+    note,
     open: async (request) => opened(await api.unlock({ id, ...request })),
     onBack: () => run(showHome),
   });
@@ -195,8 +233,10 @@ function showProjectTrash() {
 
 // A project file from the menu, a double-click, or a backup. If it replaces the open project, that closes first.
 async function openProjectFile(file) {
+  const held = room;
   try {
-    await room?.flush();
+    await held?.flush();
+    if (room !== held) return;
     const id = await api.importProject(file);
     if (!id) return;
     if (id.locked) {
@@ -210,29 +250,35 @@ async function openProjectFile(file) {
     room = null;
     await enterRoom(await api.openProject(id));
   } catch (error) {
+    // The project locked while this waited for saving. What it was waiting to do is dropped, with nothing to say about it.
+    if (held?.stopped) return;
     if (room) room.showMessage(error.message);
     else window.alert(error.message);
   }
 }
 
 async function exportProject() {
-  if (!room) return;
+  const held = room;
+  if (!held) return;
   try {
-    await room.flush();
+    await held.flush();
     const file = await api.exportProject();
     if (file) room.showInfo(`Saved a copy to ${file}`);
   } catch (error) {
-    room.showMessage(error.message);
+    if (room === held) held.showMessage(error.message);
   }
 }
 
 async function leaveRoom() {
+  const held = room;
   try {
-    await room?.flush();
+    await held?.flush();
   } catch (error) {
-    room?.showMessage(`Stayed here, because your latest changes aren’t saved yet: ${error.message}`);
+    // If the project locked while this waited, it has been left, and what's on screen now is something else.
+    if (room === held) room?.showMessage(`Stayed here, because your latest changes aren’t saved yet: ${error.message}`);
     return;
   }
+  if (room !== held) return;
   room?.leave();
   room = null;
   localStorage.removeItem(LAST_PROJECT);

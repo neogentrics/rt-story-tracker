@@ -105,7 +105,7 @@ export class Page {
         // What's on the page isn't all of the chapter, so it must never be written over it.
         if (!this.unread) this.onSaved(await this.api.saveChapter(input));
       },
-      onState: (state) => this.showState(state),
+      onState: (state, error) => this.showState(state, error),
     });
 
     this.toolbar = el(
@@ -284,6 +284,16 @@ export class Page {
     clearTimeout(this.countTimer);
     this.count();
     await this.saver.flush();
+  }
+
+  // For a lock that can't wait for flush(). True when what's on the page was saved.
+  saveNow() {
+    return this.saver.saveNow();
+  }
+
+  stopSaving() {
+    clearTimeout(this.countTimer);
+    this.saver.stop();
   }
 
   async open(chapterId) {

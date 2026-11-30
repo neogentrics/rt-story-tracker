@@ -3,6 +3,21 @@
 All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issues/73)).
+
+### Changed
+- **Locking a password project never waits forever for saving.** Before it locks, the app saves what's open. If that hasn't
+  finished after 10 seconds, every open page tries once more, for up to 2 seconds, and the project locks. While it waits, the app
+  says it's saving. After a lock like that, the lock screen says whether what was on the page was saved, or your latest changes
+  may not be. A save that fails outright still keeps the project open and says why.
+
+### Fixed
+- **A chapter that couldn't be saved is tried again by itself, and says why.** The page said *Couldn't save. Trying again…*, but
+  didn't try again until you typed more or did something that saves first, such as opening another chapter. It didn't give the
+  reason, or showed a program error in its place. This was so from 3.0.
+
 ## [3.12.1] - 2026-11-30
 
 **On 3.10.0, 3.11.0 or 3.12.0? Update:** this fixes a fault where a password project could stay unlocked.

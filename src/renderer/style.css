@@ -2837,6 +2837,15 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
   color: var(--danger, #b3261e);
 }
 
+/* How the project came to be locked, when that needs saying. In the card's own ink, with a line round it, to be read in any theme. */
+.lock-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 2px solid var(--danger, #b3261e);
+  border-radius: 6px;
+  line-height: 1.45;
+}
+
 .recovery-key {
   margin: 12px 0;
   padding: 12px;

@@ -6,8 +6,9 @@ function secretInput(id, label, type = 'password') {
   return el('input', { id, type, 'aria-label': label, placeholder: label, autocomplete: 'off', spellcheck: 'false' });
 }
 
-// computer: { on, code, quick }. open({ how, secret, code, forgot }) rejects with the words to show.
-export function renderLock(root, { title, computer, open, onBack }) {
+// computer: { on, code, quick }. open({ how, secret, code, forgot }) rejects with the words to show. `note` is anything the author
+// needs to know about how the project came to be locked.
+export function renderLock(root, { title, computer, open, onBack, note = null }) {
   const opensHere = computer.on && computer.quick && !computer.code;
   const problem = el('p', { id: 'lock-error', class: 'lock-error', role: 'alert', hidden: true });
   const body = el('div', { class: 'lock-body' });
@@ -87,6 +88,7 @@ export function renderLock(root, { title, computer, open, onBack }) {
         { id: 'lock-screen', class: 'home-card' },
         el('div', { class: 'brand' }, el('img', { src: 'icon.png', alt: '', width: '40', height: '40' }), 'RT Story Tracker'),
         el('h1', { id: 'lock-title' }, title),
+        note ? el('p', { id: 'lock-note', class: 'lock-note', role: 'alert' }, note) : null,
         body,
         problem,
         el('div', { class: 'home-links' }, el('button', { id: 'lock-library', class: 'link', onclick: onBack }, icon('library'), 'Back to the library')),

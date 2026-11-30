@@ -10,7 +10,7 @@ const { STEPS } = require('../src/main/storage/schema');
 const { openWithAppSlot } = require('../src/main/storage/keys');
 const { Workspace } = require('../src/main/workspace');
 const { canHold, findNode, resolveDrop, resolveStep } = require('../src/shared/outline');
-const { LONGEST_MS, QUIET_MS, RETRY_MS, Saver } = require('../src/shared/saver');
+const { LAST_SAVE_MS, LOCK_WAIT_MS, LONGEST_MS, QUIET_MS, RETRY_MS, Saver, within } = require('../src/shared/saver');
 const { countWords, documentFromText, plainText, toDocument } = require('../src/shared/text');
 
 const tempDirs = [];
@@ -281,7 +281,7 @@ function saver(write = async () => {}) {
     read: () => value,
     write: async (payload) => {
       log.writes.push(payload);
-      await write(payload);
+      return write(payload);
     },
     onState: (state) => log.states.push(state),
   });
@@ -345,6 +345,79 @@ test('a flush saves straight away and has nothing to do when clean', async () =>
   type();
   await instance.flush();
   assert.deepEqual(log.writes, [1]);
+});
+
+test('a wait with a limit ends when the work does, or when time runs out, and a failure in time is passed on', async () => {
+  const timers = fakeTimers();
+  const never = new Promise(() => {});
+  let answer;
+  const waiting = within(never, LOCK_WAIT_MS, timers).then((result) => { answer = result; });
+  await timers.advance(LOCK_WAIT_MS - 1);
+  assert.equal(answer, undefined);
+  await timers.advance(1);
+  await waiting;
+  assert.deepEqual(answer, { done: false });
+  assert.deepEqual(await within(Promise.resolve('saved'), LAST_SAVE_MS, timers), { done: true, value: 'saved' });
+  await assert.rejects(within(Promise.reject(new Error('Disk full')), LAST_SAVE_MS, timers), /Disk full/);
+});
+
+test('a last save sends what’s there without waiting for a save that’s stuck', async () => {
+  let stuck = true;
+  const { timers, log, instance, type } = saver(() => (stuck ? new Promise(() => {}) : undefined));
+  assert.equal(await instance.saveNow(), true, 'nothing to save');
+  assert.deepEqual(log.writes, []);
+  type();
+  await timers.advance(QUIET_MS);
+  // The save that's going has what was there when it began, and may never land. So there's still something to send.
+  assert.equal(instance.dirty, false);
+  stuck = false;
+  type();
+  assert.equal(await instance.saveNow(), true);
+  assert.deepEqual(log.writes, [1, 2]);
+});
+
+test('a last save says when it didn’t save', async () => {
+  let outcome = () => false;
+  const { instance, type } = saver(() => outcome());
+  type();
+  assert.equal(await instance.saveNow(), false, 'the write said so');
+  outcome = () => { throw new Error('Disk full'); };
+  await assert.rejects(instance.saveNow(), /Disk full/);
+});
+
+test('a stopped page saves nothing more, whatever was waiting or still going', async () => {
+  // A save that never gets to the end, because each one brings another change with it.
+  let again = true;
+  let turns = 0;
+  const looping = saver(async () => {
+    await new Promise(setImmediate);
+    turns += 1;
+    if (again) looping.instance.touch();
+  });
+  looping.type();
+  const flushing = looping.instance.flush();
+  const refused = assert.rejects(flushing, /closed before it was saved/, 'whoever waited doesn’t carry on as if it were saved');
+  for (let step = 0; step < 20; step += 1) await new Promise(setImmediate);
+  assert.ok(turns > 5);
+  looping.instance.stop();
+  await refused;
+  const sent = looping.log.writes.length;
+  looping.type();
+  await looping.timers.advance(LONGEST_MS + RETRY_MS);
+  assert.equal(looping.log.writes.length, sent);
+  again = false;
+
+  // A save that fails after the page has gone doesn't try again.
+  let fail;
+  const late = saver(() => new Promise((_resolve, reject) => { fail = reject; }));
+  late.type();
+  await late.timers.advance(QUIET_MS);
+  late.instance.stop();
+  fail(new Error('No project is open.'));
+  await new Promise(setImmediate);
+  await late.timers.advance(RETRY_MS * 3);
+  assert.deepEqual(late.log.writes, [1]);
+  assert.ok(!late.log.states.includes('failed') && !late.log.states.includes('saved'), late.log.states.join());
 });
 
 test('word counts come from the database encrypted like everything else', () => {

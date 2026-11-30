@@ -677,6 +677,23 @@ export class WritingRoom {
     await this.records?.flush();
   }
 
+  // Every page that saves by itself.
+  savingPages() {
+    return [this.page, this.secondPage, this.lookup.page, this.records?.page].filter(Boolean);
+  }
+
+  // For a lock that can't wait for flush(), which saves one page after another. Here they all try at once, so one that's stuck can't
+  // hold up the rest. True when all of it was saved.
+  async saveNow() {
+    const results = await Promise.all(this.savingPages().map((page) => page.saveNow().catch(() => false)));
+    return results.every(Boolean);
+  }
+
+  stopSaving() {
+    this.stopped = true;
+    for (const page of this.savingPages()) page.stopSaving();
+  }
+
   // Whether something is going on that counts as using the app, though nobody is touching it.
   inUse() {
     return this.reading.inUse || this.audio.inUse;
