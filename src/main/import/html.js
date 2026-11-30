@@ -3,7 +3,9 @@
 // gets through: nothing from a file is ever shown as HTML.
 const { parse, parseFragment } = require('parse5');
 
-const MARK_TAGS = { b: 'bold', strong: 'bold', i: 'italic', em: 'italic', cite: 'italic', u: 'underline', ins: 'underline', s: 'strike', strike: 'strike', del: 'strike' };
+const MARK_TAGS = { b: 'bold', strong: 'bold', i: 'italic', em: 'italic', cite: 'italic', u: 'underline', ins: 'underline', s: 'strike', strike: 'strike', del: 'strike', sup: 'superscript', sub: 'subscript' };
+// Words are raised or lowered, never both. Where one is inside the other, the inner one counts.
+const SCRIPTS = new Set(['superscript', 'subscript']);
 const SKIPPED = new Set(['script', 'style', 'head', 'title', 'meta', 'link', 'noscript', 'template', 'svg', 'math', 'object', 'iframe', 'button', 'form']);
 const BLOCKS = new Set(['p', 'div', 'section', 'article', 'main', 'aside', 'header', 'footer', 'nav', 'body', 'html', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'hr', 'pre', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'dl', 'dt', 'dd', 'figure', 'figcaption', 'center']);
 
@@ -27,12 +29,15 @@ function styleMarks(node) {
   if (/font-style\s*:\s*italic/i.test(style)) marks.push('italic');
   if (/text-decoration[^;]*underline/i.test(style)) marks.push('underline');
   if (/text-decoration[^;]*line-through/i.test(style)) marks.push('strike');
+  const place = /vertical-align\s*:\s*(super|sub)\b/i.exec(style)?.[1]?.toLowerCase();
+  if (place) marks.push(place === 'super' ? 'superscript' : 'subscript');
   return marks;
 }
 
 function addText(out, text, marks) {
   if (!text) return;
-  const names = [...new Set(marks)].sort();
+  const script = marks.findLast((mark) => SCRIPTS.has(mark));
+  const names = [...new Set(marks)].filter((mark) => !SCRIPTS.has(mark) || mark === script).sort();
   const last = out.at(-1);
   if (last?.type === 'text' && !sealed.has(last) && (last.marks ?? []).map((mark) => mark.type).join() === names.join()) {
     last.text += text;
@@ -89,11 +94,16 @@ function paragraph(content, align) {
   return { type: 'paragraph', ...(align ? { attrs: { textAlign: align } } : {}), content: clean };
 }
 
+// A list line or a quote holds paragraphs here, so a heading in one comes in as a paragraph. Its words are kept.
+const asParagraph = (block) => (block.type === 'heading'
+  ? { type: 'paragraph', ...(block.attrs.textAlign ? { attrs: { textAlign: block.attrs.textAlign } } : {}), content: block.content }
+  : block);
+
 function listOf(node, context) {
   const items = (node.childNodes ?? [])
     .filter((child) => child.nodeName === 'li')
     .map((child) => {
-      const content = blocksOf(child, context).filter((block) => block.type !== 'heading');
+      const content = blocksOf(child, context).map(asParagraph);
       return { type: 'listItem', content: content.length ? content : [{ type: 'paragraph' }] };
     });
   if (items.length === 0) return [];
@@ -135,7 +145,7 @@ function blocksOf(parent, context) {
     } else if (name === 'ul' || name === 'ol') {
       out.push(...listOf(node, context));
     } else if (name === 'blockquote') {
-      const content = blocksOf(node, context).filter((block) => block.type !== 'heading');
+      const content = blocksOf(node, context).map(asParagraph);
       if (content.length) out.push({ type: 'blockquote', content });
     } else if (name === 'p') {
       const content = [];
@@ -180,4 +190,4 @@ function htmlToBlocks(html, context = newContext()) {
   return { blocks: blocksOf(body, context), context, title: textOf(find(document, 'title') ?? { nodeName: '#text', value: '' }).trim() };
 }
 
-module.exports = { find, htmlToBlocks, newContext, textOf };
+module.exports = { asParagraph, find, htmlToBlocks, newContext, textOf };

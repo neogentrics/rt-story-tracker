@@ -10,7 +10,13 @@ const hasMark = (node, type) => node.marks?.some((mark) => mark.type === type);
 const escapeXml = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// A chapter's headings sit under the book's title and the chapter's, so a Heading 1 on the page is the third level in a file. Markdown
+// and web pages stop at six, so Heading 4, 5 and 6 are all at the sixth there.
+const outlineLevel = (node) => Math.min(6, node.attrs.level + 2);
+
 // Markdown
+
+const HTML_ONLY = [['underline', 'u'], ['subscript', 'sub'], ['superscript', 'sup']];
 
 const escapeMarkdown = (text) => text.replace(/([\\`*_[\]])/g, '\\$1').replace(/^(\s*)([#>+-])(\s)/, '$1\\$2$3').replace(/^(\d+)\.(\s)/, '$1\\.$2');
 
@@ -26,6 +32,9 @@ function inlineMarkdown(nodes = []) {
       if (hasMark(node, 'strike')) text = `~~${text}~~`;
       if (hasMark(node, 'italic')) text = `*${text}*`;
       if (hasMark(node, 'bold')) text = `**${text}**`;
+      // Markdown has no marks of its own for these, so they're written as the HTML tags it allows. They go round the rest, because
+      // Markdown's own marks don't work right against a tag in the middle of a word.
+      for (const [type, tag] of HTML_ONLY) if (hasMark(node, type)) text = `<${tag}>${text}</${tag}>`;
       return `${lead}${text}${tail}`;
     })
     .join('');
@@ -35,7 +44,7 @@ function blockMarkdown(node, level = 0) {
   const indent = '  '.repeat(level);
   switch (node.type) {
     case 'heading':
-      return `${'#'.repeat(Math.min(6, node.attrs.level + 2))} ${inlineMarkdown(node.content)}`;
+      return `${'#'.repeat(outlineLevel(node))} ${inlineMarkdown(node.content)}`;
     case 'bulletList':
       return node.content.map((item) => `${indent}- ${itemMarkdown(item, level)}`).join('\n');
     case 'orderedList':
@@ -105,6 +114,8 @@ function inlineHtml(nodes = []) {
       let html = escapeXml(node.text ?? '');
       if (hasMark(node, 'strike')) html = `<s>${html}</s>`;
       if (hasMark(node, 'underline')) html = `<u>${html}</u>`;
+      if (hasMark(node, 'subscript')) html = `<sub>${html}</sub>`;
+      if (hasMark(node, 'superscript')) html = `<sup>${html}</sup>`;
       if (hasMark(node, 'italic')) html = `<em>${html}</em>`;
       if (hasMark(node, 'bold')) html = `<strong>${html}</strong>`;
       // Colour goes on the outside, so an underline or a line through takes it too. Highlighted words are given black letters of their
@@ -117,15 +128,27 @@ function inlineHtml(nodes = []) {
     .join('');
 }
 
-const alignClass = (node) => {
+const classes = (...names) => (names.some(Boolean) ? ` class="${names.filter(Boolean).join(' ')}"` : '');
+const alignName = (node) => {
   const align = node.attrs?.textAlign;
-  return align && align !== 'left' ? ` class="align-${escapeXml(align)}"` : '';
+  return align && align !== 'left' ? `align-${escapeXml(align)}` : '';
 };
+const alignClass = (node) => classes(alignName(node));
+
+// Where the levels run out, a class still tells Heading 5 and 6 from Heading 4, so each can look its own.
+function headingHtml(node) {
+  const tag = `h${outlineLevel(node)}`;
+  const beyond = node.attrs.level > 4 ? `level-${Number(node.attrs.level)}` : '';
+  return `<${tag}${classes(beyond, alignName(node))}>${inlineHtml(node.content)}</${tag}>`;
+}
+
+// How a web page, an e-book and a print PDF tell the smaller headings apart.
+const SMALL_HEADINGS = 'h6.level-5 { font-style: italic; } h6.level-6 { font-weight: normal; font-style: italic; } sub, sup { line-height: 0; }';
 
 function blockHtml(node) {
   switch (node.type) {
     case 'heading':
-      return `<h${node.attrs.level + 2}${alignClass(node)}>${inlineHtml(node.content)}</h${node.attrs.level + 2}>`;
+      return headingHtml(node);
     case 'bulletList':
       return `<ul>${node.content.map(itemHtml).join('')}</ul>`;
     case 'orderedList':
@@ -148,6 +171,8 @@ const documentHtml = (document) => (document.content ?? []).map(blockHtml).join(
 const WEB_STYLE = `
   body { max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem; font: 1.1rem/1.65 Georgia, serif; color: #222; }
   h1, h2 { line-height: 1.25; } h1 { font-size: 2.2rem; } nav ol { padding-left: 1.2rem; }
+  h3 { font-size: 1.3em; } h4 { font-size: 1.15em; } h5 { font-size: 1.05em; } h6 { font-size: 1em; }
+  ${SMALL_HEADINGS}
   section { margin-top: 3.5rem; } .align-center { text-align: center; } .align-right { text-align: right; } .align-justify { text-align: justify; }
   hr { width: 30%; margin: 2rem auto; border: 0; border-top: 1px solid #999; }
   @media (prefers-color-scheme: dark) { body { background: #1b1a20; color: #e9e6ef; } a { color: #b7a8ff; } }`;
@@ -203,7 +228,7 @@ function inlineXml(nodes = []) {
   return nodes
     .map((node) => {
       if (node.type === 'hardBreak') return '<br/>';
-      const names = ['bold', 'italic', 'underline', 'strike'].filter((type) => hasMark(node, type));
+      const names = ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'].filter((type) => hasMark(node, type));
       const text = escapeXml(node.text ?? '');
       const { ink, fill } = onPaper(node);
       const attributes = [
@@ -273,6 +298,9 @@ function escapeRtf(text) {
   return out;
 }
 
+// Headings 1 to 6 in half-points, none smaller than 10 pt.
+const RTF_HEADING_SIZES = [32, 28, 26, 24, 22, 20];
+
 // Rich text keeps its colours in a table at the top, and the words point at them by number. The first, empty one means "as usual".
 const colourNumber = (palette, hex) => {
   if (!palette.includes(hex)) palette.push(hex);
@@ -291,6 +319,8 @@ function inlineRtf(nodes = [], palette) {
       if (hasMark(node, 'italic')) codes += '\\i';
       if (hasMark(node, 'underline')) codes += '\\ul';
       if (hasMark(node, 'strike')) codes += '\\strike';
+      if (hasMark(node, 'subscript')) codes += '\\sub';
+      if (hasMark(node, 'superscript')) codes += '\\super';
       const { ink, fill } = onPaper(node);
       if (ink) codes += `\\cf${colourNumber(palette, ink)}`;
       else if (fill) codes += `\\cf${colourNumber(palette, '#000000')}`;
@@ -306,7 +336,8 @@ function blockRtf(node, palette, prefix = '') {
   const align = { center: '\\qc', right: '\\qr', justify: '\\qj' }[node.attrs?.textAlign] ?? '';
   switch (node.type) {
     case 'heading':
-      return `{\\pard${align}\\sb240\\sa120\\b\\fs${36 - node.attrs.level * 4} ${inlineRtf(node.content, palette)}\\par}`;
+      // The outline level is what says it's a heading, and how deep. It counts from nought, under the book's and the chapter's.
+      return `{\\pard${align}\\outlinelevel${node.attrs.level + 1}\\sb240\\sa120\\b\\fs${RTF_HEADING_SIZES[node.attrs.level - 1]} ${inlineRtf(node.content, palette)}\\par}`;
     case 'bulletList':
       return node.content.map((item) => item.content.map((child) => blockRtf(child, palette, '\\bullet\\tab ')).join('\n')).join('\n');
     case 'orderedList':
@@ -339,4 +370,4 @@ function toRtf(model) {
   return `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\froman Georgia;}}${colourTable(palette)}\\uc1\\f0\\fs24\n${body.join('\n')}\n}\n`;
 }
 
-module.exports = { blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };
+module.exports = { SMALL_HEADINGS, blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };

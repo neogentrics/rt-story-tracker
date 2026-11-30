@@ -1042,8 +1042,11 @@ textarea {
   background: linear-gradient(180deg, var(--panel), var(--panel-end));
 }
 
+/* A group wraps only where it can't fit on a line of its own, as with two pages side by side in a small window. */
 .tool-group {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
   padding-right: 0.5rem;
   border-right: 1px solid var(--panel-edge);
@@ -1083,6 +1086,32 @@ textarea {
 .face-italic {
   font-family: var(--page-font);
   font-style: italic;
+}
+
+.face-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.face-strike {
+  text-decoration: line-through;
+}
+
+.face-script sub,
+.face-script sup {
+  line-height: 0;
+  font-size: 0.7em;
+}
+
+/* Wide enough for the longest style name, so the bar doesn't move as the cursor does. */
+.style-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 8.8rem;
+  padding-inline: 0.55rem;
+  white-space: nowrap;
 }
 
 .add-comment {
@@ -1231,7 +1260,10 @@ textarea {
 
 .page-text h1,
 .page-text h2,
-.page-text h3 {
+.page-text h3,
+.page-text h4,
+.page-text h5,
+.page-text h6 {
   margin: 1.2em 0 0.5em;
   font-weight: 700;
   line-height: 1.25;
@@ -1247,6 +1279,30 @@ textarea {
 
 .page-text h3 {
   font-size: 1.12em;
+}
+
+/* The last three are the size of the words round them, so each is told apart by its style. */
+.page-text h4 {
+  font-size: 1em;
+}
+
+.page-text h5 {
+  font-size: 1em;
+  font-style: italic;
+}
+
+.page-text h6 {
+  font-size: 0.86em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Raised and lowered letters don't push the lines apart. */
+.page-text sub,
+.page-text sup,
+.record-notes-text sub,
+.record-notes-text sup {
+  line-height: 0;
 }
 
 .page-text ul,

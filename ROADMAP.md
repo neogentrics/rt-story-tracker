@@ -315,6 +315,7 @@ owner allowed in 3.12. Read aloud stays first.
 
 | Feature | Size | Details |
 |---|:-:|---|
+| 🙋 A writing page more like Word | M | Asked for by the owner on 29 November 2026. Underline beside Bold and Italic, with strikethrough, subscript and superscript. A Styles menu in place of the H1, H2 and H3 buttons: Normal text, Heading 1 to 6 and Block quote. Exports and imports keep them where the file can. [Issue 65](https://github.com/neogentrics/rt-story-tracker/issues/65). |
 | 🙋 Read aloud | M | Hear a chapter in a natural voice, with each sentence highlighted as it is read, a choice of voice and speed, and a choice of speakers or headphones. |
 | 🙋 Same controls across the apps | S | Play, pause, skip a sentence, speed and voice, working as they do in RT Markdown Reader. The apps share the engine that makes the speech, not the controls: each app builds its own. |
 | 🙋 Highlighting and letter colours | M | As in Word: colour the background behind selected words, or the letters themselves, and take either off again. A few colours that read well, and a way to pick another. They're saved with the chapter. Undo and redo work for them, and word counts and Find don't change. |

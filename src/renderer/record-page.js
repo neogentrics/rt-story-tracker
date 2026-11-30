@@ -9,6 +9,7 @@ import { toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
 import { icon } from './icons.js';
 import { MentionMark, mentionSuggestions } from './mentions.js';
+import { Subscript, Superscript } from './script-marks.js';
 import { openRecordPicker } from './record-picker.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
 
@@ -469,6 +470,9 @@ export class RecordPage {
       injectCSS: false,
       extensions: [
         StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [2, 3] } }),
+        // Notes can be imported or pasted with these in them, so the editor has to know them.
+        Superscript,
+        Subscript,
         MentionMark.configure({ onOpen: (id) => this.onOpenRecord(id) }),
         mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }),
       ],
@@ -483,7 +487,7 @@ export class RecordPage {
     this.printEditor = new Editor({
       element: this.printHost,
       injectCSS: false,
-      extensions: [StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [2, 3] } })],
+      extensions: [StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [2, 3] } }), Superscript, Subscript],
       content: toDocument(this.data.printNotes),
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },
       onUpdate: () => {

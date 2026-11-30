@@ -6,6 +6,16 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ## [Unreleased]
 
 ### Added
+- **A writing page more like Word** ([issue 65](https://github.com/neogentrics/rt-story-tracker/issues/65)). The formatting bar has
+  **Underline**, **Strikethrough**, **Subscript** and **Superscript** beside Bold and Italic. Ctrl+U underlines, as before.
+- **A Styles menu** in place of the H1, H2 and H3 buttons: Normal text, Heading 1 to 6 and Block quote. It names the style where the
+  cursor is. A line has one style at a time and keeps its alignment, and one Undo takes a change back.
+- **Heading 4, 5 and 6** in the editor, exports, import and read aloud. Word files use Word's own heading and Quote styles. Markdown
+  and web pages have no level below their sixth, so Heading 4, 5 and 6 are all at the sixth there. A web page, an e-book and a print
+  PDF still make each look different.
+- **The new letter styles go into exports and come back from imports:** Word, PDF (export only), e-book, web page, OpenDocument, rich
+  text and XML (export only). Markdown writes underline, subscript and superscript as the tags `<u>`, `<sub>` and `<sup>`. Plain text
+  keeps only the words.
 - **Read aloud** ([issue 41](https://github.com/neogentrics/rt-story-tracker/issues/41)). A button on the formatting bar, *View, Read
   Aloud* and Ctrl+Shift+U read the chapter from the sentence the cursor is in, with a line under each sentence as it's read. The bar
   under the page has pause, back and on by a sentence or a paragraph, speed and voice. At the end of a chapter it carries on into the
@@ -38,6 +48,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
   An app that doesn't know the field ignores it.
 
 ### Fixed
+- **Import no longer drops a heading's words** when the heading is inside a block quote or a list. It comes in as a paragraph.
+- **Imported headings keep their underline and italics** from rich text and OpenDocument files, and headings deeper than Heading 3 are
+  no longer all made into Heading 3.
+- **A block quote exported to Word** uses Word's Quote style, so importing the file brings it back as a quote. OpenDocument quotes come
+  back too.
 - **Picking up an unfinished *Find my files* run only reads a folder chosen on this computer** ([issue 50](https://github.com/neogentrics/rt-story-tracker/issues/50)).
   The folder's path is saved in the project, and a project can come from someone else, so the path isn't trusted by itself. Where the
   folder wasn't chosen here, or has moved, the app doesn't look at it. It asks you to choose the folder, and takes it if at least half of

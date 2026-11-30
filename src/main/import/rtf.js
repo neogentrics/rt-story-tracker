@@ -5,14 +5,21 @@
 const SKIPPED = new Set(['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'headerf', 'headerl', 'headerr', 'footer', 'footerf', 'footerl', 'footerr', 'fldinst', 'themedata', 'colorschememapping', 'latentstyles', 'datastore', 'xmlnstbl', 'listtable', 'listoverridetable', 'rsidtbl', 'generator', 'mmathPr']);
 const windows1252 = new TextDecoder('windows-1252');
 
+function withoutBold({ type, text, marks = [] }) {
+  const kept = marks.filter((mark) => mark.type !== 'bold');
+  return { type, text, ...(kept.length ? { marks: kept } : {}) };
+}
+
 function parseRtf(bytes) {
   const text = bytes.toString('latin1');
   if (!text.startsWith('{\\rtf')) throw new Error("That file doesn't look like RTF.");
   const blocks = [];
-  let state = { bold: false, italic: false, underline: false, strike: false, skip: false, size: 24, unicodeSkip: 1 };
+  let state = { bold: false, italic: false, underline: false, strike: false, subscript: false, superscript: false, skip: false, size: 24, unicodeSkip: 1 };
   const stack = [];
   let line = [];
   let align = null;
+  // How deep a paragraph is in the outline, counted from nought, where the file says it's a heading.
+  let outline = null;
   let biggest = 0;
   let pictures = 0;
   let skipNext = 0;
@@ -25,7 +32,7 @@ function parseRtf(bytes) {
       value = value.slice(used);
       if (!value) return;
     }
-    const names = ['bold', 'italic', 'underline', 'strike'].filter((name) => state[name]);
+    const names = ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript'].filter((name) => state[name]);
     const last = line.at(-1);
     if (last?.type === 'text' && (last.marks ?? []).map((mark) => mark.type).join() === names.join()) last.text += value;
     else line.push({ type: 'text', text: value, ...(names.length ? { marks: names.map((type) => ({ type })) } : {}) });
@@ -37,11 +44,13 @@ function parseRtf(bytes) {
     if (content.length) {
       const words = content.filter((node) => node.type === 'text');
       const allBold = words.length > 0 && words.every((node) => node.marks?.some((mark) => mark.type === 'bold'));
-      const level = biggest >= 30 ? 1 : allBold && biggest >= 26 ? 2 : 0;
+      // The outline level where there is one (nine and over is body text), or else a guess from how big and bold it is.
+      const named = outline !== null && outline >= 0 && outline < 9 ? Math.min(6, outline + 1) : 0;
+      const level = named || (biggest >= 30 ? 1 : allBold && biggest >= 26 ? 2 : 0);
       const attrs = align ? { textAlign: align } : {};
       if (level) {
-        const plain = content.map((node) => (node.type === 'text' ? { type: 'text', text: node.text } : node));
-        blocks.push({ type: 'heading', attrs: { level, ...attrs }, content: plain });
+        // A heading is bold by being one, so that mark goes. The rest, such as an underlined word, stays.
+        blocks.push({ type: 'heading', attrs: { level, ...attrs }, content: content.map((node) => (node.type === 'text' ? withoutBold(node) : node)) });
       } else {
         blocks.push({ type: 'paragraph', ...(align ? { attrs } : {}), content });
       }
@@ -105,8 +114,11 @@ function parseRtf(bytes) {
           add(' ');
         } else if (word === 'pard') {
           align = null;
+          outline = null;
+        } else if (word === 'outlinelevel') {
+          if (!state.skip) outline = number;
         } else if (word === 'plain') {
-          Object.assign(state, { bold: false, italic: false, underline: false, strike: false, size: 24 });
+          Object.assign(state, { bold: false, italic: false, underline: false, strike: false, subscript: false, superscript: false, size: 24 });
         } else if (word === 'qc' || word === 'qr' || word === 'qj' || word === 'ql') {
           align = { qc: 'center', qr: 'right', qj: 'justify', ql: null }[word];
         } else if (word === 'b') {
@@ -119,6 +131,12 @@ function parseRtf(bytes) {
           state.underline = false;
         } else if (word === 'strike') {
           state.strike = on;
+        } else if (word === 'super' || word === 'sub') {
+          state.superscript = on && word === 'super';
+          state.subscript = on && word === 'sub';
+        } else if (word === 'nosupersub') {
+          state.superscript = false;
+          state.subscript = false;
         } else if (word === 'fs') {
           state.size = number ?? 24;
         } else if (word === 'uc') {
@@ -153,4 +171,4 @@ function parseRtf(bytes) {
   return { blocks, pictures };
 }
 
-module.exports = { parseRtf };
+module.exports = { parseRtf, withoutBold };

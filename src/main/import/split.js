@@ -37,11 +37,11 @@ function splitOptions(blocks) {
   return options;
 }
 
-// The editor has three heading sizes, so anything deeper becomes the smallest.
+// The editor has Heading 1 to 6, so anything deeper becomes Heading 6.
 function normaliseBlock(block) {
   if (block.type !== 'heading') return block;
   const { bookTitle, ...rest } = block;
-  return { ...rest, attrs: { ...block.attrs, level: Math.min(3, block.attrs.level) } };
+  return { ...rest, attrs: { ...block.attrs, level: Math.min(6, block.attrs.level) } };
 }
 
 function splitBlocks(blocks, mode, fallbackTitle) {

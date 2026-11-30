@@ -29,21 +29,31 @@ function runs(nodes = []) {
       italics: hasMark(node, 'italic') || undefined,
       underline: hasMark(node, 'underline') ? {} : undefined,
       strike: hasMark(node, 'strike') || undefined,
+      subScript: hasMark(node, 'subscript') || undefined,
+      superScript: hasMark(node, 'superscript') || undefined,
     });
   });
 }
+
+// A chapter's headings sit under the part (Heading 1) and the chapter title (Heading 2), so a Heading 1 on the page is Word's
+// Heading 3. The library names Word's first six. The last two are styles of our own, under Word's names for them.
+const wordHeading = (level) => (level <= 4
+  ? { heading: [docx.HeadingLevel.HEADING_3, docx.HeadingLevel.HEADING_4, docx.HeadingLevel.HEADING_5, docx.HeadingLevel.HEADING_6][level - 1] }
+  : { style: `Heading${level + 2}` });
+const QUOTE_INDENT = 720;
 
 function blocks(node, options = {}) {
   const align = ALIGN[node.attrs?.textAlign];
   switch (node.type) {
     case 'heading':
-      return [new docx.Paragraph({ heading: [docx.HeadingLevel.HEADING_3, docx.HeadingLevel.HEADING_4, docx.HeadingLevel.HEADING_5][node.attrs.level - 1], alignment: align, children: runs(node.content) })];
+      return [new docx.Paragraph({ ...wordHeading(node.attrs.level), alignment: align, children: runs(node.content) })];
     case 'bulletList':
       return node.content.flatMap((item) => item.content.flatMap((child) => blocks(child, { bullet: { level: 0 } })));
     case 'orderedList':
       return node.content.flatMap((item) => item.content.flatMap((child) => blocks(child, { numbering: { reference: 'numbers', level: 0 } })));
     case 'blockquote':
-      return node.content.flatMap((child) => blocks(child, { indent: { left: 720, right: 720 } }));
+      // Word's own name for a quote, so Word shows it as one, and importing the file brings it back as one.
+      return node.content.flatMap((child) => blocks(child, { style: 'Quote' }));
     case 'horizontalRule':
       return [new docx.Paragraph({ alignment: docx.AlignmentType.CENTER, children: [new docx.TextRun('* * *')] })];
     default:
@@ -160,7 +170,20 @@ async function toDocx(model, layout) {
         heading3: { run: { font: familyOf(layout), size: 28, bold: true } },
         heading4: { run: { font: familyOf(layout), size: 26, bold: true } },
         heading5: { run: { font: familyOf(layout), size: 24, bold: true } },
+        heading6: { run: { font: familyOf(layout), size: 22, bold: true } },
       },
+      paragraphStyles: [
+        ...[[7, { italics: true, bold: true }], [8, { italics: true }]].map(([number, look]) => ({
+          id: `Heading${number}`,
+          name: `heading ${number}`,
+          basedOn: 'Normal',
+          next: 'Normal',
+          quickFormat: true,
+          paragraph: { outlineLevel: number - 1 },
+          run: { font: familyOf(layout), size: 22, ...look },
+        })),
+        { id: 'Quote', name: 'Quote', basedOn: 'Normal', next: 'Normal', quickFormat: true, paragraph: { indent: { left: QUOTE_INDENT, right: QUOTE_INDENT } } },
+      ],
     },
     sections,
   });
@@ -173,7 +196,7 @@ const odtStyle = (node) => ({ center: 'Centre', right: 'Right', justify: 'Justif
 
 // Each mix of bold, italic, colour and the rest that's used gets a style of its own, named for what's in it.
 function spanStyle(node) {
-  const letters = [['bold', 'B'], ['italic', 'I'], ['underline', 'U'], ['strike', 'S']].filter(([type]) => hasMark(node, type)).map(([, letter]) => letter).join('');
+  const letters = [['bold', 'B'], ['italic', 'I'], ['underline', 'U'], ['strike', 'S'], ['subscript', 'D'], ['superscript', 'P']].filter(([type]) => hasMark(node, type)).map(([, letter]) => letter).join('');
   const { ink, fill } = onPaper(node);
   // Highlighted words with no colour of their own are black, whatever the page is shown on.
   const color = ink ?? (fill ? '#000000' : null);
@@ -184,6 +207,8 @@ function spanStyle(node) {
     letters.includes('I') ? 'fo:font-style="italic"' : '',
     letters.includes('U') ? 'style:text-underline-style="solid"' : '',
     letters.includes('S') ? 'style:text-line-through-style="solid"' : '',
+    letters.includes('D') ? 'style:text-position="sub 58%"' : '',
+    letters.includes('P') ? 'style:text-position="super 58%"' : '',
     color ? `fo:color="${color}"` : '',
     fill ? `fo:background-color="${fill}"` : '',
   ].filter(Boolean).join(' ');
@@ -207,7 +232,7 @@ function odtBlock(node, styles) {
   const inside = (child) => odtBlock(child, styles);
   switch (node.type) {
     case 'heading':
-      return `<text:h text:style-name="Subhead" text:outline-level="${node.attrs.level + 2}">${odtInline(node.content, styles)}</text:h>`;
+      return `<text:h text:style-name="Subhead${Number(node.attrs.level)}" text:outline-level="${node.attrs.level + 2}">${odtInline(node.content, styles)}</text:h>`;
     case 'bulletList':
     case 'orderedList':
       return `<text:list text:style-name="${node.type === 'orderedList' ? 'Numbers' : 'Bullets'}">${node.content
@@ -259,6 +284,9 @@ function odtContent(model) {
 `;
 }
 
+// How big each of Heading 1 to 6 is beside the words round it, and whether it leans.
+const ODT_HEADINGS = [[1.5], [1.3], [1.15], [1.05], [1, true], [0.95, true]];
+
 function odtStyles(layout) {
   const trim = TRIM_SIZES[layout.trim];
   const font = escapeXml(familyOf(layout));
@@ -278,6 +306,7 @@ ${paragraph('BookTitle', 'fo:text-align="center" fo:margin-top="2in"', 'fo:font-
 ${paragraph('PartHead', 'fo:text-align="center" fo:break-before="page" fo:margin-top="2in"', 'fo:font-size="22pt" fo:font-weight="bold"')}
 ${paragraph('ChapterHead', 'fo:text-align="center" fo:break-before="page" fo:margin-bottom="0.3in"', 'fo:font-size="18pt" fo:font-weight="bold"')}
 ${paragraph('Subhead', 'fo:margin-top="0.15in" fo:margin-bottom="0.08in"', 'fo:font-weight="bold"')}
+${ODT_HEADINGS.map(([size, italic], at) => `<style:style style:name="Subhead${at + 1}" style:family="paragraph" style:parent-style-name="Subhead"><style:text-properties fo:font-size="${Math.round(layout.fontSize * size * 10) / 10}pt"${italic ? ' fo:font-style="italic"' : ''}/></style:style>`).join('\n')}
 </office:styles>
 <office:automatic-styles><style:page-layout style:name="Page"><style:page-layout-properties fo:page-width="${trim.width}in" fo:page-height="${trim.height}in" fo:margin-top="0.9in" fo:margin-bottom="0.9in" fo:margin-left="0.9in" fo:margin-right="0.7in"/></style:page-layout></office:automatic-styles>
 <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Page"/></office:master-styles>
