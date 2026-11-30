@@ -12,6 +12,8 @@ const { Workspace } = require('../src/main/workspace');
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'docs', 'screenshots');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-shots-'));
+// Linked apps meet in a folder of the pictures' own, so nothing real on this computer shows in them or hears from them.
+process.env.NMR_LINK_DIR = path.join(profile, 'shared');
 const WIDTH = 1440;
 const HEIGHT = 873;
 
@@ -32,7 +34,11 @@ const ledger = (marit) => doc(
 
 const NOTES = doc(
   { type: 'heading', attrs: { level: 1 }, content: [text('What the ledger says')] },
-  paragraph(text('Each door on the road owes something, and '), text('none', 'bold'), text(' of them know the others do.')),
+  paragraph(
+    text('Each door on the road owes something, and '), text('none', 'bold'), text(' of them know the others do. '),
+    { type: 'text', text: 'Ask at the second door first.', marks: [{ type: 'highlight', attrs: { color: '#ffff00' } }] },
+    text(' The debt is '), text('older', 'underline'), text(' than the road, and the 2'), text('nd', 'superscript'), text(' page says so.'),
+  ),
   { type: 'heading', attrs: { level: 2 }, content: [text('Who she has to find')] },
   {
     type: 'orderedList',
@@ -162,12 +168,13 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await shot(window, 'records');
   await window.locator('.record-row', { hasText: 'Marit Vale' }).click();
   await window.waitForSelector('.record-backlinks .backlink');
+  await window.waitForSelector('.record-page .save-state[data-state="saved"]');
   await pause(400);
   await shot(window, 'record');
   await window.click('#mode-write');
   await window.waitForSelector('.ProseMirror .mention-mark');
   await window.click('.ProseMirror .mention-mark', { modifiers: ['ControlOrMeta'] });
-  await window.waitForSelector('#lookup-panel .record-page');
+  await window.waitForSelector('#lookup-panel .record-page .save-state[data-state="saved"]');
   await pause(400);
   await shot(window, 'lookup');
   await window.click('#lookup-panel .lookup-head button[aria-label="Close the look-up panel"]');
@@ -319,7 +326,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     sepia: { theme: 'sepia' },
     slate: { theme: 'slate' },
     blue: { theme: 'blue' },
-    glass: { theme: 'dusk', glass: true },
+    glass: { theme: 'dusk', surface: 'glass' },
   };
   for (const [name, look] of Object.entries(looks)) {
     await window.evaluate((settings) => window.storyTracker.saveSettings(settings), look);
@@ -332,8 +339,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   // The lock, on a project of its own, so nothing above is affected.
-  process.env.NMR_LINK_DIR = path.join(profile, 'shared');
-  await window.evaluate(() => window.storyTracker.saveSettings({ theme: 'system', glass: false }));
+  await window.evaluate(() => window.storyTracker.saveSettings({ theme: 'system', surface: 'solid' }));
   await app.close();
   app = await launch(profile);
   window = await open(app);
@@ -362,6 +368,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 0 }); });
   await reader.pairWith('rt-story-tracker');
   await window.click('.prefs-button');
+  await window.click('#prefs-tab-apps');
   await window.waitForSelector('#linked-apps .word-row');
   await window.locator('#linked-apps').scrollIntoViewIfNeeded();
   await pause(300);
@@ -373,6 +380,15 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await shot(window, 'inbox');
   await window.click('#inbox-drop');
   await reader.stop();
+
+  // A computer with no keyring of its own, as a build machine often is, can't be trusted. A stand-in for this throwaway
+  // project, so the pictures show what a computer that has one offers.
+  await app.evaluate(({ safeStorage }) => {
+    safeStorage.isEncryptionAvailable = () => true;
+    safeStorage.getSelectedStorageBackend = () => 'gnome_libsecret';
+    safeStorage.encryptString = (value) => Buffer.from(value);
+    safeStorage.decryptString = (data) => data.toString();
+  });
 
   await window.click('.security-button');
   await window.fill('#new-password', 'seven silver spoons');

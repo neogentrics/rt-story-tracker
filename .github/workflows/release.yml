@@ -2,7 +2,9 @@ name: Release
 
 # Builds the Windows, Mac and Linux apps and publishes them as a GitHub Release, with the latest*.yml files the app's
 # updater reads. Run it by hand (Actions, Release, Run workflow) on the branch to release: it tags that commit as
-# v<version from package.json>. Pushing a tag like v3.0.0 does the same.
+# v<version from package.json>. Pushing a tag like v3.0.0 does the same. Either way, a run only ever makes a new release:
+# scripts/release-check.cjs stops it before anything is built if that version is already released, or if the tag pushed isn't
+# the commit's own version.
 on:
   push:
     tags: ['v*.*.*']
@@ -11,9 +13,31 @@ on:
 permissions:
   contents: write
 
+# One release run at a time, so two can't both find the version unreleased.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  check:
+    name: Check this will be a new release
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check the version and the tag
+        id: check
+        run: node scripts/release-check.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
     name: Build (${{ matrix.name }})
+    needs: check
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -41,28 +65,19 @@ jobs:
 
   publish:
     name: Publish the release
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Work out the tag
-        id: tag
-        shell: bash
-        run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
       - uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ steps.tag.outputs.name }}
+          tag_name: ${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: RT Story Tracker ${{ steps.tag.outputs.name }}
+          name: RT Story Tracker ${{ needs.check.outputs.tag }}
           files: artifacts/*
           generate_release_notes: true
           fail_on_unmatched_files: true

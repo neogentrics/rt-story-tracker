@@ -3,10 +3,10 @@
 All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.12.0] - 2026-11-30
 
-For **3.12**: read aloud and audio export, highlighting and letter colours, a safer way to pick up an unfinished *Find my files*
-run, a writing page more like Word, and the shared Metallic and Glass looks.
+Read aloud and audio export, highlighting and letter colours, a safer way to pick up an unfinished *Find my files* run, a writing
+page more like Word, and the shared Metallic and Glass looks.
 
 **Update every computer you use to 3.12.** Version 3.11 can't open a project once 3.12 has, as explained first under *Changed*.
 
@@ -23,6 +23,15 @@ run, a writing page more like Word, and the shared Metallic and Glass looks.
   ones, and so is the Look choice. Glass now covers the top bar, windows, menus and buttons too. In both Looks the top bar's colours
   are a little deeper. The find bar is in the page's colours.
 - A formatting button that's on has a line round it in Metallic and Glass.
+- **Ctrl+Alt+4, 5 and 6** (Command and Option on a Mac) now make Heading 4, 5 and 6. A command you had given one of these keys is
+  back on its usual key.
+- **In some small windows, and side by side, the formatting bar takes one more row,** now that it has more buttons.
+- **Headings move down two levels when you export a book and import the file again,** and go no deeper than Heading 6: Heading 1
+  comes back as Heading 3. This is so for Word, OpenDocument, rich text, Markdown, web page and e-book files.
+- **After you change a file that *Find my files* brought in, checking the folder may also offer chapters in it that you didn't
+  change:** ones with a heading deeper than Heading 3, raised or lowered words, a block quote in a Word or OpenDocument file,
+  underline or italics in a heading, or a heading inside a quote or list. The app now reads more of these than before. They're only
+  offered: nothing changes unless you choose it.
 - **For developers:** the shared looks are copied into `src/renderer/shared/theme` and checked against `theme.lock`.
   [How it's wired in](docs/design/looks-selectors.md).
 

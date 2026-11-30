@@ -24,7 +24,7 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/writing.png" alt="A chapter open on the page, with books and chapters beside it"><br><b>Write.</b> A clean page, with your books and chapters beside it.</td>
-<td width="50%"><img src="docs/screenshots/formatting.png" alt="A chapter with headings, a numbered list and a centred scene break"><br><b>Format.</b> Headings, lists and alignment, with Markdown shortcuts if you like them.</td>
+<td width="50%"><img src="docs/screenshots/formatting.png" alt="A chapter with the formatting bar, headings, a highlighted sentence, a numbered list and a centred scene break"><br><b>Format.</b> A Styles menu, letter styles, highlighting and letter colours, lists and alignment, with Markdown shortcuts if you like them.</td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/records.png" alt="A table of characters, with tabs for saved views"><br><b>Records.</b> Characters, places, weapons or your own kinds, as a table or cards, with saved views.</td>
@@ -74,6 +74,11 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 
 
 ## Download
+
+> [!IMPORTANT]
+> **Updating from 3.11? Update every computer you use.** Once 3.12 has opened your projects, 3.11 can't open them, which keeps it
+> from saving over new formatting. 3.11 shows one as **“This project didn't open.”** Don't move it to the Trash: open it in 3.12.
+> [More in the changelog](CHANGELOG.md#3120---2026-11-30).
 
 | Windows | macOS | Linux |
 |---|---|---|
