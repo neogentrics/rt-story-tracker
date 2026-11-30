@@ -66,6 +66,13 @@ const resize = async (window, size) => {
   await frames(window);
 };
 
+// What the editor itself has selected, which is what its keys and buttons act on. The page's own selection gets there a moment later.
+const editorSelection = (window) => window.evaluate(() => {
+  const { editor } = document.querySelector('.ProseMirror');
+  const { from, to } = editor.state.selection;
+  return editor.state.doc.textBetween(from, to);
+});
+
 // Selects some words on the page, as dragging over them would, and waits for the editor to hear of it.
 async function select(window, text) {
   await window.evaluate((wanted) => {
@@ -83,7 +90,11 @@ async function select(window, text) {
     }
     throw new Error(`“${wanted}” isn’t on the page in one piece`);
   }, text);
-  await window.waitForTimeout(80);
+  await window.waitForFunction((wanted) => {
+    const { editor } = document.querySelector('.ProseMirror');
+    const { from, to } = editor.state.selection;
+    return editor.state.doc.textBetween(from, to) === wanted;
+  }, text);
 }
 
 const bar = (name) => `.toolbar [aria-label="${name}"]`;
@@ -149,8 +160,16 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
   });
   assert.deepEqual(taken, []);
   await select(window, 'lined');
+  // Kept so a failure on a system that can't be tried by hand says what happened: whether the key arrived, and whether the editor took it.
+  await window.evaluate(() => {
+    window.keysSeen = [];
+    window.addEventListener('keydown', (event) => window.keysSeen.push(event), true);
+  });
   await window.keyboard.press('ControlOrMeta+u');
-  await window.waitForSelector('.ProseMirror u');
+  await window.waitForSelector('.ProseMirror u', { timeout: 10000 }).catch(async (error) => {
+    const seen = await window.evaluate(() => window.keysSeen.map(({ key, code, metaKey, ctrlKey, defaultPrevented }) => ({ key, code, metaKey, ctrlKey, defaultPrevented })));
+    throw new Error(`${error.message}\nkeys: ${JSON.stringify(seen)}\nselected in the editor: “${await editorSelection(window)}”\n${await window.innerHTML('.ProseMirror p')}`);
+  });
   assert.deepEqual(await wrapped(window, 'u'), ['lined']);
   assert.equal(await pressed(window, 'Underline'), 'true');
   await window.keyboard.press('ControlOrMeta+u');
