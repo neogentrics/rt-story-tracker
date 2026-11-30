@@ -261,6 +261,8 @@ export class RecordPage {
         this.data.record.locked = saved.locked;
         this.confirmedLock = false;
         this.applyLock();
+        // Taking the lock off is a yes too.
+        if (this.refused && !saved.locked) this.saver.touch();
       } catch (error) {
         box.checked = !wanted;
         this.onError(error.message);

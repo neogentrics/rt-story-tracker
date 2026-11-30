@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const until = require('./until.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-record-lock-'));
@@ -105,10 +106,10 @@ const PRINT = aligned('Kept to the right.', 'right');
   await window.locator('.print-notes-host .ProseMirror').click();
   await window.keyboard.press('End');
   await window.keyboard.type(' Also.');
-  await window.waitForFunction(async (id) => {
+  await until(window, async (id) => {
     const { notes, printNotes } = await window.storyTracker.getRecord(id);
     return notes.includes('Still.') && printNotes.includes('Also.');
-  }, ids.Lantern, { timeout: 15000 });
+  }, ids.Lantern);
   await settled();
   const typed = await stored('Lantern');
   assert.deepEqual([alignments(typed.notes), alignments(typed.printNotes)], [['center'], ['right']]);
@@ -162,6 +163,18 @@ const PRINT = aligned('Kept to the right.', 'right');
   await settled();
   assert.equal(await label(), 'Saved');
   assert.equal((await stored('Rope')).title, 'Long rope', 'what was refused is saved once the author says yes');
+  await back();
+
+  // The same, with the lock taken off in place of “Edit anyway”.
+  await window.evaluate((id) => window.storyTracker.saveRecord({ id, locked: false, confirmLocked: true }), ids.Rope);
+  await open('Long rope');
+  await window.evaluate((id) => window.storyTracker.saveRecord({ id, locked: true }), ids.Rope);
+  await window.fill('.record-title', 'Short rope');
+  await window.waitForSelector('#edit-anyway', { timeout: 15000 });
+  await window.uncheck('#canon-lock');
+  await until(window, async (id) => (await window.storyTracker.getRecord(id)).record.title === 'Short rope', ids.Rope);
+  await settled();
+  assert.deepEqual([(await stored('Rope')).locked, await label()], [false, 'Saved']);
   await back();
 
   // The lock screen has no bar above it, and still fills the window, tall or short.
