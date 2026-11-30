@@ -3,14 +3,18 @@
 All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.12.1] - 2026-11-30
 
-For **3.12.1** ([issue 70](https://github.com/neogentrics/rt-story-tracker/issues/70)).
+**On 3.10.0, 3.11.0 or 3.12.0? Update:** this fixes a fault where a password project could stay unlocked.
+
+**Coming from 3.11 or earlier? Update every computer you use.** Once 3.12 or later has opened your projects, 3.11 and earlier
+can't open them. **Don't use 3.11's Trash button** on a project it can't name.
+[More in 3.12.0's notes](CHANGELOG.md#3120---2026-11-30).
 
 ### Fixed
-- **A record under canon lock opens properly again.** Just opening one showed “Canon lock: … is locked. Confirm to change it.”, and
-  the page stayed on *Saving…*, asking to save over and over. *Edit anyway* couldn't be clicked and *All records* didn't leave, so
-  the app had to be closed. This was so from 3.10.
+- **A record under canon lock opens properly again.** Opening one showed “Canon lock: … is locked. Confirm to change it.”, the page
+  stayed on *Saving…*, and *Edit anyway* couldn't be clicked
+  ([issue 70](https://github.com/neogentrics/rt-story-tracker/issues/70)).
 - **Opening a record no longer saves it again.**
 - **Alignment in a record's notes is kept.** Notes brought in with centred or right-aligned lines lost that when the record was
   opened. Record pages still have no alignment buttons, but the editor's keys for it work.

@@ -1,7 +1,7 @@
 {
   "now": {
     "title": "3.12 is out. Next is 3.13, Connect Claude",
-    "note": "3.12, Read aloud, is released, with highlighting and letter colours, a writing page more like Word and the shared looks. Version 3.11 can’t open a project once 3.12 has, so update every computer. 3.11 (Files you bring in) came before it.",
+    "note": "3.12, Read aloud, is released, with highlighting and letter colours, a writing page more like Word and the shared looks. 3.12.1 fixes a fault where a password project could stay unlocked, so update. Version 3.11 can’t open a project once 3.12 has, so update every computer. 3.11 (Files you bring in) came before it.",
     "items": [
       {
         "title": "3.12: read aloud",
@@ -45,7 +45,7 @@
       },
       {
         "title": "Released before this",
-        "text": "3.12.0 is the latest release. Before it came 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "3.12.1 is the latest release. Before it came 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
         "title": "Next, from your own testing",
