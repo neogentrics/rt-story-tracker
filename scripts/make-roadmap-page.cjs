@@ -51,7 +51,7 @@ function parseRelease(block) {
       });
     } else if (line.startsWith('**Test:**')) {
       test = line.replace('**Test:**', '').trim();
-    } else if (line.trim() && !line.startsWith('#')) {
+    } else if (line.trim() && !line.startsWith('#') && !line.startsWith('![')) {
       (items.length ? notes : intro).push(line.trim());
     }
   }

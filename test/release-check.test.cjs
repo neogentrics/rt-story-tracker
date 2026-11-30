@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { releasedOnGitHub, tagFor, taggedOnOrigin } = require('../scripts/release-check.cjs');
+const { notesFor, read: readNotes } = require('../scripts/release-notes.cjs');
 
 const run = (changes = {}, { out = [], tags = {} } = {}) => tagFor(
   { version: '3.12.0', lockVersions: ['3.12.0', '3.12.0'], refType: 'branch', refName: 'master', sha: 'abc', ...changes },
@@ -49,6 +50,30 @@ test('only a clear “not found” counts as not released', () => {
   assert.throws(() => taggedOnOrigin('v1.0.0', answer(128, 'no network')), /Couldn't read the tags/);
 });
 
+test('a release’s notes are its own part of the changelog, fit to be read on its page', () => {
+  const changelog = [
+    '# Changelog', '', '## [2.0.0] - 2026-01-02', '', 'First words,', 'wrapped.', '', '### Changed', '- **One thing** that',
+    '  wraps, with [a file](docs/a.md), [a part](#changed) and [a site](https://example.com/x).', '  - Inside it.', '- Two.', '',
+    '## [1.0.0] - 2025-01-01', '', 'Old words.',
+  ].join('\r\n');
+  assert.equal(notesFor(changelog, '2.0.0', { repository: 'o/r', tag: 'v2.0.0' }), [
+    'First words, wrapped.', '', '### Changed',
+    '- **One thing** that wraps, with [a file](https://github.com/o/r/blob/v2.0.0/docs/a.md), [a part](#changed) and [a site](https://example.com/x).',
+    '  - Inside it.', '- Two.', '',
+  ].join('\n'));
+  assert.throws(() => notesFor(changelog, '3.0.0', { repository: 'o/r', tag: 'v3.0.0' }), /no dated section for 3\.0\.0/);
+  assert.throws(() => notesFor('## [Unreleased]\n- Something.', '2.0.0', { repository: 'o/r', tag: 'v2.0.0' }), /no dated section/);
+});
+
+test('this version has notes, and they warn about 3.11', () => {
+  const notes = readNotes({});
+  const first = notes.split('\n\n').slice(0, 2).join(' ');
+  if (require('../package.json').version === '3.12.0') {
+    assert.match(first, /Update every computer you use to 3\.12/);
+    assert.match(first, /Don't use 3\.11's Trash button/);
+  }
+});
+
 test('the Release workflow checks before it builds, and publishes the tag that was checked', () => {
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'release.yml'), 'utf8').replace(/\r\n/g, '\n');
   const jobs = Object.fromEntries(workflow.split(/^jobs:\n/m)[1].split(/^ {2}(?=\S)/m).filter(Boolean).map((part) => [part.slice(0, part.indexOf(':')), part]));
@@ -58,5 +83,6 @@ test('the Release workflow checks before it builds, and publishes the tag that w
   assert.match(jobs.build, /needs: check\n/);
   assert.match(jobs.publish, /needs: \[check, build\]\n/);
   assert.match(jobs.publish, /tag_name: \$\{\{ needs\.check\.outputs\.tag \}\}/);
+  assert.match(jobs.publish, /node scripts\/release-notes\.cjs > release-notes\.md[\s\S]*body_path: release-notes\.md/);
   assert.ok(!/GITHUB_REF_NAME/.test(workflow), 'the tag comes from the check alone');
 });

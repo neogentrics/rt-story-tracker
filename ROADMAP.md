@@ -339,6 +339,12 @@ light or have dark shades too. *Plain text and Markdown* have no colour of their
 still open: only bold, italic, underline and strikethrough are kept today, so highlighting and colours in a Word file are lost on the
 way in.
 
+![The formatting bar over a chapter with headings, underline, superscript and a highlighted sentence](docs/screenshots/formatting.png)
+
+![The Styles menu open: Normal text, Heading 1 to 6 and Block quote](docs/screenshots/styles-menu.png)
+
+![A chapter in the Dusk theme with the Glass look](docs/screenshots/theme-glass.png)
+
 **Test:** with the computer offline, read a chapter aloud, change the voice and speed, and pause and resume. Highlight and colour
 words, then read them in every Look, light and dark. Export to each format, and find the colours there or a notice that it can't
 carry them. Pick up an unfinished import in a project brought from another computer: it asks for the folder. With the shared looks,

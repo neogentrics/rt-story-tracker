@@ -5,6 +5,7 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { read: readNotes } = require('./release-notes.cjs');
 
 const VERSION = /^\d+\.\d+\.\d+$/;
 
@@ -58,6 +59,8 @@ function main(env = process.env) {
     { version, lockVersions: [lock.version, lock.packages[''].version], refType: env.GITHUB_REF_TYPE, refName: env.GITHUB_REF_NAME, sha: env.GITHUB_SHA },
     { released: (wanted) => releasedOnGitHub(env.GITHUB_REPOSITORY, wanted), taggedAt: (wanted) => taggedOnOrigin(wanted) },
   );
+  // Found out now, and not after half an hour of building.
+  readNotes(env);
   if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, `tag=${tag}\n`);
   console.log(`This run will make a new release, ${tag}.`);
 }

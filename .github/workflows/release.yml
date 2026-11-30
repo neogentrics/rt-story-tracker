@@ -4,7 +4,7 @@ name: Release
 # updater reads. Run it by hand (Actions, Release, Run workflow) on the branch to release: it tags that commit as
 # v<version from package.json>. Pushing a tag like v3.0.0 does the same. Either way, a run only ever makes a new release:
 # scripts/release-check.cjs stops it before anything is built if that version is already released, or if the tag pushed isn't
-# the commit's own version.
+# the commit's own version. The release's notes are that version's part of CHANGELOG.md, then GitHub's list of what was merged.
 on:
   push:
     tags: ['v*.*.*']
@@ -73,11 +73,14 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Write the release notes from the changelog
+        run: node scripts/release-notes.cjs > release-notes.md
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.check.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: RT Story Tracker ${{ needs.check.outputs.tag }}
           files: artifacts/*
+          body_path: release-notes.md
           generate_release_notes: true
           fail_on_unmatched_files: true

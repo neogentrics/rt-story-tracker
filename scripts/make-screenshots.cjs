@@ -184,6 +184,11 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await window.click('.ProseMirror h2');
   await pause(300);
   await shot(window, 'formatting');
+  await window.click('.style-tool');
+  await window.waitForSelector('.popup-menu');
+  await pause(300);
+  await shot(window, 'styles-menu');
+  await window.keyboard.press('Escape');
 
   const send = (command) => app.evaluate(({ BrowserWindow }, name) => {
     BrowserWindow.getAllWindows()[0].webContents.send('menu:command', name);

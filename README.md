@@ -68,7 +68,7 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 </tr>
 <tr>
 <td><img src="docs/screenshots/library.png" alt="The library, listing three projects with their word counts"><br><b>Your library.</b> Every project in one place, with nothing to set up.</td>
-<td></td>
+<td><img src="docs/screenshots/styles-menu.png" alt="The Styles menu open under the formatting bar, from Normal text to Heading 6 and Block quote"><br><b>Styles.</b> Normal text, Heading 1 to 6 and Block quote, from one menu.</td>
 </tr>
 </table>
 
@@ -77,7 +77,8 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 
 > [!IMPORTANT]
 > **Updating from 3.11? Update every computer you use.** Once 3.12 has opened your projects, 3.11 can't open them, which keeps it
-> from saving over new formatting. 3.11 shows one as **“This project didn't open.”** Don't move it to the Trash: open it in 3.12.
+> from saving over new formatting. 3.11 shows one without its name, as **“This project didn't open.”** **Don't use 3.11's Trash
+> button on it:** open it in 3.12.
 > [More in the changelog](CHANGELOG.md#3120---2026-11-30).
 
 | Windows | macOS | Linux |

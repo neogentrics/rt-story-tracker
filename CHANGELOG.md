@@ -8,14 +8,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 Read aloud and audio export, highlighting and letter colours, a safer way to pick up an unfinished *Find my files* run, a writing
 page more like Word, and the shared Metallic and Glass looks.
 
-**Update every computer you use to 3.12.** Version 3.11 can't open a project once 3.12 has, as explained first under *Changed*.
+**Update every computer you use to 3.12.** Version 3.11 can't open a project once 3.12 has. It shows one without its name, as
+“Project: This project didn't open.” **Don't use 3.11's Trash button on it.** Nothing is wrong with the project: open it in 3.12.
+There's more first under *Changed*.
 
 ### Changed
 - **Version 3.11 and earlier can't open your projects once 3.12 has.** This protects your chapters. 3.11 shows a chapter with
   highlighting, letter colours, superscript or subscript as an empty page, and typing on it saves over the whole chapter.
   - Starting 3.12 updates every project that has no password, as soon as your library is listed, even one you don't open. A project
     with a password is updated when you unlock it. The app keeps a copy of each from before.
-  - In 3.11, an updated project shows as **“Project: This project didn't open.”**, without its name. **Don't move it to the Trash.**
+  - In 3.11, an updated project shows as **“Project: This project didn't open.”**, without its name. **Don't use the Trash button
+    beside it.**
     Nothing is wrong with it: open it in 3.12. If you already have, it waits in the Trash for 30 days, and *Restore* brings it back.
   - A project with a password keeps its name in 3.11. After the password, it says the project was saved by a newer version of the app.
   - 3.11 can't open a project file or backup saved by 3.12, and says why. Trying leaves the projects it already has as they were.
