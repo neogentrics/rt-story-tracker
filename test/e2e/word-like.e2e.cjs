@@ -97,9 +97,9 @@ async function select(window, text) {
   }, text);
 }
 
-const bar = (name) => `.toolbar [aria-label="${name}"]`;
+const bar = (name) => `.format-bar [aria-label="${name}"]`;
 const pressed = (window, name) => window.getAttribute(bar(name), 'aria-pressed');
-const styleName = (window) => window.textContent('.toolbar .style-tool .style-name');
+const styleName = (window) => window.textContent('.format-bar .style-tool .style-name');
 // The page's blocks as "tag:words", with what's inside a quote or a list shown in brackets.
 const blocks = (window) => window.evaluate(() => {
   const show = (node) => (['BLOCKQUOTE', 'UL', 'OL', 'LI'].includes(node.tagName)
@@ -118,7 +118,7 @@ async function backOnThePage(window) {
 }
 
 async function choose(window, name) {
-  await window.click('.toolbar .style-tool');
+  await window.click('.format-bar .style-tool');
   await window.locator('.popup-menu [role="menuitemradio"]', { hasText: name }).click();
   await window.waitForFunction(() => !document.querySelector('.popup-menu'));
   await backOnThePage(window);
@@ -145,7 +145,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
   }
 
   // The bar: Styles in place of the three heading buttons, then the six letter buttons in a row, then the colours.
-  const names = await window.$$eval('.toolbar button', (buttons) => buttons.map((button) => button.getAttribute('aria-label')).filter(Boolean));
+  const names = await window.$$eval('.format-bar button', (buttons) => buttons.map((button) => button.getAttribute('aria-label')).filter(Boolean));
   assert.deepEqual(names.filter((name) => name !== 'Close this side'), BAR);
 
   // Ctrl+U underlines and takes it off again, and the button follows. No menu command has the key, which would take it first.
@@ -208,7 +208,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
 
   // The Styles menu names its choices and ticks the one where the cursor is.
   await select(window, 'Depth one');
-  await window.click('.toolbar .style-tool');
+  await window.click('.format-bar .style-tool');
   assert.deepEqual(await window.$$eval('.popup-menu [role="menuitemradio"]', (items) => items.map((item) => item.textContent.replace('✓', ''))), STYLES);
   assert.deepEqual(await window.$$eval('.popup-menu [aria-checked="true"]', (items) => items.map((item) => item.textContent.replace('✓', ''))), ['Normal text']);
   // Escape closes it and gives the focus back to the button.
@@ -220,7 +220,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     await select(window, `Depth ${numbers[level - 1]}`);
     await choose(window, `Heading ${level}`);
     assert.equal(await styleName(window), `Heading ${level}`);
-    assert.equal(await window.getAttribute('.toolbar .style-tool', 'aria-label'), `Styles: Heading ${level}`);
+    assert.equal(await window.getAttribute('.format-bar .style-tool', 'aria-label'), `Styles: Heading ${level}`);
   }
   assert.deepEqual((await blocks(window)).slice(1, 7), numbers.map((number, at) => `h${at + 1}:Depth ${number}.`));
   // All six look different from each other and from the words round them.
@@ -232,7 +232,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
 
   // By keyboard alone: open the menu, walk down to Block quote, and choose it.
   await select(window, 'A line to quote');
-  await window.focus('.toolbar .style-tool');
+  await window.focus('.format-bar .style-tool');
   await window.keyboard.press('Enter');
   await window.waitForSelector('.popup-menu');
   await window.keyboard.press('End');
@@ -269,10 +269,10 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     getSelection().removeAllRanges();
     getSelection().addRange(range);
   });
-  await window.waitForFunction(() => document.querySelector('.toolbar .style-name').textContent === 'Styles', null, { timeout: 5000 }).catch(async (error) => {
+  await window.waitForFunction(() => document.querySelector('.format-bar .style-name').textContent === 'Styles', null, { timeout: 5000 }).catch(async (error) => {
     throw new Error(`${error.message}: ${await styleName(window)}, selected “${await window.evaluate(() => String(getSelection()))}”, focus on ${await window.evaluate(() => document.activeElement.className)}`);
   });
-  await window.click('.toolbar .style-tool');
+  await window.click('.format-bar .style-tool');
   assert.equal(await window.locator('.popup-menu [aria-checked="true"]').count(), 0);
   await window.keyboard.press('Escape');
 
@@ -310,7 +310,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
 
   // A small window: the formatting bar wraps onto more rows, nothing goes past its sides, every button can be reached, and the
   // Styles menu stays inside the window. In every theme and Look, the new buttons' words can be read.
-  const inside = () => window.$$eval('.toolbar', (bars) => bars.filter((one) => !one.hidden && one.offsetParent).map((one) => {
+  const inside = () => window.$$eval('.format-bar', (bars) => bars.filter((one) => !one.hidden && one.offsetParent).map((one) => {
     const frame = one.getBoundingClientRect();
     const out = [...one.querySelectorAll('button')].filter((button) => {
       const box = button.getBoundingClientRect();
@@ -318,24 +318,39 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     }).map((button) => button.getAttribute('aria-label'));
     return { out, wider: one.scrollWidth > one.clientWidth + 1, height: Math.round(frame.height), width: Math.round(frame.width) };
   }));
+  const LOOKS = ['solid', 'metallic', 'glass'];
+  const wear = async (look) => {
+    await window.evaluate((surface) => Object.assign(document.documentElement.dataset, { theme: 'light', surface }), look);
+    await frames(window);
+  };
+  // The bar in each Look: nothing past its sides or cut off, and every pane still with a page to write on.
+  const fits = async (where) => {
+    for (const look of LOOKS) {
+      await wear(look);
+      const bars = await inside();
+      for (const one of bars) assert.deepEqual([one.out, one.wider], [[], false], `${where}, ${look}: ${JSON.stringify(one)}`);
+      const pages = await window.$$eval('.page-scroll', (nodes) => nodes.filter((node) => node.offsetParent).map((node) => node.clientHeight));
+      assert.ok(pages.length === bars.length && pages.every((height) => height >= 100), `${where}, ${look}: there's still a page to write on (${pages})`);
+      console.log(`  formatting bar, ${where}, ${look}: ${bars.map((one) => `${one.width} wide, ${one.height} tall, ${pages[bars.indexOf(one)]} left for the page`).join('; ')}`);
+    }
+  };
   for (const size of SMALL) {
     await resize(window, size);
-    for (const one of await inside()) {
-      assert.deepEqual([one.out, one.wider], [[], false], `${size.width}x${size.height}: ${JSON.stringify(one)}`);
-      console.log(`  formatting bar at ${size.width}x${size.height}: ${one.width} wide, ${one.height} tall`);
+    await fits(`${size.width}x${size.height}`);
+    for (const look of LOOKS) {
+      await wear(look);
+      await select(window, 'The last line');
+      await window.click('.format-bar .style-tool');
+      const menu = await window.$eval('.popup-menu', (node) => {
+        const box = node.getBoundingClientRect();
+        return box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight;
+      });
+      assert.ok(menu, `${size.width}x${size.height}, ${look}: the Styles menu is inside the window`);
+      // The last choice is reached by keyboard even where the menu has to scroll.
+      await window.keyboard.press('End');
+      assert.equal(await window.evaluate(() => document.activeElement.textContent), 'Block quote');
+      await window.keyboard.press('Escape');
     }
-    assert.ok(await window.$eval('.page-scroll', (node) => node.clientHeight >= 100), `${size.width}x${size.height}: there's still a page to write on`);
-    await select(window, 'The last line');
-    await window.click('.toolbar .style-tool');
-    const menu = await window.$eval('.popup-menu', (node) => {
-      const box = node.getBoundingClientRect();
-      return box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight;
-    });
-    assert.ok(menu, `${size.width}x${size.height}: the Styles menu is inside the window`);
-    // The last choice is reached by keyboard even where the menu has to scroll.
-    await window.keyboard.press('End');
-    assert.equal(await window.evaluate(() => document.activeElement.textContent), 'Block quote');
-    await window.keyboard.press('Escape');
 
     // With the cursor in underlined words, one button is measured held down as well.
     await select(window, 'Depth four');
@@ -347,7 +362,15 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
           Object.assign(document.documentElement.dataset, { theme: name, surface });
         }, [theme, look]);
         await frames(window);
-        const result = await measure(window, { 'style button': '.toolbar .style-tool', 'letter buttons': '.toolbar .tool.face-bold, .toolbar .tool.face-italic, .toolbar .tool.face-underline, .toolbar .tool.face-strike, .toolbar .tool.face-script' });
+        // The button that's on can be told from one that's off by more than a shade: a tint in Solid, and a line round it in the
+        // other looks. High Contrast is always Solid.
+        const [on, off] = await window.evaluate(() => ['true', 'false'].map((state) => {
+          const style = getComputedStyle(document.querySelector(`.format-bar .tool[aria-pressed="${state}"]`));
+          return { line: style.outlineStyle, tint: style.backgroundColor };
+        }));
+        if (look === 'solid' || theme === 'contrast') assert.notEqual(on.tint, off.tint, `${theme}, ${look}: on has its tint`);
+        else assert.deepEqual([on.line, off.line], ['solid', 'none'], `${theme}, ${look}: on has a line round it`);
+        const result = await measure(window, { 'style button': '.format-bar .style-tool', 'letter buttons': '.format-bar .tool.face-bold, .format-bar .tool.face-italic, .format-bar .tool.face-underline, .format-bar .tool.face-strike, .format-bar .tool.face-script' });
         assert.deepEqual(result.failures, [], `${theme}, ${look}, ${size.width}x${size.height}`);
         assert.deepEqual(result.counts, { 'style button': 1, 'letter buttons': 6 }, `${theme}, ${look}, ${size.width}x${size.height}: all were measured`);
         measured += 7;
@@ -370,15 +393,12 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
   await window.waitForFunction(() => document.querySelectorAll('.ProseMirror').length === 2);
   await window.locator('.ProseMirror').first().locator('h6').click();
   await window.locator('.ProseMirror').nth(1).locator('p').click();
-  await window.waitForFunction(() => [...document.querySelectorAll('.toolbar .style-name')].map((node) => node.textContent).join('|') === 'Heading 6|Normal text');
-  for (const size of [{ width: 800, height: 600 }, { width: 1024, height: 768 }]) {
+  await window.waitForFunction(() => [...document.querySelectorAll('.format-bar .style-name')].map((node) => node.textContent).join('|') === 'Heading 6|Normal text');
+  for (const size of [{ width: 800, height: 600 }, { width: 1024, height: 768 }, { width: 1280, height: 800 }]) {
     await resize(window, size);
-    for (const one of await inside()) {
-      assert.deepEqual([one.out, one.wider], [[], false], `side by side at ${size.width}x${size.height}: ${JSON.stringify(one)}`);
-      console.log(`  side by side at ${size.width}x${size.height}: ${one.width} wide, ${one.height} tall`);
-    }
+    await fits(`side by side at ${size.width}x${size.height}`);
   }
-  await resize(window, { width: 1280, height: 800 });
+  await wear('solid');
 
   // Record notes know superscript, so notes that have it open with their words and keep it.
   const record = await window.evaluate(async () => {

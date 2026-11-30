@@ -86,7 +86,7 @@ open the app from *System Settings → Privacy & Security*.
 
 | | |
 |---|---|
-| **A page to write on** | Bold, italic, three heading sizes, lists and alignment |
+| **A page to write on** | Bold, italic, underline, strikethrough, subscript and superscript, a Styles menu with Normal text, Heading 1 to 6 and Block quote, lists and alignment |
 | **Markdown shortcuts** | Type `#` and a space for a heading, `-` and a space for a list, or `**bold**` |
 | **Records** | Characters, places, weapons, or any kind of your own, with fields of every sort: text, numbers, choices, dates and links to other records. Start from a template, or make your own |
 | **Links both ways** | Open a record, follow its links, and see every record and chapter that links back to it |
@@ -130,8 +130,10 @@ open the app from *System Settings → Privacy & Security*.
 | **Works offline** | No account, no server, and your writing never leaves your computer |
 | **Updates itself** | On Windows and the Linux AppImage. Mac and the `.deb` tell you when a new version is out |
 
-Coming next: read aloud (3.12), Connect Claude (3.13), then a timeline and places, lore, ideas and
-research. See the [roadmap](ROADMAP.md).
+**New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
+*Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
+
+Coming next: Connect Claude (3.13), then a timeline and places, lore, ideas and research. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

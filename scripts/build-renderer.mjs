@@ -18,7 +18,7 @@ cpSync(join(root, 'build/icon.png'), join(out, 'icon.png'));
 await build({
   entryPoints: {
     app: join(root, 'src/renderer/app.js'),
-    style: join(root, 'src/renderer/style.css'),
+    style: join(root, 'src/renderer/page-styles.css'),
     fonts: join(root, 'src/renderer/fonts.css'), // For print files, which load these by themselves.
   },
   outdir: out,

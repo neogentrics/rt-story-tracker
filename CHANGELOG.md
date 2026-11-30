@@ -5,6 +5,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+For **3.12**: read aloud and audio export, highlighting and letter colours, a safer way to pick up an unfinished *Find my files*
+run, a writing page more like Word, and the shared Metallic and Glass looks.
+
+### Changed
+- **Metallic and Glass now come from the shared themes** the Recon Towers apps use (`recon-theme` v0.2.0). The themes are the same
+  ones, and so is the Look choice. Glass now covers the top bar, windows, menus and buttons too. In both Looks the top bar's colours
+  are a little deeper. The find bar is in the page's colours.
+- A formatting button that's on has a line round it in Metallic and Glass.
+- **For developers:** the shared looks are copied into `src/renderer/shared/theme` and checked against `theme.lock`.
+  [How it's wired in](docs/design/looks-selectors.md).
+
 ### Added
 - **A writing page more like Word** ([issue 65](https://github.com/neogentrics/rt-story-tracker/issues/65)). The formatting bar has
   **Underline**, **Strikethrough**, **Subscript** and **Superscript** beside Bold and Italic. Ctrl+U underlines, as before.
@@ -48,6 +59,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
   An app that doesn't know the field ignores it.
 
 ### Fixed
+- **The two tabs at the top of the Help window could not be read** in light themes: pale words on a pale window.
+- **Words that were hard to read:** *Export as audio* and *Export everything* in the Export window with Metallic, and the faded word
+  counts on the top bar in Mist.
 - **Import no longer drops a heading's words** when the heading is inside a block quote or a list. It comes in as a paragraph.
 - **Imported headings keep their underline and italics** from rich text and OpenDocument files, and headings deeper than Heading 3 are
   no longer all made into Heading 3.

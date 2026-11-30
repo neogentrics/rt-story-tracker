@@ -14,6 +14,13 @@ const { frames, measure } = require('./measure.cjs');
 const root = path.join(__dirname, '..', '..');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-look-'));
 
+// Colours at rest, not the middle of a fade.
+const holdStill = (window) => window.evaluate(() => {
+  const still = new CSSStyleSheet();
+  still.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, still];
+});
+
 const launch = async () => {
   const app = await electron.launch({
     executablePath: require('electron'),
@@ -60,13 +67,24 @@ const ROOM = {
   'row counts': '.row-words',
   'list buttons': '.column-actions button',
   'filter': '#chapter-filter',
-  'formatting': '.toolbar .tool',
+  'formatting': '.format-bar .tool',
   'footer': '.page-footer > *',
 };
-const FIND = { 'find fields': '.find-bar input:not([type="checkbox"]), .find-bar select', 'find buttons': '.find-bar button', 'find words': '.find-bar label, .find-count', 'comment heading': '.comments h2', 'comment parts': '.comment-quote, .comment-text, .comment-remove' };
+const FIND = { 'find fields': '.page-find input:not([type="checkbox"]), .page-find select', 'find buttons': '.page-find button', 'find words': '.page-find label, .find-count', 'comment heading': '.comments h2', 'comment parts': '.comment-quote, .comment-text, .comment-remove' };
 const MENU = { 'menu items': '.popup-menu [role="menuitem"] span:first-child' };
 const PREFS = { 'preferences title': '#prefs-title', 'preferences sections': '.prefs-nav button', 'preferences labels': '.prefs-pane:not([hidden]) .field > span', 'preferences notes': '.prefs-pane:not([hidden]) .quiet-note', 'preferences boxes': '.prefs-pane:not([hidden]) select', 'preferences foot': '.prefs-foot button' };
 const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
+// The quiet notes sit where the finish is brightest. On Windows and Mac one of the shared theme's fell short in Forest with Glass.
+const NOTES = { 'notes in preferences': '.prefs-pane:not([hidden]) .quiet-note' };
+const LOCKED = { 'lock title': '.home-card h1, .home-card .brand', 'lock words': '.home-card .lead, .home-card .quiet-note, .home-card p', 'lock boxes': '.home-card input', 'lock buttons': '.home-card button' };
+// Windows with words of their own kind in them: the Help window's tabs, and buttons that read as links.
+const WINDOWS = [
+  ['help-center', { 'help tabs': '.help-head .mode-tab' }],
+  ['export-book', { 'export window links': 'dialog[open] .link' }],
+  ['about', { 'about buttons': 'dialog[open] .link', 'about links': 'dialog[open] a' }],
+];
+const SMALL = [{ width: 640, height: 480 }, { width: 800, height: 600 }];
+const PASSWORD = 'nine quiet lanterns';
 
 (async () => {
   let { app, window, errors } = await launch();
@@ -80,6 +98,13 @@ const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
       return saved.theme === 'system' || document.documentElement.dataset.theme === saved.theme;
     });
     await frames(window);
+  };
+
+  // How long each part takes, so a slow one can be seen in CI.
+  let since = Date.now();
+  const took = (what) => {
+    console.log(`  ${what}: ${Math.round((Date.now() - since) / 1000)}s`);
+    since = Date.now();
   };
 
   const bad = [];
@@ -104,6 +129,8 @@ const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
     await check(`in the library, ${theme} ${look}`, LIBRARY, ['library text']);
   }
   await set({ theme: 'system', surface: 'solid' });
+
+  took('the library');
 
   // A book with a series, a part, comments and something to find.
   await window.fill('#new-title', 'The Lighthouse Keeper');
@@ -162,7 +189,7 @@ const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
   assert.equal((await viewLook(app))[1][2], true);
 
   // Where a look is left off, everything is drawn just as Solid draws it.
-  const PARTS = ['body', '.room-header', '.column', '.toolbar', '.page-footer', '.sheet', '#add-chapter', '#add-book', '#chapter-filter', '.room-header .bar-button', '.mode-tabs', '.comments'];
+  const PARTS = ['body', '.room-header', '.column', '.format-bar', '.page-footer', '.sheet', '#add-chapter', '#add-book', '#chapter-filter', '.room-header .bar-button', '.mode-tabs', '.comments'];
   const drawn = () => window.evaluate((parts) => parts.map((selector) => {
     const style = getComputedStyle(document.querySelector(selector));
     return `${selector}: ${style.backgroundImage} | ${style.backgroundColor} | ${style.boxShadow} | ${style.backdropFilter}`;
@@ -235,7 +262,7 @@ const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
     if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `look-${theme}-${look}.png`) });
 
     await menu(app, 'find');
-    await window.waitForSelector('.find-bar:not([hidden])');
+    await window.waitForSelector('.page-find:not([hidden])');
     await window.fill('.find-query', 'keeper');
     await check(`with find and the comments, ${at}`, FIND, ['find words']);
     await window.keyboard.press('Escape');
@@ -257,15 +284,112 @@ const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
     await window.waitForSelector('#preferences', { state: 'detached' });
   }
 
+  took('the writing room');
+
   // The More menu, which a narrow window has.
   await resize(window, 700, 600);
   for (const [theme, look] of combos) {
     await set({ theme, surface: look });
     await window.click('.more-button');
     await window.mouse.move(5, 590);
+    // Every item is on top. A bar that blurs what's behind it makes a layer of its own, which its menu must not be stuck under.
+    const covered = await window.$$eval('.more-menu [role="menuitem"]', (items) => items.filter((item) => item.offsetParent).filter((item) => {
+      const box = item.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return !(hit && item.contains(hit));
+    }).map((item) => item.getAttribute('aria-label')));
+    assert.deepEqual(covered, [], `the More menu is covered, ${theme} ${look}`);
     await check(`in More, ${theme} ${look}`, MORE);
     await window.keyboard.press('Escape');
   }
+
+  took('the More menu');
+
+  // Small windows, where words land on other parts of each finish. What a window is too small to show isn't asked for.
+  for (const { width, height } of SMALL) {
+    await resize(window, width, height);
+    for (const [theme, look] of combos) {
+      const at = `${theme} ${look}, ${width}x${height}`;
+      await set({ theme, surface: look });
+      await window.mouse.move(width - 5, height - 5);
+      await check(`in a small writing room, ${at}`, ROOM, Object.keys(ROOM));
+      await menu(app, 'find');
+      await window.waitForSelector('.page-find:not([hidden])');
+      await window.fill('.find-query', 'keeper');
+      await check(`with find in a small window, ${at}`, FIND, Object.keys(FIND));
+      await window.keyboard.press('Escape');
+      await window.waitForFunction(() => document.activeElement?.closest('.ProseMirror'));
+      await window.click('.more-button');
+      await window.mouse.move(5, height - 5);
+      await check(`in More in a small window, ${at}`, MORE);
+      await window.keyboard.press('Escape');
+    }
+  }
+  await resize(window, 1200, 800);
+
+  took('small windows');
+
+  // The quiet notes in every section of Preferences that has one, in the looks that put a finish behind them.
+  await menu(app, 'preferences');
+  await window.waitForSelector('#preferences[open]');
+  const noted = [];
+  for (const tab of await window.$$eval('.prefs-nav [role="tab"]', (tabs) => tabs.map((one) => one.id))) {
+    await window.click(`#${tab}`);
+    // Some sections fill themselves in a moment after they're shown.
+    const shown = await window.waitForSelector('.prefs-pane:not([hidden]) .quiet-note', { timeout: 1500 }).then(() => true, () => false);
+    if (shown) noted.push(tab);
+  }
+  assert.ok(noted.length >= 3, `sections of Preferences with a quiet note: ${noted}`);
+  for (const [theme, look] of combos.filter(([, surfaceName]) => surfaceName !== 'solid')) {
+    await set({ theme, surface: look });
+    for (const tab of noted) {
+      await window.click(`#${tab}`);
+      await window.mouse.move(5, 5);
+      await check(`in ${tab}, ${theme} ${look}`, NOTES, ['notes in preferences']);
+    }
+  }
+  await window.keyboard.press('Escape');
+  await window.waitForSelector('#preferences', { state: 'detached' });
+
+  took('preferences');
+
+  for (const [command, groups] of WINDOWS) {
+    await menu(app, command);
+    await window.waitForSelector('dialog[open]');
+    for (const [theme, look] of combos) {
+      await set({ theme, surface: look });
+      await window.mouse.move(3, 3);
+      await check(`in ${command}, ${theme} ${look}`, groups);
+    }
+    // Taken off the page, as closing it would.
+    await window.evaluate(() => document.querySelectorAll('dialog[open]').forEach((one) => { one.close(); one.remove(); }));
+  }
+
+  took('other windows');
+
+  // The lock screen: a card with quiet notes, and the bar over it.
+  await window.evaluate(async (password) => {
+    await window.storyTracker.makeRecovery();
+    await window.storyTracker.setPassword({ password });
+    await window.storyTracker.closeProject();
+  }, PASSWORD);
+  await window.reload();
+  await window.waitForSelector('body[data-state="ready"]');
+  await window.waitForSelector('#lock-password');
+  await holdStill(window);
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(5, 5);
+    await check(`on the lock screen, ${theme} ${look}`, LOCKED, ['lock words']);
+    await window.click('#lock-forgot');
+    await window.waitForSelector('.home-card .quiet-note');
+    await window.mouse.move(5, 5);
+    await check(`on the lock screen with a forgotten password, ${theme} ${look}`, LOCKED, ['lock boxes']);
+    await window.click('#lock-back-password');
+    await window.waitForSelector('#lock-password');
+  }
+
+  took('the lock screen');
 
   if (!only) for (const [name, count] of Object.entries(seen)) assert.ok(count > 0, `“${name}” was never measured`);
   const report = bad.map((one) => `${one.where}: ${one.name} ${one.who} ${one.worst} of ${one.need} (text ${one.colour} on ${one.behind})`);

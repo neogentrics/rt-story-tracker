@@ -360,6 +360,19 @@ async function typeChapter(window, lines) {
       const { failures, counts } = await measure(window, { 'bar buttons': '.speak-bar .tb-btn', 'bar status': '.speak-status', 'bar lists': '.speak-bar select' });
       assert.deepEqual([counts['bar buttons'], counts['bar status'], counts['bar lists']], [6, 1, 2], where);
       bad.push(...failures.map((one) => ({ where, ...one })));
+      // The audio export box, which takes the same colours. An export can be over in a moment, so one is put up as the app builds it
+      // (audio-export.js, showJob) for as long as it takes to look.
+      await window.evaluate(() => {
+        const box = document.createElement('div');
+        box.className = 'audio-job';
+        box.innerHTML = '<span class="audio-job-text">Making audio… 40%</span><progress max="100" value="40"></progress><button type="button" class="tb-btn">Stop</button>';
+        document.body.append(box);
+      });
+      await frames(window);
+      const job = await measure(window, { 'export box words': 'body > .audio-job .audio-job-text', 'export box button': 'body > .audio-job .tb-btn' });
+      assert.deepEqual(job.counts, { 'export box words': 1, 'export box button': 1 }, where);
+      bad.push(...job.failures.map((one) => ({ where, ...one })));
+      await window.evaluate(() => document.querySelector('body > .audio-job').remove());
       // The mark is a line, not a colour behind the words, and it stands out from the page by at least 3 to 1.
       const mark = await window.$eval('.page-text .reading-sentence', (node) => {
         const style = getComputedStyle(node);

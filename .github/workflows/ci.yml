@@ -17,7 +17,7 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -32,12 +32,12 @@ jobs:
       - run: npm test
       - name: End-to-end test (real app)
         if: runner.os != 'Linux'
-        # The whole set took about seven and a half minutes on the development computer at 3.11, and CI's computers can be slower.
-        timeout-minutes: 20
+        # The whole set takes about twenty minutes on the development computer at 3.12, and CI's computers can be slower.
+        timeout-minutes: 30
         run: npm run test:e2e
       - name: End-to-end test (real app, virtual display)
         if: runner.os == 'Linux'
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: xvfb-run -a npm run test:e2e
 
   install:

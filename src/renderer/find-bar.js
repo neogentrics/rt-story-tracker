@@ -38,7 +38,7 @@ export class FindBar {
 
     this.root = el(
       'div',
-      { class: 'find-bar', role: 'search', hidden: true },
+      { class: 'page-find', role: 'search', hidden: true },
       el(
         'div',
         { class: 'find-row' },

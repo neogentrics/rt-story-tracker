@@ -1,5 +1,4 @@
 @import './fonts.css';
-@import './metallic.css';
 
 /* These colours are only for the first moment. src/shared/themes.js holds the themes, and look.js sets them. */
 :root {
@@ -47,6 +46,9 @@
   --desk-fill: var(--desk-image), var(--desk);
   --toolbar-fill: linear-gradient(100deg, var(--bar-start), var(--bar-end));
   --sidebar-fill: linear-gradient(180deg, var(--panel), var(--panel-end));
+  --tabstrip-fill: var(--sidebar-fill);
+  --glass-desk: var(--desk-fill);
+  --code-bg: var(--sheet);
   --text: var(--ink);
   --text-soft: var(--ink-soft);
   --muted: var(--ink-soft);
@@ -193,8 +195,7 @@ textarea {
 
 /* Panels can be dark around a light page, so anything on a panel uses the panel's own text colours. */
 .column:not(.page-column),
-.toolbar,
-.find-bar,
+.format-bar,
 .page-footer,
 .comments {
   color: var(--on-panel);
@@ -204,9 +205,9 @@ textarea {
 
 .comment-card,
 .column input,
-.toolbar input,
-.find-bar input,
-.find-bar select,
+.format-bar input,
+.page-find input,
+.page-find select,
 .comments textarea {
   color: var(--sheet-ink);
   --ink: var(--sheet-ink);
@@ -215,15 +216,14 @@ textarea {
 
 /* Wherever the text colour changes, the shared names for it follow. */
 .column:not(.page-column),
-.toolbar,
-.find-bar,
+.format-bar,
 .page-footer,
 .comments,
 .comment-card,
 .column input,
-.toolbar input,
-.find-bar input,
-.find-bar select,
+.format-bar input,
+.page-find input,
+.page-find select,
 .comments textarea,
 .popup-menu,
 .record-browser,
@@ -236,6 +236,65 @@ textarea {
   --muted: var(--ink-soft);
   --heading: var(--ink);
   --inverse-bg: var(--ink);
+}
+
+/* The shared looks (src/renderer/shared/theme) work out how strong to be from the colour of the text on each part, and mix their
+   finish from that part's page colour and border. So each bar and panel says its own. These colours are this app's own themes:
+   the shared theme.css isn't loaded. */
+.room-header,
+.library-bar {
+  --text: var(--on-bar);
+  --text-soft: var(--on-bar);
+  --muted: var(--on-bar);
+  --heading: var(--on-bar);
+  --page: var(--bar-start);
+  /* What a groove in the bar, such as the Write and Records switch, is filled with. */
+  --code-bg: var(--bar-tint);
+  --chrome-border: color-mix(in srgb, var(--on-bar) 30%, transparent);
+}
+
+.column:not(.page-column),
+.format-bar,
+.page-footer,
+.comments {
+  --page: var(--panel);
+  --chrome-border: var(--panel-edge);
+}
+
+/* Windows, menus, cards, the find bar and every box to type in are in the page's colours, wherever they are. The More menu is
+   inside the top bar, for one, and mustn't take the bar's. */
+.dialog,
+.home-card,
+.popup-menu,
+.more-menu,
+.column-menu,
+.mention-pop,
+.record-picker,
+.page-find,
+.comment-card,
+.column input,
+.column select,
+.format-bar input,
+.comments textarea {
+  --page: var(--sheet);
+  --chrome-border: var(--panel-edge);
+  --text: var(--sheet-ink);
+  --text-soft: var(--sheet-ink-soft);
+  --muted: var(--sheet-ink-soft);
+  --heading: var(--sheet-ink);
+}
+
+/* The read-aloud bar and the audio export box are in the page's colours the other way round, and say so by the shared names, or
+   the looks would shade them for the words of whatever they're in. */
+/* The bar's lists too: it sits in the page's column, whose lists would otherwise give them the page's colours. */
+.speak-bar,
+.speak-bar select,
+.audio-job {
+  --text: var(--inverse-fg);
+  --text-soft: var(--inverse-fg);
+  --muted: var(--inverse-fg);
+  --heading: var(--inverse-fg);
+  --chrome-border: color-mix(in srgb, var(--inverse-fg) 45%, transparent);
 }
 
 /* The update message */
@@ -493,10 +552,6 @@ textarea {
   margin-right: 0.45rem;
   white-space: nowrap;
   font-size: 0.82rem;
-}
-
-.header-words {
-  opacity: 0.85;
 }
 
 .bar-words[hidden] {
@@ -1032,7 +1087,7 @@ textarea {
   display: flex;
 }
 
-.toolbar {
+.format-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -1399,7 +1454,7 @@ textarea {
 
 .room.focus .room-header,
 .room.focus .column:not(.page-column),
-.room.focus .toolbar {
+.room.focus .format-bar {
   display: none;
 }
 
@@ -1435,12 +1490,15 @@ textarea {
 
 /* Find and replace */
 
-.find-bar {
+.page-find {
   display: grid;
   gap: 0.35rem;
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid var(--panel-edge);
-  background: linear-gradient(180deg, var(--panel), var(--panel-end));
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  --ink: var(--sheet-ink);
+  --ink-soft: var(--sheet-ink-soft);
 }
 
 .find-row {
@@ -2740,29 +2798,6 @@ mark,
   }
 }
 
-/* Glass: the panels and page are frosted over colour. Aero always has it, and it's an option for the other themes. */
-
-/* A look is also left off where the system uses its own colours, where more contrast was asked for, and in printing. */
-@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
-  html[data-surface='glass'] body {
-    background: var(--desk-image), var(--desk);
-  }
-
-  html[data-surface='glass'] :is(.column:not(.page-column), .toolbar, .find-bar, .page-footer, .comments) {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--panel) 72%, transparent),
-      color-mix(in srgb, var(--panel-end) 72%, transparent)
-    );
-    backdrop-filter: blur(22px) saturate(1.5);
-  }
-
-  html[data-surface='glass'] .sheet {
-    background: color-mix(in srgb, var(--sheet) 90%, transparent);
-    backdrop-filter: blur(26px) saturate(1.4);
-  }
-}
-
 html[data-theme='contrast'] :is(button, input, select, textarea) {
   border-color: var(--panel-edge);
 }
@@ -2861,6 +2896,19 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
 .mode-tab.active {
   background: var(--bar-tint);
   font-weight: 700;
+}
+
+/* The Help window has the same tabs, on a window's own colour and not the top bar's. */
+.help-head .mode-tabs {
+  border-color: var(--panel-edge);
+}
+
+.help-head .mode-tab {
+  color: var(--sheet-ink);
+}
+
+.help-head .mode-tab.active {
+  background: var(--selected);
 }
 
 .room[data-mode='records'] .write-only {
