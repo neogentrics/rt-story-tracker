@@ -22,7 +22,7 @@ has a name, a number if the kind is numbered, a value for each field it has fill
 | Text, Long text | Words. Long text is a box that grows. |
 | Number | Any number, with decimals. |
 | Choice | One of a list, or several if the field allows it. |
-| Date | A calendar date. A date on a made-up calendar is for the timeline, in v3.11. |
+| Date | A calendar date. A date on a made-up calendar is for the timeline, in v3.14. |
 | Link to records | One or more other records, of one kind if the field says so. |
 | Yes or no | A tick. |
 
@@ -137,9 +137,9 @@ Not built: comparing two versions side by side. What changed is listed instead.
 
 ## Not here yet
 
-A timeline and places on a made-up calendar (3.11), lore pages, ideas, research and the
-dictionary (3.12), a catalog of books (3.13) and Claude working with records (3.14). Pictures on a record wait for pictures
-on the page (3.18).
+A timeline and places on a made-up calendar (3.14), lore pages, ideas, research and the
+dictionary (3.15), a catalog of books (3.16) and Claude working with records (from 3.13). Pictures on a record wait for pictures
+on the page (3.21).
 
 ## Tested
 

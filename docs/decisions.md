@@ -265,7 +265,7 @@ this is the receiving end.
 | How does a clip get here? | Over App Link, the way every other document does, as `open_document` with `kind: "research"`, on a key the owner approves once. **No `rtstory://` protocol and no second inbox folder:** any web page can fire an operating system link, a command line can't carry a whole article, and a shared folder has no key. |
 | How does the source travel? | As front matter in the Markdown: `source_url`, `source_title`, `source_author`, `source_date`, `accessed`, `category`, `tags`, and a `Source:` line at the end, so any app can read a clip. |
 | Does Recon Browser show in the Apps panel? | Yes. `recon-browser` is a known suite id, so it's listed when installed or running and can be started from the installed list. |
-| Where does a clip land, until Research records exist (3.12)? | **One chapter in a book called Research,** made if it's missing, with the front matter kept as the first lines of the chapter. The owner can pick another book. In 3.12 a clip becomes a Research record, with the source as its citation. |
+| Where does a clip land, until Research records exist (3.15)? | **One chapter in a book called Research,** made if it's missing, with the front matter kept as the first lines of the chapter. The owner can pick another book. In 3.15 a clip is to become a Research record, with the source as its citation. |
 
 The rules that came with it, which are built and tested: nothing is stored without the owner's choice in the inbox window; a
 locked project holds the clip in memory, never in a file; the Markdown goes through the same reader as any sent document; **a
@@ -316,7 +316,7 @@ What it means here:
 - **Not settled by this:** which print PDF engine the shared package uses, and who owns book layouts.
 
 **Since then, on 27 November 2026,** the module was created as `recon-core`, also private. Its first piece is the engine for read
-aloud, at v0.1.0, which this app takes in with 3.12. The engine makes the speech. The reading screens aren't in it: each app builds
+aloud, at v0.1.0, which this app took in with 3.12. The engine makes the speech. The reading screens aren't in it: each app builds
 its own controls, sentence stepping, highlighting, audio export, saved settings and pronunciation list. Nothing else has moved in, and
 each further piece waits for the owner's go.
 

@@ -8,11 +8,11 @@
 
 const has = (object, name) => Object.prototype.hasOwnProperty.call(object, name);
 
-// `schema` is the editor's own. `ignore` names settings this page leaves out on purpose.
-function canRead(schema, document, { ignore = [] } = {}) {
+// `schema` is the editor's own.
+function canRead(schema, document) {
   const known = (types, { type, attrs }) =>
     has(types, type)
-    && Object.entries(attrs ?? {}).every(([name, value]) => value === null || ignore.includes(name) || has(types[type].spec.attrs ?? {}, name));
+    && Object.entries(attrs ?? {}).every(([name, value]) => value === null || has(types[type].spec.attrs ?? {}, name));
   const fits = (node) =>
     known(schema.nodes, node) && (node.marks ?? []).every((mark) => known(schema.marks, mark)) && (node.content ?? []).every(fits);
   try {

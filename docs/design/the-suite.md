@@ -167,8 +167,8 @@ show. `category` is one of lore, character, setting, historical, science or gene
 
 **What happens here.** It waits in the inbox, in memory, like any document. The window says *Recon Browser sent a web clip*,
 shows the source on a line, and asks only *Add to*, which starts on a book called Research if there is one and otherwise offers
-to make it. It goes in as **one chapter**, with the source as its first lines (`source_url: …`) and then the clip. In 3.12
-the same lines are read into a Research record, with the source as its citation, so nothing needs to be typed twice.
+to make it. It goes in as **one chapter**, with the source as its first lines (`source_url: …`) and then the clip. In 3.15
+the same lines are to be read into a Research record, with the source as its citation, so nothing needs to be typed twice.
 
 **The rules, all tested.**
 

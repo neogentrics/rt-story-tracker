@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { getSchema } from '@tiptap/core';
-import { NOTES_LEAVE_OUT, chapterContent, notesContent, printNotesContent } from '../src/renderer/page-schema.js';
+import { chapterContent, notesContent, printNotesContent } from '../src/renderer/page-schema.js';
 import { canRead } from '../src/shared/readable.js';
 
 const require = createRequire(import.meta.url);
@@ -73,11 +73,14 @@ test('how the pieces are arranged isn’t judged', () => {
 });
 
 test('record notes are checked against what their own pages hold', () => {
-  const aligned = doc({ type: 'paragraph', attrs: { textAlign: 'center' }, content: [text('x', mark('superscript'))] });
-  assert.equal(canRead(notes, aligned, { ignore: NOTES_LEAVE_OUT }), true, 'alignment is the one thing notes leave out');
-  assert.equal(canRead(print, aligned, { ignore: NOTES_LEAVE_OUT }), true);
-  for (const type of ['highlight', 'textColor', 'comment']) assert.equal(canRead(notes, doc(para(text('a', mark(type)))), { ignore: NOTES_LEAVE_OUT }), false, type);
-  assert.equal(canRead(print, doc(para(text('a', mark('mention', { id: 'r' })))), { ignore: NOTES_LEAVE_OUT }), false);
+  const aligned = doc({ type: 'paragraph', attrs: { textAlign: 'center' }, content: [text('x', mark('superscript'))] }, { type: 'heading', attrs: { level: 2, textAlign: 'right' }, content: [text('y')] });
+  for (const schema of [notes, print]) {
+    assert.equal(canRead(schema, aligned), true);
+    // What the page would save back still has the alignment.
+    assert.deepEqual(schema.nodeFromJSON(aligned).toJSON().content.map((node) => node.attrs.textAlign), ['center', 'right']);
+  }
+  for (const type of ['highlight', 'textColor', 'comment']) assert.equal(canRead(notes, doc(para(text('a', mark(type))))), false, type);
+  assert.equal(canRead(print, doc(para(text('a', mark('mention', { id: 'r' }))))), false);
 });
 
 test('nothing the app writes itself is ever treated as unreadable', (t) => {
@@ -91,7 +94,7 @@ test('nothing the app writes itself is ever treated as unreadable', (t) => {
   const bodies = space.project.db.prepare("SELECT kind, body FROM items WHERE body != ''").all();
   assert.ok(bodies.some((row) => row.kind === 'chapter') && bodies.some((row) => row.kind === 'record'));
   for (const { kind, body } of bodies) {
-    assert.equal(canRead(kind === 'chapter' ? chapter : notes, toDocument(body), kind === 'chapter' ? {} : { ignore: NOTES_LEAVE_OUT }), true, `${kind}: ${body.slice(0, 200)}`);
+    assert.equal(canRead(kind === 'chapter' ? chapter : notes, toDocument(body)), true, `${kind}: ${body.slice(0, 200)}`);
   }
 
   const html = '<h1 style="text-align:center">One</h1><h6>Six</h6><p align="right"><b><i><u><s>a</s></u></i></b> H<sub>2</sub>O x<sup>2</sup> <span style="vertical-align:super;font-weight:700">y</span><br>z</p>'

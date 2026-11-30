@@ -9,17 +9,17 @@ import { documentFromText, plainText, toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
-import { NOTES_LEAVE_OUT, notesContent, printNotesContent } from './page-schema.js';
+import { notesContent, printNotesContent } from './page-schema.js';
 import { openRecordPicker } from './record-picker.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
 
-const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', failed: 'Couldn’t save. Trying again…' };
+const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', refused: 'Not saved', failed: 'Couldn’t save. Trying again…' };
 const UNREAD_NOTES = 'These notes have something in them that this version of the app can’t show, so they can’t be edited here. Nothing in them has been changed. Below are their words, without formatting. A newer version of RT Story Tracker may open them.';
 
 // What an editor for saved notes starts with. Notes this version can't hold in full are shown as words only, and can't be edited.
 function notesToShow(content, body) {
   const saved = toDocument(body);
-  const unread = !canRead(getSchema(content), saved, { ignore: NOTES_LEAVE_OUT });
+  const unread = !canRead(getSchema(content), saved);
   return { unread, document: unread ? documentFromText(plainText(saved)) : saved };
 }
 
@@ -41,6 +41,8 @@ export class RecordPage {
     this.notesUnread = false;
     this.printUnread = false;
     this.confirmedLock = false;
+    // True after the app refused a save because the record is under canon lock, until a save goes through.
+    this.refused = false;
 
     this.saver = new Saver({
       read: () => this.snapshot(),
@@ -72,6 +74,7 @@ export class RecordPage {
   async write(input) {
     try {
       const saved = await this.api.saveRecord(input);
+      this.refused = false;
       if (input.notes !== undefined && this.snapshotNotesStillCurrent(input.notes)) this.notesTouched = false;
       if (input.printNotes !== undefined && JSON.stringify(this.printEditor.getJSON()) === input.printNotes) this.printTouched = false;
       Object.assign(this.data.record, { updatedAt: saved.updatedAt, number: saved.number, label: saved.label });
@@ -80,7 +83,12 @@ export class RecordPage {
       // Canon lock, and a number someone else has, are the author's to settle. Trying again would only say the same thing every few seconds.
       if (/^Canon lock/.test(error.message)) {
         this.onError(error.message);
+        // The page didn't know: the record was locked somewhere else, such as beside the writing. So it locks too.
+        this.refused = true;
+        this.data.record.locked = true;
         this.confirmedLock = false;
+        const box = this.root.querySelector('#canon-lock');
+        if (box) box.checked = true;
         this.applyLock();
         return;
       }
@@ -97,8 +105,9 @@ export class RecordPage {
 
   showState(state, error) {
     if (!this.stateLabel) return;
-    this.stateLabel.textContent = STATE[state];
-    this.stateLabel.dataset.state = state;
+    const shown = state === 'saved' && this.refused ? 'refused' : state;
+    this.stateLabel.textContent = STATE[shown];
+    this.stateLabel.dataset.state = shown;
     if (state === 'failed') this.onError(error.message);
   }
 
@@ -112,6 +121,7 @@ export class RecordPage {
     this.notesTouched = false;
     this.printTouched = false;
     this.confirmedLock = false;
+    this.refused = false;
     this.render();
     if (fresh) {
       this.titleInput.focus();
@@ -264,8 +274,10 @@ export class RecordPage {
     const locked = this.data.record.locked && !this.confirmedLock;
     this.root.classList.toggle('canon-locked', locked);
     for (const node of this.root.querySelectorAll('.record-title, .record-number, .next-number, .range-pick, .record-fields :is(input, select, textarea, button)')) node.disabled = locked;
-    this.editor?.setEditable(!locked && !this.notesUnread);
-    this.printEditor?.setEditable(!locked && !this.printUnread);
+    // The second argument stops the editor reporting this as a change. Nothing has been typed, and a report saves the record: on
+    // opening it, and under canon lock over and over, because each refused save came back here.
+    this.editor?.setEditable(!locked && !this.notesUnread, false);
+    this.printEditor?.setEditable(!locked && !this.printUnread, false);
     this.lockBanner.hidden = !this.data.record.locked;
     if (!this.data.record.locked) return;
     fill(
@@ -276,6 +288,8 @@ export class RecordPage {
         if (!window.confirm(`“${this.title}” is under canon lock. Change it anyway?`)) return;
         this.confirmedLock = true;
         this.applyLock();
+        // What was refused is still on the page, so now it's saved.
+        if (this.refused) this.saver.touch();
       } }, 'Edit anyway') : null,
     );
   }
