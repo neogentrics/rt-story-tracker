@@ -1,46 +1,56 @@
-name: Feature or idea
-description: Something you'd like it to do, or a way it could work better
+name: "Feature request"
+description: "Something you want it to do, or something to add or change"
 title: "[Idea] "
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Ideas are welcome, big or small. Please check the [roadmap](https://github.com/neogentrics/rt-story-tracker/blob/master/ROADMAP.md) first, since it may already be planned. This page is public, so please don't paste your writing or private details.
+        Check the [roadmap](https://github.com/neogentrics/rt-story-tracker/blob/master/ROADMAP.md) first: your idea may already be planned. Ideas are read, but nothing is promised.
   - type: textarea
-    id: idea
+    id: want
     attributes:
-      label: What would you like it to do?
+      label: "What would you like it to do?"
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: What are you trying to get done?
-      description: The situation behind the idea helps more than the idea does.
+      label: "What problem does it solve for you?"
+      description: "What are you trying to do, and what gets in the way today?"
   - type: textarea
-    id: today
+    id: how
     attributes:
-      label: How do you do it today?
-      description: A workaround, another program, or nothing at all.
+      label: "How do you picture it working?"
+      description: "A rough idea is fine. A sketch, a mock-up or a screenshot of another app that does it well helps."
+  - type: textarea
+    id: shots
+    attributes:
+      label: "Pictures (optional)"
+      description: "Drag and drop images or a short video into this box, or click here and paste with Ctrl+V (Cmd+V on a Mac). PNG, JPG, GIF, MP4, MOV, and .log, .txt or .zip files work. Keep each file under 10 MB to be safe."
   - type: dropdown
     id: area
     attributes:
-      label: Where would it go?
+      label: "Where in the app?"
       options:
-        - Writing
-        - Books, chapters and the library
-        - Records, timeline and lore
-        - Import or Find my files
-        - Export or print
-        - Backups and versions
-        - Password lock
-        - Working with other Recon Towers apps
-        - Look and settings
-        - Something else
-  - type: input
-    id: version
+        - "Writing a chapter"
+        - "Books, chapters and the library"
+        - "Records"
+        - "Import or Find my files"
+        - "Export or print"
+        - "Backups, Trash or earlier versions"
+        - "Password lock"
+        - "Linked apps (RT Markdown Reader and others)"
+        - "Look, themes and settings"
+        - "Installing or updating"
+        - "Something else"
+    validations:
+      required: true
+  - type: dropdown
+    id: importance
     attributes:
-      label: App version
-      description: Help → About RT Story Tracker
-      placeholder: "3.7.1"
+      label: "How much would this help?"
+      options:
+        - "Nice to have"
+        - "It would help a lot"
+        - "I can't use the app well without it"

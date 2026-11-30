@@ -1,0 +1,83 @@
+name: "Something looks wrong"
+description: "Something is messed up on screen: a wrong word, a cut-off button, bad colours, a layout problem"
+title: "[Looks wrong] "
+labels: [bug, looks-wrong]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Please don't paste your writing, your story or character names, your project files, or your password or recovery key. Say what happened in your own words, or use made-up text that shows the same problem. A screenshot is fine as long as it doesn't show your writing.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What looks wrong?"
+      description: "Say what is off: text cut off, hard to read, wrong word, things overlapping, wrong colour."
+    validations:
+      required: true
+  - type: textarea
+    id: shots
+    attributes:
+      label: "Screenshot"
+      description: "Drag and drop images or a short video into this box, or click here and paste with Ctrl+V (Cmd+V on a Mac). PNG, JPG, GIF, MP4, MOV, and .log, .txt or .zip files work. Keep each file under 10 MB to be safe."
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: "Where do you see it?"
+      description: "Which screen, menu or window? If it depends on the theme or window size, say so."
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Where in the app?"
+      options:
+        - "Writing a chapter"
+        - "Books, chapters and the library"
+        - "Records"
+        - "Import or Find my files"
+        - "Export or print"
+        - "Backups, Trash or earlier versions"
+        - "Password lock"
+        - "Linked apps (RT Markdown Reader and others)"
+        - "Look, themes and settings"
+        - "Installing or updating"
+        - "Something else"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: "Which build are you using?"
+      options:
+        - "An installed release"
+        - "A pre-release (alpha or beta)"
+        - "Built from source"
+        - "I'm not sure"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "App version"
+      description: "Help → About RT Story Tracker"
+      placeholder: "3.12.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Operating system"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "macOS (Apple silicon)"
+        - "macOS (Intel)"
+        - "Linux (AppImage)"
+        - "Linux (.deb)"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: "Anything else?"

@@ -1,21 +1,51 @@
-name: Question or feedback
-description: Not sure how something works, or want to tell us how it feels to use
-title: "[Question] "
+name: "Question or feedback"
+description: "Something confusing, or what you think of it so far"
+title: "[Feedback] "
 labels: [question]
 body:
   - type: markdown
     attributes:
       value: |
-        Anything goes here: a question, something confusing, or how using it felt. If something is broken, please use *Bug report* instead. This page is public, so please don't paste your writing or private details.
+        Testing something early? Tell us what you tried, what you liked, and what got in your way. **This page is public.** Please don't paste your writing, your story or character names, your project files, or your password or recovery key. Say what happened in your own words, or use made-up text that shows the same problem. A screenshot is fine as long as it doesn't show your writing.
   - type: textarea
     id: what
     attributes:
-      label: What would you like to tell us or ask?
+      label: "What's your question or feedback?"
+    validations:
+      required: true
+  - type: textarea
+    id: shots
+    attributes:
+      label: "Screenshots (optional)"
+      description: "Drag and drop images or a short video into this box, or click here and paste with Ctrl+V (Cmd+V on a Mac). PNG, JPG, GIF, MP4, MOV, and .log, .txt or .zip files work. Keep each file under 10 MB to be safe."
+  - type: dropdown
+    id: build
+    attributes:
+      label: "Which build are you using?"
+      options:
+        - "An installed release"
+        - "A pre-release (alpha or beta)"
+        - "Built from source"
+        - "I'm not sure"
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: App version
-      description: Help → About RT Story Tracker
-      placeholder: "3.7.1"
+      label: "App version"
+      description: "Help → About RT Story Tracker"
+      placeholder: "3.12.1"
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Operating system"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "macOS (Apple silicon)"
+        - "macOS (Intel)"
+        - "Linux (AppImage)"
+        - "Linux (.deb)"
+        - "Other"
+    validations:
+      required: true
