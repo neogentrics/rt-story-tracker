@@ -462,7 +462,7 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
   await window.click('.comment-save');
   await window.waitForSelector('.comment-card');
   await pickFromText(app, 'Find and Replace…');
-  await window.waitForSelector('.find-bar:not([hidden])');
+  await window.waitForSelector('.page-find:not([hidden])');
   await window.keyboard.press('Escape');
   await window.waitForFunction(() => document.activeElement?.closest('.ProseMirror'));
 

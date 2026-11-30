@@ -174,7 +174,7 @@ function audit() {
   await check('the look-up panel');
   await menu('lookup');
   await menu('find');
-  await window.waitForSelector('.find-bar:not([hidden]), [role="search"]');
+  await window.waitForSelector('.page-find:not([hidden]), [role="search"]');
   await check('Find');
   await window.keyboard.press('Escape');
 

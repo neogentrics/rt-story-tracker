@@ -1,0 +1,101 @@
+/* What this app needs on top of the shared looks, with its own themes. The shared files are measured with the shared theme's
+   colours, which this app doesn't load. Loaded after them. test/e2e/look.e2e.cjs measures the words on every theme and Look. */
+
+/* The shared Glass blurs what's behind the top bar, and a part that does that keeps what opens out of it inside its own layer. So
+   the bar is above everything under it, or its More menu would open behind the page. */
+.room-header,
+.library-bar {
+  position: relative;
+  z-index: 6;
+}
+
+/* A button that reads as a link stays plain words among a window's buttons: a plate under it takes the contrast from them. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:not([data-surface='solid']):not([data-theme='contrast']) :is(.dialog-actions, .prefs-foot) button.link {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root:not([data-surface='solid']):not([data-theme='contrast']) .dialog button.link:not(:hover) { color: var(--sheet-ink); }
+
+  :root:not([data-surface='solid']):not([data-theme='contrast']) .files-count { color: var(--sheet-ink); }
+
+  /* A link keeps its colour, taken part of the way to the window's own words. */
+  :root:not([data-surface='solid']):not([data-theme='contrast']) .dialog a { color: color-mix(in srgb, var(--accent) 75%, var(--sheet-ink)); }
+}
+
+/* A formatting button that's on. The looks give every button its own background, which takes the place of the tint that says it's
+   on, and pressing it in is faint on a dark bar. So it has a line round it too, except where the keyboard's own ring is. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:not([data-surface='solid']):not([data-theme='contrast']) .format-bar button[aria-pressed='true']:not(:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: -3px;
+  }
+}
+
+/* The top bar's two colours, a little deeper under a look: a highlight on them takes from white words, and the bright end of some
+   bars has little to spare. */
+:root {
+  --bar-start-deep: color-mix(in srgb, var(--bar-start) 88%, #000);
+  --bar-end-deep: color-mix(in srgb, var(--bar-end) 88%, #000);
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-surface='metallic']:not([data-theme='contrast']) {
+    /* The read-aloud bar's lists: the look fills them from the bar's colour, so their words are the bar's. */
+    .speak-bar select { color: var(--inverse-fg); }
+
+    /* A gentler highlight and reflection on the top bar: its words are on colours that run to a bright end. */
+    :is(.room-header, .library-bar) {
+      --toolbar-fill: linear-gradient(100deg, var(--bar-start-deep), var(--bar-end-deep));
+      --m-top: oklch(from var(--m-ink) 1 0 0 / clamp(.07, calc(1.22 - 1.444 * l), .80));
+      --m-top-2: oklch(from var(--m-ink) 1 0 0 / clamp(.02, calc(.34 - .4 * l), .22));
+      --m-low: oklch(from var(--m-ink) 1 0 0 / clamp(.04, calc(.533 - .644 * l), .34));
+    }
+
+    /* Its buttons are tinted away from their words, as in Solid, so a plate takes no contrast from them. */
+    :is(.room-header, .library-bar) :where(.bar-button:not(.in-menu), .bar-primary):not(:disabled) { background-color: var(--bar-tint); }
+
+    /* Small headings and the status bar in the panel's full-strength words: the softer ones fall short on the finish. So does the
+       line under the title where it's faded, so it isn't. */
+    :is(.column-head h2, .comments h2, .page-footer) { color: var(--on-panel); }
+    .room-subtitle { opacity: 1; }
+
+    /* The names of the Preferences sections, in full-strength words for more room on the finish. */
+    .prefs-nav button { color: var(--sheet-ink); }
+  }
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  :root[data-surface='glass']:not([data-theme='contrast']) {
+    .speak-bar select { color: var(--inverse-fg); }
+
+    /* The read-aloud bar and the export box are nearly solid, with a gentler highlight: a pale page showed through them. */
+    :is(.speak-bar, .audio-job) {
+      --g-hi: oklch(from var(--g-ink) 1 0 0 / clamp(.06, calc(.74 - .8 * l), .55));
+      background:
+        var(--g-sheen),
+        color-mix(in srgb, var(--inverse-bg) 96%, transparent);
+    }
+
+    /* Its buttons go without the plate's tint, which is toward their own words. They keep the sheen, the rim and the shadow. */
+    :is(.speak-bar, .audio-job) .tb-btn:not(.speak-play, :disabled) { background-color: transparent; }
+
+    /* The top bar keeps its own two colours, nearly solid. The shared mix lets a pale desk through behind white words. */
+    :is(.room-header, .library-bar) {
+      --g-hi: oklch(from var(--g-ink) 1 0 0 / clamp(.06, calc(.74 - .8 * l), .55));
+      background:
+        var(--g-sheen),
+        linear-gradient(100deg, color-mix(in srgb, var(--bar-start-deep) 94%, transparent), color-mix(in srgb, var(--bar-end-deep) 94%, transparent));
+    }
+
+    :is(.room-header, .library-bar) :where(.bar-button:not(.in-menu), .bar-primary):not(:disabled) { background-color: var(--bar-tint); }
+
+    /* The lists and the formatting bar are less see-through, as the shared Glass already makes the comments and the status bar. */
+    :is(.column:not(.page-column), .format-bar) { background-color: color-mix(in srgb, var(--page) 80%, transparent); }
+
+    :is(.column-head h2, .comments h2, .page-footer) { color: var(--on-panel); }
+    .room-subtitle { opacity: 1; }
+  }
+}

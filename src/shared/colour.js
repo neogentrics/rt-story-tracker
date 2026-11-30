@@ -137,7 +137,8 @@ const over = (top, amount, bottom) => {
 // What can be behind a letter on the page in a theme: the page itself, and the page as Glass draws it, letting some of the desk's
 // colours through. The tint behind a comment or a link to a record gives way to a line under coloured letters (style.css), so it
 // doesn't have to be allowed for.
-const GLASS_PAGE = 0.9;
+// How solid the shared Glass draws the page (src/renderer/shared/theme/glass.css). test/theme.test.mjs checks the two agree.
+const GLASS_PAGE = 0.86;
 
 function pageBackgrounds(themeName) {
   const theme = THEMES[themeName] ?? THEMES.light;
@@ -209,7 +210,7 @@ function colouredWords({ highlight, text }) {
 }
 
 module.exports = {
-  HIGHLIGHTS, HIGHLIGHT_INK, HIGHLIGHT_MARK, PAPER_TEXT, SCREEN_TEXT, TEXT_COLOURS, TEXT_MARK,
+  GLASS_PAGE, HIGHLIGHTS, HIGHLIGHT_INK, HIGHLIGHT_MARK, PAPER_TEXT, SCREEN_TEXT, TEXT_COLOURS, TEXT_MARK,
   atLightness, cleanColour, colouredWords, contrast, countColoured, oklchOf, onPaper, pageBackgrounds, paperHighlight, paperText,
   readableOn, screenColours,
 };

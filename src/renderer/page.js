@@ -106,7 +106,7 @@ export class Page {
 
     this.toolbar = el(
       'div',
-      { class: 'toolbar', role: 'toolbar', 'aria-label': 'Formatting' },
+      { class: 'format-bar', role: 'toolbar', 'aria-label': 'Formatting' },
       this.buildTools({ styles: this.styleMenu.root, colours: this.colourTools.root }),
       onRead
         ? el(

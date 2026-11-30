@@ -84,7 +84,7 @@ const settled = async (window) => {
   await frames(window);
 };
 
-const button = (type) => `.toolbar .colour-tool[data-colour-tool="${type}"]`;
+const button = (type) => `.format-bar .colour-tool[data-colour-tool="${type}"]`;
 const item = (window, name) => window.locator('.popup-menu [role^="menuitem"]', { has: window.locator('.popup-words', { hasText: new RegExp(`^${name}$`) }) });
 async function choose(window, text, type, name) {
   await select(window, text);
@@ -170,7 +170,7 @@ const marksIn = (document) => {
   const countsBefore = await window.textContent('.page-footer .word-count');
 
   // The two buttons are on the formatting bar, named, and say they open a menu.
-  assert.deepEqual(await window.$$eval('.toolbar .colour-tool', (nodes) => nodes.map((node) => [node.getAttribute('aria-label'), node.getAttribute('aria-haspopup')])), [['Highlight colour', 'menu'], ['Text colour', 'menu']]);
+  assert.deepEqual(await window.$$eval('.format-bar .colour-tool', (nodes) => nodes.map((node) => [node.getAttribute('aria-label'), node.getAttribute('aria-haspopup')])), [['Highlight colour', 'menu'], ['Text colour', 'menu']]);
   await select(window, 'yellow');
   await window.click(button('highlight'));
   assert.deepEqual(await window.$$eval('.popup-menu [role^="menuitem"] .popup-words', (nodes) => nodes.map((node) => node.textContent)), ['Yellow', 'Green', 'Turquoise', 'Pink', 'Grey', 'Another colour…', 'Remove highlight']);
@@ -225,10 +225,10 @@ const marksIn = (document) => {
 
   // Undo and redo, from the bar and the keyboard.
   const plainIs = () => window.evaluate(() => [...document.querySelectorAll('.ProseMirror [data-highlight]')].some((node) => node.textContent === 'Plain'));
-  await window.click('.toolbar [aria-label="Undo"]');
+  await window.click('.format-bar [aria-label="Undo"]');
   assert.equal(await plainIs(), false);
   assert.deepEqual((await onPage(window)).sort(), expected, 'one Undo takes back one colour and nothing else');
-  await window.click('.toolbar [aria-label="Redo"]');
+  await window.click('.format-bar [aria-label="Redo"]');
   assert.equal(await plainIs(), true);
   await window.keyboard.press('ControlOrMeta+z');
   assert.equal(await plainIs(), false);
@@ -244,7 +244,7 @@ const marksIn = (document) => {
   await select(window, 'things');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.paste());
   await window.waitForFunction(() => document.querySelectorAll('.ProseMirror [data-highlight="#ff00ff"]').length === 2);
-  await window.click('.toolbar [aria-label="Undo"]');
+  await window.click('.format-bar [aria-label="Undo"]');
   assert.equal(await pinks(), 1);
 
   // Where the system uses its own colours, as Windows does in high contrast, a highlight is still marked, in the system's.
@@ -278,13 +278,13 @@ const marksIn = (document) => {
   await pause(window, 600);
   assert.equal(await window.textContent('.page-footer .word-count'), countsBefore);
   await menu(app, 'find');
-  await window.waitForSelector('.find-bar:not([hidden])');
+  await window.waitForSelector('.page-find:not([hidden])');
   for (const query of ['crimson on gold', 'gold today', 'turquoise pink']) {
     await window.fill('.find-query', query);
     await window.waitForFunction(() => /^1 (of 1|match)/.test(document.querySelector('.find-count').textContent));
   }
   await window.keyboard.press('Escape');
-  await window.waitForSelector('.find-bar', { state: 'hidden' });
+  await window.waitForSelector('.page-find', { state: 'hidden' });
 
   // Every theme, in all three Looks, in small windows. The shades are the ones for the theme, and every coloured word can be read.
   const set = async (changes) => {
@@ -328,7 +328,7 @@ const marksIn = (document) => {
           return window.measured.map((one) => coloured.indexOf(one.node));
         });
         seen.forEach((index) => measured.add(index));
-        const bar = await measure(window, { 'formatting bar': '.toolbar .tool' });
+        const bar = await measure(window, { 'formatting bar': '.format-bar .tool' });
         assert.ok(bar.counts['formatting bar'] > 0, where);
         bad.push(...[...failures, ...bar.failures].map((one) => ({ where, ...one })));
         assert.ok(measured.has(at), `coloured word ${at} couldn’t be brought into view, ${where}`);
@@ -366,7 +366,7 @@ const marksIn = (document) => {
   for (const theme of ['light', 'dark']) {
     await set({ theme, surface: 'glass' });
     await menu(app, 'find');
-    await window.waitForSelector('.find-bar:not([hidden])');
+    await window.waitForSelector('.page-find:not([hidden])');
     await window.fill('.find-query', 'e');
     await window.waitForSelector('.ProseMirror .find-match');
     await window.evaluate(() => document.querySelector('.ProseMirror').scrollIntoView({ block: 'start' }));
@@ -375,7 +375,7 @@ const marksIn = (document) => {
     assert.ok(counts['found in colour'] > 0, theme);
     assert.deepEqual(failures, [], theme);
     await window.keyboard.press('Escape');
-    await window.waitForSelector('.find-bar', { state: 'hidden' });
+    await window.waitForSelector('.page-find', { state: 'hidden' });
   }
 
   // A comment's tint gives way to its line on coloured words, so it takes nothing from them.
@@ -506,7 +506,7 @@ const marksIn = (document) => {
   await window.locator('#chapter-list .row', { hasText: 'Chapter 2' }).hover();
   await window.click('[aria-label="Open Chapter 2 beside"]');
   await window.waitForFunction(() => document.querySelectorAll('.ProseMirror').length === 2);
-  assert.equal(await window.locator('.toolbar .colour-tool:visible').count(), 4);
+  assert.equal(await window.locator('.format-bar .colour-tool:visible').count(), 4);
 
   assert.deepEqual(errors, []);
   await app.close();

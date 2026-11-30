@@ -297,7 +297,7 @@ function sources() {
       await window.waitForFunction(() => !document.querySelector('dialog[open]'));
     }
     await press('find-button');
-    await window.waitForSelector('.find-bar:not([hidden])');
+    await window.waitForSelector('.page-find:not([hidden])');
     await clean('Find', null);
     await window.keyboard.press('Escape');
     // The page takes the focus back on the next frame. A command pressed before then can lose the focus, and its Enter, to the page.

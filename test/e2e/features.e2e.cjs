@@ -92,14 +92,14 @@ async function typeOnPage(window, text) {
   // Focus mode.
   await tool(window, '.focus-button');
   assert.equal(await window.isVisible('#book-list'), false, 'focus hides the lists');
-  assert.equal(await window.isVisible('.toolbar'), false);
+  assert.equal(await window.isVisible('.format-bar'), false);
   assert.ok(await window.isVisible('.ProseMirror'));
   await window.keyboard.press('Escape');
   assert.ok(await window.isVisible('#book-list'));
 
   // Find and replace in the chapter, and Undo.
   await menu(app, 'find');
-  await window.waitForSelector('.find-bar:not([hidden])');
+  await window.waitForSelector('.page-find:not([hidden])');
   await window.fill('.find-query', 'mara');
   await window.waitForFunction(() => document.querySelector('.find-count').textContent === '2 matches');
   assert.equal(await window.locator('.ProseMirror .find-match').count(), 2);

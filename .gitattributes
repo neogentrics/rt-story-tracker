@@ -69,3 +69,6 @@ legacy-wpf/** linguist-vendored
 # on Windows too. The same goes for the lock itself.
 src/main/core/** text eol=lf
 core.lock text eol=lf
+# The shared theme, the same way, against theme.lock.
+src/renderer/shared/** text eol=lf
+theme.lock text eol=lf

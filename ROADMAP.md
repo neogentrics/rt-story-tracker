@@ -309,8 +309,9 @@ attachments. Issues 37 to 40, and 42 to 49.
 
 🙋 Moved up from the Hear it and say it release, because a tester wants her chapters read to her. It reads with offline voices, so nothing leaves the computer, and it's built into this app, with no other app needed. The engine that makes the speech comes from the [shared code module](#ongoing--polish--distribution), `recon-core`. The controls, highlighting, audio export, saved settings and pronunciation list are this app's own. Issue 41.
 
-Also in 3.12: highlighting and letter colours ([issue 54](https://github.com/neogentrics/rt-story-tracker/issues/54)), and a fix to *Pick up where it stopped*
-([issue 50](https://github.com/neogentrics/rt-story-tracker/issues/50)). After read aloud comes *Themes from recon-theme*, which the
+Also in 3.12: highlighting and letter colours ([issue 54](https://github.com/neogentrics/rt-story-tracker/issues/54)), a fix to *Pick up where it stopped*
+([issue 50](https://github.com/neogentrics/rt-story-tracker/issues/50)), and a writing page more like Word
+([issue 65](https://github.com/neogentrics/rt-story-tracker/issues/65)). After read aloud came *Themes from recon-theme*, which the
 owner allowed in 3.12. Read aloud stays first.
 
 | Feature | Size | Details |
@@ -321,7 +322,7 @@ owner allowed in 3.12. Read aloud stays first.
 | 🙋 Highlighting and letter colours | M | As in Word: colour the background behind selected words, or the letters themselves, and take either off again. A few colours that read well, and a way to pick another. They're saved with the chapter. Undo and redo work for them, and word counts and Find don't change. |
 | 🙋 Colours that stay easy to read | M | Decided by the owner on 27 November 2026: on screen each colour's shade shifts with the Look, and with light or dark, so words are always easy to read. A colour keeps its meaning: a red stays a red, and a yellow highlight stays a yellow highlight. The saved file keeps the colour you chose. Every colour is measured in every theme and Look, and read aloud's mark on the sentence being read looks different from your own highlighting. |
 | 🙋 Colours in exports | M | Exports use a version of each colour that reads on paper or a white page. Word, PDF, e-book, web page, OpenDocument, rich text and XML exports are to carry them. Plain text, Markdown and *Export everything*, which writes Markdown, can't, and the export says so. Opening or publishing a chapter in RT Markdown Reader sends Markdown too, so colours don't go with it, and the app says so. |
-| 🙋 Themes from recon-theme | M | After read aloud. This app's own code for the Solid, Metallic and Glass looks is replaced by the shared looks in recon-theme, the suite's private theme repository. The Look choice stays. So does what issue 54 does: on screen each colour's shade shifts so words stay easy to read, the saved file keeps the colour you chose, and every colour is measured in every theme and Look. The shared looks style RT Markdown Reader's class names, so this app's names are added to recon-theme first, with [the list of ours](docs/design/looks-selectors.md). This app takes its copy after that, from the version that has them. |
+| 🙋 Themes from recon-theme | M | This app's own code for Metallic and Glass is replaced by the shared looks in recon-theme, the suite's private theme repository, taken in at v0.2.0. The themes stay this app's own, and the Look choice stays. So does what issue 54 does: on screen each colour's shade shifts so words stay easy to read, and the saved file keeps the colour you chose. [How it's wired in](docs/design/looks-selectors.md). |
 | 🛡️ Pick up where it stopped, safely | S | Picking up an unfinished Find my files run reads only a folder chosen on this computer, as checking a folder for changes does. The folder's path saved in a project isn't trusted by itself: anywhere else, you choose the folder again. |
 
 **What was checked about colour in exports,** on 27 November 2026, with no colour feature built yet. *Word:* the export's library can
@@ -339,7 +340,7 @@ way in.
 words, then read them in every Look, light and dark. Export to each format, and find the colours there or a notice that it can't
 carry them. Pick up an unfinished import in a project brought from another computer: it asks for the folder. With the shared looks,
 choose each Look in every theme: the text on every part can be read, the highlight and letter colours too, and the app's copy matches
-its lock file.
+its lock file. Underline words, choose each style from the Styles menu, export to Word and bring the file back.
 
 ## v3.13 — Connect Claude
 
