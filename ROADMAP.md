@@ -39,7 +39,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.9](#v39--records-with-the-suite) | Records, with the suite | ✅ Released ([3.9.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.9.0)) |
 | [v3.10](#v310--versions-of-a-record) | Versions of a record | ✅ Released ([3.10.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.10.0)) |
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
-| [v3.12](#v312--read-aloud) | Read aloud | Planned |
+| [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0)) |
 | [v3.13](#v313--connect-claude) | Connect Claude | Planned |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | Planned |
 | [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
@@ -307,6 +307,9 @@ attachments. Issues 37 to 40, and 42 to 49.
 
 ## v3.12 — Read aloud
 
+✅ **Released as [3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0).** Version 3.11 can't open a project
+once 3.12 has, so it can't save over a chapter whose formatting it doesn't know.
+
 🙋 Moved up from the Hear it and say it release, because a tester wants her chapters read to her. It reads with offline voices, so nothing leaves the computer, and it's built into this app, with no other app needed. The engine that makes the speech comes from the [shared code module](#ongoing--polish--distribution), `recon-core`. The controls, highlighting, audio export, saved settings and pronunciation list are this app's own. Issue 41.
 
 Also in 3.12: highlighting and letter colours ([issue 54](https://github.com/neogentrics/rt-story-tracker/issues/54)), a fix to *Pick up where it stopped*
@@ -335,6 +338,12 @@ e-book reader may use its own colours or show them in grey. The exported web pag
 light or have dark shades too. *Plain text and Markdown* have no colour of their own. *Bringing files in* isn't part of issue 54 and is
 still open: only bold, italic, underline and strikethrough are kept today, so highlighting and colours in a Word file are lost on the
 way in.
+
+![The formatting bar over a chapter with headings, underline, superscript and a highlighted sentence](docs/screenshots/formatting.png)
+
+![The Styles menu open: Normal text, Heading 1 to 6 and Block quote](docs/screenshots/styles-menu.png)
+
+![A chapter in the Dusk theme with the Glass look](docs/screenshots/theme-glass.png)
 
 **Test:** with the computer offline, read a chapter aloud, change the voice and speed, and pause and resume. Highlight and colour
 words, then read them in every Look, light and dark. Export to each format, and find the colours there or a notice that it can't
