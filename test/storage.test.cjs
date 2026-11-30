@@ -223,6 +223,26 @@ test('a failed step changes nothing', (t) => {
   assert.ok(project.getItem('kept'));
 });
 
+test('3.11 won’t open a project this version has opened, and neither will anything older', (t) => {
+  const { library, id, project } = setup(t);
+  assert.ok(LATEST >= 9);
+  // 3.11 knew the steps up to 8, and this is the code it runs when it opens a project. Without a later step it would open one, show
+  // any chapter with highlighting, letter colours, superscript or subscript as an empty page, and save over it.
+  const as311 = STEPS.filter((step) => step.version <= 8);
+  assert.throws(() => migrate(project.db, project.file, { steps: as311 }), /saved by a newer version/);
+  project.close();
+  // A project last saved by 3.11 is marked as soon as it's listed on the library screen, and a copy from before is kept.
+  const db = openDatabase(project.file, openWithAppSlot(library.projectDir(id)));
+  db.pragma('user_version = 8');
+  db.close();
+  assert.equal(library.listProjects()[0].state, 'ready');
+  const listed = openDatabase(project.file, openWithAppSlot(library.projectDir(id)));
+  t.after(() => listed.close());
+  assert.equal(listed.pragma('user_version', { simple: true }), LATEST);
+  assert.throws(() => migrate(listed, project.file, { steps: as311 }), /saved by a newer version/);
+  assert.ok(fs.readdirSync(path.join(library.projectDir(id), 'backups')).some((name) => name.startsWith('before-step-9-')));
+});
+
 test('a project from a newer app is left alone', (t) => {
   const { library, id, project } = setup(t);
   project.db.pragma('user_version = 99');

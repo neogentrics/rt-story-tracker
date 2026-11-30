@@ -1,19 +1,27 @@
 // One record, as a page: its name and number, its fields, its notes, and everything that links to it. It saves by
 // itself, the same way a chapter does. The same page is used beside the writing, so a record can be looked at without
 // leaving the chapter.
-import { Editor } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
+import { Editor, getSchema } from '@tiptap/core';
+import { canRead } from '../shared/readable.js';
 import { Saver } from '../shared/saver.js';
 import { readNumber } from '../shared/records.js';
-import { toDocument } from '../shared/text.js';
+import { documentFromText, plainText, toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
 import { icon } from './icons.js';
-import { MentionMark, mentionSuggestions } from './mentions.js';
-import { Subscript, Superscript } from './script-marks.js';
+import { mentionSuggestions } from './mentions.js';
+import { NOTES_LEAVE_OUT, notesContent, printNotesContent } from './page-schema.js';
 import { openRecordPicker } from './record-picker.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
 
 const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', failed: 'Couldn’t save. Trying again…' };
+const UNREAD_NOTES = 'These notes have something in them that this version of the app can’t show, so they can’t be edited here. Nothing in them has been changed. Below are their words, without formatting. A newer version of RT Story Tracker may open them.';
+
+// What an editor for saved notes starts with. Notes this version can't hold in full are shown as words only, and can't be edited.
+function notesToShow(content, body) {
+  const saved = toDocument(body);
+  const unread = !canRead(getSchema(content), saved, { ignore: NOTES_LEAVE_OUT });
+  return { unread, document: unread ? documentFromText(plainText(saved)) : saved };
+}
 
 export class RecordPage {
   constructor(root, { api, onError, onOpenRecord, onOpenChapter, onOpenVersion, onSaved, onTrashed, compact = false }) {
@@ -30,6 +38,8 @@ export class RecordPage {
     this.printEditor = null;
     this.notesTouched = false;
     this.printTouched = false;
+    this.notesUnread = false;
+    this.printUnread = false;
     this.confirmedLock = false;
 
     this.saver = new Saver({
@@ -51,8 +61,9 @@ export class RecordPage {
       title: this.title,
       number: this.number,
       values: structuredClone(this.values),
-      ...(this.notesTouched ? { notes: JSON.stringify(this.editor.getJSON()) } : {}),
-      ...(this.printTouched ? { printNotes: JSON.stringify(this.printEditor.getJSON()) } : {}),
+      // Notes that are only being shown are never sent to be saved, whatever happened on the page.
+      ...(this.notesTouched && !this.notesUnread ? { notes: JSON.stringify(this.editor.getJSON()) } : {}),
+      ...(this.printTouched && !this.printUnread ? { printNotes: JSON.stringify(this.printEditor.getJSON()) } : {}),
       // Only once the author has said yes to changing a record that's under canon lock.
       ...(this.data.record.locked && this.confirmedLock ? { confirmLocked: true } : {}),
     };
@@ -253,8 +264,8 @@ export class RecordPage {
     const locked = this.data.record.locked && !this.confirmedLock;
     this.root.classList.toggle('canon-locked', locked);
     for (const node of this.root.querySelectorAll('.record-title, .record-number, .next-number, .range-pick, .record-fields :is(input, select, textarea, button)')) node.disabled = locked;
-    this.editor?.setEditable(!locked);
-    this.printEditor?.setEditable(!locked);
+    this.editor?.setEditable(!locked && !this.notesUnread);
+    this.printEditor?.setEditable(!locked && !this.printUnread);
     this.lockBanner.hidden = !this.data.record.locked;
     if (!this.data.record.locked) return;
     fill(
@@ -465,32 +476,38 @@ export class RecordPage {
 
   buildNotes() {
     const versioning = this.data.type.versioning;
+    const content = notesContent({ onOpenRecord: (id) => this.onOpenRecord(id) });
+    const notes = notesToShow(content, this.data.notes);
+    this.notesUnread = notes.unread;
+    this.printUnread = false;
+    if (notes.unread) this.notesHost.append(el('p', { class: 'unread-note', role: 'alert' }, UNREAD_NOTES));
     this.editor = new Editor({
       element: this.notesHost,
       injectCSS: false,
-      extensions: [
-        StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [2, 3] } }),
-        // Notes can be imported or pasted with these in them, so the editor has to know them.
-        Superscript,
-        Subscript,
-        MentionMark.configure({ onOpen: (id) => this.onOpenRecord(id) }),
-        mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }),
-      ],
-      content: toDocument(this.data.notes),
+      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id })],
+      content: notes.document,
+      editable: !notes.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': versioning ? 'Author-only notes' : 'Notes', spellcheck: 'true' } },
       onUpdate: () => {
+        if (this.notesUnread) return;
         this.notesTouched = true;
         this.saver.touch();
       },
     });
     if (!versioning) return;
+    const printContent = printNotesContent();
+    const print = notesToShow(printContent, this.data.printNotes);
+    this.printUnread = print.unread;
+    if (print.unread) this.printHost.append(el('p', { class: 'unread-note', role: 'alert' }, UNREAD_NOTES));
     this.printEditor = new Editor({
       element: this.printHost,
       injectCSS: false,
-      extensions: [StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: [2, 3] } }), Superscript, Subscript],
-      content: toDocument(this.data.printNotes),
+      extensions: printContent,
+      content: print.document,
+      editable: !print.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },
       onUpdate: () => {
+        if (this.printUnread) return;
         this.printTouched = true;
         this.saver.touch();
       },

@@ -165,9 +165,15 @@ export class FindBar {
 
   replaceHere() {
     const editor = this.page.editor;
-    if (!editor || !this.inChapter || !this.query.value) return;
+    if (!editor || !this.inChapter || !this.query.value || this.refused()) return;
     replaceCurrent(editor, this.replacement.value);
     this.showCount(findState(editor).matches.length);
+  }
+
+  // A chapter that can only be shown can't have words replaced in it.
+  refused() {
+    if (this.page.unread) this.showDone('This chapter can’t be edited in this version of the app.');
+    return this.page.unread;
   }
 
   showDone(text, undo) {
@@ -179,7 +185,7 @@ export class FindBar {
     if (!this.query.value) return;
     const editor = this.page.editor;
     if (this.inChapter) {
-      if (!editor) return;
+      if (!editor || this.refused()) return;
       const count = replaceEvery(editor, this.replacement.value);
       this.showDone(`Replaced ${count}. Undo works as usual.`);
       this.showCount(0);

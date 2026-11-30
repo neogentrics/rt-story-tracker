@@ -8,7 +8,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 For **3.12**: read aloud and audio export, highlighting and letter colours, a safer way to pick up an unfinished *Find my files*
 run, a writing page more like Word, and the shared Metallic and Glass looks.
 
+**Update every computer you use to 3.12.** Version 3.11 can't open a project once 3.12 has, as explained first under *Changed*.
+
 ### Changed
+- **Version 3.11 and earlier can't open your projects once 3.12 has.** This protects your chapters. 3.11 shows a chapter with
+  highlighting, letter colours, superscript or subscript as an empty page, and typing on it saves over the whole chapter.
+  - Starting 3.12 updates every project that has no password, as soon as your library is listed, even one you don't open. A project
+    with a password is updated when you unlock it. The app keeps a copy of each from before.
+  - In 3.11, an updated project shows as **“Project: This project didn't open.”**, without its name. **Don't move it to the Trash.**
+    Nothing is wrong with it: open it in 3.12. If you already have, it waits in the Trash for 30 days, and *Restore* brings it back.
+  - A project with a password keeps its name in 3.11. After the password, it says the project was saved by a newer version of the app.
+  - 3.11 can't open a project file or backup saved by 3.12, and says why. Trying leaves the projects it already has as they were.
 - **Metallic and Glass now come from the shared themes** the Recon Towers apps use (`recon-theme` v0.2.0). The themes are the same
   ones, and so is the Look choice. Glass now covers the top bar, windows, menus and buttons too. In both Looks the top bar's colours
   are a little deeper. The find bar is in the page's colours.
@@ -40,7 +50,7 @@ run, a writing page more like Word, and the shared Metallic and Glass looks.
 - ***Preferences, Reading Aloud:*** voice, speed, pace, quality, warmth, breathing, which speakers or headphones, and removing the
   download.
 - **A pronunciation list** for each project, to say how a name or an invented word sounds, with *Listen* beside each one. It's kept
-  inside the project, so it's encrypted and travels with the project file. Version 3.11 still opens the project.
+  inside the project, so it's encrypted and travels with the project file.
 - **Export as audio:** a chapter or a book as an MP3, or, on Windows and Mac, as an audiobook (`.m4b`) with a chapter for each of the
   book's. It runs while you write. Every file says that a computer made its voice, and the app tells you to say so if you share it.
 - **For developers:** read aloud's speech engine comes from the shared code module, `recon-core` v0.1.0, copied in and checked against
@@ -59,6 +69,9 @@ run, a writing page more like Word, and the shared Metallic and Glass looks.
   An app that doesn't know the field ignores it.
 
 ### Fixed
+- **A page never saves over what it can't show.** If a chapter or a record's notes ever hold something this version doesn't know, as
+  a later version's might, you see their words with a note saying so, and they can't be edited there. Before, such a page opened
+  empty.
 - **The two tabs at the top of the Help window could not be read** in light themes: pale words on a pale window.
 - **Words that were hard to read:** *Export as audio* and *Export everything* in the Export window with Metallic, and the faded word
   counts on the top bar in Mist.

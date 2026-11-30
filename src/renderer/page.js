@@ -1,22 +1,21 @@
-import { Editor } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
-import TextAlign from '@tiptap/extension-text-align';
+import { Editor, getSchema } from '@tiptap/core';
+import { canRead } from '../shared/readable.js';
 import { Saver } from '../shared/saver.js';
-import { countWords, plainText, toDocument } from '../shared/text.js';
-import { HighlightMark, TextColourMark } from './colour-marks.js';
+import { countWords, documentFromText, plainText, toDocument } from '../shared/text.js';
 import { ColourTools } from './colour-tools.js';
-import { CommentMark, CommentsPanel } from './comments.js';
+import { CommentsPanel } from './comments.js';
 import { el, formatCount, oneLine, words } from './dom.js';
 import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { icon } from './icons.js';
-import { MentionMark, mentionSuggestions } from './mentions.js';
+import { mentionSuggestions } from './mentions.js';
+import { chapterContent } from './page-schema.js';
 import { ReadingMark } from './reading-mark.js';
-import { Subscript, Superscript } from './script-marks.js';
 import { StyleMenu } from './style-menu.js';
-import { HEADING_LEVELS } from './text-styles.js';
 
 const COUNT_DELAY_MS = 250;
+
+export const UNREAD_NOTE = 'This chapter has something in it that this version of the app can’t show, so it can’t be edited here. Nothing in it has been changed. Below are its words, without their formatting. A newer version of RT Story Tracker may open it.';
 
 const STATUS = {
   unsaved: 'Editing',
@@ -93,6 +92,8 @@ export class Page {
     this.onEditor = onEditor;
     this.editor = null;
     this.chapterId = null;
+    // True while the chapter on screen holds something this version can't. Then only its words are shown, and nothing is saved.
+    this.unread = false;
     this.countTimer = null;
     this.buttons = [];
     this.colourTools = new ColourTools({ editor: () => this.editor });
@@ -100,7 +101,10 @@ export class Page {
 
     this.saver = new Saver({
       read: () => ({ id: this.chapterId, title: this.titleInput.value, body: JSON.stringify(this.editor.getJSON()) }),
-      write: async (input) => this.onSaved(await this.api.saveChapter(input)),
+      write: async (input) => {
+        // What's on the page isn't all of the chapter, so it must never be written over it.
+        if (!this.unread) this.onSaved(await this.api.saveChapter(input));
+      },
       onState: (state) => this.showState(state),
     });
 
@@ -154,7 +158,8 @@ export class Page {
       },
     });
     this.host = el('div', { class: 'editor-host' });
-    this.sheet = el('div', { class: 'sheet' }, this.titleInput, this.host);
+    this.unreadNote = el('p', { class: 'unread-note', role: 'alert', hidden: true }, UNREAD_NOTE);
+    this.sheet = el('div', { class: 'sheet' }, this.unreadNote, this.titleInput, this.host);
     this.scroller = el('div', { class: 'page-scroll' }, this.sheet);
     this.body = el('div', { class: 'page-body' }, this.scroller);
     this.counts = el('span', { class: 'word-count' });
@@ -249,28 +254,23 @@ export class Page {
   // A new editor for each chapter keeps Undo inside that chapter, so it can never bring back another chapter's text.
   buildEditor(chapter) {
     this.editor?.destroy();
+    const content = chapterContent({ onOpenRecord: (id) => this.onLookUp?.(id) });
+    const saved = toDocument(chapter.body);
+    this.unread = !canRead(getSchema(content), saved);
+    this.unreadNote.hidden = !this.unread;
+    this.titleInput.readOnly = this.unread;
+    this.toolbar.classList.toggle('unread', this.unread);
     this.editor = new Editor({
       element: this.host,
       injectCSS: false,
-      extensions: [
-        StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels: HEADING_LEVELS } }),
-        TextAlign.configure({ types: ['heading', 'paragraph'] }),
-        Superscript,
-        Subscript,
-        CommentMark,
-        MentionMark.configure({ onOpen: (id) => this.onLookUp?.(id) }),
-        mentionSuggestions({ api: this.api, onError: this.onError }),
-        // After the comment and the record link, so their spans go around these.
-        HighlightMark,
-        TextColourMark,
-        FindHighlight,
-        ReadingMark,
-      ],
-      content: toDocument(chapter.body),
+      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError }), FindHighlight, ReadingMark],
+      content: this.unread ? documentFromText(plainText(saved)) : saved,
+      editable: !this.unread,
       editorProps: {
-        attributes: { class: 'page-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Chapter text', spellcheck: 'true' },
+        attributes: { class: 'page-text', role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': String(this.unread), 'aria-label': 'Chapter text', spellcheck: 'true' },
       },
       onUpdate: () => {
+        if (this.unread) return;
         this.saver.touch();
         this.scheduleCount();
       },
@@ -300,7 +300,7 @@ export class Page {
     this.buildEditor(chapter);
     this.onEditor?.(this);
     this.showEditor(true);
-    this.saveState.textContent = STATUS.saved;
+    this.saveState.textContent = this.unread ? 'Not edited' : STATUS.saved;
     this.saveState.dataset.state = 'saved';
     this.scroller.scrollTop = 0;
     this.comments.load(chapter.id).catch((error) => this.onError(error.message));
