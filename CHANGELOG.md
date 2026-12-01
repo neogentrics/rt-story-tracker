@@ -17,6 +17,8 @@ For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issue
 - **A chapter that couldn't be saved is tried again by itself, and says why.** The page said *Couldn't save. Trying again…*, but
   didn't try again until you typed more or did something that saves first, such as opening another chapter. It didn't give the
   reason, or showed a program error in its place. This was so from 3.0.
+- **In Records, the heading *Kinds of record* no longer sits against the window's edge.** It now looks like the other columns'
+  headings.
 
 ## [3.12.1] - 2026-11-30
 
