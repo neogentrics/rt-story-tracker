@@ -95,6 +95,11 @@ setting, and the author can pick that.
   exists.
 - **Opening:** a lock screen. On a trusted computer it can open straight away, or ask for a code, as the author chooses.
 - **Locking:** by hand, on closing the project or the app, after a set idle time, and when the computer locks or sleeps.
+- **A lock saves first, but doesn't wait forever.** If a save fails, the project stays open and the app says why. If saving
+  hasn't finished after 10 seconds, every open page tries once more, side by side, for up to 2 seconds, and the project locks
+  whether or not that worked. What couldn't be saved is gone: unsaved writing is never put anywhere outside the project's own
+  encrypted files. The lock screen says which it was, and names nothing in the project. Pages from before the lock never save
+  again, and whatever was waiting for them, such as going to the library, is dropped.
 - **Reading aloud and audio export count as using the app** (the owner's decision, 28 November 2026): the idle time doesn't
   run while either is going, and starts again when it stops. Paused reading doesn't count, and nor does reading or an export
   that hasn't moved on for 15 minutes, so a voice that hangs can't hold a project open. Locking by hand, and the computer

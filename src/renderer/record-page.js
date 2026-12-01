@@ -79,6 +79,7 @@ export class RecordPage {
       if (input.printNotes !== undefined && JSON.stringify(this.printEditor.getJSON()) === input.printNotes) this.printTouched = false;
       Object.assign(this.data.record, { updatedAt: saved.updatedAt, number: saved.number, label: saved.label });
       this.onSaved?.(saved);
+      return true;
     } catch (error) {
       // Canon lock, and a number someone else has, are the author's to settle. Trying again would only say the same thing every few seconds.
       if (/^Canon lock/.test(error.message)) {
@@ -90,12 +91,13 @@ export class RecordPage {
         const box = this.root.querySelector('#canon-lock');
         if (box) box.checked = true;
         this.applyLock();
-        return;
+        return false;
       }
       if (!/already used/.test(error.message)) throw error;
       this.onError(error.message);
       this.number = this.data.record.number;
       this.numberInput.value = this.data.record.label;
+      return false;
     }
   }
 
@@ -131,6 +133,16 @@ export class RecordPage {
 
   async flush() {
     if (this.data) await this.saver.flush();
+  }
+
+  // For a lock that can't wait for flush(). True when what's on the page was saved. A change canon lock refused hasn't been.
+  async saveNow() {
+    if (!this.data) return true;
+    return (await this.saver.saveNow()) && !this.refused;
+  }
+
+  stopSaving() {
+    this.saver.stop();
   }
 
   destroy() {
