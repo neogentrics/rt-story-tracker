@@ -20,14 +20,19 @@ export const ReadingMark = Extension.create({
             if (!value || !transaction.docChanged) return value;
             const from = transaction.mapping.map(value.from, 1);
             const to = transaction.mapping.map(value.to, -1);
-            return { from, to: Math.max(from, to) };
+            return { ...value, from, to: Math.max(from, to) };
           },
         },
         props: {
           decorations(state) {
             const at = key.getState(state);
             if (!at || at.to <= at.from || at.to > state.doc.content.size) return null;
-            return DecorationSet.create(state.doc, [Decoration.inline(at.from, at.to, { class: 'reading-sentence' })]);
+            const marks = [Decoration.inline(at.from, at.to, { class: 'reading-sentence' })];
+            if (at.paragraph) {
+              const inside = state.doc.resolve(at.from);
+              if (inside.depth) marks.push(Decoration.node(inside.before(), inside.after(), { class: 'reading-paragraph' }));
+            }
+            return DecorationSet.create(state.doc, marks);
           },
         },
       }),
@@ -35,7 +40,7 @@ export const ReadingMark = Extension.create({
   },
 });
 
-// `range` is { from, to }, or null for no mark.
+// `range` is { from, to }, or null for no mark. With `paragraph`, the paragraph it's in is marked too, as in Reading mode.
 export function markReading(editor, range) {
   if (editor.isDestroyed) return;
   editor.view.dispatch(editor.state.tr.setMeta(key, range).setMeta('addToHistory', false));

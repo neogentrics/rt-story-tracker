@@ -70,6 +70,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   confirmAuthenticator: (code) => call('security:confirmAuthenticator', code),
   removeAuthenticator: () => call('security:removeAuthenticator'),
   lockNow: () => call('security:lockNow'),
+  setReadingWindow: (on) => call('window:reading', on),
   onLockProgress: (callback) => listen('security:progress', callback),
   takeFile: () => call('app:takeFile'),
   chooseBackupFolder: () => call('backup:chooseFolder'),

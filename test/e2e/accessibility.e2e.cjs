@@ -129,6 +129,23 @@ function audit() {
   await window.evaluate(() => document.activeElement?.blur());
   await tabTo('#chapter-list .row-main, #chapter-list .row button');
 
+  // Reading mode: every control is named, and from the keyboard alone the size changes, the bar is reached and it's left.
+  await menu('reading-mode');
+  await window.waitForSelector('.reading-room:not([hidden]) .speak-bar');
+  await check('Reading mode');
+  // The page itself takes the keyboard at first, with no ring round it, and shows one when it's come back to by key.
+  assert.match(await focused(), /reading-scroll/);
+  const ring = () => window.evaluate(() => getComputedStyle(document.querySelector('.reading-scroll')).outlineStyle);
+  assert.equal(await ring(), 'none');
+  for (const selector of ['.reading-room [data-read="play"]', '.reading-leave', '.reading-larger']) await tabTo(selector);
+  await window.keyboard.press('Enter');
+  assert.equal(await window.$eval('.reading-page .page-text', (node) => getComputedStyle(node).fontSize), '26px');
+  await tabTo('.reading-scroll');
+  assert.equal(await ring(), 'solid');
+  await tabTo('.reading-leave');
+  await window.keyboard.press('Enter');
+  await window.waitForFunction(() => !document.querySelector('.room').classList.contains('reading'));
+
   // The modes switch from the keyboard.
   await window.evaluate(() => document.activeElement?.blur());
   await tabTo('#mode-records');

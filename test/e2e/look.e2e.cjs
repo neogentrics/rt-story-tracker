@@ -85,6 +85,32 @@ const WINDOWS = [
   ['about', { 'about buttons': 'dialog[open] .link', 'about links': 'dialog[open] a' }],
 ];
 const SMALL = [{ width: 640, height: 480 }, { width: 800, height: 600 }];
+// Reading mode, while it reads: its top bar, the words, the marked paragraph and the reading bar.
+const READING = {
+  'reading mode top bar': '.reading-header button:not(:disabled)',
+  'reading mode title': '.reading-page .reading-title',
+  'reading mode words': '.reading-page .page-text p:not(.reading-paragraph)',
+  'the paragraph being read': '.reading-page .page-text p.reading-paragraph',
+  'reading bar words': '.reading-room .speak-status',
+  'reading bar lists': '.reading-room .speak-bar select',
+};
+// A voice that says nothing and finishes when asked, so the mark stays where it's put.
+const voiceStandIn = (window) => window.evaluate(() => {
+  window.readAloudStandIn = {
+    Utterance: class {
+      constructor(text) {
+        this.text = text;
+      }
+    },
+    synth: {
+      getVoices: () => [{ name: 'Desk Voice', lang: 'en-GB', localService: true, default: true }],
+      speak(utterance) {
+        window.endSaying = () => utterance.onend?.();
+      },
+      cancel() {},
+    },
+  };
+});
 const PASSWORD = 'nine quiet lanterns';
 
 (async () => {
@@ -286,6 +312,47 @@ const PASSWORD = 'nine quiet lanterns';
   }
 
   took('the writing room');
+
+  // A wide window, where the Reading mode button has its words on it.
+  await resize(window, 1600, 900);
+  await window.waitForSelector('.room-header .reading-button.named .bar-name');
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(600, 600);
+    await check(`on the named button in a wide window, ${theme} ${look}`, { 'reading mode button with its words': '.room-header .reading-button.named' });
+  }
+  await resize(window, 1200, 800);
+  await window.waitForFunction(() => !document.querySelector('.reading-button .bar-name'));
+
+  took('the wide window');
+
+  // Reading mode, reading the paragraph under the title, with a second one that isn't being read.
+  await window.click('.page-column .ProseMirror');
+  await window.keyboard.press('ControlOrMeta+End');
+  await window.keyboard.press('Enter');
+  await window.keyboard.type('The lamp had burned low by morning.');
+  await window.waitForSelector('.save-state[data-state="saved"]', { timeout: 15000 });
+  await voiceStandIn(window);
+  await menu(app, 'reading-mode');
+  await window.waitForSelector('.reading-room:not([hidden]) .speak-bar');
+  await window.click('.reading-room [data-read="play"]');
+  await window.waitForSelector('.reading-title.reading-sentence');
+  await window.evaluate(() => window.endSaying());
+  await window.waitForSelector('.reading-page .page-text p.reading-paragraph');
+  for (const size of [{ width: 1200, height: 800 }, SMALL[0]]) {
+    await resize(window, size.width, size.height);
+    for (const [theme, look] of combos) {
+      await set({ theme, surface: look });
+      await window.mouse.move(size.width - 5, size.height / 2);
+      await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `reading-${theme}-${look}-${size.width}.png`) });
+    }
+  }
+  await resize(window, 1200, 800);
+  await menu(app, 'reading-mode');
+  await window.waitForFunction(() => !document.querySelector('.room').classList.contains('reading'));
+
+  took('Reading mode');
 
   // The More menu, which a narrow window has.
   await resize(window, 700, 600);

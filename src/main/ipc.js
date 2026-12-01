@@ -292,7 +292,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -304,6 +304,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, folderLinks,
   handle('app:status', status);
   handle('update:ask', () => checkForUpdates());
   handle('shortcuts:pause', (paused) => menuKeys.pause(paused === true));
+  handle('window:reading', (on) => setReadingWindow(on === true));
   handle('app:about', () => aboutApp.info());
   handle('app:openLink', (id) => aboutApp.open(id));
   handle('app:copyDetails', () => aboutApp.copy());

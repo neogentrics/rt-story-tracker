@@ -10,7 +10,8 @@ const TITLE_ROOM = 140;
 // `tools` are the buttons in the order they're shown. `leaving` is their classes in the order they move out, least used first, and
 // `core` is how many at the end of that order stay until the word counts have gone. `showWords` shows the counts "long", "short" or
 // "none", and returns them in words for the menu.
-export function createBarFit({ header, title, bar, tools, leaving, core, showWords }) {
+// `named` is one button that has its words on it too where there's room: { button, words, roomy() }.
+export function createBarFit({ header, title, bar, tools, leaving, core, showWords, named = null }) {
   const menu = el('div', { class: 'more-menu', role: 'menu', 'aria-label': 'More', hidden: true });
   const counts = el('p', { class: 'more-words', role: 'presentation', hidden: true });
   const more = el('button', { type: 'button', class: 'bar-button more-button', title: 'More', 'aria-label': 'More', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, icon('more'));
@@ -74,16 +75,26 @@ export function createBarFit({ header, title, bar, tools, leaving, core, showWor
     more.focus();
   }, true);
 
+  // They're only in the button while they show, so otherwise it's a picture like its neighbours, to the menu and the tests too.
+  function name(button, on) {
+    if (named?.button !== button) return;
+    button.classList.toggle('named', on);
+    if (on) button.append(named.words);
+    else named.words.remove();
+  }
+
   function inBar(button) {
     button.removeAttribute('role');
     button.classList.remove('in-menu');
     button.querySelector('.bar-label')?.remove();
+    name(button, Boolean(named?.roomy()));
     bar.insertBefore(button, wrap);
   }
 
   const moved = new Set();
   function intoMenu(button) {
     moved.add(button);
+    name(button, false);
     button.setAttribute('role', 'menuitem');
     button.classList.add('in-menu');
     button.append(el('span', { class: 'bar-label' }, button.getAttribute('aria-label')));

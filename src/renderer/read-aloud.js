@@ -109,6 +109,10 @@ export class ReadAloud {
     this.page = null;
     this.bar = null;
     this.playing = false;
+    // True while Reading mode's bar is ready and nothing has been read from it yet.
+    this.fresh = false;
+    // Goes up each time reading is stopped, so something that was still getting ready knows not to go on.
+    this.stops = 0;
     // Goes up whenever what was being waited for no longer matters.
     this.generation = 0;
     this.made = new Map();
@@ -139,9 +143,59 @@ export class ReadAloud {
   // The button and the shortcut: start, or else pause and carry on.
   async toggle() {
     if (this.starting || this.moving) return;
-    if (!this.reading) await this.start();
+    if (!this.reading || this.fresh) await this.start();
     else if (this.playing) this.pause();
     else this.resume();
+  }
+
+  // In Reading mode the bar is there before anything is read: it waits for play. `keepBar` pages are the ones that have it so.
+  async ready(page) {
+    this.stop();
+    const since = this.stops;
+    this.starting = true;
+    try {
+      await this.prepare();
+      if (since !== this.stops) return;
+      this.page = page;
+      if (!(await this.take(page)) || since !== this.stops) return;
+      this.chooseVoice();
+      this.showBar();
+      this.waitForPlay();
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  waitForPlay() {
+    this.setPlaying(false);
+    this.fresh = true;
+    this.index = 0;
+    this.playButton?.setAttribute('aria-label', 'Read');
+    this.showStatus(this.items.length ? 'Press play to listen' : 'Nothing to read here');
+  }
+
+  // Carries on in Reading mode with a reading that began on the writing page: the same sentence, going or paused.
+  pickUp({ index, playing }) {
+    if (!this.reading || !this.items.length) return;
+    this.fresh = false;
+    this.index = Math.min(index, this.items.length - 1);
+    if (playing) this.resume();
+    else {
+      this.mark(this.items[this.index]);
+      this.showStatus(`Paused at sentence ${this.index + 1} of ${this.items.length}`);
+    }
+  }
+
+  // The bar's own stop button. Reading mode's bar stays, ready to start again.
+  stopPressed() {
+    if (!this.page?.keepBar) {
+      this.stop();
+      return;
+    }
+    this.moving = false;
+    this.quiet();
+    this.unmark();
+    this.waitForPlay();
   }
 
   async start() {
@@ -150,28 +204,31 @@ export class ReadAloud {
       this.onMessage('Open a chapter to have it read.');
       return;
     }
+    const since = this.stops;
     this.starting = true;
     try {
       await this.prepare();
+      if (since !== this.stops) return;
       const cursor = page.editor.state.selection.from;
       this.page = page;
       if (!(await this.take(page))) return;
       if (!this.items.length) {
-        this.page = null;
-        this.onMessage('There’s nothing in this chapter to read yet.');
+        if (!page.keepBar) this.page = null;
+        this.onMessage(page.keepBar ? 'There’s nothing here to read yet.' : 'There’s nothing in this chapter to read yet.');
         return;
       }
       if (!this.chooseVoice()) {
-        this.page = null;
+        if (!page.keepBar) this.page = null;
         this.onMessage('There’s no voice to read with yet. You can download the natural voices, or add one in your computer’s speech settings.', {
           label: 'Reading Aloud settings',
           run: () => this.onPreferences(),
         });
         return;
       }
+      this.fresh = false;
       this.showBar();
       this.setPlaying(true);
-      this.speak(startAt(this.items, cursor));
+      this.speak(page.startIndex ? page.startIndex(this.items) : startAt(this.items, cursor));
     } finally {
       this.starting = false;
     }
@@ -272,7 +329,7 @@ export class ReadAloud {
       this.status,
       speed,
       voice,
-      barButton('stop', 'Stop reading', icon('close'), () => this.stop()),
+      barButton('stop', 'Stop reading', icon('close'), () => this.stopPressed()),
     );
     this.page.footer.before(this.bar);
   }
@@ -308,10 +365,12 @@ export class ReadAloud {
     if (this.status) this.status.textContent = words ?? `Sentence ${this.index + 1} of ${this.items.length}`;
   }
 
-  // Marks the sentence being read, and brings it into sight.
+  // Marks the sentence being read, and brings it into sight. Reading mode marks its paragraph too.
   mark(item) {
+    const paragraph = Boolean(this.page.keepBar);
     this.page.titleInput.classList.toggle('reading-sentence', item.from === null);
-    markReading(this.editor, item.from === null ? null : { from: item.from, to: item.to });
+    this.page.titleInput.classList.toggle('reading-paragraph', paragraph && item.from === null);
+    markReading(this.editor, item.from === null ? null : { from: item.from, to: item.to, paragraph });
     const scroller = this.page.scroller;
     const room = scroller.getBoundingClientRect();
     let top;
@@ -325,7 +384,7 @@ export class ReadAloud {
   }
 
   unmark() {
-    this.page?.titleInput.classList.remove('reading-sentence');
+    this.page?.titleInput.classList.remove('reading-sentence', 'reading-paragraph');
     if (this.editor) markReading(this.editor, null);
   }
 
@@ -340,7 +399,7 @@ export class ReadAloud {
   }
 
   jump(to) {
-    if (!this.reading || this.moving || to < 0 || to >= this.items.length) return;
+    if (!this.reading || this.fresh || this.moving || to < 0 || to >= this.items.length) return;
     this.quiet();
     if (this.playing) this.speak(to);
     else {
@@ -513,6 +572,8 @@ export class ReadAloud {
         this.speak(0);
         return;
       } catch (error) {
+        // Reading was stopped while the next chapter was on its way, so there's nothing to say about it.
+        if (mine !== this.generation) return;
         this.onMessage(error.message);
       } finally {
         this.moving = false;
@@ -530,8 +591,10 @@ export class ReadAloud {
   }
 
   stop() {
+    this.stops += 1;
     if (!this.reading && !this.bar) return;
     this.moving = false;
+    this.fresh = false;
     this.quiet();
     this.setPlaying(false);
     this.release();

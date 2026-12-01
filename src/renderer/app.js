@@ -75,6 +75,8 @@ let insisted = false;
 // again later if the app is still unused. Any other is kept until it's done.
 function lockProject({ unused = false } = {}) {
   if (!unused) insisted = true;
+  // Asked to lock, it stops reading aloud at once, without waiting for the saving or for a job to end.
+  if (!unused && lockedOpen && room?.reading.playing) room.reading.pause();
   locking ??= saveThenLock().finally(() => {
     locking = null;
     insisted = false;
@@ -342,8 +344,19 @@ function showUpdate(status) {
   banner.hidden = false;
 }
 
+// What can be done without leaving Reading mode. Anything else needs the rest of the app, so Reading mode is left for it first.
+const KEEPS_READING = new Set([
+  'reading-mode', 'read-aloud', 'print', 'export-book', 'export', 'open-file', 'library', 'preferences', 'settings-changed',
+  'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update',
+]);
+
 function onMenu(command) {
   stopShortcutCapture();
+  if (room?.readingMode.open && !KEEPS_READING.has(command)) {
+    room.readingMode.leave().then(() => onMenu(command));
+    return;
+  }
+  if (command === 'reading-mode') room?.readingMode.toggle();
   if (command === 'library') leaveRoom();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
