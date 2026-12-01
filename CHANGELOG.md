@@ -5,6 +5,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.12.2] - 2026-11-30
+
 For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issues/73)).
 
 ### Changed
