@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { EXPORT_FORMATS } = require('../shared/details');
+const { busyWhile, whileChoosing } = require('./busy');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
 const { FolderImport } = require('./folder');
 const { FolderCheck } = require('./folder/recheck');
@@ -53,13 +54,13 @@ async function chooseRecordFolder(window) {
 }
 
 async function addAttachments(workspace, window, parentId) {
-  const { canceled, filePaths } = await dialog.showOpenDialog(window(), { title: 'Add attachments', properties: ['openFile', 'multiSelections'] });
+  const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Add attachments', properties: ['openFile', 'multiSelections'] }));
   return canceled ? 0 : workspace().addAttachments({ parentId, files: filePaths });
 }
 
 async function saveAttachment(workspace, window, id) {
   const { name } = workspace().open().attachment(id);
-  const { canceled, filePath } = await dialog.showSaveDialog(window(), { title: 'Save a copy', defaultPath: name });
+  const { canceled, filePath } = await whileChoosing(workspace(), () => dialog.showSaveDialog(window(), { title: 'Save a copy', defaultPath: name }));
   if (canceled || !filePath) return null;
   await workspace().saveAttachment(id, filePath);
   return filePath;
@@ -73,19 +74,6 @@ async function chooseImport(window) {
   });
   if (canceled) return null;
   return importer.inspect(filePaths[0]);
-}
-
-// While this runs the project can't be locked from under it.
-function busyWhile(workspace, work) {
-  return async (...args) => {
-    const space = workspace();
-    space.busy += 1;
-    try {
-      return await work(...args);
-    } finally {
-      space.busy -= 1;
-    }
-  };
 }
 
 // Errors come back as plain results, so the window can show the app's own words and not Electron's wrapper around them.
@@ -103,11 +91,12 @@ function handle(channel, work) {
 async function exportProject(workspace, window) {
   const space = workspace();
   const { id } = space.open();
-  const { canceled, filePath } = await dialog.showSaveDialog(window(), {
+  const suggested = `${(space.locked ? space.library.describe(id).title : space.open().title()).replace(/[<>:"/\\|?*]/g, ' ').trim() || 'Project'}.rtstory`;
+  const { canceled, filePath } = await whileChoosing(space, () => dialog.showSaveDialog(window(), {
     title: 'Save a copy of this project',
-    defaultPath: `${(space.locked ? space.library.describe(id).title : space.open().title()).replace(/[<>:"/\\|?*]/g, ' ').trim() || 'Project'}.rtstory`,
+    defaultPath: suggested,
     filters: [{ name: 'RT Story Tracker project', extensions: ['rtstory'] }],
-  });
+  }));
   if (canceled || !filePath) return null;
   await space.packProjectLater(id, filePath);
   return filePath;
@@ -168,20 +157,21 @@ async function runExport(workspace, window, input) {
   const project = workspace().open();
   const format = EXPORT_FORMATS[input.format];
   if (!format) throw new Error("That format isn't known.");
-  const { canceled, filePath } = await dialog.showSaveDialog(window(), {
+  const suggested = exportName(project, input);
+  const { canceled, filePath } = await whileChoosing(workspace(), () => dialog.showSaveDialog(window(), {
     title: 'Export',
-    defaultPath: exportName(project, input),
+    defaultPath: suggested,
     filters: [{ name: format.label, extensions: [format.extension] }],
-  });
+  }));
   if (canceled || !filePath) return null;
   return exportFile(project, { ...input, file: filePath });
 }
 
 async function everything(workspace, window) {
-  const { canceled, filePaths } = await dialog.showOpenDialog(window(), {
+  const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), {
     title: 'Choose a folder for the whole project',
     properties: ['openDirectory', 'createDirectory'],
-  });
+  }));
   if (canceled) return null;
   return exportEverything(workspace().open(), filePaths[0]);
 }
@@ -201,7 +191,7 @@ async function printRecords(workspace, window, input) {
   const { recordsPdf } = require('./export/records-pdf');
   const bytes = await recordsPdf(pages, title);
   if (input.save === true) {
-    const { canceled, filePath } = await dialog.showSaveDialog(window(), { title: 'Save as PDF', defaultPath: `${safeName(title)}.pdf`, filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+    const { canceled, filePath } = await whileChoosing(workspace(), () => dialog.showSaveDialog(window(), { title: 'Save as PDF', defaultPath: `${safeName(title)}.pdf`, filters: [{ name: 'PDF', extensions: ['pdf'] }] }));
     if (canceled || !filePath) return null;
     fs.writeFileSync(filePath, bytes);
     return { file: filePath, pages: pages.length, skipped };

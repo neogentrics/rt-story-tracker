@@ -41,6 +41,13 @@ const MOD = 'ControlOrMeta';
   await window.click('.template-card[data-template="series"] .use-template');
   await window.waitForSelector('.record-browser');
   assert.deepEqual(await window.locator('#type-list .row-title').allTextContents(), ['Character', 'Place', 'Object', 'Group']);
+  // The column's heading stands in from the window's edge, as the other columns' headings do.
+  const inset = await window.evaluate(() => {
+    const words = document.createRange();
+    words.selectNodeContents(document.querySelector('.types-column h2'));
+    return words.getBoundingClientRect().left - document.querySelector('.types-column').getBoundingClientRect().left;
+  });
+  assert.ok(inset >= 8, `the heading begins ${inset}px in`);
 
   // Two characters. The first is named, given a choice and saved by itself.
   await window.click('#new-record');

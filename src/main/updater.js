@@ -10,6 +10,8 @@ const REPO = 'rt-story-tracker';
 const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases/latest`;
 const FIRST_CHECK_MS = 8000;
 const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+// A check that has had no answer in this long says so, instead of leaving whoever asked waiting.
+const CHECK_LIMIT_MS = 20000;
 
 function canSelfUpdate() {
   if (process.platform === 'win32') return true;
@@ -62,6 +64,18 @@ class Updater {
 
   async check() {
     if (!this.running) return { state: 'off' };
+    let timer;
+    const tooLong = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ state: 'error', message: 'No answer came in time. Check your internet connection and try again.' }), CHECK_LIMIT_MS);
+    });
+    try {
+      return await Promise.race([this.look(), tooLong]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async look() {
     try {
       if (this.autoUpdater) {
         const result = await this.autoUpdater.checkForUpdates();
@@ -97,4 +111,4 @@ class Updater {
   }
 }
 
-module.exports = { Updater, isNewer };
+module.exports = { CHECK_LIMIT_MS, Updater, isNewer };

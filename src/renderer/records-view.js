@@ -31,7 +31,7 @@ export class RecordsView {
       el(
         'aside',
         { class: 'column types-column', 'aria-label': 'Kinds of record' },
-        el('h2', {}, 'Kinds of record'),
+        el('div', { class: 'column-head' }, el('h2', {}, 'Kinds of record')),
         this.typeList,
         el(
           'div',
