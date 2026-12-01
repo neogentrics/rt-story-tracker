@@ -25,6 +25,8 @@ const remember = {
 const IDLE_CHECK_MS = 15000;
 // A lock that has waited this long for saving says what it's doing.
 const SAY_SAVING_MS = 1000;
+const LOCK_AGAIN_MS = 500;
+const LOCK_WAITING = 'This project will lock as soon as the app has finished what it’s doing.';
 // What the lock screen says when the lock couldn't wait for saving. It names nothing in the project, because it's locked.
 const SAVED_ANYWAY = 'Saving didn’t finish in time, so the project was locked. What was on the page was saved as it locked.';
 const MAYBE_UNSAVED = 'Saving didn’t finish in time, so the project was locked anyway. Your latest changes may not be saved. When you open it, check what you were working on.';
@@ -66,45 +68,73 @@ function showSecurity() {
 }
 
 let locking = null;
+// A lock to be carried out as soon as it can be.
+let insisted = false;
 
-// One lock at a time, however many times it's asked for while the pages are saving.
-function lockProject() {
+// One lock at a time, however many times it's asked for while one is under way. The lock after idle time (`unused`) is asked for
+// again later if the app is still unused. Any other is kept until it's done.
+function lockProject({ unused = false } = {}) {
+  if (!unused) insisted = true;
   locking ??= saveThenLock().finally(() => {
     locking = null;
+    insisted = false;
   });
   return locking;
 }
 
-// Whatever was open goes with the project. Unsaved words are saved first, and if saving fails, it stays open. But a lock doesn't
-// wait forever: when saving doesn't finish in time, every page tries once more, and the project locks whether or not that worked.
-async function saveThenLock() {
-  if (!room || !lockedOpen) return;
-  const held = room;
-  const { projectId } = held;
+// Unsaved words are saved first, and if saving fails, the project stays open. But a lock doesn't wait forever: when saving doesn't
+// finish in time, every page tries once more, and the project locks whether or not that worked. Says whether to go on, and with
+// what to tell the author on the lock screen.
+async function saveForLock(held) {
   let said = false;
   const saying = setTimeout(() => {
     said = true;
     held.showInfo('Saving your latest changes before locking…');
   }, SAY_SAVING_MS);
-  let note = null;
   try {
-    if (!(await within(held.flush(), LOCK_WAIT_MS)).done) {
-      // However the last try goes wrong, the lock goes ahead.
-      const saved = await within(held.saveNow(), LAST_SAVE_MS).then((last) => last.done && last.value, () => false);
-      note = saved ? SAVED_ANYWAY : MAYBE_UNSAVED;
-    }
+    if ((await within(held.flush(), LOCK_WAIT_MS)).done) return { go: true, said, note: null };
+    // However the last try goes wrong, the lock goes ahead.
+    const saved = await within(held.saveNow(), LAST_SAVE_MS).then((last) => last.done && last.value, () => false);
+    return { go: true, said, note: saved ? SAVED_ANYWAY : MAYBE_UNSAVED };
   } catch (error) {
     held.showMessage(`Stayed open, because your latest changes aren’t saved yet: ${error.message}`);
-    return;
+    return { go: false };
   } finally {
     clearTimeout(saying);
   }
-  // The project was left while this waited.
-  if (room !== held) return;
-  if (!(await api.lockNow())) {
-    if (said) held.clearMessage();
-    return;
+}
+
+// A lock the app can't carry out yet, because it's in the middle of something that uses the project, waits and asks again. Each
+// time it saves again first, because the author may have typed since.
+async function saveThenLock() {
+  if (!room || !lockedOpen) return;
+  const held = room;
+  const { projectId } = held;
+  let waiting = false;
+  for (;;) {
+    const saving = await saveForLock(held);
+    if (!saving.go) return;
+    // The project was left while this waited.
+    if (room !== held) return;
+    // Or its password was taken off, so there's nothing to lock.
+    if (!lockedOpen) break;
+    if (await api.lockNow()) {
+      await putAway(held, projectId, saving.note);
+      return;
+    }
+    if (!insisted) {
+      if (saving.said) held.clearMessage();
+      return;
+    }
+    if (!waiting || saving.said) held.showInfo(LOCK_WAITING);
+    waiting = true;
+    await new Promise((resolve) => { setTimeout(resolve, LOCK_AGAIN_MS); });
   }
+  if (waiting) held.clearMessage();
+}
+
+// Whatever was open goes with the project.
+async function putAway(held, projectId, note) {
   // A page that's still trying mustn't save later, over the project once it's open again.
   held.stopSaving();
   stopShortcutCapture();
@@ -122,7 +152,7 @@ function watchForIdle() {
     if (!room || !lockedOpen) return;
     const { lockAfter } = await api.settings();
     // Reading aloud and audio being made count as using the app (../shared/idle.js).
-    if (room && idle.due(lockAfter, room.inUse())) await lockProject();
+    if (room && idle.due(lockAfter, room.inUse())) await lockProject({ unused: true });
   }, IDLE_CHECK_MS);
 }
 
