@@ -344,7 +344,24 @@ const PASSWORD = 'nine quiet lanterns';
     for (const [theme, look] of combos) {
       await set({ theme, surface: look });
       await window.mouse.move(size.width - 5, size.height / 2);
-      await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      const unreadable = await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      // TEMPORARY: what's really there when this fails on a computer that can't be looked at.
+      if (unreadable.length) {
+        const saw = await window.evaluate(() => {
+          const bar = document.querySelector('.reading-room .speak-bar');
+          const drawn = (node) => {
+            const style = getComputedStyle(node);
+            return [style.backgroundImage.slice(0, 400), style.backgroundColor, style.color, style.backdropFilter];
+          };
+          const at = bar.getBoundingClientRect();
+          return { theme: document.documentElement.dataset.theme, surface: document.documentElement.dataset.surface, bar: drawn(bar), list: drawn(bar.querySelector('.speak-voice')), at: [at.x, at.y, at.width, at.height].map(Math.round), inner: [window.innerWidth, window.innerHeight], lessTransparency: matchMedia('(prefers-reduced-transparency: reduce)').matches };
+        });
+        console.log(`DIAG ${theme} ${look} ${size.width}: ${JSON.stringify(saw)}`);
+        const top = Math.max(0, saw.at[1] - 40);
+        console.log(`DIAG-PICTURE ${(await window.screenshot({ type: 'jpeg', quality: 50, clip: { x: 0, y: top, width: saw.inner[0], height: saw.inner[1] - top } })).toString('base64')}`);
+        await new Promise((resolve) => { setTimeout(resolve, 2000); });
+        console.log(`DIAG-AGAIN after 2s: ${JSON.stringify((await measure(window, READING)).failures)}`);
+      }
       if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `reading-${theme}-${look}-${size.width}.png`) });
     }
   }

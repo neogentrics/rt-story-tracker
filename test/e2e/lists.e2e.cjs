@@ -238,7 +238,8 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
   await window.keyboard.press('End');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('menu:command', 'lookup'));
   await window.waitForSelector('.lookup-pane:not([hidden])');
-  await window.waitForFunction(() => document.querySelector('.pane').getBoundingClientRect().width >= 318, null, { timeout: 5000 }).catch(() => null);
+  // Both are waited for: the panel is shown a moment before it has been given its width.
+  await window.waitForFunction(() => document.querySelector('.pane').getBoundingClientRect().width >= 318 && document.querySelector('.lookup-pane').getBoundingClientRect().width >= 299.5, null, { timeout: 5000 }).catch(() => null);
   const beside = await window.evaluate(() => [document.querySelector('.pane').getBoundingClientRect().width, document.querySelector('.lookup-pane').getBoundingClientRect().width].map(Math.round));
   assert.ok(beside[0] >= 318 && beside[1] >= 300, `the page and the look-up panel: ${beside}`);
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('menu:command', 'lookup'));
