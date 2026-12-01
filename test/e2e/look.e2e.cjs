@@ -137,9 +137,9 @@ const PASSWORD = 'nine quiet lanterns';
   const bad = [];
   const seen = {};
   // What falls short is looked at a second time, and counts if it falls short again, as words that really can't be read do.
-  // On Windows' test computer, two runs of the same app each failed on a different reading that the other run passed. Neither has
-  // happened anywhere else, and the cause isn't known. So the first reading is always printed, to be seen if it happens again.
-  // If the second look doesn't find the same things, the first stands.
+  // On Windows' test computer, the reading bar in Aero once read far short on one run and not on later ones. The cause isn't
+  // known. So the first reading is always printed, to be seen if it happens again. If the second look doesn't find the same
+  // things, the first stands.
   const confirmed = async (where, groups) => {
     const first = await measure(window, groups);
     if (!first.failures.length) return first;
@@ -153,6 +153,28 @@ const PASSWORD = 'nine quiet lanterns';
   };
   const check = async (where, groups, optional = []) => {
     const { failures, counts } = await confirmed(where, groups);
+    // TEMPORARY: what the More menu really looks like when it fails on a computer that can't be looked at.
+    if (failures.length && where.startsWith('in More')) {
+      const saw = await window.evaluate(() => {
+        const label = (node) => node?.getAttribute?.('aria-label') ?? node?.tagName;
+        const menu = document.querySelector('.more-menu');
+        const at = menu.getBoundingClientRect();
+        return {
+          box: [at.x, at.y, at.width, at.height].map(Math.round),
+          inner: [window.innerWidth, window.innerHeight],
+          focused: label(document.activeElement),
+          hovered: [...document.querySelectorAll(':hover')].map((node) => `${node.tagName}.${node.className}`).slice(-3),
+          items: [...menu.querySelectorAll('[role="menuitem"]')].filter((node) => node.offsetParent).map((node) => {
+            const style = getComputedStyle(node);
+            return [label(node), Math.round(node.getBoundingClientRect().y), node.matches(':hover'), node.matches(':focus'), style.backgroundColor, style.backgroundImage === 'none' ? '' : style.backgroundImage.slice(0, 120), style.filter, style.boxShadow.slice(0, 60)];
+          }),
+        };
+      });
+      console.log(`DIAG ${where}: ${JSON.stringify(saw)}`);
+      const [x, y, width, height] = saw.box;
+      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(width, saw.inner[0] - Math.max(0, x)), height: Math.min(height, saw.inner[1] - Math.max(0, y)) };
+      console.log(`DIAG-PICTURE ${(await window.screenshot({ type: 'jpeg', quality: 70, clip })).toString('base64')}`);
+    }
     for (const [name, count] of Object.entries(counts)) if (!optional.includes(name)) assert.ok(count > 0, `nothing to measure for “${name}” (${groups[name]}) ${where}`);
     for (const name of Object.keys(counts)) seen[name] = (seen[name] ?? 0) + counts[name];
     bad.push(...failures.map((one) => ({ where, ...one })));
