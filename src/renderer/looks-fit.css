@@ -79,6 +79,10 @@
         color-mix(in srgb, var(--inverse-bg) 96%, transparent);
     }
 
+    /* And with no blur of what's behind them: that near to solid there's nothing to see through them. On a computer with no
+       graphics card, the blur's layer has been seen without the bar painted over it. */
+    :is(.speak-bar, .audio-job) { backdrop-filter: none; }
+
     /* Its buttons go without the plate's tint, which is toward their own words. They keep the sheen, the rim and the shadow. */
     :is(.speak-bar, .audio-job) .tb-btn:not(.speak-play, :disabled) { background-color: transparent; }
 

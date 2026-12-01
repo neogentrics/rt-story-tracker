@@ -145,6 +145,8 @@ function audit() {
   await tabTo('.reading-leave');
   await window.keyboard.press('Enter');
   await window.waitForFunction(() => !document.querySelector('.room').classList.contains('reading'));
+  // The keyboard goes back to the writing page, which takes it a frame later. Tabbing on before it has would lose the place.
+  await window.waitForFunction(() => Boolean(document.activeElement?.closest('.page-column .ProseMirror')));
 
   // The modes switch from the keyboard.
   await window.evaluate(() => document.activeElement?.blur());

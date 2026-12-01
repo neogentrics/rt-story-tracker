@@ -361,9 +361,10 @@ const PASSWORD = 'nine quiet lanterns';
     for (const [theme, look] of combos) {
       await set({ theme, surface: look });
       await window.mouse.move(size.width - 5, size.height / 2);
+      assert.equal(await window.$eval('.reading-room .speak-bar', (bar) => getComputedStyle(bar).backdropFilter), 'none', `the reading bar blurs nothing, ${theme} ${look}`);
       const unreadable = await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
-      // On Windows' test computer the reading bar in Aero has twice read far short, and passed in other runs of the same app.
-      // The cause isn't known, so if it fails this says how the bar is drawn and what it looks like.
+      // On Windows' test computer the reading bar in Aero has sometimes been left unpainted: styled right, with only the page
+      // behind it to be seen. If it, or any bar, reads short again, this says how it's styled and what it looks like.
       if (unreadable.length) {
         const saw = await window.evaluate(() => {
           const drawn = (node) => {
