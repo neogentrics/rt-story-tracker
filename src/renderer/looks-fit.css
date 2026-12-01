@@ -95,6 +95,10 @@
     /* The lists and the formatting bar are less see-through, as the shared Glass already makes the comments and the status bar. */
     :is(.column:not(.page-column), .format-bar) { background-color: color-mix(in srgb, var(--page) 80%, transparent); }
 
+    /* The More menu is nearly solid. It opens inside the top bar, which has a blur of its own, so the menu's blur can't reach the
+       page under it. At the shared 74% on a dark theme, the words on the page showed through sharp, behind the menu's own. */
+    .more-menu { --g-pane: 96%; }
+
     :is(.column-head h2, .comments h2, .page-footer) { color: var(--on-panel); }
     .room-subtitle { opacity: 1; }
   }

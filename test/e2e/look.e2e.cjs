@@ -153,28 +153,6 @@ const PASSWORD = 'nine quiet lanterns';
   };
   const check = async (where, groups, optional = []) => {
     const { failures, counts } = await confirmed(where, groups);
-    // TEMPORARY: what the More menu really looks like when it fails on a computer that can't be looked at.
-    if (failures.length && where.startsWith('in More')) {
-      const saw = await window.evaluate(() => {
-        const label = (node) => node?.getAttribute?.('aria-label') ?? node?.tagName;
-        const menu = document.querySelector('.more-menu');
-        const at = menu.getBoundingClientRect();
-        return {
-          box: [at.x, at.y, at.width, at.height].map(Math.round),
-          inner: [window.innerWidth, window.innerHeight],
-          focused: label(document.activeElement),
-          hovered: [...document.querySelectorAll(':hover')].map((node) => `${node.tagName}.${node.className}`).slice(-3),
-          items: [...menu.querySelectorAll('[role="menuitem"]')].filter((node) => node.offsetParent).map((node) => {
-            const style = getComputedStyle(node);
-            return [label(node), Math.round(node.getBoundingClientRect().y), node.matches(':hover'), node.matches(':focus'), style.backgroundColor, style.backgroundImage === 'none' ? '' : style.backgroundImage.slice(0, 120), style.filter, style.boxShadow.slice(0, 60)];
-          }),
-        };
-      });
-      console.log(`DIAG ${where}: ${JSON.stringify(saw)}`);
-      const [x, y, width, height] = saw.box;
-      const clip = { x: Math.max(0, x), y: Math.max(0, y), width: Math.min(width, saw.inner[0] - Math.max(0, x)), height: Math.min(height, saw.inner[1] - Math.max(0, y)) };
-      console.log(`DIAG-PICTURE ${(await window.screenshot({ type: 'jpeg', quality: 70, clip })).toString('base64')}`);
-    }
     for (const [name, count] of Object.entries(counts)) if (!optional.includes(name)) assert.ok(count > 0, `nothing to measure for “${name}” (${groups[name]}) ${where}`);
     for (const name of Object.keys(counts)) seen[name] = (seen[name] ?? 0) + counts[name];
     bad.push(...failures.map((one) => ({ where, ...one })));
@@ -383,7 +361,23 @@ const PASSWORD = 'nine quiet lanterns';
     for (const [theme, look] of combos) {
       await set({ theme, surface: look });
       await window.mouse.move(size.width - 5, size.height / 2);
-      await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      const unreadable = await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      // On Windows' test computer the reading bar in Aero has twice read far short, and passed in other runs of the same app.
+      // The cause isn't known, so if it fails this says how the bar is drawn and what it looks like.
+      if (unreadable.length) {
+        const saw = await window.evaluate(() => {
+          const drawn = (node) => {
+            const style = getComputedStyle(node);
+            return [style.backgroundImage.slice(0, 400), style.backgroundColor, style.color, style.backdropFilter];
+          };
+          const bar = document.querySelector('.reading-room .speak-bar');
+          const at = bar.getBoundingClientRect();
+          return { bar: drawn(bar), list: drawn(bar.querySelector('.speak-voice')), at: [at.x, at.y, at.width, at.height].map(Math.round), inner: [window.innerWidth, window.innerHeight] };
+        });
+        console.log(`DIAG reading bar ${theme} ${look} ${size.width}: ${JSON.stringify(saw)}`);
+        const top = Math.max(0, saw.at[1] - 40);
+        console.log(`DIAG-PICTURE ${(await window.screenshot({ type: 'jpeg', quality: 60, clip: { x: 0, y: top, width: saw.inner[0], height: saw.inner[1] - top } })).toString('base64')}`);
+      }
       if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `reading-${theme}-${look}-${size.width}.png`) });
     }
   }
@@ -406,6 +400,15 @@ const PASSWORD = 'nine quiet lanterns';
       return !(hit && item.contains(hit));
     }).map((item) => item.getAttribute('aria-label')));
     assert.deepEqual(covered, [], `the More menu is covered, ${theme} ${look}`);
+    // It can't blur what's behind it from inside the bar, so it has to be all but solid. Measuring the words can't show this,
+    // since that hides the letters behind the menu along with its own.
+    const solid = await window.$eval('.more-menu', (menu) => {
+      const pixel = new OffscreenCanvas(1, 1).getContext('2d');
+      pixel.fillStyle = getComputedStyle(menu).backgroundColor;
+      pixel.fillRect(0, 0, 1, 1);
+      return pixel.getImageData(0, 0, 1, 1).data[3] / 255;
+    });
+    assert.ok(solid >= 0.95, `the More menu is only ${Math.round(solid * 100)}% solid, ${theme} ${look}`);
     await check(`in More, ${theme} ${look}`, MORE);
     await window.keyboard.press('Escape');
   }

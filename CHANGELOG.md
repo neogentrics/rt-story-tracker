@@ -20,6 +20,10 @@ For **3.13** ([issue 75](https://github.com/neogentrics/rt-story-tracker/issues/
 ### Changed
 - **Asking to lock stops read aloud at once**, even when the lock itself has to wait.
 
+### Fixed
+- **With Glass, the page's words no longer show through the *More* menu.** A narrow window has that menu. Its names could be
+  hard to read over the writing.
+
 ## [3.12.2] - 2026-11-30
 
 For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issues/73)).
