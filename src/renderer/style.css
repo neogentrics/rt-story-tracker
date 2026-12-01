@@ -1876,6 +1876,15 @@ mark,
   font-size: 0.85rem;
 }
 
+.update-result strong,
+.update-result span {
+  display: block;
+}
+
+.update-result strong {
+  color: var(--sheet-ink);
+}
+
 .word-form {
   display: flex;
   gap: 0.5rem;

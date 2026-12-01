@@ -434,7 +434,8 @@ function showAbout() {
   dialog.showMessageBox({ type: 'none', title: 'About RT Story Tracker', message: 'RT Story Tracker', detail: `Version ${app.getVersion()}\n${LINKS.website()}` });
 }
 
-async function checkForUpdatesFromMenu() {
+// Looks for an update, and gives what to tell the author about it.
+async function updateAnswer() {
   const result = await updater.check();
   const messages = {
     current: { message: 'You’re up to date', detail: `RT Story Tracker ${app.getVersion()} is the latest version.` },
@@ -444,7 +445,11 @@ async function checkForUpdatesFromMenu() {
     off: { message: 'Updates are off in this copy of the app', detail: '' },
     error: { type: 'warning', message: 'Couldn’t check for updates', detail: result.message ? `${result.message}` : 'Check your internet connection and try again.' },
   };
-  dialog.showMessageBox(mainWindow, { type: 'info', title: 'Check for Updates', buttons: ['OK'], ...(messages[result.state] ?? messages.current) });
+  return messages[result.state] ?? messages.current;
+}
+
+async function checkForUpdatesFromMenu() {
+  dialog.showMessageBox(mainWindow, { type: 'info', title: 'Check for Updates', buttons: ['OK'], ...(await updateAnswer()) });
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -473,7 +478,11 @@ if (!app.requestSingleInstanceLock()) {
     openLibrary();
     registerIpc({
       status,
-      checkForUpdates: checkForUpdatesFromMenu,
+      // Preferences shows the answer in its own window, so no box comes up.
+      checkForUpdates: async () => {
+        const { message, detail } = await updateAnswer();
+        return { message, detail };
+      },
       menuKeys: {
         // A shortcut or the look was changed: the menu is built again with it.
         changed: () => rebuildMenu(),

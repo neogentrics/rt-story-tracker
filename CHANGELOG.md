@@ -19,6 +19,8 @@ For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issue
   reason, or showed a program error in its place. This was so from 3.0.
 - **In Records, the heading *Kinds of record* no longer sits against the window's edge.** It now looks like the other columns'
   headings.
+- **Check for Updates in Preferences shows what it's doing.** It says *Checking for updates…* at once, then shows the answer
+  under the button, such as *You're up to date*. A check that gets no answer within 20 seconds says so.
 
 ## [3.12.1] - 2026-11-30
 

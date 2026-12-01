@@ -179,12 +179,30 @@ const openSection = async (window, id) => {
   await window.keyboard.press('ArrowDown');
   assert.equal(await focused(), 'prefs-tab-general', 'and round again');
 
-  // General: updates.
+  // General: updates. It says it's checking, then what came of it, under the button and with no box. The app's own answer is held
+  // back here, to see what shows meanwhile.
   await window.click('#pref-releases');
+  const boxes = await app.evaluate(() => globalThis.boxes.length);
+  await app.evaluate(({ ipcMain }) => {
+    const real = ipcMain._invokeHandlers.get('update:ask');
+    ipcMain._invokeHandlers.set('update:ask', async (...args) => {
+      await new Promise((resolve) => { globalThis.answerUpdate = resolve; });
+      ipcMain._invokeHandlers.set('update:ask', real);
+      return real(...args);
+    });
+  });
+  const updateSays = () => window.textContent('#pref-update-result');
+  assert.equal(await updateSays(), '');
   await window.click('#pref-check-updates');
-  for (let tries = 0; tries < 100 && !(await app.evaluate(() => globalThis.boxes.length)); tries += 1) await new Promise((resolve) => { setTimeout(resolve, 50); });
+  await window.waitForFunction(() => document.querySelector('#pref-update-result').textContent === 'Checking for updates…');
+  assert.equal(await window.locator('#pref-check-updates').isDisabled(), true);
+  await app.evaluate(() => globalThis.answerUpdate());
+  // This copy isn't installed, so that is what it has to say.
+  await window.waitForFunction(() => document.querySelector('#pref-update-result').textContent.startsWith('Updates are off in this copy of the app'));
+  assert.equal(await window.locator('#pref-update-result').isVisible(), true);
+  assert.equal(await window.locator('#pref-check-updates').isDisabled(), false);
+  assert.equal(await app.evaluate(() => globalThis.boxes.length), boxes);
   assert.equal((await app.evaluate(() => globalThis.opened)).at(-1), 'https://github.com/neogentrics/rt-story-tracker/releases');
-  assert.equal((await app.evaluate(() => globalThis.boxes)).at(-1).title, 'Check for Updates');
 
   // Shortcuts can be changed here, and leaving the section, or the window, stops it listening.
   await openSection(window, 'shortcuts');

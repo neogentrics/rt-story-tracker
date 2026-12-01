@@ -137,6 +137,21 @@ export async function openPreferences(api, { section = 'general' } = {}) {
   );
   const note = (...words) => el('p', { class: 'quiet-note' }, ...words);
 
+  // What came of checking for updates, shown under the button that asked.
+  const updateSays = el('p', { id: 'pref-update-result', class: 'quiet-note update-result', role: 'status' });
+  const checkButton = el('button', { id: 'pref-check-updates', onclick: async () => {
+    checkButton.disabled = true;
+    updateSays.replaceChildren('Checking for updates…');
+    try {
+      const { message, detail } = await api.askForUpdates();
+      updateSays.replaceChildren(el('strong', {}, message), detail ? el('span', {}, detail) : '');
+    } catch (error) {
+      updateSays.replaceChildren(el('strong', {}, 'Couldn’t check for updates'), el('span', {}, error.message));
+    } finally {
+      checkButton.disabled = false;
+    }
+  } }, 'Check for Updates…');
+
   // The sections, in the order they're listed. A new one (AI and Claude, when it's built) is one more entry here. `shown` is run the
   // first time a section is looked at.
   const sections = [
@@ -149,8 +164,9 @@ export async function openPreferences(api, { section = 'general' } = {}) {
         el('h4', {}, 'Updates'),
         note(`This is RT Story Tracker ${version}. An installed copy looks for a new version when it starts and every few hours. Where it can’t update itself, it points you to the download.`),
         el('div', { class: 'prefs-actions' },
-          el('button', { id: 'pref-check-updates', onclick: () => api.askForUpdates() }, 'Check for Updates…'),
+          checkButton,
           el('button', { id: 'pref-releases', onclick: () => api.openLink('releases') }, 'Releases Page')),
+        updateSays,
       ],
     },
     {
