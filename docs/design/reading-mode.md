@@ -137,4 +137,4 @@ Settled by the owner on 1 December 2026, each as proposed.
 | 8 | Which keys? | F9 in and out, Space to play and pause. |
 | 9 | Its own text size? | Yes, starting at 24. |
 | 10 | After unlocking, go back into Reading mode? | No. The ordinary view. |
-| 11 | Do the later releases on the roadmap each move up a number? | Yes. |
+| 11 | Do the later releases on the roadmap each move up a number? | Yes at first. Replaced the same day: 3.13 holds Connect Claude, Reading mode and the Tutorial, so later releases keep their numbers. |

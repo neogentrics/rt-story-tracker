@@ -345,6 +345,13 @@ Until v3.25 ships, publishing from this app still means handing the chapter to t
 password, whether sign-ins belong to a project or to the app, and whether a project with a password may publish at all, are still open.
 So is Discord: the Reader sends there too, but it's neither a blog nor a wiki, and this answer doesn't cover it.
 
+### 33. What 3.13 holds
+
+✅ **Chosen by the owner, December 2026.** **v3.13** is three things: *Connect Claude*
+([decision 30](#30-connect-claude-gets-its-own-release)), [Reading mode](design/reading-mode.md) and the **Tutorial**, which
+moves up from *Find your way around* (3.23) and brings the Help menu's Tutorial item with it. The other releases keep their
+numbers.
+
 ## The order, and where to start
 
 ### 22. Build order

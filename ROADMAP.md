@@ -39,8 +39,8 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.9](#v39--records-with-the-suite) | Records, with the suite | ✅ Released ([3.9.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.9.0)) |
 | [v3.10](#v310--versions-of-a-record) | Versions of a record | ✅ Released ([3.10.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.10.0)) |
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
-| [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), then [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1)) |
-| [v3.13](#v313--connect-claude) | Connect Claude | Planned |
+| [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
+| [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | Planned |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | Planned |
 | [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
@@ -355,17 +355,22 @@ carry them. Pick up an unfinished import in a project brought from another compu
 choose each Look in every theme: the text on every part can be read, the highlight and letter colours too, and the app's copy matches
 its lock file. Underline words, choose each style from the Styles menu, export to Word and bring the file back.
 
-## v3.13 — Connect Claude
+## v3.13 — Connect Claude, Reading mode and the Tutorial
 
-🙋 Connect this app to Claude Desktop, Claude Code and the Claude CLI, as RT Markdown Reader already does. A plan comes first, and it follows the Reader's way of doing it. Issue 36.
+🙋 Three things in one release. **Connect Claude:** this app connects to Claude Desktop, Claude Code and the Claude CLI, as RT Markdown Reader already does. A plan comes first, and it follows the Reader's way of doing it. **Reading mode:** a big, quiet page for reading and listening. **The Tutorial:** a hands-on tour of the app.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋🛡️ Connect Claude | L | Link Claude Desktop, Claude Code or the CLI to your stories on this computer, only with your say-so, through a connector you add in one click, with the connection shown in the Apps panel and easy to remove. Locked projects stay out. |
+| 🙋🛡️ Connect Claude | L | Link Claude Desktop, Claude Code or the CLI to your stories on this computer, only with your say-so, through a connector you add in one click, with the connection shown in the Apps panel and easy to remove. Locked projects stay out. Issue 36. |
 | 🙋🛡️ Your choice of access | M | Per project: **Off** (the default), **Read only**, **Suggest** (you accept or reject each change), or **Read and write** (Claude edits directly). |
 | A record of changes | S | Every change Claude makes is in version history, labelled and undoable. |
+| 🙋 Reading mode | M | Asked for by someone who uses the app, and built on Focus mode ([the design](docs/design/reading-mode.md), issue 75). The chapter or record you're on, in large type with the app out of sight, where nothing can be changed. F9, the View menu or a button gets you in, and Esc leaves. |
+| 🙋 Read aloud inside it | S | The reading bar is there from the start, and the paragraph being read is marked. |
+| A record, read aloud | S | New: before this, read aloud only read chapters. |
+| Its own text size | S | From 18 to 40, apart from the writing page's. |
+| 🙋 Tutorial | M | A hands-on tour with a practice chapter, offered the first time the app opens, skippable and resumable, and replayed from Help. People who update from an older version get it too. With it, the Help menu gets its **Tutorial** item, between Help Center and Check for Updates, as in the Reader. Issue 78. |
 
-**Test:** connect from each of the three, read a chapter, and remove the connection. A Claude session finds a dossier and suggests an edit, which appears as a change to accept. Try each of the other access levels too.
+**Test:** *Connect Claude:* connect from each of the three, read a chapter, and remove the connection. A Claude session finds a dossier and suggests an edit, which appears as a change to accept. Try each of the other access levels too. *Reading mode:* on Windows, open a long chapter in Reading mode and listen across the end of a chapter. Read a record. Change the size. Lock the computer while it reads. After each way out, the window and its menu bar are as they were. *Tutorial:* on a fresh install, and on one updated from the release before, the tour is offered once. Skip it, then pick it up again from Help.
 
 ## v3.14 — Timeline and places
 
@@ -415,7 +420,7 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 🙋 Must be in the app, with settings for how far it goes. The AI services are built into this app, with no other app needed, and are to
 come from the [shared code module](#ongoing--polish--distribution), though these pieces aren't in it yet: they move in only on the owner's go. Connecting Claude Desktop and Claude
-Code to your projects came earlier, in [v3.13](#v313--connect-claude). AI is an
+Code to your projects came earlier, in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). AI is an
 add-on: it's off until you turn it on, and the app is complete without it.
 
 | Feature | Size | Details |
@@ -501,7 +506,6 @@ so nothing leaves the computer. Both are built into this app, with no other app 
 | 🙋 Customize Theme | M | Change a theme's colours, and share them with RT Markdown Reader. |
 | 🙋 Themes shared across the apps | L | **Waiting for the owner's go, apart from the shared looks, which are now in [3.12](#v312--read-aloud). Nothing else here is being built.** Three parts, decided for the whole suite. **(1) One shared set:** themes, tokens, looks and the contrast tests live once, in a private repository, instead of a copy in each app. An app takes them in with a script that copies the files at a pinned version and writes a lock file. Both are kept with the app, so building it never needs that repository, and a test fails if the copy no longer matches the lock. **(2) Added themes, kept once:** a theme you make or load is stored once in the App Link folder you and the apps share, so every app offers it. It's checked, and refused if its contrast is too low. **(3) Following:** changing the theme, look or colour-safe in one app switches the linked apps on the same computer too. It needs an addition to App Link, and that protocol decision isn't made yet. This app keeps its extra themes: Slate, Blue/Orange, Plum, Evergreen and Aero. |
 | 🙋 Colour-safe | S | Colours that work for colour-blind readers, in every theme. |
-| 🙋 Tutorial | M | A hands-on tour with a practice chapter, offered the first time the app opens, skippable and resumable, and replayed from Help. People who update from an older version get it too. The Help menu has no Tutorial item until this exists. |
 | 🙋 Help Center guides | M | Numbered, searchable guides kept as plain Markdown files in a `help` folder, like RT Markdown Reader's, each able to jump to the setting it explains. The Help Center in 3.10 is a short page of topics; these replace it. |
 | Adjustable toolbar | S | Hide, reorder and shrink toolbar buttons, with names beside the icons if wanted. Copied from RT Markdown Reader's when it exists, in its v3.13. |
 
@@ -509,7 +513,7 @@ so nothing leaves the computer. Both are built into this app, with no other app 
 
 ## v3.24 — Writing patterns
 
-🙋 **Waiting for the owner's go. Nothing here is being built.** When he says go, it moves up to just after [v3.13](#v313--connect-claude).
+🙋 **Waiting for the owner's go. Nothing here is being built.** When he says go, it moves up to just after [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial).
 It finds what makes writing sound machine-made or careless, across a whole book or series, so you can correct, edit or keep each one and
 the writing sounds like you. RT Story Tracker and RT Markdown Reader are the first two apps to get it. The suite's description is under
 *Writing patterns in every app that edits text* in
@@ -574,7 +578,7 @@ these devices sync with it.
 |---|:-:|---|
 | 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds one piece, the engine for read aloud, which this app took in with 3.12. Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
 | Code signing | S | Windows and Mac, as for RT Markdown Reader. |
-| Tutorial & Help Center | M | Built in [v3.23](#v323--find-your-way-around). Until then Help has a Help Center and a Keyboard Shortcuts page, and no Tutorial item. |
+| Tutorial & Help Center | M | The Tutorial, with its item in the Help menu, is built in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). The longer Help Center guides are built in [v3.23](#v323--find-your-way-around); until then the Help Center is a short page of topics. |
 | Accessibility | S | Screen readers, contrast and keyboard use, checked in the tests. Started in 3.10: one test opens every main screen and checks every control has a name and the main flows work from the keyboard. |
 | Languages | L | Every word of the app's own in one table per feature, with Spanish, French and German and right-to-left layouts, as in RT Markdown Reader. Product names aren't translated. |
 | Recon Towers App Store | S | StoryTracker goes back on the App Store page when the rebuild is done. Until then it stays on The Bench. |
