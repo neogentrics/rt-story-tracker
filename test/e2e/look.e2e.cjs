@@ -85,6 +85,32 @@ const WINDOWS = [
   ['about', { 'about buttons': 'dialog[open] .link', 'about links': 'dialog[open] a' }],
 ];
 const SMALL = [{ width: 640, height: 480 }, { width: 800, height: 600 }];
+// Reading mode, while it reads: its top bar, the words, the marked paragraph and the reading bar.
+const READING = {
+  'reading mode top bar': '.reading-header button:not(:disabled)',
+  'reading mode title': '.reading-page .reading-title',
+  'reading mode words': '.reading-page .page-text p:not(.reading-paragraph)',
+  'the paragraph being read': '.reading-page .page-text p.reading-paragraph',
+  'reading bar words': '.reading-room .speak-status',
+  'reading bar lists': '.reading-room .speak-bar select',
+};
+// A voice that says nothing and finishes when asked, so the mark stays where it's put.
+const voiceStandIn = (window) => window.evaluate(() => {
+  window.readAloudStandIn = {
+    Utterance: class {
+      constructor(text) {
+        this.text = text;
+      }
+    },
+    synth: {
+      getVoices: () => [{ name: 'Desk Voice', lang: 'en-GB', localService: true, default: true }],
+      speak(utterance) {
+        window.endSaying = () => utterance.onend?.();
+      },
+      cancel() {},
+    },
+  };
+});
 const PASSWORD = 'nine quiet lanterns';
 
 (async () => {
@@ -110,8 +136,23 @@ const PASSWORD = 'nine quiet lanterns';
 
   const bad = [];
   const seen = {};
+  // What falls short is looked at a second time, and counts if it falls short again, as words that really can't be read do.
+  // On Windows' test computer, the reading bar in Aero once read far short on one run and not on later ones. The cause isn't
+  // known. So the first reading is always printed, to be seen if it happens again. If the second look doesn't find the same
+  // things, the first stands.
+  const confirmed = async (where, groups) => {
+    const first = await measure(window, groups);
+    if (!first.failures.length) return first;
+    console.log(`  looking again ${where}: ${first.failures.map((one) => `${one.name} ${one.who} ${one.worst} on ${one.behind}`).join('; ')}`);
+    await new Promise((resolve) => { setTimeout(resolve, 1000); });
+    const second = await measure(window, groups);
+    const same = Object.entries(first.counts).every(([name, count]) => second.counts[name] === count);
+    const failures = same ? first.failures.filter((one) => second.failures.some((other) => other.name === one.name && other.who === one.who)) : first.failures;
+    console.log(`  looked again ${where}: ${failures.length ? `${failures.length} still can’t be read` : 'all readable the second time'}`);
+    return { failures, counts: first.counts };
+  };
   const check = async (where, groups, optional = []) => {
-    const { failures, counts } = await measure(window, groups);
+    const { failures, counts } = await confirmed(where, groups);
     for (const [name, count] of Object.entries(counts)) if (!optional.includes(name)) assert.ok(count > 0, `nothing to measure for “${name}” (${groups[name]}) ${where}`);
     for (const name of Object.keys(counts)) seen[name] = (seen[name] ?? 0) + counts[name];
     bad.push(...failures.map((one) => ({ where, ...one })));
@@ -243,6 +284,8 @@ const PASSWORD = 'nine quiet lanterns';
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, worse];
   });
   assert.ok((await measure(window, { rows: '.row-title', title: '.bar-title h1' })).failures.length > 0, 'white layers over a dark theme must show as unreadable');
+  // Looking twice must not let a real fault through.
+  assert.ok((await confirmed('with a fault made on purpose', { rows: '.row-title' })).failures.length > 0, 'a real fault is still there the second time');
   await window.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== window.worse); });
   await set({ theme: 'dark', surface: 'glass' });
   await window.evaluate(() => {
@@ -287,6 +330,64 @@ const PASSWORD = 'nine quiet lanterns';
 
   took('the writing room');
 
+  // A wide window, where the Reading mode button has its words on it.
+  await resize(window, 1600, 900);
+  await window.waitForSelector('.room-header .reading-button.named .bar-name');
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(600, 600);
+    await check(`on the named button in a wide window, ${theme} ${look}`, { 'reading mode button with its words': '.room-header .reading-button.named' });
+  }
+  await resize(window, 1200, 800);
+  await window.waitForFunction(() => !document.querySelector('.reading-button .bar-name'));
+
+  took('the wide window');
+
+  // Reading mode, reading the paragraph under the title, with a second one that isn't being read.
+  await window.click('.page-column .ProseMirror');
+  await window.keyboard.press('ControlOrMeta+End');
+  await window.keyboard.press('Enter');
+  await window.keyboard.type('The lamp had burned low by morning.');
+  await window.waitForSelector('.save-state[data-state="saved"]', { timeout: 15000 });
+  await voiceStandIn(window);
+  await menu(app, 'reading-mode');
+  await window.waitForSelector('.reading-room:not([hidden]) .speak-bar');
+  await window.click('.reading-room [data-read="play"]');
+  await window.waitForSelector('.reading-title.reading-sentence');
+  await window.evaluate(() => window.endSaying());
+  await window.waitForSelector('.reading-page .page-text p.reading-paragraph');
+  for (const size of [{ width: 1200, height: 800 }, SMALL[0]]) {
+    await resize(window, size.width, size.height);
+    for (const [theme, look] of combos) {
+      await set({ theme, surface: look });
+      await window.mouse.move(size.width - 5, size.height / 2);
+      assert.equal(await window.$eval('.reading-room .speak-bar', (bar) => getComputedStyle(bar).backdropFilter), 'none', `the reading bar blurs nothing, ${theme} ${look}`);
+      const unreadable = await check(`in Reading mode, ${theme} ${look}, ${size.width}x${size.height}`, READING);
+      // On Windows' test computer the reading bar in Aero has sometimes been left unpainted: styled right, with only the page
+      // behind it to be seen. If it, or any bar, reads short again, this says how it's styled and what it looks like.
+      if (unreadable.length) {
+        const saw = await window.evaluate(() => {
+          const drawn = (node) => {
+            const style = getComputedStyle(node);
+            return [style.backgroundImage.slice(0, 400), style.backgroundColor, style.color, style.backdropFilter];
+          };
+          const bar = document.querySelector('.reading-room .speak-bar');
+          const at = bar.getBoundingClientRect();
+          return { bar: drawn(bar), list: drawn(bar.querySelector('.speak-voice')), at: [at.x, at.y, at.width, at.height].map(Math.round), inner: [window.innerWidth, window.innerHeight] };
+        });
+        console.log(`DIAG reading bar ${theme} ${look} ${size.width}: ${JSON.stringify(saw)}`);
+        const top = Math.max(0, saw.at[1] - 40);
+        console.log(`DIAG-PICTURE ${(await window.screenshot({ type: 'jpeg', quality: 60, clip: { x: 0, y: top, width: saw.inner[0], height: saw.inner[1] - top } })).toString('base64')}`);
+      }
+      if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `reading-${theme}-${look}-${size.width}.png`) });
+    }
+  }
+  await resize(window, 1200, 800);
+  await menu(app, 'reading-mode');
+  await window.waitForFunction(() => !document.querySelector('.room').classList.contains('reading'));
+
+  took('Reading mode');
+
   // The More menu, which a narrow window has.
   await resize(window, 700, 600);
   for (const [theme, look] of combos) {
@@ -300,6 +401,15 @@ const PASSWORD = 'nine quiet lanterns';
       return !(hit && item.contains(hit));
     }).map((item) => item.getAttribute('aria-label')));
     assert.deepEqual(covered, [], `the More menu is covered, ${theme} ${look}`);
+    // It can't blur what's behind it from inside the bar, so it has to be all but solid. Measuring the words can't show this,
+    // since that hides the letters behind the menu along with its own.
+    const solid = await window.$eval('.more-menu', (menu) => {
+      const pixel = new OffscreenCanvas(1, 1).getContext('2d');
+      pixel.fillStyle = getComputedStyle(menu).backgroundColor;
+      pixel.fillRect(0, 0, 1, 1);
+      return pixel.getImageData(0, 0, 1, 1).data[3] / 255;
+    });
+    assert.ok(solid >= 0.95, `the More menu is only ${Math.round(solid * 100)}% solid, ${theme} ${look}`);
     await check(`in More, ${theme} ${look}`, MORE);
     await window.keyboard.press('Escape');
   }

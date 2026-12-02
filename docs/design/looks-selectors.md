@@ -53,6 +53,8 @@ The shared files are measured with the shared theme's colours. With this app's t
 | Link-style buttons have no plate | The plate took the contrast from their words |
 | Links in windows are part way to the window's text colour | The accent alone came just short in Slate |
 | The read-aloud bar and export box say they're in the page's colours reversed, their menus have light words, and in Glass they're nearly solid | Without their own colour names they couldn't be read at all: white on pale grey |
+| In Glass the read-aloud bar and export box don't blur what's behind them | Nearly solid, they have nothing to show through, and on Windows' test computer, with no graphics card, the blur's layer was sometimes seen without the bar painted over it |
+| The *More* menu is nearly solid in Glass | It opens inside the top bar, which has its own blur, so its blur can't reach the page. The page's words showed through sharp |
 | A formatting button that's on has a line round it | The shared button background replaced the tint that said it was on |
 
 ## Colour

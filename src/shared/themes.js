@@ -139,6 +139,8 @@ const DEFAULT_SETTINGS = {
   pageFont: 'georgia',
   uiFont: 'inter',
   textSize: 18,
+  // Reading mode's own, apart from the writing page's.
+  readingSize: 24,
   pageWidth: 46,
   spellcheck: true,
   surface: 'solid',
@@ -164,7 +166,7 @@ function surfaceFor(themeName, chosen) {
   return Object.hasOwn(LOOKS, chosen) ? chosen : DEFAULT_SETTINGS.surface;
 }
 
-const LIMITS = { textSize: [14, 28], pageWidth: [32, 64], backupKeep: [1, 100] };
+const LIMITS = { textSize: [14, 28], readingSize: [18, 40], pageWidth: [32, 64], backupKeep: [1, 100] };
 const LOCK_AFTER = { 0: { label: 'Never' }, 5: { label: 'After 5 minutes' }, 15: { label: 'After 15 minutes' }, 30: { label: 'After 30 minutes' }, 60: { label: 'After an hour' } };
 const BACKUP_EVERY = { off: { label: 'Off' }, hour: { label: 'Every hour' }, day: { label: 'Every day' }, week: { label: 'Every week' } };
 
@@ -182,6 +184,7 @@ function cleanSettings(input) {
     pageFont: known(source.pageFont, PAGE_FONTS, 'pageFont'),
     uiFont: known(source.uiFont, UI_FONTS, 'uiFont'),
     textSize: within('textSize'),
+    readingSize: within('readingSize'),
     pageWidth: within('pageWidth'),
     spellcheck: source.spellcheck !== false,
     // Up to 3.10 there was only a Glass tick box, kept as `glass`. Ticked is now the Glass look, and anything else Solid.

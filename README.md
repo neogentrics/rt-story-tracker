@@ -141,7 +141,7 @@ open the app from *System Settings → Privacy & Security*.
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
-Coming next: Connect Claude (3.13), then a timeline and places, lore, ideas and research. See the [roadmap](ROADMAP.md).
+Coming next, in 3.13: Connect Claude, a Reading mode and a tutorial. Then a timeline and places, lore, ideas and research. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

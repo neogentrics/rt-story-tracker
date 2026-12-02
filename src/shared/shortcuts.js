@@ -18,6 +18,7 @@ const GROUPS = [
       { id: 'replace', command: 'replace', does: 'Replace', keys: 'CmdOrCtrl+H', macKeys: 'CmdOrCtrl+Alt+F' },
       { id: 'findNext', command: 'find-next', does: 'Find the next match', keys: 'F3' },
       { id: 'findPrevious', command: 'find-previous', does: 'Find the previous match', keys: 'Shift+F3' },
+      { id: 'readingMode', command: 'reading-mode', does: 'Reading mode', keys: 'F9' },
       { id: 'focus', command: 'focus', does: 'Focus mode', keys: 'CmdOrCtrl+Shift+F' },
       { id: 'readAloud', command: 'read-aloud', does: 'Read aloud, or pause', keys: 'CmdOrCtrl+Shift+U' },
     ],

@@ -302,7 +302,7 @@ the same family without copying every feature. The structure is the Reader's (it
 
 **Help menu.** *Help Center* (F1), *Keyboard Shortcuts*, *Check for Updates…* and *About RT Story Tracker 3.10.0*, with the version in the
 label, in that order. On a Mac, About is in the app menu, as the Reader does it. **Tutorial and Find a Command are the Reader's and aren't
-here yet.** They're on the roadmap for later.
+here yet.** The Tutorial, with its menu item, is on the roadmap for 3.13, and Find a Command for later.
 
 **Help Center and Keyboard Shortcuts** are two simple pages in one window. The Help Center's words are in `src/shared/help-pages.js`.
 They name no keys, because keys can be changed.
@@ -351,9 +351,9 @@ The owner wants one look and feel across every app, and `docs/app-suite.md` in t
 | The standard says | This app |
 |---|---|
 | Menus short: Reader caps File at 20 items, with the less-used ones in a submenu | **Done.** File has 9 items, laid out like the Reader's: new, open and save, then *This Project* (its *This Document*), then *Export* and *Print*, then *Library* and *Exit*. *This Project* holds Import, Find My Files, Attachments, Book Details, Earlier Versions, Trash, Documents Sent Here, the three for RT Markdown Reader, Password and Lock and Lock Project, with the same keys. *Preferences* ends the Edit menu, as the Reader's does (on a Mac it's in the app menu). View keeps zoom in a submenu, as the Reader keeps text size. A test caps every menu at 20 items, File at 14, and checks what's where. |
-| Help in this order: Help Center (F1), Tutorial, Check for Updates…, About with the version | **Done, except Tutorial.** The order is kept. Keyboard Shortcuts stays as well, as it does in the Reader. **There's no Tutorial item until there is a tutorial,** so there's no dead entry. It's in v3.20 on the roadmap. Once an update is ready the item says *Restart to Update (3.11.0)*, as the Reader's does. |
+| Help in this order: Help Center (F1), Tutorial, Check for Updates…, About with the version | **Done, except Tutorial.** The order is kept. Keyboard Shortcuts stays as well, as it does in the Reader. **There's no Tutorial item until there is a tutorial,** so there's no dead entry. Both come in 3.13. Once an update is ready the item says *Restart to Update (3.11.0)*, as the Reader's does. |
 | Help Center with guides as Markdown files in a `help` folder, searchable | **Later (v3.20).** Today it's a short page of topics in `src/shared/help-pages.js`. |
-| A tutorial, offered the first run | **Later (v3.20).** |
+| A tutorial, offered the first run | **In 3.13**, with its item in the Help menu (issue 78). |
 | About window with four links, an engine line, copyright, license, notices and Copy details | **Done** (see *Looking like the same family* above). |
 | One Preferences window on Ctrl+comma, in sections | **Done** (see *Preferences* below). The library also has a **Preferences** button. |
 | Shared themes with Glass, Follow System, fonts, and a contrast test | **Already so, not touched.** |

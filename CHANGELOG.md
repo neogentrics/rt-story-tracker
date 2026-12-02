@@ -5,6 +5,25 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+For **3.13** ([issue 75](https://github.com/neogentrics/rt-story-tracker/issues/75)).
+
+### Added
+- **Reading mode.** The chapter or record you're on, in large type, with the rest of the app out of sight. Press F9, choose
+  *View → Reading Mode*, or use the glasses button at the top. Nothing can be changed there, and Esc leaves.
+  - **Read aloud is built in.** The reading bar is there from the start, and the paragraph being read is marked. It starts
+    from what's in view, or where you last clicked.
+  - **Records can be read aloud too**, not only chapters.
+  - **Its own text size**, from 18 to 40, apart from the writing page's.
+  - The window is maximised while you're in it, and put back when you leave.
+  - Reading aloud counts as using the app, so a project with a password doesn't lock itself while it reads.
+
+### Changed
+- **Asking to lock stops read aloud at once**, even when the lock itself has to wait.
+
+### Fixed
+- **With Glass, the page's words no longer show through the *More* menu.** A narrow window has that menu. Its names could be
+  hard to read over the writing.
+
 ## [3.12.2] - 2026-11-30
 
 For **3.12.2** ([issue 73](https://github.com/neogentrics/rt-story-tracker/issues/73)).

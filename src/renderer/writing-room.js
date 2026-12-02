@@ -5,6 +5,7 @@ import { openDetails } from './details-dialog.js';
 import { openExport } from './export-dialog.js';
 import { AudioExport } from './audio-export.js';
 import { ReadAloud } from './read-aloud.js';
+import { ReadingMode } from './reading-mode.js';
 import { openHistory } from './history.js';
 import { createBarFit } from './bar-fit.js';
 import { openFiles } from './files-dialog.js';
@@ -29,12 +30,15 @@ const KIND_ICONS = { series: 'series', book: 'book', part: 'part', chapter: 'cha
 
 // The order the top bar's buttons move into the More menu as it narrows, the least used first. The last few stay until the word counts
 // have gone.
-const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'find-button', 'prefs-button', 'apps-button'];
+const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'reading-button', 'find-button', 'prefs-button', 'apps-button'];
 const STAY_LONGEST = 3;
 
 function iconButton(id, name, label, onclick) {
   return el('button', { class: `bar-button ${id}`, title: label, 'aria-label': label, onclick }, icon(name));
 }
+
+// Its name is on the Reading mode button too where the window is wide enough for words.
+const ROOM_FOR_WORDS = '(min-width: 1500px)';
 
 // Which kinds fold away what's inside them.
 const FOLDS = new Set(['series', 'part']);
@@ -106,6 +110,7 @@ export class WritingRoom {
       iconButton('attachments-button', 'attach', 'Files', () => this.showAttachments()),
       iconButton('history-button write-only', 'history', 'Earlier versions of this chapter', () => this.showHistory()),
       iconButton('goals-button write-only', 'goal', 'Goals', () => this.openGoals(this.activePage.chapterId)),
+      iconButton('reading-button', 'reading', 'Reading mode', () => this.readingMode.toggle()),
       iconButton('focus-button write-only', 'focus', 'Focus mode', () => this.toggleFocus()),
       iconButton('trash-button', 'trash', 'Trash', () => this.showTrash()),
       iconButton('security-button', 'lock', 'Password and lock', () => onSecurity()),
@@ -177,21 +182,28 @@ export class WritingRoom {
     this.splitters = createListSplitters({ columns: this.columns, books: booksColumn, chapters: chaptersColumn, page: this.pages, remember });
     this.barFit = createBarFit({
       header, title: barTitle, bar: barRight, tools, leaving: LEAVE_ORDER, core: STAY_LONGEST,
+      named: {
+        button: tools.find((button) => button.classList.contains('reading-button')),
+        words: el('span', { class: 'bar-name', 'aria-hidden': 'true' }, 'Reading mode'),
+        roomy: () => window.matchMedia(ROOM_FOR_WORDS).matches,
+      },
       showWords: (level) => this.renderBarWords(level),
     });
     // Made before the first page, which tells it when its chapter changes.
     this.reading = new ReadAloud({
       api,
       room: {
-        activePage: () => this.activePage,
+        activePage: () => (this.readingMode.open ? this.readingMode.sheet : this.activePage),
         bookOf: (id) => this.bookOf(id)?.id ?? null,
         chapterAfter: (id) => this.chapterAfter(id),
-        openToRead: (page, id) => this.openToRead(page, id),
+        openToRead: (page, id) => (page.keepBar ? this.readingMode.openToRead(id) : this.openToRead(page, id)),
       },
       onMessage: (text, action) => this.showInfo(text, action),
       onPreferences: () => onPreferences('reading'),
       onUsed,
     });
+    this.readingMode = new ReadingMode({ api, room: this, reading: this.reading });
+    this.room.insertBefore(this.readingMode.root, this.room.querySelector('.focus-exit'));
     this.audio = new AudioExport({ api, onMessage: (text, action) => this.showInfo(text, action), onPreferences: () => onPreferences('reading'), onUsed });
     this.page = this.makePage(this.pageRoot);
     this.activePage = this.page;
@@ -202,7 +214,7 @@ export class WritingRoom {
       this.activePage = this.secondPage ?? this.page;
     });
     this.keys = (event) => {
-      if (event.key === 'Escape' && this.room.classList.contains('focus') && !document.querySelector('dialog[open]')) {
+      if (event.key === 'Escape' && !this.readingMode.open && this.room.classList.contains('focus') && !document.querySelector('dialog[open]')) {
         this.toggleFocus();
       }
     };
@@ -233,7 +245,8 @@ export class WritingRoom {
 
   leave() {
     this.left = true;
-    // Whatever was being read or made into audio stops with the project.
+    // Whatever was being read or made into audio stops with the project, and Reading mode goes with it.
+    this.readingMode.destroy();
     this.reading.destroy();
     this.audio.destroy();
     document.removeEventListener('keydown', this.keys);
@@ -702,6 +715,11 @@ export class WritingRoom {
   // The button on a page's formatting bar, the menu and the shortcut. The button on the other side reads that side instead.
   readAloud(page = null) {
     return this.attempt(async () => {
+      // Reading mode reads its own page, a record's too.
+      if (this.readingMode.open) {
+        await this.reading.toggle();
+        return;
+      }
       if (this.mode !== 'write') await this.showMode('write');
       if (page) {
         this.activePage = page;
@@ -713,9 +731,18 @@ export class WritingRoom {
 
   // The chapter that follows one in its book, parts and all, or nothing at the book's end.
   chapterAfter(id) {
+    return this.chapterBeside(id, 1);
+  }
+
+  chapterBefore(id) {
+    return this.chapterBeside(id, -1);
+  }
+
+  chapterBeside(id, direction) {
     const book = this.bookOf(id);
     const ids = book ? chaptersOf(book).map((node) => node.id) : [];
-    return ids[ids.indexOf(id) + 1] ?? null;
+    const at = ids.indexOf(id);
+    return at < 0 ? null : (ids[at + direction] ?? null);
   }
 
   // Shows a chapter on the page that's being read, without taking the keyboard from the author.

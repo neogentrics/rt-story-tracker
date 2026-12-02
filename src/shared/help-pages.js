@@ -40,6 +40,15 @@ const HELP_TOPICS = [
     ],
   },
   {
+    id: 'reading-mode',
+    title: 'Reading mode',
+    body: [
+      'Reading mode shows just the chapter or record you’re on, in large type, to read or to listen to. Press F9, choose Reading Mode in the View menu, or use the glasses button at the top. A−, A+ and the + and − keys change the size of the words. Previous and Next move through a book’s chapters. Nothing can be changed there.',
+      'The reading bar is at the bottom from the start. Press play, or the space bar, and it reads from the top of what you can see, or from where you last clicked, with the paragraph being read marked down its side. The left and right arrows go back and on a sentence.',
+      'Escape leaves, and stops the reading. Locking the project leaves it too. On a project with a password, reading aloud counts as using the app, but reading by eye without touching anything doesn’t, so it can still lock itself after the time you chose.',
+    ],
+  },
+  {
     id: 'safe',
     title: 'Keeping your work safe',
     body: [

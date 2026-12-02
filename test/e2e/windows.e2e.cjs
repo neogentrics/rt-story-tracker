@@ -14,7 +14,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-windows-'));
 const HEADING = "Nehemiah's Lost and Found Friend - Manuscript.docx";
 // [window in the screen's own units, display scaling]. The last two are a 1280 by 720 screen at 125 and at 150 percent.
 const SIZES = [['640x480', 1], ['800x600', 1], ['1000x700', 1], ['1280x720', 1], ['1024x600', 1], ['1024x576', 1.25], ['853x480', 1.5]];
-const COMMANDS = ['lookup-button', 'find-button', 'import-button', 'export-button', 'attachments-button', 'history-button', 'goals-button', 'focus-button', 'trash-button', 'security-button', 'apps-button', 'prefs-button'];
+const COMMANDS = ['lookup-button', 'find-button', 'import-button', 'export-button', 'attachments-button', 'history-button', 'goals-button', 'reading-button', 'focus-button', 'trash-button', 'security-button', 'apps-button', 'prefs-button'];
 const WRITING_ONLY = ['lookup-button', 'find-button', 'history-button', 'goals-button', 'focus-button'];
 
 const launch = async (env, scale = 1) => {

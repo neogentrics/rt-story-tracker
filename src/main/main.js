@@ -16,6 +16,7 @@ const { contextTemplate } = require('./context-menu');
 const { FolderLinks } = require('./folder/links');
 const { buildMenu } = require('./menu');
 const { sizeFrom, windowBounds } = require('./window-size');
+const { readingWindow } = require('./reading-window');
 const { ITEMS, resolveKeys } = require('../shared/shortcuts');
 const { Security } = require('./security');
 const { AudioFiles } = require('./read-aloud/audio-files');
@@ -61,12 +62,14 @@ let menuHooks = null;
 let readyVersion = null;
 // While the Keyboard Shortcuts page is listening for a new key, the menu keys are off, so pressing one reaches the page and doesn't run.
 let keysPaused = false;
+const reading = readingWindow();
 
 // The menu is built again when an update is ready, when the author changes a shortcut, and when the page starts and stops listening.
 function rebuildMenu() {
   if (!menuHooks) return;
   const keys = resolveKeys(keysPaused ? { ...Object.fromEntries(ITEMS.map((item) => [item.id, ''])) } : settings?.values.shortcuts, process.platform);
   Menu.setApplicationMenu(buildMenu({ ...menuHooks, keys, updateReady: readyVersion, settings: settings?.values }));
+  reading.keep();
 }
 
 // View, Look: saved here, and the window is told so it can draw it.
@@ -251,6 +254,8 @@ function createWindow({ show = true } = {}) {
     if (window === mainWindow) BrowserWindow.getAllWindows().forEach((other) => other.close());
   });
   window.webContents.on('context-menu', (_event, params) => textMenu(window, params));
+  // A page that starts again, as after a crash, starts out of Reading mode.
+  window.webContents.on('did-start-loading', () => reading.set(window, false));
   // The saved work is safe in the database, so a crashed window just starts again.
   window.webContents.on('render-process-gone', (_event, details) => {
     if (details.reason !== 'clean-exit' && !window.isDestroyed()) window.webContents.reload();
@@ -483,6 +488,7 @@ if (!app.requestSingleInstanceLock()) {
         const { message, detail } = await updateAnswer();
         return { message, detail };
       },
+      setReadingWindow: (on) => reading.set(mainWindow, on),
       menuKeys: {
         // A shortcut or the look was changed: the menu is built again with it.
         changed: () => rebuildMenu(),

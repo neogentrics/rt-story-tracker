@@ -1476,7 +1476,7 @@ textarea {
 
 /* Focus mode: just the page */
 
-.room.focus .room-header,
+.room.focus > .room-header,
 .room.focus .column:not(.page-column),
 .room.focus .format-bar {
   display: none;
@@ -1504,6 +1504,205 @@ textarea {
 
 .room.focus .focus-exit {
   display: inline-flex;
+}
+
+/* Reading mode (reading-mode.js): the app hidden as in Focus mode, and a page of its own to read from. Its top bar is a .room-header,
+   so the looks and the themes treat it as the app's other top bar. */
+
+.room.reading > .columns,
+.room.reading > .records-room,
+.room.reading > .focus-exit {
+  display: none;
+}
+
+.reading-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reading-room[hidden] {
+  display: none;
+}
+
+.reading-header {
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.reading-header .bar-side {
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+.reading-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.reading-back {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+
+.reading-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reading-scroll {
+  padding: clamp(0.6rem, 2cqi, 1.6rem) clamp(0.5rem, 2cqi, 1.25rem) 3rem;
+}
+
+.reading-scroll:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Given the keyboard by the app, not moved to by key. */
+.reading-scroll.given-focus:focus-visible {
+  outline: none;
+}
+
+/* A line about as long as is comfortable, whatever size the words are. In a narrow window the margins give way, not the words. */
+.sheet.reading-page {
+  width: min(36em, 100%);
+  padding: 2em clamp(1.1rem, 6cqi, 3.75rem) 4em;
+  font-size: var(--reading-size, 24px);
+}
+
+.reading-page .editor-host {
+  flex: none;
+}
+
+.reading-page .page-text {
+  font-size: var(--reading-size, 24px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.reading-page .reading-title {
+  margin: 0 0 0.9em;
+  font-size: calc(var(--reading-size, 24px) * 1.5);
+  white-space: pre-wrap;
+}
+
+.reading-page .unread-note {
+  font-size: 1rem;
+}
+
+/* Marks that are for working on the words, not for reading them. */
+.reading-page .comment-mark {
+  border-bottom: 0;
+  background: none;
+}
+
+.reading-page .mention-mark {
+  background: none;
+}
+
+/* The paragraph being read: a thick line down its left side, and a tint too faint to be taken for the author's highlighting. */
+.reading-page .reading-paragraph {
+  position: relative;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: 0 0 0 0.25em color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.reading-page .reading-paragraph::before {
+  content: '';
+  position: absolute;
+  top: -0.25em;
+  bottom: -0.25em;
+  left: -0.75em;
+  width: 0.22em;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+:root[data-theme='contrast'] .reading-page .reading-paragraph {
+  background: none;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .reading-page .reading-paragraph::before {
+    background: Highlight;
+  }
+}
+
+/* The reading bar's buttons are bigger here. */
+.reading-room .speak-bar {
+  padding: 0.5rem 0.6rem;
+  gap: 0.35rem 0.45rem;
+  font-size: 1rem;
+}
+
+.reading-room .speak-bar .tb-btn {
+  min-width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.4rem;
+}
+
+.reading-room .speak-bar select {
+  min-height: 2.3rem;
+  font-size: 0.95rem;
+}
+
+@container (max-width: 46rem) {
+  .reading-header .reading-words {
+    display: none;
+  }
+}
+
+/* A short window keeps more of itself for the words. */
+@media (max-height: 560px) {
+  .reading-header {
+    min-height: 0;
+    padding-block: 0.25rem;
+  }
+
+  .reading-header button {
+    min-height: 2.15rem;
+  }
+
+  .reading-room .speak-bar {
+    padding-block: 0.3rem;
+  }
+
+  .reading-room .speak-bar .tb-btn {
+    min-width: 2.25rem;
+    height: 2.15rem;
+  }
+
+  .reading-room .speak-bar select {
+    min-height: 2rem;
+  }
+
+  .sheet.reading-page {
+    padding-top: 1em;
+  }
+}
+
+/* A button with its words on it, where the window has room for them (bar-fit.js puts them there). */
+.bar-button.named {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+  padding: 0 0.6rem;
+  white-space: nowrap;
+  font-weight: 600;
 }
 
 /* Split view */
