@@ -8,7 +8,10 @@ const { writeFileSafely } = require('./storage/keys');
 class Settings {
   constructor(root) {
     this.file = path.join(root, 'settings.json');
-    this.values = cleanSettings(this.read());
+    const saved = this.read();
+    this.values = cleanSettings(saved);
+    // Theme names from an older version are moved over once, and kept that way.
+    if (typeof saved.theme === 'string' && saved.themeNames !== this.values.themeNames) this.write();
   }
 
   read() {
@@ -23,8 +26,12 @@ class Settings {
     // Read aloud's settings are several, and a change names only the ones it changes.
     const readAloud = changes?.readAloud ? { readAloud: { ...this.values.readAloud, ...changes.readAloud } } : {};
     this.values = cleanSettings({ ...this.values, ...changes, ...readAloud });
-    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
+    this.write();
     return this.values;
+  }
+
+  write() {
+    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
   }
 }
 

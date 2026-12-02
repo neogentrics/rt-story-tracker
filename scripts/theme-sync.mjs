@@ -5,12 +5,15 @@
 //   node scripts/theme-sync.mjs v0.1.0 --check    compare the copies here with that tag; writes nothing
 //   --source <url or folder>                      where to clone from (default: the GitHub repository)
 //
+// Taking a tag in also remakes the app's own table of themes from the copies (theme-data.mjs).
 // The copies and theme.lock are committed, so building and testing the app need no access to recon-theme.
 // test/theme.test.mjs recomputes the hashes offline and fails if a copy was edited, removed or added to.
 //
 // Never edit a file under src/renderer/shared/. Change it in recon-theme, tag it there, and run this with the new tag.
-import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { run, sync as syncShared, verify as verifyShared } from './core-sync.mjs';
+import { DATA, write } from './theme-data.mjs';
 
 export const THEME = {
   repository: 'neogentrics/recon-theme',
@@ -23,4 +26,11 @@ export const THEME = {
 export const verify = (root) => verifyShared(root, THEME);
 export const sync = (options) => syncShared({ ...options, module: THEME });
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run(THEME);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // Ends the run itself if anything went wrong.
+  run(THEME);
+  if (!process.argv.includes('--check')) {
+    write(path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+    console.log(`Wrote ${DATA}`);
+  }
+}

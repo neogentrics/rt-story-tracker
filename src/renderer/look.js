@@ -12,6 +12,7 @@ function setColors(theme) {
   set('--on-bar', theme.onBar);
   set('--accent', theme.accent);
   set('--on-accent', theme.onAccent);
+  set('--link', theme.link);
   set('--desk', theme.desk);
   set('--desk-image', theme.deskStops ? `linear-gradient(135deg, ${theme.deskStops.join(', ')})` : 'none');
   set('--panel', theme.panel);

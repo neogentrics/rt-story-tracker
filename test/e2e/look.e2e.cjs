@@ -8,9 +8,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { THEMES } = require('../../src/shared/themes');
+const { THEMES, THEME_GROUPS } = require('../../src/shared/themes');
 const until = require('./until.cjs');
 const { frames, measure } = require('./measure.cjs');
+
+// More than the bare rule, as the shared theme's notes ask: fonts and layout move words onto another part of a finish on another
+// system, and what only just reads on one computer falls short there.
+process.env.RTST_LOOKS_MARGIN ??= '0.2';
 
 const root = path.join(__dirname, '..', '..');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-look-'));
@@ -200,15 +204,29 @@ const PASSWORD = 'nine quiet lanterns';
   await window.click('#prefs-tab-appearance');
   assert.deepEqual(await window.$$eval('#prefs-pane-appearance select, #prefs-pane-appearance input', (nodes) => nodes.slice(0, 2).map((node) => node.id)), ['pref-theme', 'pref-surface']);
   assert.deepEqual(await window.$$eval('#pref-surface option', (options) => options.map((option) => [option.value, option.textContent])), [['solid', 'Solid'], ['metallic', 'Metallic'], ['glass', 'Glass']]);
-  assert.deepEqual(await window.$$eval('#pref-theme option', (options) => options.slice(1, 3).map((option) => option.textContent)), ['Paper', 'Night']);
+  // The themes as the shared list has them: following the computer first, then each group under its heading.
+  assert.deepEqual(await window.$$eval('#pref-theme > *', (nodes) => nodes.map((node) => (node.tagName === 'OPTION' ? [node.textContent] : [node.label, ...[...node.children].map((option) => `${option.value}=${option.textContent}`)]))), [
+    ['Same as this computer'],
+    ...THEME_GROUPS.map((group) => [group.label, ...Object.entries(THEMES).filter(([, theme]) => theme.group === group.id).map(([id, theme]) => `${id}=${theme.label}`)]),
+  ]);
+  // Beside the box, a small picture of the theme: its desk, page and accent.
+  await window.selectOption('#pref-theme', 'plum');
+  await window.waitForFunction(() => document.documentElement.dataset.theme === 'plum');
+  const drawnAs = (colours) => window.evaluate((wanted) => {
+    const probe = document.createElement('span');
+    return wanted.map((colour) => { probe.style.background = colour; return probe.style.background; });
+  }, colours);
+  assert.deepEqual(await window.$$eval('.theme-swatch > span', (parts) => parts.map((part) => part.style.background)), await drawnAs([THEMES.plum.swatch.desk, THEMES.plum.swatch.page, THEMES.plum.swatch.accent]));
+  await window.selectOption('#pref-theme', 'light');
+  await window.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   await window.selectOption('#pref-surface', 'metallic');
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
   assert.equal(await window.evaluate(() => window.storyTracker.settings().then((saved) => saved.surface)), 'metallic');
   assert.deepEqual(await viewLook(app), [['Solid', 'radio', false, true], ['Metallic', 'radio', true, true], ['Glass', 'radio', false, true]]);
   await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('look-glass').click());
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass' && document.querySelector('#pref-surface').value === 'glass');
-  // Aero and High Contrast are drawn one way only. The box says so, and the choice comes back with another theme.
-  for (const [theme, shown] of [['aero', 'glass'], ['contrast', 'solid']]) {
+  // High Contrast is drawn one way only. The box says so, and the choice comes back with another theme.
+  for (const [theme, shown] of [['contrast', 'solid']]) {
     await window.selectOption('#pref-surface', 'metallic').catch(() => null);
     await window.selectOption('#pref-theme', theme);
     await window.waitForFunction((wanted) => document.documentElement.dataset.surface === wanted, shown);

@@ -12,12 +12,12 @@ const { LOOKS, THEMES, surfaceFor } = require('../shared/themes');
 // with no key has none shown and none taken.
 function buildMenu({ send, checkForUpdates, about, version, updateReady = null, keys = resolveKeys({}, process.platform), settings = {}, setLook = () => {} }) {
   const isMac = process.platform === 'darwin';
-  // Aero and High Contrast are drawn only one way, so with them the other looks can't be chosen. With the theme that follows the
+  // High Contrast is drawn only one way, so with it the other looks can't be chosen. With the theme that follows the
   // computer, either of the two it can be takes any look.
   const theme = THEMES[settings.theme] ?? THEMES.light;
   const shown = surfaceFor(settings.theme, settings.surface);
   const looks = Object.entries(LOOKS).map(([id, look]) => ({
-    id: `look-${id}`, label: look.label, type: 'radio', checked: shown === id, enabled: !(theme.glass || theme.flat) || shown === id, click: () => setLook(id),
+    id: `look-${id}`, label: look.label, type: 'radio', checked: shown === id, enabled: !theme.flat || shown === id, click: () => setLook(id),
   }));
   const key = (id) => keys[id] || undefined;
   const aboutLabel = HELP_MENU.about(version);

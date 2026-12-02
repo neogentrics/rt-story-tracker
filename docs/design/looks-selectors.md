@@ -8,9 +8,9 @@ tags: [design, themes, looks]
 
 # The shared Looks in this app
 
-From 3.12, Metallic and Glass come from `recon-theme`, the suite's private theme repository, at **v0.2.0**. This app's own
-copies of those two Looks are gone. Solid has no rules of its own: it's the app's base styles. The themes are still this
-app's own (`src/shared/themes.js`). This page replaces the list of selectors that was used to add this app's names to the
+From 3.12, Metallic and Glass come from `recon-theme`, the suite's private theme repository. This app's own copies of those
+two Looks are gone. Solid has no rules of its own: it's the app's base styles. From 3.13 (**v0.4.0**) the themes are the
+shared ones too. This page replaces the list of selectors that was used to add this app's names to the
 shared files. That list, name by name, is now in `recon-theme`'s own notes.
 
 ## Where things are
@@ -19,12 +19,24 @@ shared files. That list, name by name, is now in `recon-theme`'s own notes.
 |---|---|
 | `src/renderer/shared/theme/` | A copy of the shared `theme` module. **Never edited here** |
 | `theme.lock` | The tag, the commit and a hash of each file. `test/theme.test.mjs` fails if a copy differs |
-| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.2.0` (add `--check` to only compare) |
+| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.4.0` (add `--check` to only compare) |
+| `scripts/theme-data.mjs` | Makes `src/shared/theme-data.json` from the copied `themes.json` and `theme.css`. The sync runs it. The same test fails if the file falls behind |
 | `src/renderer/page-styles.css` | What the window is built with: the app's styles, `glass.css`, `metallic.css`, then `looks-fit.css` |
-| `src/renderer/looks-fit.css` | What this app's own themes need on top of the shared Looks |
+| `src/renderer/looks-fit.css` | What this app's own styles need on top of the shared Looks |
 
-The sync copies the whole module. `theme.css` and `brand.js` come with it and **nothing loads them**: sharing theme colours
-is to be looked at later. Building and testing need no access to `recon-theme`.
+The sync copies the whole module. Building and testing need no access to `recon-theme`.
+
+## The themes
+
+`theme.css` styles bars and panels by Reader's class names, and this app's styles have names of their own. So it isn't loaded
+as a stylesheet. Instead `theme-data.mjs` works out each theme's colours as a browser would, and puts them under this app's
+names: the page's from the theme's own rule, the bar's and side panels' from its rule for them, and the fills as the first and
+last colour of each gradient. A theme added to the shared list appears in the picker, the menus and the contrast tests with no
+change here. Warnings keep this app's own colours, as the shared themes have none for a warning's ground. `brand.js`
+(*Customize Theme*) is copied and not used yet.
+
+Names saved by 3.12 and before are moved once (`src/shared/themes.js`): its Evergreen is `evergreen-soft`, `blueOrange` is
+`blue-orange`, and whoever chose Aero, which was see-through by itself, gets the Glass look.
 
 ## What this app has to supply
 
@@ -40,8 +52,8 @@ is to be looked at later. Building and testing need no access to `recon-theme`.
 
 ## What's added on top, and why
 
-The shared files are measured with the shared theme's colours. With this app's themes, some words fell short, so
-`looks-fit.css` does these:
+The shared files are measured with Reader's styles. With this app's own, some words fell short, so `looks-fit.css` does
+these:
 
 | What | Why |
 |---|---|
@@ -66,14 +78,15 @@ Highlight and letter colours are shaded for what's behind the page (`src/shared/
 ## How it's checked
 
 - `test/e2e/look.e2e.cjs` measures the real text from the pixels on screen in every theme and Look: at 1200×800, and at
-  640×480 and 800×600; the quiet notes in Preferences; the lock screen; and the Help, Export and About windows.
+  640×480 and 800×600; the quiet notes in Preferences; the lock screen; and the Help, Export and About windows. It asks for
+  0.2 more than the rule, 4.7 to 1 for words, since another system's fonts move them onto other parts of a finish.
 - `test/e2e/colours.e2e.cjs` measures every highlight and letter colour.
 - `test/e2e/word-like.e2e.cjs` measures the formatting bar's buttons, and that one that's on can be told apart.
 - These run on Windows, macOS and Linux in CI. Fonts differ between them, which moves words onto other parts of a finish.
 
 ## Taking in a new version
 
-1. Run `node scripts/theme-sync.mjs <tag>` with a computer that can read `recon-theme`.
+1. Run `node scripts/theme-sync.mjs <tag>` with a computer that can read `recon-theme`. It remakes `theme-data.json` too.
 2. Run `npm test` and the three end-to-end tests above, then all of them before a push.
 3. If a rule in `looks-fit.css` is no longer needed, take it out.
 
