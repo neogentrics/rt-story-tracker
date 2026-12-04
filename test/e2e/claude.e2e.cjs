@@ -27,7 +27,9 @@ else fs.writeFileSync(codeBin, `#!/bin/sh\necho "$@" >> "${codeLog}"\n`, { mode:
 
 const env = {
   ...process.env,
-  HOME: home,
+  // An empty home folder on Linux. Not on a Mac, which keeps its keychain there: with none, setting a password never ends. The
+  // settings file and the stand-in are named outright either way.
+  ...(process.platform === 'linux' ? { HOME: home } : {}),
   RTST_USER_DATA: profile,
   NMR_LINK_DIR: path.join(work, 'shared'),
   RTST_CLAUDE_FROM_SOURCE: '1',
@@ -37,6 +39,22 @@ const env = {
 const SIZE = /^(\d+)x(\d+)$/.exec(process.env.RTST_WINDOW_SIZE ?? '');
 const USUAL = SIZE ? { width: Number(SIZE[1]), height: Number(SIZE[2]) } : { width: 1200, height: 800 };
 const breathe = (milliseconds = 400) => new Promise((done) => { setTimeout(done, milliseconds); });
+const CURSOR_END = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
+// What the stand-in for Claude Code was told. On Windows each word arrives in quotes.
+const told = () => fs.readFileSync(codeLog, 'utf8').replace(/"/g, '');
+
+// Never left waiting: a check in the window has no time limit of its own, and a CI run would wait an hour for it.
+let doing = 'starting';
+setTimeout(() => {
+  console.error(`Connect Claude: no end after five minutes, while ${doing}`);
+  process.exit(1);
+}, 300000).unref();
+
+async function close(app) {
+  const stuck = setTimeout(() => app.process().kill('SIGKILL'), 20000);
+  await app.close().catch(() => {});
+  clearTimeout(stuck);
+}
 
 // The helper, started from an entry in Claude's settings, and asked things as Claude asks them.
 function startHelper(entry) {
@@ -122,6 +140,7 @@ function startHelper(entry) {
     assert.equal(await window.isVisible('.claude-button'), false, 'no button until Claude is connected');
     assert.equal(fs.existsSync(path.join(profile, 'connector.json')), false);
 
+    doing = 'adding Claude in Preferences';
     // Preferences, AI and Claude.
     await menu('claude');
     await window.waitForSelector('#claude-dialog[open]');
@@ -146,7 +165,7 @@ function startHelper(entry) {
 
     await window.click('#pref-claude-code');
     await window.waitForSelector('.claude-app[data-app="code"][data-added="true"]', { timeout: 30000 });
-    assert.match(fs.readFileSync(codeLog, 'utf8'), /mcp add --scope user/);
+    assert.match(told(), /mcp add --scope user rt-story-tracker -e ELECTRON_RUN_AS_NODE=1 -- /);
     assert.equal(await window.inputValue('#pref-claude-level'), 'off');
     await window.click('#pref-close');
     await window.waitForSelector('#preferences', { state: 'detached' });
@@ -158,6 +177,7 @@ function startHelper(entry) {
     assert.equal(hello.result.serverInfo.name, 'rt-story-tracker');
     assert.match(await helper.refused('get_project'), /hasn’t let Claude into/);
 
+    doing = 'reading and suggesting';
     // Read only, chosen in the project's own window.
     await openClaude();
     await window.selectOption('#claude-level', 'read');
@@ -198,12 +218,13 @@ function startHelper(entry) {
     await until(window, () => !document.querySelector('#claude-suggestions .claude-card'));
     assert.match(await pageText(), /cart/);
 
+    doing = 'changing the project';
     // Read and write. A change waits for the typing to pause, and nothing typed meanwhile is lost.
     await window.selectOption('#claude-level', 'write');
     await until(window, async () => (await window.storyTracker.claudeState()).level === 'write');
     await closeClaude();
     await window.click('.page-column .ProseMirror');
-    await window.keyboard.press('Control+End');
+    await window.keyboard.press(CURSOR_END);
     await window.keyboard.type(' Nobody');
     let done = null;
     const asking = Date.now();
@@ -250,6 +271,7 @@ function startHelper(entry) {
     await closeClaude();
     await pageSays('The cart came down');
 
+    doing = 'checking Reading mode and records';
     // Reading mode shows a change to what's being read.
     await menu('reading-mode');
     await window.waitForSelector('.reading-room:not([hidden]) .reading-page .ProseMirror');
@@ -299,6 +321,7 @@ function startHelper(entry) {
     await closeClaude();
     await window.setViewportSize(USUAL);
 
+    doing = 'removing the connection';
     // The Apps panel shows the connection, and takes it out of Claude's apps.
     await tool(window, '.apps-button');
     await window.waitForSelector('#apps-dialog #claude-app:not([hidden])');
@@ -306,9 +329,10 @@ function startHelper(entry) {
     await window.click('#claude-app button.quiet');
     await until(window, () => /not added/.test(document.querySelector('#claude-app').textContent));
     assert.deepEqual(JSON.parse(fs.readFileSync(desktopFile, 'utf8')), JSON.parse(BEFORE));
-    assert.match(fs.readFileSync(codeLog, 'utf8'), /mcp remove --scope user[\s\S]*mcp remove --scope user/);
+    assert.match(told(), /mcp remove --scope user[\s\S]*mcp remove --scope user/);
     await window.click('#apps-close');
 
+    doing = 'setting a password';
     // A project with a password is never shared.
     await window.evaluate(async () => {
       await window.storyTracker.makeRecovery();
@@ -328,9 +352,14 @@ function startHelper(entry) {
     await window.evaluate(() => window.storyTracker.setClaude(true));
 
     assert.deepEqual(errors, []);
+  } catch (error) {
+    // Said at once, because an app that's stuck can keep the end from being reached.
+    console.error(error);
+    throw error;
   } finally {
+    doing = 'closing';
     helper?.child.kill();
-    await app.close().catch(() => {});
+    await close(app);
   }
   assert.equal(fs.existsSync(path.join(profile, 'connector.json')), false, 'closing the app takes the channel away');
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });
