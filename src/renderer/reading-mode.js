@@ -152,6 +152,19 @@ export class ReadingMode {
     return true;
   }
 
+  // For a change made to what's being read: it's read in again, from the same place on the page.
+  async reload() {
+    if (!this.open) return;
+    const mine = (this.turn += 1);
+    const loaded = await this.load(this.shown);
+    if (mine !== this.turn || !this.open) return;
+    const { scrollTop } = this.sheet.scroller;
+    this.reading.stop();
+    this.fill(loaded);
+    this.sheet.scroller.scrollTop = scrollTop;
+    await this.reading.ready(this.sheet);
+  }
+
   // The chapter before or after. If it was reading, it reads on from the top of that one.
   step(direction) {
     if (!this.open || this.shown.kind !== 'chapter') return null;

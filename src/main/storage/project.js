@@ -4,6 +4,7 @@ const { canHold } = require('../../shared/outline');
 const { cleanPronunciations } = require('../../shared/reading');
 const { parseRecord, parseType } = require('../../shared/records');
 const { countWords, mentionsIn, plainText } = require('../../shared/text');
+const { forgetItem } = require('./claude-log');
 const { copyDatabase, databaseInfo } = require('./database');
 const { SECTION_IDS } = require('../../shared/sections');
 const { sectionOf } = require('../folder/filing');
@@ -25,8 +26,9 @@ const COLUMNS = {
   details: 'details',
 };
 const SMALLEST_GAP = 1e-6;
-// Why an earlier version is never thinned out: it came from the author's files, or was kept when the folder was checked.
-const KEPT_REASONS = ['imported', 'folder', 'unused'];
+// Why an earlier version is never thinned out: it came from the author's files, was kept when the folder was checked, or is how a chapter
+// was before Claude changed it, which has to stay so the change can be undone.
+const KEPT_REASONS = ['imported', 'folder', 'unused', 'claude'];
 
 const wordsIn = (body) => countWords(plainText(body));
 
@@ -340,9 +342,9 @@ class Project {
   // Earlier versions
 
   keepVersion(item, reason) {
-    this.db
+    return Number(this.db
       .prepare('INSERT INTO versions (item_id, title, body, words, reason, at) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(item.id, item.title, item.body, item.words, reason, this.now().toISOString());
+      .run(item.id, item.title, item.body, item.words, reason, this.now().toISOString()).lastInsertRowid);
   }
 
   // Called just before a chapter is overwritten, so what's kept is the writing as it stood. Typing saves every few
@@ -385,8 +387,8 @@ class Project {
       .run(itemId, title, body, wordsIn(body), reason, this.now().toISOString());
   }
 
-  // Every version from the last two days stays. Older ones thin out to the last of each day. Those from the author's own files, and
-  // those kept when the folder was checked, never do.
+  // Every version from the last two days stays. Older ones thin out to the last of each day. Those from the author's own files, those
+  // kept when the folder was checked and those from before a change by Claude never do.
   thinVersions() {
     const cutoff = new Date(this.now().getTime() - EVERY_VERSION_DAYS * DAY_MS).toISOString();
     return this.db
@@ -571,6 +573,7 @@ class Project {
         this.db.prepare('DELETE FROM versions WHERE item_id = ?').run(row.id);
         this.db.prepare('DELETE FROM covers WHERE item_id = ?').run(row.id);
         this.db.prepare('DELETE FROM record_links WHERE from_id = ? OR to_id = ?').run(row.id, row.id);
+        forgetItem(this.db, row.id);
         this.db
           .prepare('INSERT INTO removals (item_id, kind, removed_at, device_id) VALUES (?, ?, ?, ?)')
           .run(row.id, row.kind, at, this.deviceId);

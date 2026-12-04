@@ -480,10 +480,11 @@ class Workspace {
       for (const chapter of chapters) {
         const changed = replaceInDocument(toDocument(chapter.body), query, replacement, options);
         if (changed.count === 0) continue;
-        old.push({ id: chapter.id, body: chapter.body });
+        const after = JSON.stringify(changed.document);
+        old.push({ id: chapter.id, body: chapter.body, after });
         project.keepVersion(chapter, 'replace');
         count += changed.count;
-        project.putItem({ id: chapter.id, body: JSON.stringify(changed.document) });
+        project.putItem({ id: chapter.id, body: after });
       }
     })();
     this.lastReplace = old.length ? old : null;
@@ -494,7 +495,12 @@ class Workspace {
     if (!this.lastReplace) throw new Error('There is nothing to put back.');
     const project = this.open();
     project.db.transaction(() => {
-      for (const { id, body } of this.lastReplace) project.putItem({ id, body });
+      for (const { id, body, after } of this.lastReplace) {
+        // A chapter that has changed since the replace, by typing or by Claude, is kept as it is now before it's put back.
+        const now = project.getItem(id);
+        if (now && now.body !== after) project.keepVersion(now, 'restore');
+        project.putItem({ id, body });
+      }
     })();
     this.lastReplace = null;
     return { outline: this.outline() };

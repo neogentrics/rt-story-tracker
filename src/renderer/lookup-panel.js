@@ -53,6 +53,14 @@ export class LookupPanel {
     }
   }
 
+  // A record that has just been taken away, though not by the author's hand here.
+  forget(id) {
+    if (this.page?.id !== id) return;
+    this.page.destroy();
+    this.page = null;
+    this.body.replaceChildren();
+  }
+
   async close() {
     await this.page?.flush().catch((error) => this.onError(error.message));
     this.page?.destroy();

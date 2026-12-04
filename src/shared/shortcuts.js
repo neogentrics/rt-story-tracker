@@ -50,6 +50,7 @@ const GROUPS = [
       { id: 'details', command: 'details', does: 'Book details', keys: '' },
       { id: 'history', command: 'history', does: 'Earlier versions of this chapter', keys: '' },
       { id: 'inbox', command: 'inbox', does: 'Documents sent here', keys: '' },
+      { id: 'claude', command: 'claude', does: 'Claude: access, suggestions and changes', keys: '' },
       { id: 'readerChapter', command: 'reader-chapter', does: 'Open this chapter in RT Markdown Reader', keys: '' },
       { id: 'readerBook', command: 'reader-book', does: 'Open this book in RT Markdown Reader', keys: '' },
       { id: 'readerPublish', command: 'reader-publish', does: 'Publish this chapter with RT Markdown Reader', keys: '' },

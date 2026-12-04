@@ -323,6 +323,27 @@ export class Page {
     this.show(await this.api.loadChapter(this.chapterId));
   }
 
+  // For a change made behind the page's back, such as by Claude: the chapter is read again, and the place, the selection and the
+  // keyboard stay as near as they can to where they were.
+  async refresh() {
+    if (!this.editor) return;
+    const chapter = await this.api.loadChapter(this.chapterId);
+    const { scrollTop } = this.scroller;
+    const before = this.editor.state;
+    const { from, to } = before.selection;
+    const upTo = before.doc.textBetween(0, from, '\n');
+    const hadFocus = this.editor.isFocused;
+    this.show(chapter);
+    const after = this.editor.state.doc;
+    const last = after.content.size;
+    // If the words before the cursor changed, the cursor keeps its distance from the end instead.
+    const shift = from <= last && after.textBetween(0, from, '\n') === upTo ? 0 : last - before.doc.content.size;
+    const within = (at) => Math.min(Math.max(at + shift, 0), last);
+    this.editor.commands.setTextSelection({ from: within(from), to: within(to) });
+    this.scroller.scrollTop = scrollTop;
+    if (hadFocus) this.editor.view.focus();
+  }
+
   async clear() {
     await this.flush();
     this.editor?.destroy();

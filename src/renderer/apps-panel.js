@@ -3,6 +3,7 @@
 // ../shared/suite-apps.js, which every app copies, so they say the same thing in each. The panel looks when it opens and when
 // Refresh is pressed, never on a timer, and finding an app never links it.
 import { STATES, TITLE, UPDATE, dotOf, dotWords } from '../shared/suite-apps.js';
+import { createClaudeRow } from './claude-prefs.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
 
@@ -14,7 +15,8 @@ export function dotFor(status) {
   return { dot, words: dotWords(dot) };
 }
 
-export function createAppsPanel(api) {
+export function createAppsPanel(api, { onClaudeSettings } = {}) {
+  const claude = createClaudeRow(api, { onSettings: onClaudeSettings });
   const list = el('ul', { id: 'linked-apps', class: 'word-list' });
   const note = el('p', { id: 'link-note', class: 'quiet-note', role: 'status' });
   const off = el('div', { id: 'apps-off', class: 'apps-off', role: 'status', hidden: true },
@@ -91,10 +93,11 @@ export function createAppsPanel(api) {
     el('label', { class: 'check' }, toggle, 'Let Recon Towers apps on this computer find this one and link with it'),
     el('p', { class: 'quiet-note' }, 'A linked app can send you documents, and you choose where each one goes. It can see a short line about what’s open, and ask for a book’s word count. It can’t read your writing. A project with a password is never described or sent.'),
     list,
+    claude.node,
     note,
     el('p', {}, refresh),
   );
-  return { node, load: () => change(() => api.linkStatus()), show };
+  return { node, load: () => Promise.all([change(() => api.linkStatus()), claude.load()]), show };
 }
 
 // The icon for a toolbar, on the writing screen and on the library screen: a dot that only summarises, and the same words as its name.

@@ -1,5 +1,6 @@
 import { BACKUP_EVERY, LIMITS, LOCK_AFTER, LOOKS, PAGE_FONTS, THEMES, THEME_GROUPS, UI_FONTS, surfaceFor } from '../shared/themes.js';
 import { createAppsPanel } from './apps-panel.js';
+import { createClaudeSettings } from './claude-prefs.js';
 import { el } from './dom.js';
 import { openHelp } from './help-dialog.js';
 import { icon } from './icons.js';
@@ -137,7 +138,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
     }
   };
 
-  const apps = createAppsPanel(api);
+  const apps = createAppsPanel(api, { onClaudeSettings: () => openPreferences(api, { section: 'ai' }) });
   const problem = el('p', { class: 'dialog-error', role: 'alert', hidden: true });
   const reading = readingSection({
     api,
@@ -174,8 +175,9 @@ export async function openPreferences(api, { section = 'general' } = {}) {
     }
   } }, 'Check for Updates…');
 
-  // The sections, in the order they're listed. A new one (AI and Claude, when it's built) is one more entry here. `shown` is run the
-  // first time a section is looked at.
+  const claude = createClaudeSettings(api);
+
+  // The sections, in the order they're listed. `shown` is run the first time a section is looked at.
   const sections = [
     {
       id: 'general',
@@ -243,6 +245,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
         note('To set or change a project’s password, open the project and choose File, then This Project, then Password and Lock.'),
       ],
     },
+    { id: 'ai', label: 'AI and Claude', body: () => claude.body(), shown: () => claude.load() },
     { id: 'apps', label: 'Linked Apps', body: () => [apps.node], shown: () => apps.load() },
     { id: 'shortcuts', label: 'Shortcuts', body: () => [], shown: (pane) => pane.append(createShortcutsEditor(api, dialog)) },
   ];

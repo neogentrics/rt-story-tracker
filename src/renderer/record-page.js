@@ -131,6 +131,14 @@ export class RecordPage {
     }
   }
 
+  // For a change made behind the page's back, such as by Claude: the record is read again, in the same place on the page.
+  async refresh() {
+    if (!this.data) return;
+    const places = [this.root, this.root.parentElement].filter(Boolean).map((node) => [node, node.scrollTop]);
+    await this.open(this.id);
+    for (const [node, top] of places) node.scrollTop = top;
+  }
+
   async flush() {
     if (this.data) await this.saver.flush();
   }
