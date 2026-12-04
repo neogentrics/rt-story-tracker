@@ -251,7 +251,22 @@ async function printRecovery(text) {
   page.close();
 }
 
-function registerSecurity({ security, workspace, window }) {
+// Connect Claude. The window asks, and claude/ decides, as with everything else from the window.
+function registerClaude({ claude, busy }) {
+  handle('claude:state', () => claude().state());
+  handle('claude:status', () => claude().status());
+  handle('claude:set', (on) => claude().setOn(on === true));
+  handle('claude:level', (level) => claude().setLevel(String(level)));
+  handle('claude:add', (target) => claude().add(String(target)));
+  handle('claude:remove', () => claude().remove());
+  handle('claude:held', (answer) => claude().held(answer ?? {}));
+  handle('claude:list', () => claude().list());
+  handle('claude:accept', busy((id, options) => claude().accept(String(id), options)));
+  handle('claude:reject', (id) => claude().reject(String(id)));
+  handle('claude:putBack', busy((id, options) => claude().putBack(String(id), options)));
+}
+
+function registerSecurity({ security, workspace, window, claude }) {
   handle('security:status', () => security().status());
   handle('security:lockInfo', (id) => security().lockInfo(String(id)));
   handle('security:unlock', (input) => security().unlock(input));
@@ -259,7 +274,12 @@ function registerSecurity({ security, workspace, window }) {
   handle('security:makeRecovery', () => security().makeRecovery());
   handle('security:saveRecovery', ({ text, label }) => saveRecovery(window, String(text), String(label ?? '')));
   handle('security:printRecovery', (text) => printRecovery(String(text).replace(/[^0-9A-Z-]/g, '')));
-  handle('security:setPassword', busyWhile(workspace, (input) => security().setPassword(input)));
+  handle('security:setPassword', busyWhile(workspace, async (input) => {
+    const result = await security().setPassword(input);
+    // A project with a password is never Claude's, and taking the password off later doesn't let it back in by itself.
+    claude().forget(workspace().project?.id);
+    return result;
+  }));
   handle('security:dropEarlier', () => security().dropEarlier());
   handle('security:removeLock', busyWhile(workspace, () => security().removeLock()));
   handle('security:changePassword', busyWhile(workspace, (password) => security().changePassword(password)));
@@ -292,13 +312,19 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, claude, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
     return work(...args);
   };
-  registerSecurity({ security, workspace, window });
+  registerSecurity({ security, workspace, window, claude });
+  registerClaude({ claude, busy });
+  // A project that arrives from a file starts with Claude kept out, even where it takes the place of one that had let Claude in.
+  const arrived = async (id) => {
+    if (typeof id === 'string') claude().forget(id);
+    return id;
+  };
   registerLinking({ linking, inbox, workspace });
   sweepTemporaryFiles();
   handle('app:status', status);
@@ -331,10 +357,10 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('version:get', (input) => workspace().getVersion(input));
   handle('version:restore', (input) => workspace().restoreVersion(input));
   handle('project:export', busy(() => exportProject(workspace, window)));
-  handle('project:import', (file) => importProject(workspace, window, file));
+  handle('project:import', (file) => importProject(workspace, window, file).then(arrived));
   handle('project:importLocked', async (input) => {
     const key = await security().keyFromFile(input);
-    const id = await importProject(workspace, window, input.file, key);
+    const id = await importProject(workspace, window, input.file, key).then(arrived);
     return id ? workspace().openProject(id, key) : null;
   });
   handle('app:takeFile', () => takeFile());

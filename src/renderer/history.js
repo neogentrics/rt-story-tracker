@@ -11,11 +11,12 @@ const REASONS = {
   imported: 'From your files',
   folder: 'Before an update from the folder',
   unused: 'From the folder, not used',
+  claude: 'Before a change by Claude',
 };
 
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-function differences(older, newer) {
+export function differences(older, newer) {
   const parts = diffWordsWithSpace(older, newer);
   const changed = parts.some((part) => part.added || part.removed);
   if (!changed) return [el('p', { class: 'quiet-note' }, 'These two are the same.')];

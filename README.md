@@ -133,9 +133,10 @@ open the app from *System Settings → Privacy & Security*.
 | **The `.rtstory` file** | A whole project in one encrypted file, to move or back up. Double-click to open |
 | **Picks up where you left off** | Reopens the project and chapter you were in |
 | **Private by default** | Every project is encrypted on your own computer |
+| **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, as you choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
 | **RT Markdown Reader** | Send a document here, or open a chapter or a book there. Link the two apps once, or don't: it works either way. A locked project is never sent |
 | **Password lock** | Lock any project, and without your password or recovery key its files are a garbled mess, backups included. Trust a computer, add an authenticator, and lock by hand or when you step away |
-| **Works offline** | No account, no server, and your writing never leaves your computer |
+| **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project: what it reads then goes to Anthropic through Claude’s own app |
 | **Updates itself** | On Windows and the Linux AppImage. Mac and the `.deb` tell you when a new version is out |
 
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
@@ -189,6 +190,7 @@ npm run test:e2e
 ## How the code is laid out
 
 - `src/main`: everything that runs outside the window. `workspace.js` checks every request from the window.
+- `src/main/claude`: Connect Claude. `tools.js` checks every request from Claude.
 - `src/main/storage`: the only code that touches a project.
 - `src/renderer`: the screens and the editor, bundled into `dist/renderer` by `npm run build:renderer`.
 - `src/shared`: what both sides need, so the word count on screen and the saved one can't disagree.
@@ -197,6 +199,7 @@ npm run test:e2e
 The plan behind it all is in the [product plan](docs/product-plan.md), the [decisions](docs/decisions.md) and the designs for
 the [database](docs/design/database.md), [file types](docs/design/file-types.md),
 [passwords and recovery](docs/design/passwords-and-recovery.md), [records](docs/design/records.md),
+[Connect Claude](docs/design/connect-claude.md), [Reading mode](docs/design/reading-mode.md),
 [working with RT Markdown Reader](docs/design/working-with-rt-markdown-reader.md) and
 [the apps finding each other](docs/design/the-suite.md).
 

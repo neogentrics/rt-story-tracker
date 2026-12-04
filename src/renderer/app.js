@@ -401,6 +401,10 @@ function onMenu(command) {
   if (command === 'reader-book') room?.openInReader('book');
   if (command === 'reader-publish') room?.openInReader('chapter', { publish: true });
   if (command === 'inbox') room?.showInbox();
+  if (command === 'claude') {
+    if (room) room.claude.open();
+    else openPreferences(api, { section: 'ai' });
+  }
   if (command === 'lock') {
     if (lockedOpen) lockProject();
     else showSecurity();
@@ -410,6 +414,12 @@ function onMenu(command) {
 
 async function start() {
   api.onFlush(() => room?.flush());
+  // Before Claude changes something, the app asks the window to save what's there and keep it still.
+  api.onClaudeHold(({ token, itemId }) => {
+    const answer = room ? room.claude.hold(token, itemId) : Promise.resolve({ ok: true });
+    answer.catch(() => ({ ok: false, why: 'unsaved' })).then((said) => api.claudeHeld({ token, ...said }));
+  });
+  api.onClaudeChanged((event) => room?.claude.changed(event).catch((error) => room?.showMessage(error.message)));
   api.onUpdate(showUpdate);
   api.onMenu(onMenu);
   api.onOpenFile((file) => openProjectFile(file));

@@ -1,6 +1,7 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
+import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
 import { openExport } from './export-dialog.js';
 import { AudioExport } from './audio-export.js';
@@ -30,7 +31,7 @@ const KIND_ICONS = { series: 'series', book: 'book', part: 'part', chapter: 'cha
 
 // The order the top bar's buttons move into the More menu as it narrows, the least used first. The last few stay until the word counts
 // have gone.
-const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'reading-button', 'find-button', 'prefs-button', 'apps-button'];
+const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
 const STAY_LONGEST = 3;
 
 function iconButton(id, name, label, onclick) {
@@ -94,6 +95,7 @@ export class WritingRoom {
     });
     // The apps icon: a dot that only summarises, with the same words as its name. The panel it opens carries the words.
     this.apps = createAppsButton(api);
+    this.claude = new ClaudeInRoom(this, { api, preferences: () => onPreferences('ai') });
     this.writeButton = el('button', { id: 'mode-write', class: 'mode-tab active', 'aria-pressed': 'true', onclick: () => this.showMode('write') }, 'Write');
     this.recordsButton = el('button', { id: 'mode-records', class: 'mode-tab', 'aria-pressed': 'false', onclick: () => this.showMode('records') }, 'Records');
     this.recordsRoot = el('div', { class: 'records-room', hidden: true });
@@ -114,6 +116,7 @@ export class WritingRoom {
       iconButton('focus-button write-only', 'focus', 'Focus mode', () => this.toggleFocus()),
       iconButton('trash-button', 'trash', 'Trash', () => this.showTrash()),
       iconButton('security-button', 'lock', 'Password and lock', () => onSecurity()),
+      this.claude.button,
       this.apps.button,
       iconButton('prefs-button', 'settings', 'Preferences', () => onPreferences()),
     ];
@@ -251,6 +254,7 @@ export class WritingRoom {
     this.audio.destroy();
     document.removeEventListener('keydown', this.keys);
     this.apps.destroy();
+    this.claude.destroy();
     this.barFit?.destroy();
     this.splitters?.destroy();
     closeMenu();
@@ -449,6 +453,7 @@ export class WritingRoom {
     if (first) await this.openChapter(first.id);
     else this.selectBook(booksOf(this.outline)[0]?.id ?? null);
     this.noticeFolderChanges();
+    this.claude.start().catch((error) => this.showMessage(error.message));
   }
 
   // A look in the background as the project opens, at folders chosen on this computer only. It changes nothing, and says so quietly if
@@ -786,6 +791,12 @@ export class WritingRoom {
     this.bookList.replaceChildren(...shelves.map(({ node, depth }) => this.row(node, depth)));
     this.updateBarWords();
     this.renderChapters();
+  }
+
+  // The lists drawn again, but not out from under a name that's being typed in one of them.
+  renderListsWhenFree() {
+    if (this.room.querySelector('.row .rename')) this.listsOwed = true;
+    else this.renderLists();
   }
 
   renderChapters() {
@@ -1189,6 +1200,10 @@ export class WritingRoom {
       finished = true;
       input.replaceWith(label);
       if (save && input.value.trim() && input.value !== node.title) this.rename(id, input.value);
+      if (this.listsOwed) {
+        this.listsOwed = false;
+        this.renderLists();
+      }
     };
     input.addEventListener('keydown', (event) => {
       event.stopPropagation();

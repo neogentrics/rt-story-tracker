@@ -38,11 +38,14 @@ class Saver {
     this.quietTimer = null;
     this.longestTimer = null;
     this.stopped = false;
+    // When something was last changed here, for anything that waits for a pause in the typing.
+    this.touchedAt = 0;
   }
 
   touch() {
     if (this.stopped) return;
     this.dirty = true;
+    this.touchedAt = Date.now();
     this.onState('unsaved');
     this.timers.clearTimeout(this.quietTimer);
     this.quietTimer = this.timers.setTimeout(() => this.runQuietly(), QUIET_MS);

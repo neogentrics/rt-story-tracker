@@ -307,6 +307,15 @@ export class RecordsView {
     this.onInfo(`Made ${result.made.length} ${result.made.length === 1 ? 'kind' : 'kinds'} of record.${skipped}`);
   }
 
+  // A record that has just been taken away, though not by the author's hand here.
+  async forget(id) {
+    this.trail = this.trail.filter((place) => place.record !== id);
+    if (this.page?.id !== id) return;
+    const typeId = this.page.data.type.id;
+    await this.loadTypes();
+    await this.openType(typeId);
+  }
+
   // After something outside changed the records, such as a restore from the Trash or an import.
   async refresh() {
     await this.loadTypes();

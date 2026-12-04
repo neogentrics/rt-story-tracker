@@ -1,9 +1,13 @@
 'use strict';
 const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, powerMonitor, safeStorage, screen, session, shell, utilityProcess } = require('electron');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Backups } = require('./backups');
+const { Claude } = require('./claude');
+const { SAY } = require('./claude/tools');
+const { desktopFiles, findClaudeCode, installable } = require('./claude/setup');
 const { exportFile } = require('./export');
 const { Importer } = require('./import');
 const { Inbox, isWritingFile } = require('./inbox');
@@ -46,6 +50,7 @@ let audioFiles = null;
 let backups = null;
 let security = null;
 let linking = null;
+let claude = null;
 let pendingFile = process.argv.slice(1).find((arg) => arg.toLowerCase().endsWith('.rtstory')) ?? null;
 let libraryError = null;
 let mainWindow = null;
@@ -125,6 +130,34 @@ function takeWritingFile(file) {
   }
 }
 
+// Connect Claude (claude/index.js). Only a test, running from the source, can say where Claude's apps are or that this copy stays put.
+function makeClaude() {
+  const test = (name) => (app.isPackaged ? '' : process.env[name] ?? '');
+  const home = app.getPath('home');
+  return new Claude({
+    dir: app.getPath('userData'),
+    workspace: () => workspace,
+    send: (channel, data) => {
+      if (!mainWindow || mainWindow.isDestroyed()) return false;
+      mainWindow.webContents.send(channel, data);
+      return true;
+    },
+    exe: process.execPath,
+    bridge: path.join(app.getAppPath(), 'src', 'main', 'claude', 'bridge.js'),
+    installable: () => installable({
+      packaged: app.isPackaged,
+      fromSource: test('RTST_CLAUDE_FROM_SOURCE') === '1',
+      portable: Boolean(process.env.PORTABLE_EXECUTABLE_DIR),
+      appImage: process.env.APPIMAGE,
+      execPath: process.execPath,
+      platform: process.platform,
+    }),
+    desktopFiles: () => desktopFiles({ home, override: test('RTST_CLAUDE_DESKTOP_CONFIG') }),
+    findCode: () => findClaudeCode({ home, override: test('RTST_CLAUDE_BIN') }),
+    spawn,
+  });
+}
+
 function openLibrary() {
   try {
     const root = path.join(app.getPath('userData'), 'library');
@@ -173,6 +206,7 @@ function openLibrary() {
       launchPath: process.env.RTST_INSTALLED_LAUNCH || (app.isPackaged ? launchPathFor({ execPath: process.execPath, appImage: process.env.APPIMAGE }) : null),
     });
     linking.registerInstalled();
+    claude = makeClaude();
     session.defaultSession.setSpellCheckerEnabled(settings.values.spellcheck);
   } catch (error) {
     libraryError = error.message;
@@ -369,6 +403,37 @@ async function lockFromHere() {
   return back.equals(fs.readFileSync(path.join(scratch, 'self-test.pdf'))) ? 'locked' : 'an attachment came back different';
 }
 
+// Claude's helper is this app's own program run as plain Node, on a file inside its archive, so only the installed app can prove it
+// starts. It's asked what it offers, and then, with the connector on, about the project, which has a password and so is refused.
+async function claudeFromHere() {
+  await claude.setOn(true);
+  try {
+    const { command, args, env } = claude.entry();
+    const helper = spawn(command, args, { env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'ignore'] });
+    let said = '';
+    helper.stdout.setEncoding('utf8');
+    helper.stdout.on('data', (chunk) => { said += chunk; });
+    const ended = new Promise((resolve) => {
+      helper.on('error', resolve);
+      helper.on('close', resolve);
+    });
+    const ask = (id, method, params) => helper.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    ask(1, 'initialize', { protocolVersion: '2025-06-18' });
+    ask(2, 'tools/list', {});
+    ask(3, 'tools/call', { name: 'get_project', arguments: {} });
+    helper.stdin.end();
+    await Promise.race([ended, timeout(45000)]);
+    helper.kill();
+    const replies = new Map(said.split('\n').filter(Boolean).map((line) => JSON.parse(line)).map((reply) => [reply.id, reply.result]));
+    if (replies.get(1)?.serverInfo?.version !== app.getVersion()) return 'Claude’s helper didn’t start';
+    if (!replies.get(2)?.tools?.length) return 'Claude’s helper offered nothing';
+    const answer = replies.get(3)?.content?.[0]?.text ?? '';
+    return answer === SAY.password ? 'answered' : `the helper got: ${answer}`;
+  } finally {
+    claude.close();
+  }
+}
+
 // The window goes first and is closed before the storage work, because that work holds up this process, and a window
 // still loading behind it can stall for good.
 async function selfTest() {
@@ -390,6 +455,8 @@ async function selfTest() {
     console.log(`Self-test: lock is ${locked}`);
     const voice = await Promise.race([voiceFromHere().catch((error) => error.message), timeout(90000, 'timed out')]);
     console.log(`Self-test: voice is ${voice}`);
+    const connector = await Promise.race([claudeFromHere().catch((error) => error.message), timeout(60000, 'timed out')]);
+    console.log(`Self-test: Claude’s helper ${connector}`);
     workspace.closeProject();
     mainWindow.destroy();
     report = runSelfTest(path.join(scratch, 'work'), { withMeasure });
@@ -399,7 +466,8 @@ async function selfTest() {
     report.checks.push({ name: 'reads those three files back in, and keeps an attachment', passed: imported === 'imported', detail: imported });
     report.checks.push({ name: 'locks a project with a password and opens it again', passed: locked === 'locked', detail: locked });
     report.checks.push({ name: 'starts the speech engine, and encodes MP3 with an encoder that can be replaced', passed: voice === 'ready', detail: voice });
-    report.ok = report.ok && state === 'ready' && writing === 'saved' && printed === 'exported' && imported === 'imported' && locked === 'locked' && voice === 'ready';
+    report.checks.push({ name: 'starts Claude’s helper from inside the app, and answers it', passed: connector === 'answered', detail: connector });
+    report.ok = report.ok && state === 'ready' && writing === 'saved' && printed === 'exported' && imported === 'imported' && locked === 'locked' && voice === 'ready' && connector === 'answered';
   } catch (error) {
     report = { ok: false, error: error.stack };
   }
@@ -526,6 +594,10 @@ if (!app.requestSingleInstanceLock()) {
       security: () => security,
       linking: () => linking,
       inbox: () => inbox,
+      claude: () => {
+        if (!claude) throw new Error(libraryError ?? 'The library has not opened.');
+        return claude;
+      },
       window: () => mainWindow,
       takeFile: () => {
         const file = pendingFile;
@@ -551,6 +623,7 @@ if (!app.requestSingleInstanceLock()) {
       backups?.start();
       linking?.apply().catch(() => {});
       linking?.checkVersions();
+      claude?.apply();
       const given = process.argv.slice(1).find(isWritingFile);
       if (given) takeWritingFile(given);
     }
@@ -568,6 +641,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('will-quit', () => {
+    claude?.close();
     security?.close();
     linking?.close();
   });

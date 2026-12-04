@@ -35,4 +35,7 @@ a new key, and what a lock can't do. In short:
 - A locked project is never sent to another app.
 - Other Recon Towers apps reach this one over a local pipe or socket only, never over the network, and only after the person
   approves a link once. The keys for that are kept in the system's encrypted storage.
+- [Connect Claude](docs/design/connect-claude.md) is off until turned on. Claude's helper reaches the app over a local pipe
+  or socket only, with a key made each time it starts. Each project starts closed to it, and a project with a password is
+  never reachable.
 - The window runs sandboxed, with context isolation and no direct access to Node.
