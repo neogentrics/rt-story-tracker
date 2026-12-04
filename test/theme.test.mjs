@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { THEME, sync, verify } from '../scripts/theme-sync.mjs';
+import { DATA, themeData, written } from '../scripts/theme-data.mjs';
+import themes from '../src/shared/themes.js';
 import colour from '../src/shared/colour.js';
 
 const { GLASS_PAGE } = colour;
@@ -21,7 +23,7 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.equal(lock.source, 'neogentrics/recon-theme');
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'glass.css', 'metallic.css', 'theme.css']);
+  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'glass.css', 'metallic.css', 'theme.css', 'themes.json']);
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -46,12 +48,27 @@ test('theme: the app loads the shared looks after its own styles, and has no oth
   assert.match(read('scripts/build-renderer.mjs'), /style: join\(root, 'src\/renderer\/page-styles\.css'\)/, 'and that is what the window is built with');
   // Without this on the root, the looks leave every part of this app unstyled.
   assert.match(read('src/renderer/index.html'), /<html lang="en" data-app="story-tracker">/);
-  // This app's themes are its own: theme.css and brand.js are copied with the rest, and nothing loads them.
+  // This app's styles have their own names, so theme.css and brand.js aren't loaded as they are: the colours reach the window
+  // through theme-data.json.
   const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true }).map((f) => `src/${String(f).split(path.sep).join('/')}`)
     .filter((f) => !f.startsWith(`${THEME.into}/`));
   for (const file of sources.filter((f) => /\.(js|css|html)$/.test(f))) assert.doesNotMatch(read(file), /(?:from|import|href=|require\()\s*['"(][^'")]*shared\/theme\/(theme\.css|brand\.js)/, file);
   // A new file under an old name would be loaded by nobody the lock checks.
   assert.deepEqual(sources.filter((f) => /\/(theme\.css|glass\.css|metallic\.css|brand\.js)$/.test(f)), []);
+});
+
+test('theme: the app’s table of themes is what the shared files make, and has every theme on the shared list', () => {
+  assert.equal(read(DATA).replaceAll('\r\n', '\n'), written(themeData(root)), `${DATA} is out of date: run node scripts/theme-data.mjs`);
+  const list = JSON.parse(read(`${THEME.into}/theme/themes.json`));
+  assert.deepEqual(Object.keys(themes.THEMES), list.themes.map((theme) => theme.id));
+  assert.deepEqual(themes.THEME_GROUPS, list.groups);
+  for (const theme of list.themes) {
+    const ours = themes.THEMES[theme.id];
+    assert.deepEqual([ours.label, ours.tone, ours.group, Boolean(ours.flat)], [theme.label, theme.tone, theme.group, theme.flat], theme.id);
+    assert.ok(list.groups.some((group) => group.id === theme.group), theme.id);
+    // The list's own small picture of the theme agrees with the colours worked out from the stylesheet.
+    assert.deepEqual([ours.desk, ours.sheet.slice(0, 7), ours.accent], [theme.swatch.desk, theme.swatch.page, theme.swatch.accent].map((colour) => colour.toLowerCase()), theme.id);
+  }
 });
 
 test('theme: this app’s parts go by the names the shared looks style', () => {

@@ -152,7 +152,7 @@ test('View, Look has the three looks, ticks the one that’s drawn, and only off
     const state = (settings) => looks(settings).map((item) => `${item.label}:${item.checked ? 'ticked' : '-'}:${item.enabled ? 'on' : 'off'}`);
     assert.deepEqual(state({ theme: 'sepia', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on']);
     assert.deepEqual(state({ theme: 'system', surface: 'glass' }), ['Solid:-:on', 'Metallic:-:on', 'Glass:ticked:on']);
-    assert.deepEqual(state({ theme: 'aero', surface: 'metallic' }), ['Solid:-:off', 'Metallic:-:off', 'Glass:ticked:on']);
+    assert.deepEqual(state({ theme: 'aero', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on']);
     assert.deepEqual(state({ theme: 'contrast', surface: 'glass' }), ['Solid:ticked:on', 'Metallic:-:off', 'Glass:-:off']);
     assert.deepEqual(state(undefined), ['Solid:ticked:on', 'Metallic:-:on', 'Glass:-:on'], 'before the settings have been read');
     assert.deepEqual(looks({}).map((item) => item.type), ['radio', 'radio', 'radio']);

@@ -1,4 +1,4 @@
-import { BACKUP_EVERY, LIMITS, LOCK_AFTER, LOOKS, PAGE_FONTS, THEMES, UI_FONTS, surfaceFor } from '../shared/themes.js';
+import { BACKUP_EVERY, LIMITS, LOCK_AFTER, LOOKS, PAGE_FONTS, THEMES, THEME_GROUPS, UI_FONTS, surfaceFor } from '../shared/themes.js';
 import { createAppsPanel } from './apps-panel.js';
 import { el } from './dom.js';
 import { openHelp } from './help-dialog.js';
@@ -21,6 +21,30 @@ function select(id, options, value, onChange) {
   return control;
 }
 
+// The themes, as the shared list has them: following the computer first, then each group under its heading. Beside its name, a
+// small picture of the chosen one: its desk, its page and its accent.
+function themeField(value, onChange) {
+  const dark = window.matchMedia('(prefers-color-scheme: dark)');
+  const swatch = el('span', { class: 'theme-swatch', 'aria-hidden': 'true' });
+  const draw = (name) => {
+    const { desk, page, accent } = THEMES[name === 'system' ? (dark.matches ? 'dark' : 'light') : name].swatch;
+    swatch.replaceChildren(...[desk, page, accent].map((colour) => {
+      const part = el('span');
+      part.style.background = colour;
+      return part;
+    }));
+  };
+  const control = el(
+    'select',
+    { id: 'pref-theme', onchange: () => { draw(control.value); onChange(control.value); } },
+    el('option', { value: 'system' }, 'Same as this computer'),
+    THEME_GROUPS.map((group) => el('optgroup', { label: group.label }, Object.entries(THEMES).filter(([, theme]) => theme.group === group.id).map(([id, theme]) => el('option', { value: id }, theme.label)))),
+  );
+  control.value = value;
+  draw(value);
+  return field(['Theme', swatch], control);
+}
+
 function range(id, name, value, onChange) {
   const [min, max] = LIMITS[name];
   const control = el('input', { id, type: 'range', min: String(min), max: String(max), step: '1', value: String(value) });
@@ -39,7 +63,6 @@ function wordRow(word, onRemove) {
 
 // What's said under the Look box. A theme that's only ever drawn one way says so.
 function lookWords(theme) {
-  if (THEMES[theme]?.glass) return `${THEMES[theme].label} is always Glass. Your choice comes back with another theme.`;
   if (THEMES[theme]?.flat) return `${THEMES[theme].label} is always Solid. Your choice comes back with another theme.`;
   return 'A finish for the app’s own panels, with any theme. It’s left off when your computer asks for more contrast or uses its own colours, and Glass also when it asks for less transparency.';
 }
@@ -67,7 +90,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
   const lookNote = el('p', { id: 'pref-look-note', class: 'quiet-note' });
   const showLook = () => {
     lookSelect.value = surfaceFor(settings.theme, settings.surface);
-    lookSelect.disabled = Boolean(THEMES[settings.theme]?.glass || THEMES[settings.theme]?.flat);
+    lookSelect.disabled = Boolean(THEMES[settings.theme]?.flat);
     lookNote.textContent = lookWords(settings.theme);
   };
   showLook();
@@ -128,7 +151,6 @@ export async function openPreferences(api, { section = 'general' } = {}) {
     },
   });
 
-  const themes = { system: { label: 'Same as this computer' }, ...THEMES };
   const check = (id, checked, label, onChange) => el(
     'label',
     { class: 'check' },
@@ -173,7 +195,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
       id: 'appearance',
       label: 'Appearance',
       body: () => [
-        field('Theme', select('pref-theme', themes, settings.theme, (value) => change('theme', value))),
+        themeField(settings.theme, (value) => change('theme', value)),
         field('Look', lookSelect),
         lookNote,
         field('Page font', select('pref-page-font', PAGE_FONTS, settings.pageFont, (value) => change('pageFont', value))),

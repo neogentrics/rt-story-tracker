@@ -17,10 +17,23 @@ For **3.13** ([issue 75](https://github.com/neogentrics/rt-story-tracker/issues/
   - The window is maximised while you're in it, and put back when you leave.
   - Reading aloud counts as using the app, so a project with a password doesn't lock itself while it reads.
 
+- **Eleven more themes, 26 in all**, grouped in *Preferences* with a small picture of the chosen one: Cyber, Obsidian, Ocean,
+  Azure, a new Evergreen, Crimson, Scarlet, Solar, Aero Sky and two colour-blind friendly ones. A theme added to the suite's shared
+  list later appears with nothing more to change here.
+
 ### Changed
+- **Every theme now has the colours the Recon Towers apps share.** Some look different:
+  - **Paper, Mist and Aero have a pale top bar** with dark words, where it was a deep colour with white words.
+  - **Sepia has dark brown side panels** and a darker top bar. Night's blue-purple is a little bluer, and High Contrast's yellow
+    a little warmer.
+  - Slate, Plum, Blue/Orange and the others look much as they did.
+- **Evergreen is now called Evergreen Soft.** If you had it, you keep it. *Evergreen* is now a different, brighter green.
+- **Aero takes any look now.** It was always see-through; if you had chosen it, the Glass look is switched on for you, and you can
+  change it like with any theme.
 - **Asking to lock stops read aloud at once**, even when the lock itself has to wait.
 
 ### Fixed
+- **Links in windows, such as those in *About*, take the theme's link colour**, so they can be read on every page colour.
 - **With Glass, the page's words no longer show through the *More* menu.** A narrow window has that menu. Its names could be
   hard to read over the writing.
 

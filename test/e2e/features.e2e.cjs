@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const tool = require('./tool.cjs');
+const { THEMES } = require('../../src/shared/themes');
+const asDrawn = (hex) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 const root = path.join(__dirname, '..', '..');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-features-'));
@@ -148,8 +150,9 @@ async function typeOnPage(window, text) {
   await window.selectOption('#pref-theme', 'blue');
   await window.click('#pref-close');
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'blue');
-  assert.equal(await window.$eval('.comment-text', (node) => getComputedStyle(node).color), 'rgb(22, 37, 59)');
-  assert.equal(await window.$eval('.row-title', (node) => getComputedStyle(node).color), 'rgb(234, 242, 251)');
+  assert.equal(await window.$eval('.comment-text', (node) => getComputedStyle(node).color), asDrawn(THEMES.blue.ink));
+  assert.equal(await window.$eval('.row-title', (node) => getComputedStyle(node).color), asDrawn(THEMES.blue.onPanel));
+  assert.notEqual(THEMES.blue.ink, THEMES.blue.onPanel);
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');

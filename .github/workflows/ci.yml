@@ -17,7 +17,7 @@ jobs:
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -32,12 +32,13 @@ jobs:
       - run: npm test
       - name: End-to-end test (real app)
         if: runner.os != 'Linux'
-        # The whole set takes about twenty minutes on the development computer at 3.12, and CI's computers can be slower.
-        timeout-minutes: 30
+        # Several suites go through every theme and look. With the 26 shared themes the whole set takes about forty minutes on the
+        # development computer, and CI's computers can be slower.
+        timeout-minutes: 65
         run: npm run test:e2e
       - name: End-to-end test (real app, virtual display)
         if: runner.os == 'Linux'
-        timeout-minutes: 30
+        timeout-minutes: 65
         run: xvfb-run -a npm run test:e2e
 
   install:

@@ -75,6 +75,7 @@ for (const [name, theme] of Object.entries(THEMES)) {
       ['the bar', theme.onBar, theme.barStart, 4.5],
       ['the bar, far end', theme.onBar, theme.barEnd, 4.5],
       ['buttons', theme.onAccent, theme.accent, 4.5],
+      ['links on a page or in a window', theme.link, theme.sheet, 4.5],
       ['warnings', theme.danger, theme.dangerBg, 4.5],
     ];
     for (const [label, text, ground, least] of pairs) {
@@ -147,13 +148,13 @@ test('the old Glass tick box becomes the Look it meant, and the choice is kept',
   assert.equal(new Settings(root).values.surface, 'metallic');
 });
 
-test('Aero is always Glass and High Contrast always Solid, and the choice comes back with another theme', () => {
+test('High Contrast is always Solid, every other theme takes any look, and the choice comes back with another theme', () => {
   for (const [name, theme] of Object.entries(THEMES)) {
-    for (const chosen of Object.keys(LOOKS)) assert.equal(surfaceFor(name, chosen), theme.glass ? 'glass' : theme.flat ? 'solid' : chosen, `${name} with ${chosen}`);
+    for (const chosen of Object.keys(LOOKS)) assert.equal(surfaceFor(name, chosen), theme.flat ? 'solid' : chosen, `${name} with ${chosen}`);
   }
   assert.equal(surfaceFor('system', 'metallic'), 'metallic');
   assert.deepEqual([THEMES.light.label, THEMES.dark.label], ['Paper', 'Night']);
-  assert.deepEqual(Object.keys(THEMES).filter((name) => THEMES[name].glass || THEMES[name].flat), ['aero', 'contrast']);
+  assert.deepEqual(Object.keys(THEMES).filter((name) => THEMES[name].flat), ['contrast']);
 });
 
 // The names the Recon Towers apps share for their colours. These are the ones this app has a colour for. ROADMAP.md lists the others.

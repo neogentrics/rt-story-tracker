@@ -51,7 +51,9 @@ async function measure(window, groups, { inset = 0 } = {}) {
   }, groups);
   await frames(window);
   const shot = (await window.screenshot()).toString('base64');
-  const failures = await window.evaluate(async ([picture, edge]) => {
+  // A margin asked for on top, to find words that a shift of a line, as another system's fonts make, would leave short.
+  const asked = Number(process.env.RTST_LOOKS_MARGIN ?? 0);
+  const failures = await window.evaluate(async ([picture, edge, margin]) => {
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== window.hideSheet);
     const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
@@ -89,7 +91,7 @@ async function measure(window, groups, { inset = 0 } = {}) {
       let alpha = colour[3];
       for (let up = node; up; up = up.parentElement) alpha *= Number(getComputedStyle(up).opacity);
       const size = parseFloat(style.fontSize);
-      const need = pictureOnly || size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
+      const need = (pictureOnly || size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5) + margin;
       const boxes = [];
       if (pictureOnly) boxes.push(pictureOnly.getBoundingClientRect());
       else if (field) {
@@ -133,7 +135,7 @@ async function measure(window, groups, { inset = 0 } = {}) {
       if (worst < need) short.push({ name, who: `${node.id ? `#${node.id}` : String(node.className).split(' ')[0] || node.tagName.toLowerCase()} “${(node.textContent || node.getAttribute('aria-label') || '').trim().slice(0, 20)}”`, worst: Number(worst.toFixed(2)), need, colour: style.color, behind: behind.join(',') });
     }
     return short;
-  }, [shot, inset]);
+  }, [shot, inset, asked]);
   return { failures, counts };
 }
 

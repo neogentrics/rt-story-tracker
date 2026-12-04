@@ -1694,6 +1694,26 @@ textarea {
   }
 }
 
+/* A small picture of the chosen theme beside the word Theme in Preferences: its desk, its page and its accent. */
+.theme-swatch {
+  display: inline-flex;
+  margin-left: 0.55rem;
+  overflow: hidden;
+  vertical-align: middle;
+  border: 1px solid var(--sheet-ink-soft);
+  border-radius: 4px;
+}
+
+.theme-swatch > span {
+  width: 0.7rem;
+  height: 0.9rem;
+}
+
+/* A link in a window takes the theme's own link colour, which is made to be read on its page. */
+.dialog a {
+  color: var(--link);
+}
+
 /* A button with its words on it, where the window has room for them (bar-fit.js puts them there). */
 .bar-button.named {
   display: inline-flex;
