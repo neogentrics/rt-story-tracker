@@ -245,6 +245,21 @@ async function launch() {
   await menu('tutorial');
   await step(3);
   for (let back = 0; back < 2; back += 1) await window.click('#tour-back');
+
+  // On a 1024 by 768 screen the card never lies over the bar along the top, whose buttons stay in reach.
+  await window.setViewportSize({ width: 1024, height: 768 });
+  for (let number = 1; number <= 9; number += 1) {
+    await step(number);
+    if (await window.locator('#tour-show').isVisible()) await window.click('#tour-show');
+    await breathe(600);
+    const clear = await window.evaluate(() => document.querySelector('#tour-card').getBoundingClientRect().top >= document.querySelector('.room .room-header').getBoundingClientRect().bottom);
+    assert.ok(clear, `step ${number} at 1024 by 768: the card is over the top bar`);
+    if (number < 9) await window.locator('#tour-next').click();
+  }
+  for (let number = 8; number >= 1; number -= 1) {
+    await window.locator('#tour-back').click();
+    await step(number);
+  }
   await window.setViewportSize(SMALL);
   for (let number = 1; number <= 9; number += 1) {
     await step(number);
