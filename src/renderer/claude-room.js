@@ -135,10 +135,11 @@ export class ClaudeInRoom {
     this.holds.delete(token);
     held.panes.forEach((pane) => { pane.inert = false; });
     const { focused, page } = held;
-    // The keyboard goes back where it was, unless it has gone somewhere else since.
+    // The keyboard goes back where it was, unless it has gone somewhere else since. At once: the editor's own focus command
+    // waits for the next frame, and a letter typed before then would go nowhere.
     if (!focused || (document.activeElement && document.activeElement !== document.body)) return;
     if (focused.isConnected) focused.focus({ preventScroll: true });
-    else if (page.chapterId) page.editor?.commands.focus(null, { scrollIntoView: false });
+    else if (page.chapterId) page.editor?.view.focus();
     else if (focused.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
   }
 

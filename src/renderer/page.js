@@ -341,7 +341,7 @@ export class Page {
     const within = (at) => Math.min(Math.max(at + shift, 0), last);
     this.editor.commands.setTextSelection({ from: within(from), to: within(to) });
     this.scroller.scrollTop = scrollTop;
-    if (hadFocus) this.editor.commands.focus(null, { scrollIntoView: false });
+    if (hadFocus) this.editor.view.focus();
   }
 
   async clear() {

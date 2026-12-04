@@ -242,7 +242,8 @@ function startHelper(entry) {
     assert.ok(done - asking > typedFor + 1500, 'it waited for a pause after the last letter');
     await pageSays('The wagon came down the road at noon. Nobody looked up.');
     assert.match(await saved(chapterId), /wagon came.*Nobody looked up\./);
-    // The keyboard is where it was, and typing carries on at the end.
+    // The keyboard is where it was, and typing carries on at the end. The new words show a moment before the page is let go.
+    await until(window, () => document.activeElement === document.querySelector('.page-column .ProseMirror'));
     await window.keyboard.type(' Then');
     await pageSays('Nobody looked up. Then');
     assert.match(await window.textContent('#room-message'), /Claude changed/);
