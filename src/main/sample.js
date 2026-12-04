@@ -10,8 +10,10 @@ const doc = (...content) => JSON.stringify({ type: 'doc', content });
 const named = (id, value) => ({ type: 'text', text: value, marks: [{ type: 'mention', attrs: { id } }] });
 
 const SAMPLE_TITLE = 'Sample: The Salt Road';
+// The Tutorial's own copy of it, to try things in.
+const PRACTICE_TITLE = 'Practice: The Salt Road';
 
-const chapters = ({ marit, mule }) => [
+const chapters = ({ marit, mule }, called) => [
   {
     part: 'Part One: Leaving',
     title: 'The Ledger',
@@ -49,7 +51,7 @@ const chapters = ({ marit, mule }) => [
         text(', or use the buttons above the page.'),
       ),
       plain('If you like Markdown, it works here too. Start a new line with # and a space for a heading, or - and a space for a list.'),
-      plain('Drag a chapter in the list to move it. Double-click its name to rename it. When you’re done with this sample, you can remove it from the library.'),
+      plain(`Drag a chapter in the list to move it. Double-click its name to rename it. When you’re done with this ${called}, you can remove it from the library.`),
       plain('Look at the names in the first two chapters: they’re linked to records. Press Ctrl or Cmd and click one to look it up beside the page, or open Records at the top to see everything that’s kept about it. Type @ and a name to link one of your own.'),
     ),
   },
@@ -81,11 +83,12 @@ function fillSampleRecords(records) {
   return { marit: marit.id, mule: mule.id };
 }
 
-function fillSample(project, records) {
+// `called` is what the page calls the project: the sample, or the Tutorial's practice book.
+function fillSample(project, records, { called = 'sample' } = {}) {
   const ids = fillSampleRecords(records);
   const book = project.addItem({ kind: 'book', parentId: project.id, title: 'The Salt Road' });
   const parts = new Map();
-  for (const chapter of chapters(ids)) {
+  for (const chapter of chapters(ids, called)) {
     if (!parts.has(chapter.part)) {
       parts.set(chapter.part, project.addItem({ kind: 'part', parentId: book.id, title: chapter.part }));
     }
@@ -98,4 +101,4 @@ function fillSample(project, records) {
   }
 }
 
-module.exports = { SAMPLE_TITLE, fillSample };
+module.exports = { PRACTICE_TITLE, SAMPLE_TITLE, fillSample };

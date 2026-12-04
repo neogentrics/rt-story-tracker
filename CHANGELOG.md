@@ -17,6 +17,13 @@ For **3.13** ([issue 75](https://github.com/neogentrics/rt-story-tracker/issues/
   - The window is maximised while you're in it, and put back when you leave.
   - Reading aloud counts as using the app, so a project with a password doesn't lock itself while it reads.
 
+- **A tutorial** ([issue 78](https://github.com/neogentrics/rt-story-tracker/issues/78)). A hands-on tour in nine short steps,
+  on a practice book made from the sample story, so your own writing isn't touched.
+  - It's offered once on a new install and once after each update. **Not now** and **Don't ask again** are there, and
+    *Help → Tutorial* starts it any time.
+  - A step moves on once you've done it, and **Next** skips it. **Finish later** puts the tour away to be picked up.
+  - At the end you choose whether to keep the practice book. It isn't included in backups.
+
 - **Eleven more themes, 26 in all**, grouped in *Preferences* with a small picture of the chosen one: Cyber, Obsidian, Ocean,
   Azure, a new Evergreen, Crimson, Scarlet, Solar, Aero Sky and two colour-blind friendly ones. A theme added to the suite's shared
   list later appears with nothing more to change here.

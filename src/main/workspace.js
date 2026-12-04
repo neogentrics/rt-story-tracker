@@ -6,7 +6,7 @@ const { findInDocument, replaceInDocument } = require('../shared/find');
 const { findNode } = require('../shared/outline');
 const { parseDocument, plainText, toDocument } = require('../shared/text');
 const { Records } = require('./records');
-const { SAMPLE_TITLE, fillSample } = require('./sample');
+const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
 const MAX_PREVIEW = 30 * 1024 * 1024;
 const PREVIEW_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
@@ -67,9 +67,18 @@ class Workspace {
   }
 
   createSample() {
-    const id = this.library.createProject(SAMPLE_TITLE, { sample: true });
+    return this.makeSample(SAMPLE_TITLE, { sample: true }, 'sample');
+  }
+
+  // The Tutorial's practice book: the sample story in a project of its own.
+  createPractice() {
+    return this.makeSample(PRACTICE_TITLE, { practice: true }, 'practice book');
+  }
+
+  makeSample(title, kind, called) {
+    const id = this.library.createProject(title, kind);
     const opened = this.openProject(id);
-    fillSample(this.project, this.records);
+    fillSample(this.project, this.records, { called });
     return { ...opened, outline: this.project.outline() };
   }
 
@@ -115,6 +124,11 @@ class Workspace {
   removeSample(id) {
     if (this.project?.id === id) this.closeProject();
     this.library.removeSample(needId(id));
+  }
+
+  removePractice(id) {
+    if (this.project?.id === id) this.closeProject();
+    this.library.removePractice(needId(id));
   }
 
   // A book's details. Author and publisher are kept on the project too, so the next book starts with them filled in.

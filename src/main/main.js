@@ -24,6 +24,7 @@ const { checkEngine } = require('./read-aloud/engine-check');
 const { ReadAloud, workerIn } = require('./read-aloud');
 const { runSelfTest, writeInWindow } = require('./self-test');
 const { Settings } = require('./settings');
+const { Tutorial } = require('./tutorial');
 const { Library } = require('./storage/library');
 const { TrustedComputer } = require('./storage/trusted');
 const { Updater } = require('./updater');
@@ -46,6 +47,7 @@ let audioFiles = null;
 let backups = null;
 let security = null;
 let linking = null;
+let tutorial = null;
 let pendingFile = process.argv.slice(1).find((arg) => arg.toLowerCase().endsWith('.rtstory')) ?? null;
 let libraryError = null;
 let mainWindow = null;
@@ -173,6 +175,13 @@ function openLibrary() {
       launchPath: process.env.RTST_INSTALLED_LAUNCH || (app.isPackaged ? launchPathFor({ execPath: process.execPath, appImage: process.env.APPIMAGE }) : null),
     });
     linking.registerInstalled();
+    tutorial = new Tutorial({
+      file: path.join(app.getPath('userData'), 'tutorial.json'),
+      version: app.getVersion(),
+      workspace: () => workspace,
+      // Nobody is there to be asked in a self-test, and a test with a profile of its own says when it's testing the tour.
+      mayOffer: !selfTestFile && (app.isPackaged || !process.env.RTST_USER_DATA || process.env.RTST_TOUR === '1'),
+    });
     session.defaultSession.setSpellCheckerEnabled(settings.values.spellcheck);
   } catch (error) {
     libraryError = error.message;
@@ -517,6 +526,10 @@ if (!app.requestSingleInstanceLock()) {
       settings: () => {
         if (!settings) throw new Error(libraryError ?? 'The library has not opened.');
         return settings;
+      },
+      tutorial: () => {
+        if (!tutorial) throw new Error(libraryError ?? 'The library has not opened.');
+        return tutorial;
       },
       updater,
       folderLinks: () => folderLinks,

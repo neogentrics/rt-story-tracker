@@ -10,6 +10,7 @@ import { listenForVoiceDownload } from './reading-prefs.js';
 import { renderFailure, renderHome } from './home.js';
 import { renderLock } from './lock-screen.js';
 import { askNewPassword, openSecurity } from './security-dialog.js';
+import { createTour } from './tour.js';
 import { openTrash } from './trash.js';
 import { WritingRoom } from './writing-room.js';
 
@@ -39,14 +40,16 @@ function ready() {
   document.body.dataset.state = 'ready';
 }
 
-async function enterRoom(opened) {
-  remember.set(LAST_PROJECT, opened.id);
+// `practice` is the Tutorial's own book: the project the app opens next time stays the one it was, and nothing sent from another
+// app is offered to it.
+async function enterRoom(opened, { practice = false } = {}) {
+  if (!practice) remember.set(LAST_PROJECT, opened.id);
   lockedOpen = Boolean(opened.locked);
   idle.used();
   room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}), onSecurity: showSecurity, remember, onUsed: () => idle.used() });
   await room.start();
   ready();
-  await room.showInbox();
+  if (!practice) await room.showInbox();
 }
 
 // A document from another app. With a project open it's offered now. If not, the library says so, and it's offered as soon
@@ -183,7 +186,7 @@ async function showLock({ id, title, stay = false, note = null }) {
     computer: info.computer,
     note,
     open: async (request) => opened(await api.unlock({ id, ...request })),
-    onBack: () => run(showHome),
+    onBack: () => run(showLibrary),
   });
   ready();
 }
@@ -197,7 +200,7 @@ function showFileLock({ file, label }) {
       if (result) await opened(result);
       else await showHome();
     },
-    onBack: () => run(showHome),
+    onBack: () => run(showLibrary),
   });
   ready();
 }
@@ -236,8 +239,22 @@ async function showHome() {
         await showHome();
       });
     },
+    onRemovePractice: (id) => {
+      const sure = window.confirm('Remove the practice book? Anything you wrote in it goes with it.');
+      if (sure) run(async () => {
+        await api.removePractice(id);
+        if (remember.get(LAST_PROJECT) === id) localStorage.removeItem(LAST_PROJECT);
+        await showHome();
+      });
+    },
   });
   ready();
+}
+
+// The library, where the Tutorial is offered if it hasn't been yet in this run.
+async function showLibrary() {
+  await showHome();
+  tour.offer();
 }
 
 // Failures on the home screen are shown there, and never leave the author at an empty window.
@@ -316,8 +333,59 @@ async function leaveRoom() {
   localStorage.removeItem(LAST_PROJECT);
   await run(async () => {
     await api.closeProject();
+    await showLibrary();
+  });
+}
+
+// The Tutorial's practice book, in place of whatever is open, once that has been saved. Gives { room, fresh }, or null.
+async function enterPractice() {
+  const held = room;
+  try {
+    await held?.flush();
+  } catch (error) {
+    if (room === held) held?.showMessage(`Stayed here, because your latest changes aren’t saved yet: ${error.message}`);
+    return null;
+  }
+  if (room !== held) return null;
+  held?.leave();
+  room = null;
+  let entered = null;
+  await run(async () => {
+    if (held) await api.closeProject();
+    const { opened, fresh } = await api.openPractice();
+    await enterRoom(opened, { practice: true });
+    entered = { room, fresh };
+  });
+  return entered;
+}
+
+// From the Tutorial's last card, with the practice book open. It's going, so nothing on its pages needs saving.
+async function removeOpenPractice() {
+  const held = room;
+  if (!held) return;
+  held.stopSaving();
+  held.leave();
+  room = null;
+  await run(async () => {
+    const { practice } = await api.tutorialStatus();
+    await api.removePractice(practice);
+    if (remember.get(LAST_PROJECT) === practice) localStorage.removeItem(LAST_PROJECT);
     await showHome();
   });
+}
+
+const tour = createTour({
+  api,
+  room: () => room,
+  openPractice: enterPractice,
+  removePractice: removeOpenPractice,
+  fail: (text) => (room ? room.showMessage(text) : window.alert(text)),
+});
+
+// Help, Tutorial. Preferences, Help and About make way for it. Any other window is finished with first.
+function startTutorial() {
+  for (const id of ['preferences', 'help-dialog', 'about-dialog', 'tour-welcome']) document.getElementById(id)?.remove();
+  if (!document.querySelector('dialog[open]')) tour.start();
 }
 
 function showUpdate(status) {
@@ -374,6 +442,7 @@ function onMenu(command) {
   if (command === 'find-previous') room?.findStep(-1);
   if (command === 'restart-to-update') document.getElementById('update-restart')?.click();
   if (command === 'about') openAbout(api);
+  if (command === 'tutorial') startTutorial();
   if (command === 'help-center') openHelp({ page: 'center', api });
   if (command === 'shortcuts') openHelp({ page: 'shortcuts', api });
   if (command === 'focus') room?.toggleFocus();
@@ -416,6 +485,7 @@ async function start() {
   api.onInbox(() => documentsChanged());
   listenForVoiceDownload(api);
   watchForIdle();
+  let openedWithFile = false;
   await run(async () => {
     const settings = await api.settings();
     applyLook(settings);
@@ -423,6 +493,7 @@ async function start() {
     showUpdate(status.update);
     const file = await api.takeFile();
     if (file) {
+      openedWithFile = true;
       await showHome();
       await openProjectFile(file);
       return;
@@ -442,6 +513,8 @@ async function start() {
     }
     await showHome();
   });
+  // Not when the app was opened to show a file.
+  if (!openedWithFile && document.body.dataset.state === 'ready') tour.offer();
 }
 
 start();
