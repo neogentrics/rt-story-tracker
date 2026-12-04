@@ -175,8 +175,9 @@ export function createTour({ api, room: roomNow, openPractice, removePractice, f
     return !found || Boolean(step.write && on.room.mode !== 'write') || Boolean(step.chapter && !on.room.activePage.chapterId);
   }
 
-  // The card goes in a corner that leaves what it points at uncovered. Where no corner does, it's made short enough to fit above or
-  // below, and scrolls.
+  // The card goes in a corner that leaves what it points at uncovered. Where that runs along the bottom, the card sits just above
+  // it. A corner at the top is below the bar, whose buttons stay in reach. Where nowhere is free, the card is made short enough to
+  // fit above or below, and scrolls.
   function settle(rect) {
     const key = [on.index, innerWidth, innerHeight, card.offsetHeight, rect && [rect.left, rect.top, rect.width, rect.height].map(Math.round)].join();
     if (key === on.placed) return;
@@ -186,14 +187,19 @@ export function createTour({ api, room: roomNow, openPractice, removePractice, f
     const height = card.offsetHeight;
     const right = innerWidth - width - MARGIN;
     const bottom = innerHeight - height - MARGIN;
-    const corners = [[right, bottom], [MARGIN, bottom], [right, MARGIN], [MARGIN, MARGIN]];
+    const header = document.querySelector('.room .room-header');
+    const top = header && visible(header) ? header.getBoundingClientRect().bottom + MARGIN : MARGIN;
     const covers = ([x, y]) => Boolean(rect) && x < rect.right + MARGIN && x + width > rect.left - MARGIN && y < rect.bottom + MARGIN && y + height > rect.top - MARGIN;
-    let [x, y] = corners.find((corner) => !covers(corner)) ?? corners[0];
+    const fits = ([, y]) => y >= top && y + height <= innerHeight - MARGIN;
+    const above = rect ? rect.top - height - 2 * MARGIN : 0;
+    const free = [[right, bottom], [MARGIN, bottom]].find((spot) => !covers(spot))
+      ?? [[MARGIN, above], [right, above], [right, top], [MARGIN, top]].find((spot) => fits(spot) && !covers(spot));
+    let [x, y] = free ?? [right, bottom];
     if (covers([x, y])) {
       const below = innerHeight - rect.bottom - 2 * MARGIN;
-      const above = rect.top - 2 * MARGIN;
-      card.style.maxHeight = `${Math.round(Math.max(below, above))}px`;
-      y = below >= above ? rect.bottom + MARGIN : MARGIN;
+      const over = rect.top - 2 * MARGIN;
+      card.style.maxHeight = `${Math.round(Math.max(below, over))}px`;
+      y = below >= over ? rect.bottom + MARGIN : MARGIN;
     }
     Object.assign(card.style, { left: `${Math.round(Math.max(x, MARGIN))}px`, top: `${Math.round(Math.max(y, MARGIN))}px` });
     card.scrollTop = scrolled;
