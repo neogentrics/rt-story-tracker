@@ -64,7 +64,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-family-'));
   const isMac = process.platform === 'darwin';
   const aboutLabel = `About RT Story Tracker ${version}`;
   const aboutItem = [isMac ? 'RT Story Tracker' : 'Help', aboutLabel];
-  const help = ['Help Center', 'Keyboard Shortcuts', '-', 'Check for Updates…'];
+  const help = ['Help Center', 'Tutorial', 'Keyboard Shortcuts', '-', 'Check for Updates…'];
   assert.deepEqual(await labels('Help'), isMac ? help : [...help, '-', aboutLabel]);
   if (isMac) assert.equal((await labels('RT Story Tracker'))[0], aboutLabel, 'About, with the version, opens the app menu');
   assert.equal((await labels('Edit')).includes('Find Next'), true);

@@ -230,7 +230,8 @@ textarea {
 .record-page,
 .records-empty,
 .record-picker,
-.lookup-pane {
+.lookup-pane,
+.tour-card {
   --text: var(--ink);
   --text-soft: var(--ink-soft);
   --muted: var(--ink-soft);
@@ -4804,4 +4805,103 @@ kbd {
   min-height: 2.1rem;
   padding: 0.3rem 0.9rem;
   border: 1px solid var(--panel-edge);
+}
+
+/* The Tutorial: a card in a corner, and a ring round what it means. Both are over Reading mode and under menus. */
+.tour-card {
+  --ink: var(--sheet-ink);
+  --ink-soft: var(--sheet-ink-soft);
+  position: fixed;
+  z-index: 80;
+  box-sizing: border-box;
+  width: min(24rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 30%);
+  font-size: 1.07rem;
+  line-height: 1.45;
+}
+
+.tour-card[hidden],
+.tour-ring[hidden],
+.tour-buttons button[hidden] {
+  display: none;
+}
+
+.tour-card h2 {
+  margin: 0 0 0.4rem;
+  font: 600 1.25rem/1.25 var(--ui-font);
+}
+
+.tour-card p {
+  margin: 0 0 0.5rem;
+}
+
+.tour-card .tour-count {
+  margin: 0 0 0.2rem;
+  color: var(--sheet-ink-soft);
+  font-size: 0.9rem;
+}
+
+.tour-card .tour-count:empty {
+  display: none;
+}
+
+.tour-card .tour-ticked {
+  display: none;
+  gap: 0.35rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.tour-card.tour-done .tour-ticked {
+  display: flex;
+}
+
+.tour-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-top: 0.7rem;
+}
+
+.tour-turns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.tour-buttons button {
+  min-height: 2.35rem;
+  padding: 0.35rem 0.85rem;
+}
+
+.tour-ring {
+  position: fixed;
+  z-index: 79;
+  box-sizing: border-box;
+  border: 3px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--sheet), 0 0 14px 4px var(--accent);
+  pointer-events: none;
+}
+
+.tour-said {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html[data-theme='contrast'] .tour-ring {
+  box-shadow: 0 0 0 2px var(--sheet);
 }

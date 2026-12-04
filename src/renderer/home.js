@@ -7,7 +7,7 @@ const STATE_NOTES = {
   damaged: "This project didn't open.",
 };
 
-function projectRow(project, { onOpen, onUnlock, onRemoveSample, onTrashProject }) {
+function projectRow(project, { onOpen, onUnlock, onRemoveSample, onRemovePractice, onTrashProject }) {
   const ready = project.state === 'ready';
   const locked = project.state === 'locked';
   return el(
@@ -20,17 +20,23 @@ function projectRow(project, { onOpen, onUnlock, onRemoveSample, onTrashProject 
       el('span', { class: 'project-title' }, project.title ?? 'Project'),
       el('span', { class: 'project-note' }, ready ? words(project.words) : STATE_NOTES[project.state]),
     ),
-    project.sample
-      ? el('button', { class: 'quiet', onclick: () => onRemoveSample(project.id) }, 'Remove sample')
-      : el(
-          'button',
-          { class: 'quiet icon-only', title: 'Move to Trash', 'aria-label': `Move ${project.title} to Trash`, onclick: () => onTrashProject(project) },
-          icon('trash'),
-        ),
+    removal(project, { ready, onRemoveSample, onRemovePractice, onTrashProject }),
   );
 }
 
-export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onOpenFile, onFindFiles, onTrashProject, onShowTrash }) {
+// The sample and the Tutorial's practice book can be removed outright. A practice book that has been given a password goes to the
+// Trash like any other project.
+function removal(project, { ready, onRemoveSample, onRemovePractice, onTrashProject }) {
+  if (project.sample) return el('button', { class: 'quiet', onclick: () => onRemoveSample(project.id) }, 'Remove sample');
+  if (project.practice && ready) return el('button', { class: 'quiet remove-practice', onclick: () => onRemovePractice(project.id) }, 'Remove practice book');
+  return el(
+    'button',
+    { class: 'quiet icon-only', title: 'Move to Trash', 'aria-label': `Move ${project.title} to Trash`, onclick: () => onTrashProject(project) },
+    icon('trash'),
+  );
+}
+
+export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onRemovePractice, onOpenFile, onFindFiles, onTrashProject, onShowTrash }) {
   const first = projects.length === 0;
   const hasSample = projects.some((project) => project.sample);
   const title = el('input', {
@@ -86,7 +92,7 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
           : null,
         first
           ? null
-          : el('ul', { class: 'project-list' }, projects.map((item) => projectRow(item, { onOpen, onUnlock, onRemoveSample, onTrashProject }))),
+          : el('ul', { class: 'project-list' }, projects.map((item) => projectRow(item, { onOpen, onUnlock, onRemoveSample, onRemovePractice, onTrashProject }))),
         form,
         el(
           'div',

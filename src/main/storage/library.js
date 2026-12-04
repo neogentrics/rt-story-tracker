@@ -16,6 +16,8 @@ const RELOCK_PREFIX = '.relock-';
 const OLD_PREFIX = '.old-';
 const LOCKED_TITLE = 'Locked project';
 const SAMPLE_FILE = 'sample.json';
+// Marks the Tutorial's practice book, which is left out of backups.
+const PRACTICE_FILE = 'practice.json';
 const TRASHED_FILE = 'trashed.json';
 const DAY_MS = 86400000;
 
@@ -96,7 +98,7 @@ class Library {
   }
 
   // Built under a temporary name, so a crash halfway through leaves nothing that looks like a project.
-  createProject(title, { sample = false } = {}) {
+  createProject(title, { sample = false, practice = false } = {}) {
     const id = crypto.randomUUID();
     const temp = path.join(this.projectsDir, `${NEW_PREFIX}${id}`);
     fs.mkdirSync(temp);
@@ -105,6 +107,7 @@ class Library {
     project.putItem({ id, kind: 'project', title });
     project.close();
     if (sample) writeFileSafely(path.join(temp, SAMPLE_FILE), '{}\n');
+    if (practice) writeFileSafely(path.join(temp, PRACTICE_FILE), '{}\n');
     fs.renameSync(temp, this.projectDir(id));
     return id;
   }
@@ -187,6 +190,7 @@ class Library {
       source.close();
     }
     if (this.isSample(id)) writeFileSafely(path.join(stage, SAMPLE_FILE), '{}\n');
+    if (this.isPractice(id)) writeFileSafely(path.join(stage, PRACTICE_FILE), '{}\n');
   }
 
   listProjects() {
@@ -200,7 +204,22 @@ class Library {
     return fs.existsSync(path.join(this.projectDir(id), SAMPLE_FILE));
   }
 
-  // The sample is the only project that can be removed for now, because it holds nothing an author can't get back.
+  isPractice(id) {
+    return fs.existsSync(path.join(this.projectDir(id), PRACTICE_FILE));
+  }
+
+  // What a listing says about the practice book. Other projects say nothing.
+  practiceMark(id) {
+    return this.isPractice(id) ? { practice: true } : {};
+  }
+
+  removePractice(id) {
+    if (!this.isPractice(id)) throw new Error('Only the practice book can be removed this way.');
+    fs.rmSync(this.projectDir(id), { recursive: true, force: true, maxRetries: 5 });
+  }
+
+  // The sample and the practice book are the only projects that can be removed outright, because they hold nothing an author
+  // can't get back.
   removeSample(id) {
     if (!this.isSample(id)) throw new Error('Only the sample can be removed.');
     fs.rmSync(this.projectDir(id), { recursive: true, force: true, maxRetries: 5 });
@@ -367,10 +386,10 @@ class Library {
   describe(id) {
     try {
       const keys = this.keysOf(id);
-      if (!hasApp(keys)) return { id, state: 'locked', title: keys.label || LOCKED_TITLE };
+      if (!hasApp(keys)) return { id, state: 'locked', title: keys.label || LOCKED_TITLE, ...this.practiceMark(id) };
       const project = this.openProject(id);
       try {
-        return { id, state: 'ready', sample: this.isSample(id), ...project.summary() };
+        return { id, state: 'ready', sample: this.isSample(id), ...this.practiceMark(id), ...project.summary() };
       } finally {
         project.close();
       }

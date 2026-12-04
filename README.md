@@ -113,6 +113,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Find and replace** | In a chapter, a book or the whole project. A replace across chapters has an Undo |
 | **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic or Glass, seventeen fonts, and control of text size and page width |
 | **Focus mode** | Just the page, until you press Esc |
+| **Tutorial** | A hands-on tour on a practice book, from *Help → Tutorial*, so you can try things without touching your own writing |
 | **Goals** | Words a day and words for a chapter |
 | **Comments** | Notes on a selection, kept out of the book and its word count |
 | **Read aloud** | Hear a chapter with your computer’s own voices, or with natural voices you can download once. Each sentence is underlined as it’s read, you can step by sentence or paragraph, and teach it how names sound. Works offline |
@@ -201,7 +202,7 @@ the [database](docs/design/database.md), [file types](docs/design/file-types.md)
 [passwords and recovery](docs/design/passwords-and-recovery.md), [records](docs/design/records.md),
 [Connect Claude](docs/design/connect-claude.md), [Reading mode](docs/design/reading-mode.md),
 [working with RT Markdown Reader](docs/design/working-with-rt-markdown-reader.md) and
-[the apps finding each other](docs/design/the-suite.md).
+[the apps finding each other](docs/design/the-suite.md). The tutorial has [a design of its own](docs/design/tutorial.md).
 
 ## Licence
 

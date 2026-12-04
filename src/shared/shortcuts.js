@@ -61,6 +61,7 @@ const GROUPS = [
     items: [
       { id: 'preferences', command: 'preferences', does: 'Preferences', keys: 'CmdOrCtrl+,' },
       { id: 'helpCenter', command: 'help-center', does: 'Help Center', keys: 'F1' },
+      { id: 'tutorial', command: 'tutorial', does: 'Tutorial', keys: '' },
       { id: 'shortcuts', command: 'shortcuts', does: 'Keyboard Shortcuts', keys: '' },
     ],
   },
