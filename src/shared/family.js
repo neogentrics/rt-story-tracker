@@ -36,9 +36,10 @@ const ABOUT = {
   done: 'Done',
 };
 
-// The Help menu, in the order the Reader has it. Tutorial and Find a Command are the Reader's and aren't here yet.
+// The Help menu, in the order the Reader has it. Find a Command is the Reader's and isn't here yet.
 const HELP_MENU = {
   center: { label: 'Help Center', accelerator: 'F1' },
+  tutorial: { label: 'Tutorial' },
   shortcuts: { label: 'Keyboard Shortcuts' },
   update: { label: 'Check for Updates…' },
   restart: (version) => `Restart to Update (${version})`,

@@ -292,7 +292,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -312,6 +312,11 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('library:removeSample', (id) => workspace().removeSample(id));
   handle('project:create', (title) => workspace().createProject(title));
   handle('project:createSample', () => workspace().createSample());
+  handle('tutorial:status', () => tutorial().status());
+  handle('tutorial:offered', () => tutorial().offered());
+  handle('tutorial:set', (input) => tutorial().set(input));
+  handle('tutorial:open', () => tutorial().open());
+  handle('tutorial:remove', (id) => tutorial().remove(id));
   handle('project:open', (id) => workspace().openProject(id));
   handle('project:close', () => {
     closePreviews();
