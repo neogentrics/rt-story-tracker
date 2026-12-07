@@ -5415,6 +5415,8 @@ button.tree-fold {
   font-size: 0.85em;
   padding: 0.25rem 0.4rem;
   border-left: 3px solid var(--accent);
+  /* Scrolled into sight, it clears the dates above and the series names beside. */
+  scroll-margin: 4rem 0.5rem 0.5rem 9rem;
 }
 
 .timeline-event.clashing {

@@ -551,6 +551,8 @@ export class TimelineView {
       this.side.hidden = false;
       await this.page.open(id, { fresh });
       for (const node of this.main.querySelectorAll('[data-id]')) node.classList.toggle('chosen', node.dataset.id === id);
+      // The panel takes room from the line, so what was chosen is brought back into sight.
+      this.main.querySelector('.chosen')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } catch (error) {
       this.onError(error.message);
     }

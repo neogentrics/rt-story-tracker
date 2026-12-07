@@ -38,8 +38,8 @@ A calendar is a list of **eras** in order, oldest first. Each has a name, a shor
 
 - Years can be **negative**, and there can be a year 0. Order inside an era counting up is -5, -1, 0, 1. In one counting
   down, 40 comes before 1.
-- An era may say its **last year**. With it, the app can work out lengths and ages across eras. Without it, it still knows
-  the order, and says nothing about how long.
+- An era may say its **last year**. With it, the line can space dates on both sides of the change by how far apart they are.
+  Without it, the order is still known, and the line marks a gap of unknown length.
 - **Normal dates** is a ready-made calendar: BC and AD, no year 0, real months and leap years.
 
 ### Months and days
@@ -74,23 +74,24 @@ its books when filtering.
 
 ### As a line
 
-Time runs left to right, with a lane for each series, and an event in two series shown in both. Eras are bands across the
-top. An era whose length isn't known gets the width its events need, and the break is marked, so the line never pretends to
-a scale it doesn't have. Events with no date wait in an **Undated** list beside it. Zoom and move with the mouse, the
-trackpad or the keyboard. Choosing an event opens its record beside the line.
+Time runs left to right, with a lane for each series, and an event in two series shown in both. A book in a series is in its
+series' lane. Eras are bands across the top. Each date has a column of its own, with more room between dates further apart,
+never to scale, and a mark where the length of a gap isn't known. Events with no date wait in an **Undated** list under it.
+Zoom and move with the mouse, the trackpad or the keyboard. Choosing an event opens its record beside the line.
 
 ### As a table
 
-Date, name, series, where and who, in story order. It uses saved views, so filters, sorts and columns are remembered. This is
-also the way through the timeline for a screen reader.
+Date, name, series, where and who, in story order, and sortable by any of them. This is also the way through the timeline for a
+screen reader. Line or table, zoom, filters and sort are remembered on this computer. The events' own kind still has saved
+views in Records.
 
 Both are the same list of events. A filter by **series**, place (with the places inside it) or character applies to both.
 Story order is by date, then by *After*, then by name. A year alone sorts before a day in that year.
 
 ## Places
 
-A **Place** kind with **Kind**, **Status**, **Ruler** and **Inside**. Kind and status are your own choices. Ruler is a link to
-a character or group.
+A **Place** kind with **Kind**, **Status**, **Ruler**, **Inside**, **Founded** and **Destroyed**. Kind is a choice, status is
+yours to write, and Ruler is a link to a character or group.
 
 - **Inside** is a link to one other place, to any depth. A place can't be put inside itself, directly or round a loop.
 - A **tree** view joins the table and cards: folding rows, move a place by dragging or from the keyboard.
@@ -98,8 +99,9 @@ a character or group.
   including those further in.
 - A place in the Trash doesn't take the places inside it along. They show at the top level until it's back.
 
-A project that already has a Place kind keeps it: choose **Use as places** and say which field is *Inside*. The series and
-shared universe templates already have a *Part of* field that fits.
+A project that already has a Place kind keeps it: edit the kind, choose **Places** under *Timeline and places*, and say which
+field is *Inside*. The templates' Place kinds already say so for their *Part of* field. The same section says that a kind's
+records are **events**, or **people or things with a lifetime**, and which of its fields is which.
 
 ## Clashes
 
@@ -110,7 +112,7 @@ on the timeline lists them, and the row and the record are marked.
 |---|---|
 | A character is in an event after they died, or before they were born | A *Born* and *Died* story date on their kind |
 | An event is dated before one it says it comes after, ends before it starts, or the *After* links go in a circle | Nothing more |
-| Someone is in two places at the same time | Both events dated to the day, and neither place inside the other |
+| Someone is in two places on one day | Both events on that one day and no other, and neither place inside the other |
 | An event happens somewhere before it was founded or after it was destroyed | *Founded* and *Destroyed* story dates on places |
 
 - **Only certain clashes are flagged.** If someone died in `212 AF` and an event is also `212 AF`, either could be first, so
@@ -147,7 +149,7 @@ each file name. **That hasn't been checked against a real export,** and is the f
 | A list is split at commas | Look for the whole text as one name first, so a name with a comma in it survives |
 | Records are matched by name alone | Two places with one name stay two, told apart by the export's ID, and are listed for you |
 | Dates are real calendar dates | Read story dates, below |
-| No series | Match a series column to the project's series by name, and ask before making a missing one |
+| No series | Match a series column to the project's series by name. A missing one is made only if you tick that |
 
 **Written dates that are read:** `212`, `-40`, `212 AF`, `AF 212`, `Frostmonth 212 AF`, `9 Frostmonth 212 AF`,
 `212-03-09 AF`, `about 212 AF`, `c. 212`, and ranges such as `210 to 215 AF`. The era's name or short form both work.
@@ -173,6 +175,13 @@ and every clash. The roadmap's test is to load both and check them against Notio
 
 3.13 drops a field value whose kind it doesn't know the next time that record is saved. So 3.14 adds a database step, as 3.12
 did, and **3.13 and earlier won't open a project once 3.14 has**. A copy is kept before the step.
+
+## Tested
+
+`test/calendar.test.cjs`, `places.test.cjs`, `timeline.test.cjs` and `notion-import.test.cjs` cover the rules, and
+`test/e2e/story-dates.e2e.cjs`, `places.e2e.cjs`, `timeline.e2e.cjs` and `notion-import.e2e.cjs` drive the real app. The line
+was looked at in all 26 themes. **Not yet tested:** a real Notion export, the owner's real timeline and places, a screen reader,
+a trackpad, and the new screens by hand on Windows and Mac.
 
 ## Not in 3.14
 

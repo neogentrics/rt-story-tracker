@@ -5,6 +5,34 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.14.0] - 2026-12-07
+
+For **3.14**, Timeline and places.
+
+**Update every computer.** Once 3.14 has opened a project, 3.13 and earlier won't open it, so they can't save over dates they
+don't know. A copy of the project is kept before the change.
+
+### Added
+- **Your own calendar.** Normal dates, or eras and months of your own, with negative years and a year 0 where you want one.
+  One calendar for each project.
+- **Story dates** as a kind of field, to the year, month or day, with *about* for a rough one. They sort and filter in story
+  order. A second new kind of field picks **series or books** from the project's own outline.
+- **A Timeline**, beside Write and Records (*View → Timeline*, Ctrl+3). Your events as a line with a row for each series, or
+  as a table, filtered by series, place or person. An event opens beside it. Events with no date wait in their own list.
+- **Places inside places.** Places are shown as a tree: drag one onto another, or use **Move…**. A place's page shows where it
+  is, what's inside it and what happens there.
+- **Warnings when the story contradicts itself:** someone in an event after dying or before being born, events out of order,
+  someone in two places on one day, and a place used before it was founded or after it was destroyed. Only certain ones are
+  shown, and **This is meant** hides one until its dates change.
+- **Bring in a Notion export** (*Markdown & CSV*, unzipped): places first, then the timeline. Rows keep their page's notes
+  and links, and a report says what each column had and what landed. Dates that can't be read are kept as written and listed.
+  This has been tested with made-up exports only.
+- In the dialog for a kind of record, **Timeline and places** says whether its records are events, places, or people with a
+  lifetime, and which field is which. A kind you already have can be used.
+
+### Fixed
+- A link field set to hold one record went back to allowing several the next time its kind was saved.
+
 ## [3.13.0] - 2026-12-07
 
 For **3.13** (issues [36](https://github.com/neogentrics/rt-story-tracker/issues/36),

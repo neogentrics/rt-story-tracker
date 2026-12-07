@@ -758,13 +758,16 @@ class RecordImporter {
     for (const item of planned) {
       const fields = Object.keys(item.links);
       if (!fields.length) continue;
-      const values = { ...records.recordView(records.recordItem(item.id), parseType(typeRow.details)).values };
+      // What's stored, so nothing the page doesn't show is lost by linking.
+      const values = { ...parseRecord(records.recordItem(item.id).details).values };
       const linked = [];
       for (const fieldId of fields) {
         const field = fieldById.get(fieldId);
         const ids = field.kind === 'series' ? seriesIds(field, item.links[fieldId], item.where, item.name) : recordIds(field, item.links[fieldId], item.where, item.name, item.id);
         if (!ids.length) continue;
-        values[fieldId] = field.kind === 'series' || field.many ? ids : ids.slice(0, 1);
+        const several = field.kind === 'series' || field.many;
+        if (!several && ids.length > 1) problem(item.where, `${item.name}: ${field.name} takes one, so only “${project.getItem(ids[0]).title}” was linked of ${ids.length}.`);
+        values[fieldId] = several ? ids : ids.slice(0, 1);
         linked.push(fieldId);
       }
       if (!linked.length) continue;

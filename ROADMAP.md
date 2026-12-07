@@ -41,7 +41,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
-| [v3.14](#v314--timeline-and-places) | Timeline and places | Next: being designed |
+| [v3.14](#v314--timeline-and-places) | Timeline and places | 🚧 Built, waiting to go out |
 | [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
@@ -378,14 +378,15 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 🙋 One timeline across every series, on your own calendar.
 
-**This is next.** [The design](docs/design/timeline-and-places.md) is written and ends with the choices to make. Nothing is built yet.
+Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-places.md) records the six choices the owner made.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Your own calendar | M | Normal dates, or eras and epochs, with negative numbers. |
-| 🙋 Timeline | L | Events tied to series, records and places, shown as a line and a table, and filtered by series. |
-| 🙋 Places | M | A record type with kind, status and ruler. Places can sit inside places. |
-| Spot clashes | M | Flags a character who's dead by an event they appear in, or events out of order. |
+| ✅ 🙋 Your own calendar | M | Normal dates, or eras and months of your own, with negative numbers. |
+| ✅ 🙋 Timeline | L | Events tied to series, records and places, shown as a line and a table, and filtered by series, place or person. |
+| ✅ 🙋 Places | M | A record type with kind, status and ruler. Places can sit inside places, shown as a tree. |
+| ✅ Spot clashes | M | Flags someone dead or not yet born at an event, events out of order, someone in two places at once, and a place used before it was founded or after it was destroyed. |
+| ✅ Bring in from Notion | M | Reads an exported folder and reports what landed. Tested with made-up exports only. |
 
 **Test:** load the Master Timeline and Locations, and check them against Notion.
 

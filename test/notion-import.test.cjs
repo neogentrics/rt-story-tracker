@@ -259,6 +259,20 @@ test('a column named like a part goes to the field that plays it, and a loop in 
   assert.ok(result.problems.some((item) => /is already inside/.test(item.message)));
 });
 
+test('a column with two names for a field that takes one links the first, and says so', () => {
+  const { records } = project();
+  records.setUpTimeline();
+  const type = records.overview().types.find((one) => one.title === 'Place');
+  const dir = temp();
+  write(dir, 'places.csv', 'Name,Inside\nNorth,\nSouth,\nMiddle,"North, South"\n');
+  const importer = new RecordImporter();
+  importer.loadFolder(dir);
+  const result = importer.run(records, { typeId: type.id, mapping: mapping(importer.preview(records.typeItem(type.id), { records })) });
+  const [middle] = byName(records, type.id, 'Middle');
+  assert.equal(records.get(middle.id).place.path.at(-1).title, 'North');
+  assert.ok(result.problems.some((item) => /takes one, so only “North” was linked of 2/.test(item.message)));
+});
+
 test('date columns need a calendar first', () => {
   const { records } = project();
   records.setUpTimeline();
