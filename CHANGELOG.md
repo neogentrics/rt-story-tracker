@@ -5,8 +5,10 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-For **3.13** (issues [36](https://github.com/neogentrics/rt-story-tracker/issues/36) and
-[75](https://github.com/neogentrics/rt-story-tracker/issues/75)).
+## [3.13.0] - 2026-12-07
+
+For **3.13** (issues [36](https://github.com/neogentrics/rt-story-tracker/issues/36),
+[75](https://github.com/neogentrics/rt-story-tracker/issues/75) and [78](https://github.com/neogentrics/rt-story-tracker/issues/78)).
 
 ### Added
 - **Connect Claude.** Claude Desktop and Claude Code on this computer can work with your open project, only as far as you
