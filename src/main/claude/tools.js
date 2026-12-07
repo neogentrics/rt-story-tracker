@@ -322,7 +322,7 @@ function createTools({ space, access, changes, hold, tell }) {
       if (unseen.length) value = [...(empty ? [] : value), ...unseen];
     }
     const clean = cleanValues({ fields: [field] }, { [field.id]: value }, calendarOf(project))[field.id] ?? null;
-    if (clean !== null) workspace.records.checkLinks({ fields: [field] }, { [field.id]: structuredClone(clean) }, parts.item.id);
+    if (clean !== null) workspace.records.checkLinks({ fields: [field], roles: parts.type.roles }, { [field.id]: structuredClone(clean) }, parts.item.id);
     if (JSON.stringify(clean) === JSON.stringify(before)) throw new ToolError('That’s already what it says.');
     return { before, after: clean };
   }

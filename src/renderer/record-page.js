@@ -209,12 +209,14 @@ export class RecordPage {
     fill(
       this.root,
       head,
+      this.placePath(),
       this.lockBanner,
       this.versionStrip(),
       el(
         'div',
         { class: 'record-body' },
         type.fields.length ? this.fieldsBox : el('p', { class: 'quiet-note' }, 'This kind of record has no fields yet. Add some with Edit type.'),
+        this.placeParts(),
         type.versioning
           ? [
               el('section', { class: 'record-notes' }, el('h3', {}, 'Notes for print'), el('p', { class: 'quiet-note' }, 'These can be printed and exported.'), this.printHost),
@@ -227,6 +229,39 @@ export class RecordPage {
     this.buildNotes();
     this.renderBacklinks();
     this.applyLock();
+  }
+
+  // A place says where it is: the places it's inside, outermost first.
+  placePath() {
+    const { place, record } = this.data;
+    if (!place?.path.length) return null;
+    return el(
+      'nav',
+      { class: 'place-path', 'aria-label': 'Where this is' },
+      place.path.flatMap((above) => [el('button', { type: 'button', class: 'place-step', onclick: () => this.onOpenRecord(above.id) }, above.title || 'Untitled'), el('span', { 'aria-hidden': 'true' }, '›')]),
+      el('span', { class: 'place-here' }, record.title || 'Untitled'),
+    );
+  }
+
+  // What's inside a place, and what happens there or further in.
+  placeParts() {
+    const { place } = this.data;
+    if (!place) return null;
+    const open = (id, ...parts) => el('li', {}, el('button', { type: 'button', class: 'backlink', onclick: () => this.onOpenRecord(id) }, ...parts));
+    return [
+      place.children.length
+        ? el('section', { class: 'place-inside', 'aria-label': 'Inside this place' }, el('h3', {}, 'Inside this place'), el('ul', { class: 'backlink-list' }, place.children.map((child) => open(child.id, el('span', { class: 'backlink-title' }, child.title || 'Untitled')))))
+        : null,
+      place.events.length
+        ? el(
+            'section',
+            { class: 'place-events', 'aria-label': 'Events here' },
+            el('h3', {}, 'Events here'),
+            el('ul', { class: 'backlink-list' }, place.events.map((event) =>
+              open(event.id, el('span', { class: 'backlink-title' }, event.title || 'Untitled'), el('span', { class: 'backlink-note' }, [event.when || 'No date', event.whereId === this.data.record.id ? '' : event.where].filter(Boolean).join(' · '))))),
+          )
+        : null,
+    ];
   }
 
   // Versions: the frozen ones, and the one being edited, which is the next.

@@ -12,11 +12,12 @@ const {
   parseRecord,
   parseType,
   showValue,
+  withInside,
   writeRecord,
 } = require('../shared/records');
-const { cleanCalendar, isDateShape, readCalendar } = require('../shared/calendar');
+const { cleanCalendar, compareKeys, formatDate, isDate, isDateShape, readCalendar, sortKey } = require('../shared/calendar');
 const { printable } = require('./export/printable');
-const { TEMPLATES } = require('../shared/templates');
+const { TEMPLATES, TIMELINE_KINDS } = require('../shared/templates');
 const { parseDocument } = require('../shared/text');
 
 const MAX_NAME = 500;
@@ -264,6 +265,7 @@ class Records {
       backlinks: this.backlinks(id),
       calendar: this.calendar(),
       series: type.fields.some((field) => field.kind === 'series') ? this.seriesList() : [],
+      place: type.roles.inside ? this.placeInfo(item, type) : null,
     };
   }
 
@@ -302,11 +304,84 @@ class Records {
         const target = this.project.getItem(id);
         if (target?.kind !== 'record') continue;
         if (field.to && target.parentId !== field.to) throw new Error(`${field.name} links to a different kind of record.`);
+        if (ownId && type.roles?.inside === field.id) this.checkNotInside(id, ownId, field);
         kept.push(id);
       }
       if (kept.length) values[field.id] = kept;
       else delete values[field.id];
     }
+  }
+
+  // A place can't end up inside itself, however far round. Places in the Trash count, so putting one back can't make a loop.
+  checkNotInside(targetId, ownId, field) {
+    const seen = new Set();
+    for (let at = targetId; at && !seen.has(at); at = parseRecord(this.project.getItem(at)?.details ?? '').values[field.id]?.[0]) {
+      if (at === ownId) {
+        const name = (id) => this.project.getItem(id)?.title ?? '';
+        throw new Error(`“${name(targetId)}” is already inside “${name(ownId)}”, so “${name(ownId)}” can’t go inside it.`);
+      }
+      seen.add(at);
+    }
+  }
+
+  // Where a place is, and what's in it. The path stops below a place that's in the Trash, which is where the tree stops too.
+  placeInfo(item, type) {
+    const field = type.roles.inside;
+    const insideOf = (row) => parseRecord(row.details).values[field]?.[0];
+    const path = [];
+    const seen = new Set([item.id]);
+    for (let at = insideOf(item); at && !seen.has(at); ) {
+      const above = this.project.getItem(at);
+      if (above?.kind !== 'record' || this.project.isHidden(at)) break;
+      path.unshift({ id: above.id, title: above.title });
+      seen.add(at);
+      at = insideOf(above);
+    }
+    const rows = this.project.recordRows(item.parentId);
+    const above = new Map(rows.map((row) => [row.id, insideOf(row)]));
+    const children = rows
+      .filter((row) => above.get(row.id) === item.id)
+      .map((row) => ({ id: row.id, title: row.title }))
+      .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+    const within = withInside(item.id, above.keys(), (id) => above.get(id));
+    return { field, path, children, events: this.eventsAt(within) };
+  }
+
+  // The events that happen at any of these places, in story order. Those with no date come last.
+  eventsAt(placeIds) {
+    const calendar = this.calendar();
+    const found = [];
+    for (const typeItem of this.typesWith('when')) {
+      const { roles } = parseType(typeItem.details);
+      if (!roles.where) continue;
+      for (const row of this.project.recordRows(typeItem.id)) {
+        const { values } = parseRecord(row.details);
+        const here = (values[roles.where] ?? []).find((id) => placeIds.has(id));
+        if (!here) continue;
+        const date = values[roles.when];
+        found.push({
+          id: row.id,
+          title: row.title,
+          when: date ? formatDate(calendar, date) : '',
+          key: isDate(calendar, date) ? sortKey(calendar, date) : null,
+          where: this.project.getItem(here)?.title ?? '',
+          whereId: here,
+        });
+      }
+    }
+    found.sort((a, b) => (!a.key !== !b.key ? (a.key ? -1 : 1) : (a.key && compareKeys(a.key, b.key)) || a.title.localeCompare(b.title)));
+    return found.map(({ key, ...event }) => event);
+  }
+
+  // Puts a place inside another, or at the top level when `inside` is null.
+  movePlace({ id, inside, confirmLocked }) {
+    const item = this.recordItem(id);
+    const type = parseType(this.project.getItem(item.parentId).details);
+    if (!type.roles.inside) throw new Error('This kind of record isn’t places.');
+    const values = { ...parseRecord(item.details).values };
+    if (inside) values[type.roles.inside] = [needId(inside)];
+    else delete values[type.roles.inside];
+    return this.save({ id: item.id, values, confirmLocked });
   }
 
   // Numbers stay taken while a record waits in the Trash, so putting it back can't clash.
@@ -395,14 +470,38 @@ class Records {
     })();
   }
 
-  createType({ title, fields, numbering, versioning, labelWord }) {
-    const clean = cleanType({ fields: fields ?? [], numbering, versioning, labelWord });
+  createType({ title, fields, numbering, versioning, labelWord, roles }) {
+    const clean = cleanType({ fields: fields ?? [], numbering, versioning, labelWord, roles });
     return this.project.db.transaction(() => {
       this.checkTypeLinks(clean, null);
       const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: this.uniqueTypeName(cleanName(title, 'New type')) });
+      this.ownLinks(clean, item.id);
       const saved = this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
       return this.typeView(saved);
     })();
+  }
+
+  // "Inside" is a link to one other place of the same kind, and "After" a link to events of the same kind. A field given either
+  // part is made so, unless what's already in it says otherwise.
+  ownLinks(type, typeId) {
+    for (const role of ['inside', 'after']) {
+      const field = type.fields.find((one) => one.id === type.roles?.[role]);
+      if (!field) continue;
+      if (field.to && field.to !== typeId) {
+        if (role === 'after') continue;
+        throw new Error(`${field.name} links to another kind of record, so it can’t say which place a place is inside.`);
+      }
+      for (const row of this.project.recordRows(typeId, { all: true })) {
+        const held = parseRecord(row.details).values[field.id] ?? [];
+        if (role === 'inside' && held.length > 1) throw new Error(`“${row.title}” is linked to ${held.length} places in ${field.name}. A place can be inside only one, so take the others off first.`);
+        if (held.some((id) => this.project.getItem(id) && this.project.getItem(id).parentId !== typeId)) {
+          if (role === 'after') return;
+          throw new Error(`“${row.title}” links to something in ${field.name} that isn’t one of these, so that field can’t say what a place is inside.`);
+        }
+      }
+      field.to = typeId;
+      if (role === 'inside') field.many = false;
+    }
   }
 
   uniqueTypeName(name) {
@@ -420,7 +519,7 @@ class Records {
 
   // Fields keep their IDs when they're renamed or reordered, so values survive. A removed field's values stay stored but
   // aren't shown, so adding it back is a new field.
-  saveType({ id, title, fields, numbering, views, versioning, labelWord }) {
+  saveType({ id, title, fields, numbering, views, versioning, labelWord, roles }) {
     const item = this.typeItem(id);
     const old = parseType(item.details);
     const clean = cleanType({
@@ -429,12 +528,14 @@ class Records {
       views: views ?? old.views,
       versioning: versioning === undefined ? old.versioning : versioning,
       labelWord: labelWord === undefined ? old.labelWord : labelWord,
+      roles: roles === undefined ? old.roles : roles,
     });
     if (old.versioning && !clean.versioning && this.project.versionCount(item.id) > 0) {
       throw new Error('This kind has frozen versions, so it keeps versions for good. Frozen versions are never taken away.');
     }
     this.checkTypeLinks(clean, item.id);
     return this.project.db.transaction(() => {
+      this.ownLinks(clean, item.id);
       const changes = { id: item.id, details: JSON.stringify(clean) };
       if (title !== undefined) changes.title = this.renamedTypeName(item, cleanName(title, item.title));
       const saved = this.project.putItem(changes);
@@ -459,34 +560,67 @@ class Records {
     if (!template) throw new Error("That template isn't known.");
     return this.project.db.transaction(() => {
       const byKey = new Map();
-      const made = [];
+      const wanted = [];
       const skipped = [];
       for (const spec of template.types) {
-        const existing = this.project.recordTypes().find((item) => item.title.toLowerCase() === spec.name.toLowerCase());
+        const existing = this.typeNamed(spec.name);
         if (existing) {
           byKey.set(spec.key, existing.id);
           skipped.push(spec.name);
-          continue;
-        }
-        const clean = cleanType({
-          fields: spec.fields.map((field) => ({ ...field, to: undefined })),
-          numbering: spec.numbering ?? null,
-        });
-        const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: spec.name });
-        this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
-        byKey.set(spec.key, item.id);
-        made.push({ spec, id: item.id, clean });
+        } else wanted.push(spec);
       }
-      // Links need every type to exist first, so they're filled in as a second step.
-      for (const { spec, id: typeId, clean } of made) {
-        const fields = clean.fields.map((field, at) => {
-          const wanted = spec.fields[at].to;
-          return wanted && byKey.has(wanted) ? { ...field, to: byKey.get(wanted) } : field;
-        });
-        this.project.putItem({ id: typeId, details: JSON.stringify({ ...clean, fields }) });
-      }
-      return { made: made.map(({ spec }) => spec.name), skipped, ...this.overview() };
+      this.makeKinds(wanted, byKey);
+      return { made: wanted.map((spec) => spec.name), skipped, ...this.overview() };
     })();
+  }
+
+  typeNamed(name) {
+    return this.project.recordTypes().find((item) => item.title.toLowerCase() === name.toLowerCase());
+  }
+
+  // The kind of record playing a part: 'when' finds events, 'inside' finds places.
+  typesWith(role) {
+    return this.project.recordTypes().filter((item) => parseType(item.details).roles[role]);
+  }
+
+  // What the timeline needs to start: a kind for events, and somewhere for them to happen. Kinds already there are used.
+  setUpTimeline() {
+    return this.project.db.transaction(() => {
+      const byKey = new Map();
+      const wanted = [];
+      const places = this.typesWith('inside')[0] ?? ['Place', 'Places', 'Location', 'Locations'].map((name) => this.typeNamed(name)).find(Boolean);
+      if (places) byKey.set('place', places.id);
+      else wanted.push(TIMELINE_KINDS.place);
+      const events = this.typesWith('when')[0];
+      if (events) byKey.set('event', events.id);
+      else wanted.push({ ...TIMELINE_KINDS.event, name: this.uniqueTypeName(TIMELINE_KINDS.event.name) });
+      this.makeKinds(wanted, byKey);
+      return { made: wanted.map((spec) => spec.name), ...this.overview() };
+    })();
+  }
+
+  makeKinds(specs, byKey) {
+    const made = specs.map((spec) => {
+      const clean = cleanType({
+        fields: spec.fields.map((field) => ({ ...field, to: undefined })),
+        numbering: spec.numbering ?? null,
+      });
+      const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: spec.name });
+      this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
+      byKey.set(spec.key, item.id);
+      // Parts are named by the field's name here, and kept by its ID.
+      const roles = Object.fromEntries(Object.entries(spec.roles ?? {}).map(([role, name]) => [role, clean.fields.find((field) => field.name === name)?.id]));
+      return { spec, id: item.id, clean: Object.keys(roles).length ? { ...clean, roles } : clean };
+    });
+    // Links need every type to exist first, so they're filled in as a second step.
+    for (const { spec, id: typeId, clean } of made) {
+      const fields = clean.fields.map((field, at) => {
+        const wanted = spec.fields[at].to;
+        const linked = wanted && byKey.has(wanted) ? { ...field, to: byKey.get(wanted) } : { ...field };
+        return linked;
+      });
+      this.project.putItem({ id: typeId, details: JSON.stringify({ ...clean, fields }) });
+    }
   }
 
   // Versions

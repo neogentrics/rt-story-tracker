@@ -38,6 +38,53 @@ const LIMITS = {
   note: 500,
 };
 
+// What a field is for, where the app needs to know: on the timeline, in a tree of places, or for spotting clashes. A kind says
+// which of its fields plays each part, by ID, so renaming a field changes nothing. `kind` is what that field has to be.
+const ROLES = {
+  when: { kind: 'storydate', name: 'When', also: ['date', 'story date', 'year'] },
+  until: { kind: 'storydate', name: 'Until', also: ['end', 'ends', 'end date'] },
+  after: { kind: 'link', name: 'After', also: ['follows', 'comes after'] },
+  where: { kind: 'link', name: 'Where', also: ['place', 'places', 'location', 'locations'] },
+  who: { kind: 'link', name: 'Who', also: ['characters', 'people', 'involved'] },
+  series: { kind: 'series', name: 'Series or books', also: ['series', 'books', 'book'] },
+  inside: { kind: 'link', name: 'Inside', also: ['part of', 'parent', 'within', 'located in', 'region'] },
+  founded: { kind: 'storydate', name: 'Founded', also: ['built', 'established'] },
+  destroyed: { kind: 'storydate', name: 'Destroyed', also: ['ruined', 'fell'] },
+  born: { kind: 'storydate', name: 'Born', also: ['birth', 'date of birth'] },
+  died: { kind: 'storydate', name: 'Died', also: ['death', 'date of death'] },
+};
+
+// The field a part would most likely be, going by what it's called.
+function likelyField(role, fields) {
+  const { kind, name, also } = ROLES[role];
+  for (const word of [name, ...also]) {
+    const found = fields.find((field) => field.kind === kind && field.name.trim().toLowerCase() === word.toLowerCase());
+    if (found) return found;
+  }
+  return null;
+}
+
+// A place and everything inside it, however far down. `insideOf` gives the place each one is in.
+function withInside(placeId, ids, insideOf) {
+  const children = new Map();
+  for (const id of ids) {
+    const above = insideOf(id);
+    if (above) children.set(above, [...(children.get(above) ?? []), id]);
+  }
+  const found = new Set([placeId]);
+  for (const id of found) for (const child of children.get(id) ?? []) found.add(child);
+  return found;
+}
+
+function cleanRoles(roles, fields) {
+  const kept = {};
+  for (const [role, { kind }] of Object.entries(ROLES)) {
+    const field = fields.find((one) => one.id === roles?.[role]);
+    if (field?.kind === kind) kept[role] = field.id;
+  }
+  return kept;
+}
+
 // Who a field is for. In a kind that keeps versions, a field is for the author alone unless it's said to be for print, so a
 // new field can't reach a printed page by accident.
 const AUDIENCES = ['print', 'author'];
@@ -127,7 +174,8 @@ function cleanField(input, at) {
   }
   if (kind === 'link') {
     if (typeof input.to === 'string' && input.to) field.to = input.to;
-    if (input.many !== false) field.many = true;
+    // "One record" is kept as a plain no, so saving the kind again can't turn it back into several.
+    field.many = input.many !== false;
   }
   return field;
 }
@@ -177,7 +225,7 @@ function cleanView(input, fields) {
   return {
     id: typeof input.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(input.id) ? input.id : randomId('v'),
     name,
-    mode: input.mode === 'cards' ? 'cards' : 'table',
+    mode: ['cards', 'tree'].includes(input.mode) ? input.mode : 'table',
     filters: (Array.isArray(input.filters) ? input.filters : []).slice(0, LIMITS.filters).map((filter) => cleanFilter(filter, fields)),
     sort: sortable ? { field: sortField, direction: input.sort.direction === 'down' ? 'down' : 'up' } : { field: '@name', direction: 'up' },
     columns,
@@ -202,6 +250,8 @@ function cleanType(input) {
   if (input.versioning === true) type.versioning = true;
   const word = typeof input.labelWord === 'string' ? input.labelWord.trim().slice(0, LIMITS.label) : '';
   if (word && word !== 'Record') type.labelWord = word;
+  const roles = cleanRoles(input.roles, fields);
+  if (Object.keys(roles).length) type.roles = roles;
   return type;
 }
 
@@ -209,14 +259,16 @@ function parseType(details) {
   try {
     const parsed = JSON.parse(details);
     return {
-      fields: parsed.fields ?? [],
+      // Kinds saved before 3.14 left "one record" unsaid.
+      fields: (parsed.fields ?? []).map((field) => (field.kind === 'link' ? { ...field, many: field.many === true } : field)),
       numbering: parsed.numbering ?? null,
       views: parsed.views ?? [],
       versioning: parsed.versioning === true,
       labelWord: typeof parsed.labelWord === 'string' && parsed.labelWord ? parsed.labelWord : 'Record',
+      roles: parsed.roles ?? {},
     };
   } catch {
-    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record' };
+    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {} };
   }
 }
 
@@ -472,7 +524,10 @@ module.exports = {
   KIND_LABELS,
   LIMITS,
   NEEDS_VALUE,
+  ROLES,
   TEST_LABELS,
+  likelyField,
+  withInside,
   applyView,
   audienceOf,
   cleanNumberOf,

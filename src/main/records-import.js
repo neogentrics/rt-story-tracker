@@ -450,7 +450,14 @@ class RecordImporter {
         }
         if (ids.length) values[fieldId] = field.many ? ids : ids.slice(0, 1);
       }
-      records.save({ id: item.id, values });
+      try {
+        records.save({ id: item.id, values });
+      } catch (error) {
+        if (!/is already inside/.test(error.message)) throw error;
+        delete values[parseType(typeRow.details).roles.inside];
+        problem(item.where ?? item.name, error.message);
+        records.save({ id: item.id, values });
+      }
     }
     return result;
   }
