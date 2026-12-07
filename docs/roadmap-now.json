@@ -1,8 +1,12 @@
 {
   "now": {
-    "title": "3.12 is out. Next is 3.13: Connect Claude, Reading mode and the Tutorial",
-    "note": "3.12, Read aloud, is released, with highlighting and letter colours, a writing page more like Word and the shared looks. 3.12.1 fixes a fault where a password project could stay unlocked, so update. Version 3.11 can’t open a project once 3.12 has, so update every computer. 3.11 (Files you bring in) came before it.",
+    "title": "3.13 is out. Next is 3.14: Timeline and places",
+    "note": "3.13, released on 7 December 2026, brings Connect Claude, Reading mode and the Tutorial. 3.14, Timeline and places, is next: it’s being designed, and nothing is built yet. Version 3.11 can’t open a project once 3.12 or later has, so update every computer.",
     "items": [
+      {
+        "title": "3.13: Connect Claude, Reading mode and the Tutorial",
+        "text": "Claude Desktop and Claude Code can work with your open project, only as far as you allow, with every change listed and able to be put back. A big, quiet page for reading and listening. A hands-on tour on a practice book. And eleven more themes, 26 in all."
+      },
       {
         "title": "3.12: read aloud",
         "text": "Chapters read aloud with offline voices and saved as audio, highlighting and letter colours that stay easy to read, a writing page more like Word with underline, a Styles menu and Heading 1 to 6, a safer way to pick up an unfinished import, and Metallic and Glass from the suite’s shared themes. Version 3.11 can’t open a project once 3.12 has, so it can’t save over formatting it doesn’t know."
@@ -37,7 +41,7 @@
       },
       {
         "title": "Looks like the rest of the family",
-        "text": "A Help menu like RT Markdown Reader's with a Help Center and Keyboard Shortcuts, an About window with links and copyable version details, and a bar across the top of the library with Preferences, so the themes can be found before a project is open. Any of the app's shortcuts can be changed, from the Help menu or Preferences. Preferences is now a window with its sections down the side. A tutorial comes in 3.13, and a find-a-command box later."
+        "text": "A Help menu like RT Markdown Reader's with a Help Center and Keyboard Shortcuts, an About window with links and copyable version details, and a bar across the top of the library with Preferences, so the themes can be found before a project is open. Any of the app's shortcuts can be changed, from the Help menu or Preferences. Preferences is now a window with its sections down the side. The tutorial came in 3.13, and a find-a-command box comes later."
       },
       {
         "title": "Still open from earlier",
@@ -45,17 +49,17 @@
       },
       {
         "title": "Released before this",
-        "text": "3.12.2 is the latest release. Before it came 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "3.13.0 is the latest release. Before it came 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
-        "title": "Next, from your own testing",
-        "text": "3.13 is three things. Connect Claude, with your choice of how much it may do and a record of every change it makes. Reading mode: the chapter or record you’re on, big and quiet, to read or have read to you. And the Tutorial, a hands-on tour with a practice chapter, with its item in the Help menu. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up to just after 3.13. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link. Nothing is being built yet."
+        "title": "Next",
+        "text": "3.14 is Timeline and places: your own calendar, one timeline across every series, places inside places and warnings when dates clash. Its design ends with the choices to make, and nothing is built until you’ve made them. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
       }
     ]
   },
   "waiting": {
     "title": "A test and {decisions} decisions",
-    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, and the decisions below."
+    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, the choices at the end of the Timeline and places design, and the decisions below."
   },
   "questions": [
     {
@@ -96,7 +100,7 @@
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",
-      "a": "Export the chapter as Markdown. That’s built into this app, from v3.3. Claude can work with the book directly in v3.13. If you also use RT Markdown Reader, App Link can send a chapter there too, as a bonus (v3.7 or later)."
+      "a": "Export the chapter as Markdown. That’s built into this app, from v3.3. Claude can work with the book directly from v3.13. If you also use RT Markdown Reader, App Link can send a chapter there too, as a bonus (v3.7 or later)."
     },
     {
       "q": "Can it be tested on real stories?",
