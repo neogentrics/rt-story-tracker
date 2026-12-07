@@ -5,8 +5,8 @@ const { resolveKeys } = require('../shared/shortcuts');
 const { LOOKS, THEMES, surfaceFor } = require('../shared/themes');
 
 // There's no Reload here on purpose: it would throw away whatever hasn't saved yet.
-// The Help menu is RT Markdown Reader's: Help Center, Keyboard Shortcuts, Check for Updates and About with the version in its label.
-// Its Tutorial and Find a Command aren't here yet.
+// The Help menu is RT Markdown Reader's: Help Center, Tutorial, Keyboard Shortcuts, Check for Updates and About with the version in
+// its label. Its Find a Command isn't here yet.
 // `settings` are the author's, for what's ticked under View, Look, and `setLook` changes it.
 // `keys` is the key each command has now, by its name in ../shared/shortcuts.js: the author's own where they've changed one. A command
 // with no key has none shown and none taken.
@@ -23,6 +23,7 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
   const aboutLabel = HELP_MENU.about(version);
   const help = [
     { label: HELP_MENU.center.label, accelerator: key('helpCenter'), click: () => send('help-center') },
+    { label: HELP_MENU.tutorial.label, accelerator: key('tutorial'), click: () => send('tutorial') },
     { label: HELP_MENU.shortcuts.label, accelerator: key('shortcuts'), click: () => send('shortcuts') },
     { type: 'separator' },
     updateReady

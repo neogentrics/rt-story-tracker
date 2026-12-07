@@ -13,6 +13,14 @@ const HELP_TOPICS = [
     ],
   },
   {
+    id: 'tutorial',
+    title: 'The Tutorial',
+    body: [
+      'Help, then Tutorial, takes you round the app on a practice book, one thing at a time. Your own writing isn’t touched. A step moves on once you’ve done it, and Next skips it.',
+      'Finish later, or Esc, puts the tour away to be picked up from the same place. F6 moves to the tour’s card and back. At the end you choose whether to keep the practice book; it isn’t included in backups.',
+    ],
+  },
+  {
     id: 'styles',
     title: 'Styles and letters',
     body: [

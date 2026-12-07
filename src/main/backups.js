@@ -87,6 +87,8 @@ class Backups {
     let saved = 0;
     this.lastError = null;
     for (const listed of this.workspace.library.listProjects()) {
+      // The Tutorial's practice book is for trying things in, and holds nothing to keep.
+      if (listed.practice) continue;
       const project = this.reachable(listed);
       if (!project || !wanted(project)) continue;
       try {
