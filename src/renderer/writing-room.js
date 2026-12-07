@@ -296,6 +296,10 @@ export class WritingRoom {
           onError: (text) => this.showMessage(text),
           onInfo: (text, action) => this.showInfo(text, action),
           onOpenChapter: (id) => this.openChapterFromRecords(id),
+          onOutline: (outline) => {
+            this.outline = outline;
+            this.renderLists();
+          },
         });
         await this.records.show();
       }

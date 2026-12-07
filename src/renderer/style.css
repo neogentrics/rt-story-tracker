@@ -5493,3 +5493,36 @@ button.tree-fold {
     z-index: 5;
   }
 }
+
+/* Bringing in: which database, what else has to be asked, and the check afterwards. */
+.import-databases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.import-databases p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.import-database.active {
+  background: var(--selected);
+  font-weight: 700;
+}
+
+.import-questions {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.import-check .import-table-wrap {
+  max-height: 14rem;
+}
+
+.import-check tr.short td,
+.import-check tr.short th {
+  font-weight: 700;
+}

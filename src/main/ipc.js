@@ -486,7 +486,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:print', busy(unlocked((input) => printRecords(workspace, window, input))));
   handle('records:importFiles', () => chooseRecordFiles(window));
   handle('records:importFolder', () => chooseRecordFolder(window));
-  handle('records:importPreview', (typeId) => recordImporter.preview(typeId ? workspace().records.typeItem(typeId) : null));
+  handle('records:importDatabase', (index) => recordImporter.loadDatabase(index));
+  handle('records:importPreview', ({ typeId, sort }) => recordImporter.preview(typeId ? workspace().records.typeItem(typeId) : null, { records: workspace().records, sort }));
   handle('records:importRun', busy((input) => recordImporter.run(workspace().records, input)));
   handle('attachments:list', (id) => workspace().listAttachments(id));
   // The Files view. Ids arrive as a list, so many can be changed in one go.
