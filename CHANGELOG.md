@@ -5,9 +5,20 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-For **3.13** ([issue 75](https://github.com/neogentrics/rt-story-tracker/issues/75)).
+For **3.13** (issues [36](https://github.com/neogentrics/rt-story-tracker/issues/36) and
+[75](https://github.com/neogentrics/rt-story-tracker/issues/75)).
 
 ### Added
+- **Connect Claude.** Claude Desktop and Claude Code on this computer can work with your open project, only as far as you
+  allow. It's off until you turn it on in *Preferences → AI and Claude*, and needs an installed copy.
+  - **Add to Claude Desktop** or **Add to Claude Code** with one button, and **Remove** takes it out again. Nothing
+    listens on the network. What Claude reads goes to Anthropic through Claude's own app.
+  - **You choose for each project:** Off (how every project starts), Read only, Suggest, or Read and write. A project with
+    a password is never reachable, and what's for the author alone on a record is never sent.
+  - **Suggestions wait in a list**, marked up, for you to accept or reject. At Read and write, Claude changes the words
+    itself and may add chapters and records, but never deletes or moves anything.
+  - **Everything can be put back.** A changed chapter keeps an earlier version, and a list in the project shows what Claude
+    changed. A change waits while you're typing there.
 - **Reading mode.** The chapter or record you're on, in large type, with the rest of the app out of sight. Press F9, choose
   *View → Reading Mode*, or use the glasses button at the top. Nothing can be changed there, and Esc leaves.
   - **Read aloud is built in.** The reading bar is there from the start, and the paragraph being read is marked. It starts

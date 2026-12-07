@@ -4218,7 +4218,8 @@ kbd {
   overflow: visible;
 }
 
-.app-row {
+.app-row,
+.claude-row {
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   align-items: center;
@@ -4677,4 +4678,130 @@ kbd {
   .import-table select {
     width: 100%;
   }
+}
+
+/* Connect Claude: the button's count, the window of suggestions and changes, and its part of Preferences. */
+.bar-button[hidden] {
+  display: none;
+}
+
+.claude-button {
+  position: relative;
+}
+
+.claude-count {
+  position: absolute;
+  right: 0.05rem;
+  bottom: 0.05rem;
+  min-width: 1.05rem;
+  padding: 0 0.22rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.05rem;
+}
+
+.claude-count[hidden] {
+  display: none;
+}
+
+.more-menu .claude-count {
+  display: none;
+}
+
+.claude-window h3 {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.claude-access .field {
+  grid-template-columns: max-content minmax(0, 14rem);
+}
+
+@media (max-width: 480px) {
+  .claude-access .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.claude-never {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.claude-never svg {
+  flex: none;
+}
+
+.claude-problem,
+.claude-stale {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--on-danger-bg);
+  color: var(--danger);
+}
+
+.claude-problem[hidden] {
+  display: none;
+}
+
+.claude-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claude-card {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.claude-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  align-items: baseline;
+}
+
+.claude-card-head .quiet-note {
+  margin: 0;
+}
+
+.claude-what,
+.claude-reason {
+  margin: 0.3rem 0;
+  font-size: 0.88rem;
+}
+
+.history-view.claude-diff {
+  max-height: 12rem;
+  margin: 0.45rem 0;
+}
+
+.claude-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.claude-apps .word-row {
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  padding: 0.3rem 0;
+}
+
+.claude-apps .word-row button {
+  min-height: 2.1rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--panel-edge);
 }

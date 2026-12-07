@@ -19,6 +19,7 @@ const SECTIONS = [
   ['reading', 'Reading Aloud', ['#pref-voice', '#pref-speed', '#pref-carry-on', '#pref-natural', '#pref-pace', '#pref-quality', '#pref-warmth', '#pref-breathing', '#pref-output']],
   ['backups', 'Backups', ['#backup-folder', '#backup-choose', '#pref-backup-every', '#pref-backup-keep', '#backup-now', '#backup-note']],
   ['lock', 'Password lock', ['#pref-lock-after']],
+  ['ai', 'AI and Claude', ['#pref-claude-on', '#pref-claude-note', '#pref-claude-desktop', '#pref-claude-code']],
   ['apps', 'Linked Apps', ['#pref-link', '#linked-apps', '#apps-refresh']],
   ['shortcuts', 'Shortcuts', ['#shortcuts-page', '[data-change="exportBook"]', '[data-change="shortcuts"]']],
 ];

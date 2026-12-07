@@ -590,4 +590,4 @@ class Records {
   }
 }
 
-module.exports = { Records };
+module.exports = { Records, sameNotes };

@@ -16,7 +16,7 @@ app's [licence](LICENSE) limits your rights under them.
 | [docx](https://github.com/dolanmiu/docx) | Word export | MIT, below |
 | [pdf-lib](https://pdf-lib.js.org/) | Finishing print PDFs | MIT, below |
 | [fflate](https://github.com/101arrowz/fflate) | Packing EPUB, Word and OpenDocument files | MIT, below |
-| [jsdiff](https://github.com/kpdecker/jsdiff) | Comparing versions of a chapter | BSD 3-Clause, below |
+| [jsdiff](https://github.com/kpdecker/jsdiff) | Comparing versions of a chapter, and changes from Claude | BSD 3-Clause, below |
 | [Mammoth](https://github.com/mwilliamson/mammoth.js), with lop, duck, option and dingbat-to-unicode | Reading Word files | BSD 2-Clause, below |
 | [JSZip](https://stuk.github.io/jszip/), pako, lie, immediate, setimmediate, readable-stream, string_decoder, safe-buffer, inherits, core-util-is, isarray, process-nextick-args and util-deprecate | Used by Mammoth to open Word files | MIT (JSZip chosen under MIT; pako also Zlib; inherits ISC), below |
 | [xmldom](https://github.com/xmldom/xmldom), xmlbuilder, underscore, base64-js and argparse | Used by Mammoth | MIT, below |
