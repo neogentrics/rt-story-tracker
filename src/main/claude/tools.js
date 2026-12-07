@@ -5,6 +5,7 @@
 const { atLeast, levelLabel } = require('../../shared/claude');
 const { findNode } = require('../../shared/outline');
 const { cleanValues, formatNumber, parseRecord, parseType } = require('../../shared/records');
+const { example, formatDate, parseDate, readCalendar } = require('../../shared/calendar');
 const { matchesIn } = require('../../shared/find');
 const { toDocument } = require('../../shared/text');
 const { forClaude, live, notesOf, plan, recordParts } = require('./changes');
@@ -78,17 +79,29 @@ function createTools({ space, access, changes, hold, tell }) {
     return item ? { id: item.id, name: item.title } : null;
   };
 
-  function fieldValue(project, parts, field) {
-    const value = parts.kept.values[field.id];
+  const calendarOf = (project) => readCalendar(project.calendarItem()?.details ?? '');
+  const seriesName = (project, id) => {
+    const item = live(project, id);
+    return item && (item.kind === 'series' || item.kind === 'book') ? item.title : null;
+  };
+
+  // A value as Claude reads it: records by name and id, series and books by name, and a story date in the calendar's words.
+  function shownValue(project, field, value) {
     if (field.kind === 'link') return (value ?? []).map((id) => recordName(project, id)).filter(Boolean);
+    if (field.kind === 'series') return (value ?? []).map((id) => seriesName(project, id)).filter(Boolean);
+    if (field.kind === 'storydate') return value ? formatDate(calendarOf(project), value) : null;
     return value ?? null;
   }
+
+  const fieldValue = (project, parts, field) => shownValue(project, field, parts.kept.values[field.id]);
 
   const describeField = (project, type, field) => ({
     name: field.name,
     kind: field.kind,
     ...(field.kind === 'choice' ? { choices: field.options, several: Boolean(field.many) } : {}),
     ...(field.kind === 'link' ? { links_to: live(project, field.to, 'recordtype')?.title ?? 'any record', several: Boolean(field.many) } : {}),
+    ...(field.kind === 'series' ? { choices: seriesAndBooks(project).map((one) => one.title), several: true } : {}),
+    ...(field.kind === 'storydate' ? { written_like: example(calendarOf(project)) || 'The writer hasn’t set up a calendar yet.' } : {}),
   });
 
   // Who points at a record, leaving out anything that would give away what's for the author alone: a link held in an author-only field,
@@ -107,6 +120,16 @@ function createTools({ space, access, changes, hold, tell }) {
 
   function outlineFor(node) {
     return { id: node.id, type: node.kind, title: node.title, words: node.words, ...(node.kind === 'chapter' ? {} : { inside: node.children.map(outlineFor) }) };
+  }
+
+  function seriesAndBooks(project) {
+    const found = [];
+    const walk = (node) => {
+      if (node.kind === 'series' || node.kind === 'book') found.push(node);
+      if (node.kind === 'series' || node.kind === 'project') node.children.forEach(walk);
+    };
+    walk(project.outline());
+    return found;
   }
 
   function chaptersIn(project) {
@@ -232,10 +255,7 @@ function createTools({ space, access, changes, hold, tell }) {
         covers: version.bookTitle,
         frozen_at: version.frozenAt,
         name: version.title,
-        fields: shown.map((field) => {
-          const value = version.values[field.id] ?? null;
-          return { name: field.name, kind: field.kind, value: field.kind === 'link' ? (value ?? []).map((other) => recordName(project, other)).filter(Boolean) : value };
-        }),
+        fields: shown.map((field) => ({ name: field.name, kind: field.kind, value: shownValue(project, field, version.values[field.id]) })),
         notes: documentText(toDocument(version.printNotes)),
         changes: version.changes?.print ?? [],
         frozen: 'A frozen revision can never be changed.',
@@ -276,6 +296,22 @@ function createTools({ space, access, changes, hold, tell }) {
         [value] = value;
       }
     }
+    if (!empty && field.kind === 'storydate') {
+      const calendar = calendarOf(project);
+      if (!calendar) throw new ToolError('This project has no calendar yet. The writer sets one up on the Timeline.');
+      const read = parseDate(calendar, string(value, field.name, 120));
+      if (read.problem === 'era') throw new ToolError(`${field.name}: say which era. A date looks like “${example(calendar)}”.`);
+      if (!read.date || read.until) throw new ToolError(`${field.name} takes one date, written like “${example(calendar)}”.`);
+      value = read.date;
+    }
+    if (!empty && field.kind === 'series') {
+      const known = seriesAndBooks(project);
+      value = [value].flat().map((one) => {
+        const found = known.find((node) => node.title.toLowerCase() === String(one).trim().toLowerCase());
+        if (!found) throw new ToolError(`${field.name} is one or more of the project’s series and books: ${known.map((node) => node.title).join(', ')}.`);
+        return found.id;
+      });
+    }
     if (!empty && field.kind === 'link') {
       value = [value].flat();
       for (const id of value) if (!live(project, id, 'record')) throw new ToolError(`${field.name} links to records. Give their ids.`);
@@ -285,7 +321,7 @@ function createTools({ space, access, changes, hold, tell }) {
       const unseen = (before ?? []).filter((id) => project.getItem(id)?.kind === 'record' && !live(project, id, 'record'));
       if (unseen.length) value = [...(empty ? [] : value), ...unseen];
     }
-    const clean = cleanValues({ fields: [field] }, { [field.id]: value })[field.id] ?? null;
+    const clean = cleanValues({ fields: [field] }, { [field.id]: value }, calendarOf(project))[field.id] ?? null;
     if (clean !== null) workspace.records.checkLinks({ fields: [field] }, { [field.id]: structuredClone(clean) }, parts.item.id);
     if (JSON.stringify(clean) === JSON.stringify(before)) throw new ToolError('That’s already what it says.');
     return { before, after: clean };

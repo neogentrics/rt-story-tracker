@@ -475,3 +475,21 @@ test('adding to Claude Code goes through its own command, and says what it said 
   await setup.removeFromCode({ spawn: fake(1, 'No MCP server found with name: rt-story-tracker'), bin: '/bin/claude' });
   await assert.rejects(setup.removeFromCode({ spawn: fake(0), bin: null }), /wasn’t found/);
 });
+
+test('Claude reads story dates and series in words, and a date it sets goes through the same reader', async () => {
+  const at = setting();
+  at.access.setLevel(at.space, 'write');
+  at.space.records.saveCalendar({ preset: 'own', eras: [{ id: 'bf', name: 'Before', short: 'BF', down: true }, { id: 'af', name: 'After', short: 'AF' }] });
+  const type = at.space.records.createType({ title: 'Event', fields: [{ name: 'When', kind: 'storydate' }, { name: 'In', kind: 'series' }] });
+  const book = at.project().getItem(at.bookId).title;
+  const made = await at.call('add_record', { kind_id: type.id, name: 'The fair', fields: { When: '212 AF', In: [book] } });
+  const record = await at.call('get_record', { record_id: made.id });
+  assert.deepEqual(record.fields.map((field) => field.value), ['212 AF', [book]]);
+  assert.equal(record.fields[0].written_like, '212 AF');
+  await at.call('edit_record', { record_id: made.id, field: 'When', value: '40 BF' });
+  assert.equal((await at.call('get_record', { record_id: made.id })).fields[0].value, '40 BF');
+  assert.match((await at.call('search', { query: '40 BF' })).records[0].found_in[0].where, /When/);
+  await assert.rejects(at.call('edit_record', { record_id: made.id, field: 'When', value: '40' }), /say which era/);
+  await assert.rejects(at.call('edit_record', { record_id: made.id, field: 'When', value: 'one spring' }), /takes one date/);
+  await assert.rejects(at.call('edit_record', { record_id: made.id, field: 'In', value: ['Nowhere'] }), /series and books/);
+});

@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const { audienceOf, parseRecord, parseType, showValue } = require('../../shared/records');
 const { toDocument } = require('../../shared/text');
 const { sameNotes } = require('../records');
+const { readCalendar } = require('../../shared/calendar');
 const { ClaudeLog } = require('../storage/claude-log');
 const { ToolError, applyChange, documentText } = require('./text');
 
@@ -52,11 +53,12 @@ const labelOf = (parts, { target, fieldId }) => {
 
 // A value in words, as the author reads it.
 function wordsFor(project, parts, { target, fieldId }, value) {
+  const calendar = readCalendar(project.calendarItem()?.details ?? '');
   if (target === 'name') return String(value ?? '');
   if (target === 'notes') return documentText(toDocument(value ?? ''));
   const field = parts.type.fields.find((one) => one.id === fieldId);
   if (!field) return '';
-  return showValue(field, value ?? undefined, (id) => project.getItem(id)?.title ?? '') ?? '';
+  return showValue(field, value ?? undefined, (id) => project.getItem(id)?.title ?? '', calendar) ?? '';
 }
 
 // What saving a record takes to give one part of it a value.

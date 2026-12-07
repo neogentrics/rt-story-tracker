@@ -5,14 +5,19 @@
 // A record type is an item whose `details` hold its fields, numbering and saved views. A record is an item under it:
 // its title is its name, its `body` is its notes, and its `details` hold the numbered place and the field values.
 
-const FIELD_KINDS = ['text', 'longtext', 'number', 'choice', 'date', 'link', 'yesno'];
+const { cleanDate, compareKeys, formatDate, isDate: onCalendar, isDateShape, parseDate, sortKey, certainlyBefore, within } = require('./calendar');
+
+// `storydate` is a date on the project's own calendar, and `series` picks series and books from its outline.
+const FIELD_KINDS = ['text', 'longtext', 'number', 'choice', 'date', 'storydate', 'link', 'series', 'yesno'];
 const KIND_LABELS = {
   text: 'Text',
   longtext: 'Long text',
   number: 'Number',
   choice: 'Choice',
   date: 'Date',
+  storydate: 'Story date',
   link: 'Link to records',
+  series: 'Series or books',
   yesno: 'Yes or no',
 };
 
@@ -44,7 +49,9 @@ const FILTER_TESTS = {
   number: ['is', 'not', 'more', 'less', 'filled', 'empty'],
   choice: ['is', 'not', 'filled', 'empty'],
   date: ['is', 'before', 'after', 'filled', 'empty'],
+  storydate: ['is', 'before', 'after', 'filled', 'empty'],
   link: ['has', 'filled', 'empty'],
+  series: ['has', 'filled', 'empty'],
   yesno: ['yes', 'no'],
 };
 const TEST_LABELS = {
@@ -249,15 +256,29 @@ function versionLabel(type, number, revision, { draft = false } = {}) {
 
 const isEmpty = (value) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 
-// A value that has been checked against its field, or nothing when it's empty. Links are only checked for shape here:
-// whether the records exist is for the project to say.
-function cleanValue(field, value) {
-  if (isEmpty(value)) return undefined;
+// A value that has been checked against its field, or nothing when it's empty. Links, series and books are only checked for
+// shape here: whether they exist is for the project to say.
+function cleanValue(field, given, calendar = null) {
+  if (isEmpty(given)) return undefined;
+  // A field that used to hold story dates keeps them as words.
+  const value = (field.kind === 'text' || field.kind === 'longtext') && isDateShape(given) ? formatDate(calendar, given) : given;
   switch (field.kind) {
     case 'text':
       return text(value, LIMITS.text, field.name) || undefined;
     case 'longtext':
       return text(value, LIMITS.longtext, field.name) || undefined;
+    case 'storydate': {
+      if (typeof value !== 'string') return cleanDate(calendar, value, field.name);
+      // Words left from when the field held something else become a date if they clearly are one, and stay as they are if not,
+      // so changing a field's kind never loses what was typed.
+      const read = parseDate(calendar, value);
+      return read.date && !read.until ? read.date : text(value, LIMITS.text, field.name) || undefined;
+    }
+    case 'series': {
+      const ids = [...new Set((Array.isArray(value) ? value : [value]).filter((id) => typeof id === 'string' && id))];
+      if (ids.length > LIMITS.links) throw new Error(`${field.name} can hold up to ${LIMITS.links} series and books.`);
+      return ids.length ? ids : undefined;
+    }
     case 'number':
       return cleanNumber(value, field.name);
     case 'date':
@@ -285,12 +306,12 @@ function cleanValue(field, value) {
   }
 }
 
-function cleanValues(type, values) {
+function cleanValues(type, values, calendar = null) {
   if (values === undefined || values === null) return {};
   if (typeof values !== 'object' || Array.isArray(values)) throw new Error('Those values can’t be saved.');
   const clean = {};
   for (const field of type.fields) {
-    const value = cleanValue(field, values[field.id]);
+    const value = cleanValue(field, values[field.id], calendar);
     if (value !== undefined) clean[field.id] = value;
   }
   return clean;
@@ -345,21 +366,35 @@ function rawValue(record, field) {
   return record.values[field.id];
 }
 
-// What a value looks like in a table cell or on a card. Links need the other records' names.
-function showValue(field, value, titleOf = () => '') {
+// What a value looks like in a table cell or on a card. Links and series need the other things' names, and a story date needs
+// the calendar.
+function showValue(field, value, titleOf = () => '', calendar = null) {
   if (isEmpty(value)) return '';
   if (field.kind === 'yesno') return value ? 'Yes' : 'No';
-  if (field.kind === 'link') return value.map((id) => titleOf(id)).filter(Boolean).join(', ');
+  if (field.kind === 'storydate' || isDateShape(value)) return formatDate(calendar, value);
+  if ((field.kind === 'link' || field.kind === 'series') && Array.isArray(value)) return value.map((id) => titleOf(id)).filter(Boolean).join(', ');
   if (Array.isArray(value)) return value.join(', ');
   return String(value);
 }
 
-function passes(filter, record, type) {
+// A story date against what was typed into a filter.
+function passesDate(test, value, wanted, calendar) {
+  const read = parseDate(calendar, wanted);
+  if (!read.date || !onCalendar(calendar, value)) return false;
+  // A filter is a way of looking, not a claim, so "about" doesn't stop a date being before or after.
+  const sure = { ...value, about: false };
+  if (test === 'before') return certainlyBefore(calendar, sure, { ...read.date, about: false });
+  if (test === 'after') return certainlyBefore(calendar, { ...read.date, about: false }, sure);
+  return within(calendar, value, read.date);
+}
+
+function passes(filter, record, type, calendar = null) {
   const field = fieldsFor(type).find((item) => item.id === filter.field);
   if (!field) return true;
   const value = rawValue(record, field);
   const wanted = filter.value ?? '';
   const list = Array.isArray(value) ? value : [value];
+  if (field.kind === 'storydate' && ['is', 'before', 'after'].includes(filter.test)) return passesDate(filter.test, value, wanted, calendar);
   switch (filter.test) {
     case 'filled':
       return !isEmpty(value);
@@ -392,34 +427,40 @@ function passes(filter, record, type) {
   }
 }
 
-function compare(field, a, b, titleOf) {
+function compare(field, a, b, titleOf, calendar = null) {
   const empty = [isEmpty(a), isEmpty(b)];
   if (empty[0] || empty[1]) return Number(empty[0]) - Number(empty[1]);
+  if (field.kind === 'storydate' && calendar) {
+    // Words that aren't a date on the calendar sort after the dates.
+    const dated = [onCalendar(calendar, a), onCalendar(calendar, b)];
+    if (dated[0] && dated[1]) return compareKeys(sortKey(calendar, a), sortKey(calendar, b));
+    if (dated[0] !== dated[1]) return dated[0] ? -1 : 1;
+  }
   if (field.kind === 'number') return Number(a) - Number(b);
   if (field.kind === 'yesno') return Number(Boolean(a)) - Number(Boolean(b));
-  return showValue(field, a, titleOf).localeCompare(showValue(field, b, titleOf), undefined, { numeric: true, sensitivity: 'base' });
+  return showValue(field, a, titleOf, calendar).localeCompare(showValue(field, b, titleOf, calendar), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 // A view's records, in order. Empty values always come last, whichever way it sorts.
-function applyView(view, records, type, titleOf = () => '') {
+function applyView(view, records, type, titleOf = () => '', calendar = null) {
   const filters = view?.filters ?? [];
-  const found = records.filter((record) => filters.every((filter) => passes(filter, record, type)));
+  const found = records.filter((record) => filters.every((filter) => passes(filter, record, type, calendar)));
   const field = fieldsFor(type).find((item) => item.id === (view?.sort?.field ?? '@name')) ?? BUILT_IN[0];
   const sign = view?.sort?.direction === 'down' ? -1 : 1;
   return found.sort((a, b) => {
     const x = rawValue(a, field);
     const y = rawValue(b, field);
-    if (isEmpty(x) || isEmpty(y)) return compare(field, x, y, titleOf);
-    return sign * compare(field, x, y, titleOf) || a.title.localeCompare(b.title);
+    if (isEmpty(x) || isEmpty(y)) return compare(field, x, y, titleOf, calendar);
+    return sign * compare(field, x, y, titleOf, calendar) || a.title.localeCompare(b.title);
   });
 }
 
 // For the quick filter above a list, and for looking something up while writing: the name, number and every value.
-function matches(query, record, type, titleOf = () => '') {
+function matches(query, record, type, titleOf = () => '', calendar = null) {
   const wanted = String(query ?? '').trim().toLowerCase();
   if (!wanted) return true;
   const label = type?.numbering ? formatNumber(type.numbering, record.number) : '';
-  const haystack = [record.title, label, ...type.fields.map((field) => showValue(field, record.values[field.id], titleOf))];
+  const haystack = [record.title, label, ...type.fields.map((field) => showValue(field, record.values[field.id], titleOf, calendar))];
   return haystack.some((part) => String(part).toLowerCase().includes(wanted));
 }
 

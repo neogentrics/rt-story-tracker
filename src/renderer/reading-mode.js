@@ -123,14 +123,14 @@ export class ReadingMode {
   }
 
   async loadRecord(id) {
-    const { type, record, notes, printNotes, targets } = await this.api.getRecord(id);
+    const { type, record, notes, printNotes, targets, calendar } = await this.api.getRecord(id);
     const mine = toShow(notesContent(), notes);
     // A kind that keeps versions has notes for print apart from the author's own. Both are on the record page, so both are here.
     const print = type.versioning ? toShow(printNotesContent(), printNotes) : null;
     const sections = print
       ? [{ heading: 'Notes for print', document: print.document }, { heading: 'Author-only notes', document: mine.document }]
       : [{ heading: 'Notes', document: mine.document }];
-    const content = recordDocument({ fields: type.fields, values: record.values, label: record.label, sections }, (other) => targets[other]?.title ?? '');
+    const content = recordDocument({ fields: type.fields, values: record.values, label: record.label, sections }, (other) => targets[other]?.title ?? '', calendar);
     return { kind: 'record', id, title: record.title, document: content, extensions: notesContent(), note: mine.unread || print?.unread ? UNREAD_WORDS : '' };
   }
 

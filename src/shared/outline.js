@@ -4,7 +4,7 @@
 
 // Record types and records sit beside the books and aren't part of this tree. A record never moves to another type.
 const CHILD_KINDS = {
-  project: ['series', 'book', 'attachment', 'recordtype'],
+  project: ['series', 'book', 'attachment', 'recordtype', 'calendar'],
   recordtype: ['record'],
   record: ['recordversion'],
   series: ['book', 'attachment'],

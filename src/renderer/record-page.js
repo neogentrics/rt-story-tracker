@@ -11,6 +11,8 @@ import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
 import { notesContent, printNotesContent } from './page-schema.js';
 import { openRecordPicker } from './record-picker.js';
+import { openCalendarDialog } from './calendar-dialog.js';
+import { dateField } from './date-field.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
 
 const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', refused: 'Not saved', failed: 'Couldn’t save. Trying again…' };
@@ -296,6 +298,8 @@ export class RecordPage {
     const locked = this.data.record.locked && !this.confirmedLock;
     this.root.classList.toggle('canon-locked', locked);
     for (const node of this.root.querySelectorAll('.record-title, .record-number, .next-number, .range-pick, .record-fields :is(input, select, textarea, button)')) node.disabled = locked;
+    // A day needs its month first, locked or not.
+    for (const node of this.root.querySelectorAll('.date-day')) node.disabled = locked || !node.parentElement.querySelector('.date-month')?.value;
     // The second argument stops the editor reporting this as a change. Nothing has been typed, and a report saves the record: on
     // opening it, and under canon lock over and over, because each refused save came back here.
     this.editor?.setEditable(!locked && !this.notesUnread, false);
@@ -373,7 +377,7 @@ export class RecordPage {
   fieldRow(field) {
     const id = `field-${field.id}`;
     const control = this.control(field, id);
-    const plain = field.kind === 'yesno' || field.kind === 'link' || (field.kind === 'choice' && field.many);
+    const plain = ['yesno', 'link', 'series', 'storydate'].includes(field.kind) || (field.kind === 'choice' && field.many);
     const first = plain ? el('span', { class: 'field-label' }, field.name) : el('label', { for: id }, field.name);
     // In a kind that keeps versions, a field that isn't for print says so, since it will never be printed or exported.
     if (this.data.type.versioning && (field.audience ?? 'author') === 'author') first.append(el('small', { class: 'author-tag' }, ' author only'));
@@ -415,6 +419,10 @@ export class RecordPage {
         input.addEventListener('input', () => set(input.value));
         return input;
       }
+      case 'storydate':
+        return dateField({ calendar: this.data.calendar, value, id, label: field.name, onChange: set, onSetUp: () => this.setUpCalendar() });
+      case 'series':
+        return this.seriesControl(field, set);
       case 'yesno': {
         const box = el('input', { id, type: 'checkbox' });
         box.checked = value === true;
@@ -454,6 +462,34 @@ export class RecordPage {
       return { option, box };
     });
     return el('div', { class: 'choice-list' }, boxes.map(({ option, box }) => el('label', { class: 'check' }, box, option)));
+  }
+
+  async setUpCalendar() {
+    try {
+      await this.flush();
+      await openCalendarDialog({ api: this.api, onError: this.onError, onSaved: () => this.refresh() });
+    } catch (error) {
+      this.onError(error.message);
+    }
+  }
+
+  // The project's series and books, with a book in a series set in from it.
+  seriesControl(field, set) {
+    const current = this.values[field.id] ?? [];
+    if (!this.data.series.length) return el('span', { class: 'quiet-note' }, 'No series or books yet.');
+    const boxes = this.data.series.map((item) => {
+      const box = el('input', { type: 'checkbox', dataset: { id: item.id } });
+      box.checked = current.includes(item.id);
+      return { item, box };
+    });
+    // Anything kept that isn't in the list, such as a book in the Trash, stays as it is.
+    const unlisted = () => current.filter((id) => !this.data.series.some((item) => item.id === id));
+    for (const { box } of boxes) box.addEventListener('change', () => set([...boxes.filter((one) => one.box.checked).map((one) => one.item.id), ...unlisted()]));
+    return el(
+      'div',
+      { class: 'series-list', role: 'group', 'aria-label': field.name },
+      boxes.map(({ item, box }) => el('label', { class: `check${item.seriesId ? ' in-series' : ''}${item.kind === 'series' ? ' series-name' : ''}` }, box, item.title || 'Untitled')),
+    );
   }
 
   linkControl(field, set) {

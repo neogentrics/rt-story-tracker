@@ -137,6 +137,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   saveFolderReport: (report) => call('folder:saveReport', report),
   onFolderProgress: (callback) => listen('folder:progress', callback),
   recordsOverview: () => call('records:overview'),
+  recordCalendar: () => call('records:calendar'),
+  saveCalendar: (input) => call('records:saveCalendar', input),
   listRecords: (typeId) => call('records:list', typeId),
   getRecord: (id) => call('records:get', id),
   createRecord: (input) => call('records:create', input),

@@ -1,6 +1,7 @@
 // The records of one kind, as a table or as cards, with filters, a sort and saved views. A view is only a way of looking:
 // it never changes a record, and it's kept with the kind, so it comes back next time.
 import { BUILT_IN, FILTER_TESTS, NEEDS_VALUE, TEST_LABELS, applyView, fieldsFor, matches, showValue } from '../shared/records.js';
+import { example } from '../shared/calendar.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
 import { openRecordPicker } from './record-picker.js';
@@ -81,8 +82,8 @@ export class RecordBrowser {
   }
 
   shown() {
-    const found = applyView(this.draft, [...this.data.records], this.type, this.titleOf);
-    return found.filter((record) => matches(this.search, record, this.type, this.titleOf));
+    const found = applyView(this.draft, [...this.data.records], this.type, this.titleOf, this.data.calendar);
+    return found.filter((record) => matches(this.search, record, this.type, this.titleOf, this.data.calendar));
   }
 
   render() {
@@ -279,6 +280,12 @@ export class RecordBrowser {
       select.addEventListener('change', () => update({ value: select.value }, false));
       return select;
     }
+    if (field.kind === 'series') {
+      const select = el('select', { 'aria-label': 'Value' }, el('option', { value: '' }, '—'), Object.entries(this.data.targets).filter(([id]) => this.data.records.some((record) => record.values[field.id]?.includes(id))).map(([id, target]) => el('option', { value: id }, target.title)));
+      select.value = filter.value ?? '';
+      select.addEventListener('change', () => update({ value: select.value }, false));
+      return select;
+    }
     if (field.kind === 'link') {
       const button = el('button', { class: 'filter-record' }, filter.value ? this.nameFor(filter.value) : 'Choose a record…');
       button.addEventListener('click', () =>
@@ -294,7 +301,7 @@ export class RecordBrowser {
         }));
       return button;
     }
-    const input = el('input', { type: field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text', 'aria-label': 'Value', value: filter.value ?? '' });
+    const input = el('input', { type: field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text', 'aria-label': 'Value', value: filter.value ?? '', placeholder: field.kind === 'storydate' ? example(this.data.calendar) : null });
     input.addEventListener('input', () => update({ value: input.value }, false));
     return input;
   }
@@ -358,7 +365,7 @@ export class RecordBrowser {
     if (field.kind === 'link' && Array.isArray(raw)) {
       return raw.map((id) => el('span', { class: 'chip small' }, this.titleOf(id) || '…'));
     }
-    return field.id === '@number' ? raw : showValue(field, raw, this.titleOf);
+    return field.id === '@number' ? raw : showValue(field, raw, this.titleOf, this.data.calendar);
   }
 
   table(records) {
@@ -424,7 +431,7 @@ export class RecordBrowser {
             'dl',
             {},
             shown.flatMap((field) => {
-              const text = showValue(field, record.values[field.id], this.titleOf);
+              const text = showValue(field, record.values[field.id], this.titleOf, this.data.calendar);
               return text ? [el('dt', {}, field.name), el('dd', {}, text)] : [];
             }),
           ),

@@ -14,6 +14,7 @@ const {
   showValue,
   writeRecord,
 } = require('../shared/records');
+const { cleanCalendar, isDateShape, readCalendar } = require('../shared/calendar');
 const { printable } = require('./export/printable');
 const { TEMPLATES } = require('../shared/templates');
 const { parseDocument } = require('../shared/text');
@@ -50,7 +51,7 @@ const sameNotes = (a, b) => withoutEmpty(a) === withoutEmpty(b);
 
 // What changed between the last frozen version and the record now. Two lists, because what changed in an author-only field is
 // itself author-only: the printed list names print fields and nothing else.
-function changesBetween(type, last, now, names) {
+function changesBetween(type, last, now, names, calendar) {
   const out = { print: [], author: [] };
   if (!last) return out;
   if (last.title !== now.title) out.print.push(`Name changed from ${quote(last.title)} to ${quote(now.title)}`);
@@ -59,7 +60,7 @@ function changesBetween(type, last, now, names) {
     const before = last.values?.[field.id];
     const after = now.values?.[field.id];
     if (same(before, after)) continue;
-    const text = `${field.name}: ${quote(showValue(field, before, names))} → ${quote(showValue(field, after, names))}`;
+    const text = `${field.name}: ${quote(showValue(field, before, names, calendar))} → ${quote(showValue(field, after, names, calendar))}`;
     out[audienceOf(type, field) === 'print' ? 'print' : 'author'].push(field.kind === 'longtext' ? `${field.name} changed` : text);
   }
   if (!sameNotes(last.printNotes, now.printNotes)) out.print.push('Notes changed');
@@ -104,6 +105,86 @@ class Records {
     return { id: item.id, title: item.title, ...type, count: this.project.recordCount(item.id), frozen: this.project.versionCount(item.id) };
   }
 
+  // The calendar story dates are on, or null.
+  calendar() {
+    return readCalendar(this.project.calendarItem()?.details ?? '');
+  }
+
+  // How many dates use each era and each month, wherever they are: records, ones in the Trash and frozen versions. And the
+  // highest year and day used, which a calendar can't be made too small for.
+  calendarUse() {
+    const eras = new Map();
+    const months = new Map();
+    let dates = 0;
+    for (const kind of ['record', 'recordversion']) {
+      for (const item of this.project.itemsOfKind(kind)) {
+        let values;
+        try {
+          values = JSON.parse(item.details).values ?? {};
+        } catch {
+          continue;
+        }
+        for (const value of Object.values(values)) {
+          if (!isDateShape(value)) continue;
+          dates += 1;
+          const era = eras.get(value.era) ?? { count: 0, last: -Infinity };
+          eras.set(value.era, { count: era.count + 1, last: Math.max(era.last, value.year) });
+          if (!value.month) continue;
+          const month = months.get(value.month) ?? { count: 0, day: 0 };
+          months.set(value.month, { count: month.count + 1, day: Math.max(month.day, value.day ?? 0) });
+        }
+      }
+    }
+    return { eras, months, dates };
+  }
+
+  // Dates keep their era and month by ID, so renaming and reordering are free. What would leave a date meaning nothing is
+  // refused, and says how many dates are in the way.
+  saveCalendar(input) {
+    const clean = cleanCalendar(input);
+    const project = this.project;
+    return project.db.transaction(() => {
+      const item = project.calendarItem();
+      const before = this.calendar();
+      if (before) {
+        const use = this.calendarUse();
+        const next = readCalendar(clean);
+        const count = (number) => `${number} ${number === 1 ? 'date uses' : 'dates use'}`;
+        if (before.preset !== next.preset && use.dates) throw new Error(`${count(use.dates)} this calendar, so it can’t be swapped for the other kind.`);
+        for (const era of before.eras) {
+          const used = use.eras.get(era.id);
+          if (!used) continue;
+          const kept = next.eras.find((other) => other.id === era.id);
+          if (!kept) throw new Error(`${count(used.count)} the era “${era.name || 'with no name'}”, so it can’t be taken away.`);
+          if (kept.last !== null && kept.last !== undefined && used.last > kept.last) throw new Error(`There’s a date in year ${used.last} of “${kept.name || 'the era'}”, so that can’t end at ${kept.last}.`);
+        }
+        for (const month of before.months) {
+          const used = use.months.get(month.id);
+          if (!used) continue;
+          const kept = next.months.find((other) => other.id === month.id);
+          if (!kept) throw new Error(`${count(used.count)} the month “${month.name}”, so it can’t be taken away.`);
+          if (next.preset === 'own' && used.day > kept.days) throw new Error(`There’s a date on day ${used.day} of “${kept.name}”, so it can’t be only ${kept.days} days long.`);
+        }
+      }
+      const id = item?.id ?? project.addItem({ kind: 'calendar', parentId: project.id, title: 'Calendar' }).id;
+      project.putItem({ id, details: JSON.stringify(clean) });
+      return this.calendar();
+    })();
+  }
+
+  // The series and books a record can be tied to, in outline order. A book in a series says which.
+  seriesList() {
+    const found = [];
+    const walk = (node, series) => {
+      if (node.kind === 'series') {
+        found.push({ id: node.id, title: node.title, kind: 'series', seriesId: null });
+        node.children.forEach((child) => walk(child, node.id));
+      } else if (node.kind === 'book') found.push({ id: node.id, title: node.title, kind: 'book', seriesId: series });
+    };
+    for (const node of this.project.outline()?.children ?? []) walk(node, null);
+    return found;
+  }
+
   // Link values only keep records that still exist. A record in the Trash is kept, because it may come back.
   recordView(item, type) {
     const { number, values, locked } = parseRecord(item.details);
@@ -111,6 +192,7 @@ class Records {
     for (const field of type.fields) {
       let value = values[field.id];
       if (field.kind === 'link' && Array.isArray(value)) value = value.filter((id) => this.project.getItem(id)?.kind === 'record');
+      if (field.kind === 'series' && Array.isArray(value)) value = value.filter((id) => ['series', 'book'].includes(this.project.getItem(id)?.kind));
       if (value !== undefined && !(Array.isArray(value) && value.length === 0)) shown[field.id] = value;
     }
     return {
@@ -129,6 +211,14 @@ class Records {
   // Name and type for each record that others link to, so a link can show who it is and say if it's in the Trash.
   targetsOf(type, records) {
     const targets = {};
+    for (const field of type.fields.filter((item) => item.kind === 'series')) {
+      for (const record of records) {
+        for (const id of record.values[field.id] ?? []) {
+          const item = !targets[id] && this.project.getItem(id);
+          if (item) targets[id] = { title: item.title, trashed: this.project.isHidden(id) };
+        }
+      }
+    }
     const linkFields = type.fields.filter((field) => field.kind === 'link');
     for (const record of records) {
       for (const field of linkFields) {
@@ -152,7 +242,7 @@ class Records {
     const item = this.typeItem(typeId);
     const type = parseType(item.details);
     const records = this.project.recordRows(item.id).map((row) => this.recordView(row, type));
-    return { type: this.typeView(item), records, targets: this.targetsOf(type, records) };
+    return { type: this.typeView(item), records, targets: this.targetsOf(type, records), calendar: this.calendar() };
   }
 
   get(id) {
@@ -172,6 +262,8 @@ class Records {
       revision: (versions.at(-1)?.number ?? 0) + 1,
       targets: this.targetsOf(type, [record]),
       backlinks: this.backlinks(id),
+      calendar: this.calendar(),
+      series: type.fields.some((field) => field.kind === 'series') ? this.seriesList() : [],
     };
   }
 
@@ -198,6 +290,11 @@ class Records {
   // Checks that every link points at a record that exists, and at the right type if the field names one.
   checkLinks(type, values, ownId) {
     for (const field of type.fields) {
+      if (field.kind === 'series' && values[field.id]) {
+        const there = values[field.id].filter((id) => ['series', 'book'].includes(this.project.getItem(id)?.kind));
+        if (there.length) values[field.id] = there;
+        else delete values[field.id];
+      }
       if (field.kind !== 'link' || !values[field.id]) continue;
       const kept = [];
       for (const id of values[field.id]) {
@@ -248,7 +345,7 @@ class Records {
     const type = parseType(typeItem.details);
     const project = this.project;
     return project.db.transaction(() => {
-      const clean = cleanValues(type, values);
+      const clean = cleanValues(type, values, this.calendar());
       this.checkLinks(type, clean, null);
       let wanted = cleanNumberOf(number);
       // A type with numbering gives a new record the next free number, unless the caller says none or picks one.
@@ -282,7 +379,7 @@ class Records {
       }
       let kept = before.values;
       if (values !== undefined) {
-        kept = cleanValues(type, values);
+        kept = cleanValues(type, values, this.calendar());
         this.checkLinks(type, kept, item.id);
       }
       let notesForPrint = before.printNotes;
@@ -433,7 +530,7 @@ class Records {
         throw new Error(`Nothing has changed since version ${last.number}.`);
       }
       const names = (other) => this.project.getItem(other)?.title ?? '';
-      const changes = changesBetween(type, last, { title: item.title, number: now.number, values: now.values, printNotes: now.printNotes, authorNotes }, names);
+      const changes = changesBetween(type, last, { title: item.title, number: now.number, values: now.values, printNotes: now.printNotes, authorNotes }, names, this.calendar());
       for (const fix of now.corrections) changes.author.push(`Corrects version ${fix.version}: ${fix.note}`);
       const number = (last?.number ?? 0) + 1;
       this.project.putItem({
@@ -476,7 +573,7 @@ class Records {
     const typeItem = this.project.getItem(record.parentId);
     const type = parseType(typeItem.details);
     const targets = {};
-    for (const field of version.fields.filter((item) => item.kind === 'link')) {
+    for (const field of version.fields.filter((item) => item.kind === 'link' || item.kind === 'series')) {
       for (const other of version.values[field.id] ?? []) targets[other] = this.project.getItem(other)?.title ?? '';
     }
     return {
@@ -488,6 +585,7 @@ class Records {
       frozenAt: version.frozenAt,
       title: version.title,
       label: printable(type, this.versionSource(type, version, row.body), { names: (other) => targets[other] ?? '' }).label,
+      calendar: this.calendar(),
       recordLabel: formatNumber(type.numbering, version.recordNumber),
       fields: version.fields,
       values: version.values,
@@ -535,6 +633,7 @@ class Records {
     const type = parseType(typeItem.details);
     const names = (other) => this.project.getItem(other)?.title ?? '';
     const wanted = Array.isArray(ids) ? new Set(ids.filter((value) => typeof value === 'string')) : null;
+    const calendar = this.calendar();
     const rows = this.project.recordRows(typeItem.id).filter((row) => !wanted || wanted.has(row.id));
     rows.sort((a, b) => (parseRecord(a.details).number ?? Infinity) - (parseRecord(b.details).number ?? Infinity) || a.title.localeCompare(b.title));
     const pages = [];
@@ -544,11 +643,11 @@ class Records {
       if (version !== 'working' && version !== 'frozen') {
         const one = versions.find((candidate) => candidate.id === version);
         if (!one) continue;
-        pages.push(printable(type, this.versionSource(type, parseVersion(one), one.body), { names }));
+        pages.push(printable(type, this.versionSource(type, parseVersion(one), one.body), { names, calendar }));
       } else if (version === 'frozen' && type.versioning) {
         const last = versions.at(-1);
         if (!last) skipped += 1;
-        else pages.push(printable(type, this.versionSource(type, parseVersion(last), last.body), { names }));
+        else pages.push(printable(type, this.versionSource(type, parseVersion(last), last.body), { names, calendar }));
       } else {
         const now = parseRecord(row.details);
         pages.push(printable(type, {
@@ -559,7 +658,7 @@ class Records {
           authorNotes: row.body,
           revision: (versions.length ? parseVersion(versions.at(-1)).number : 0) + 1,
           draft: type.versioning,
-        }, { names }));
+        }, { names, calendar }));
       }
     }
     return { pages, skipped, title: typeItem.title };
@@ -585,8 +684,9 @@ class Records {
 
   // The same filter and order a saved view uses, for callers that want a view's records without the window.
   view(typeId, view) {
-    const { type, records } = this.list(typeId);
-    return applyView(view, records, type);
+    const { type, records, calendar } = this.list(typeId);
+    const names = (id) => this.project.getItem(id)?.title ?? '';
+    return applyView(view, records, type, names, calendar);
   }
 }
 

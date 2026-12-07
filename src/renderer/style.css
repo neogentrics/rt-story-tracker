@@ -4905,3 +4905,101 @@ kbd {
 html[data-theme='contrast'] .tour-ring {
   box-shadow: 0 0 0 2px var(--sheet);
 }
+
+/* Story dates, series, and the calendar window */
+
+.date-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.record-field .date-boxes select,
+.record-field .date-boxes input[type='number'] {
+  width: auto;
+  max-width: 12rem;
+}
+
+.record-field .date-boxes .date-year {
+  width: 7.5rem;
+}
+
+.record-field .date-boxes .date-day {
+  width: 5rem;
+}
+
+.date-problem {
+  margin: 0.3rem 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.series-list {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding-top: 0.35rem;
+}
+
+.series-list .in-series {
+  margin-left: 1.4rem;
+}
+
+.series-list .series-name {
+  font-weight: 700;
+}
+
+.calendar-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+}
+
+.calendar-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+}
+
+.calendar-choice small {
+  display: block;
+  color: var(--sheet-ink-soft);
+}
+
+.calendar-list {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.era-line,
+.month-line {
+  display: grid;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.era-line {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 6rem) minmax(0, 11rem) minmax(0, 6.5rem) auto auto auto;
+}
+
+.month-line {
+  grid-template-columns: minmax(0, 1fr) 5.5rem auto auto auto;
+}
+
+.era-line > :is(input, select),
+.month-line > input {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 46rem) {
+  .era-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
+  }
+}

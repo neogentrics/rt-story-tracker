@@ -462,6 +462,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     return file;
   });
   handle('records:overview', () => workspace().records.overview());
+  handle('records:calendar', () => ({ calendar: workspace().records.calendar() }));
+  handle('records:saveCalendar', (input) => ({ calendar: workspace().records.saveCalendar(input) }));
   handle('records:list', (typeId) => workspace().records.list(typeId));
   handle('records:get', (id) => workspace().records.get(id));
   handle('records:create', (input) => workspace().records.create(input));
