@@ -149,7 +149,7 @@ class Project {
   outline() {
     const rows = this.db
       .prepare(`SELECT id, kind, parent_id, title, words FROM items
-                WHERE kind NOT IN ('comment', 'attachment', 'recordtype', 'record', 'recordversion') AND trashed_at IS NULL
+                WHERE kind NOT IN ('comment', 'attachment', 'recordtype', 'record', 'recordversion', 'calendar') AND trashed_at IS NULL
                 ORDER BY position, created_at`)
       .all();
     const nodes = new Map(
@@ -221,6 +221,16 @@ class Project {
   // A type's fields can change what counts as a link, so everything under it is worked out again.
   reindexType(typeId) {
     for (const record of this.recordRows(typeId, { all: true })) this.indexLinks(record);
+  }
+
+  // The project's one calendar for story dates, if it has one.
+  calendarItem() {
+    return toItem(this.db.prepare("SELECT * FROM items WHERE kind = 'calendar' AND parent_id = ? ORDER BY created_at, id LIMIT 1").get(this.id));
+  }
+
+  // Everything of one kind, wherever it is, the Trash included.
+  itemsOfKind(kind) {
+    return this.db.prepare('SELECT * FROM items WHERE kind = ?').all(kind).map(toItem);
   }
 
   recordTypes() {

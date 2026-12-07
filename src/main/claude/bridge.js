@@ -18,7 +18,7 @@ const oldText = string('The words to replace, copied exactly from the text. They
 const newText = string('The words to put in their place. A blank line starts a new paragraph.');
 const reason = string('A short reason, shown to the writer.');
 const field = string('The field’s name as get_record gives it, or “name” for the record’s name, or “notes” for its notes.');
-const value = { description: 'The new value for a field or the name: text, a number, true or false, a date as YYYY-MM-DD, one of the choices, or a list (of choices, or of record ids for a link). Not used for notes.' };
+const value = { description: 'The new value for a field or the name: text, a number, true or false, a date as YYYY-MM-DD, a story date written as get_record’s written_like shows, one of the choices, or a list (of choices, of record ids for a link, or of series and book names). Not used for notes.' };
 
 const object = (properties, required = []) => ({ type: 'object', properties, ...(required.length ? { required } : {}) });
 const reads = { readOnlyHint: true };

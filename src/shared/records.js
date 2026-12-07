@@ -5,14 +5,19 @@
 // A record type is an item whose `details` hold its fields, numbering and saved views. A record is an item under it:
 // its title is its name, its `body` is its notes, and its `details` hold the numbered place and the field values.
 
-const FIELD_KINDS = ['text', 'longtext', 'number', 'choice', 'date', 'link', 'yesno'];
+const { cleanDate, compareKeys, formatDate, isDate: onCalendar, isDateShape, parseDate, sortKey, certainlyBefore, within } = require('./calendar');
+
+// `storydate` is a date on the project's own calendar, and `series` picks series and books from its outline.
+const FIELD_KINDS = ['text', 'longtext', 'number', 'choice', 'date', 'storydate', 'link', 'series', 'yesno'];
 const KIND_LABELS = {
   text: 'Text',
   longtext: 'Long text',
   number: 'Number',
   choice: 'Choice',
   date: 'Date',
+  storydate: 'Story date',
   link: 'Link to records',
+  series: 'Series or books',
   yesno: 'Yes or no',
 };
 
@@ -33,6 +38,53 @@ const LIMITS = {
   note: 500,
 };
 
+// What a field is for, where the app needs to know: on the timeline, in a tree of places, or for spotting clashes. A kind says
+// which of its fields plays each part, by ID, so renaming a field changes nothing. `kind` is what that field has to be.
+const ROLES = {
+  when: { kind: 'storydate', name: 'When', also: ['date', 'story date', 'year'] },
+  until: { kind: 'storydate', name: 'Until', also: ['end', 'ends', 'end date'] },
+  after: { kind: 'link', name: 'After', also: ['follows', 'comes after'] },
+  where: { kind: 'link', name: 'Where', also: ['place', 'places', 'location', 'locations'] },
+  who: { kind: 'link', name: 'Who', also: ['characters', 'people', 'involved'] },
+  series: { kind: 'series', name: 'Series or books', also: ['series', 'books', 'book'] },
+  inside: { kind: 'link', name: 'Inside', also: ['part of', 'parent', 'within', 'located in', 'region'] },
+  founded: { kind: 'storydate', name: 'Founded', also: ['built', 'established'] },
+  destroyed: { kind: 'storydate', name: 'Destroyed', also: ['ruined', 'fell'] },
+  born: { kind: 'storydate', name: 'Born', also: ['birth', 'date of birth'] },
+  died: { kind: 'storydate', name: 'Died', also: ['death', 'date of death'] },
+};
+
+// The field a part would most likely be, going by what it's called.
+function likelyField(role, fields) {
+  const { kind, name, also } = ROLES[role];
+  for (const word of [name, ...also]) {
+    const found = fields.find((field) => field.kind === kind && field.name.trim().toLowerCase() === word.toLowerCase());
+    if (found) return found;
+  }
+  return null;
+}
+
+// A place and everything inside it, however far down. `insideOf` gives the place each one is in.
+function withInside(placeId, ids, insideOf) {
+  const children = new Map();
+  for (const id of ids) {
+    const above = insideOf(id);
+    if (above) children.set(above, [...(children.get(above) ?? []), id]);
+  }
+  const found = new Set([placeId]);
+  for (const id of found) for (const child of children.get(id) ?? []) found.add(child);
+  return found;
+}
+
+function cleanRoles(roles, fields) {
+  const kept = {};
+  for (const [role, { kind }] of Object.entries(ROLES)) {
+    const field = fields.find((one) => one.id === roles?.[role]);
+    if (field?.kind === kind) kept[role] = field.id;
+  }
+  return kept;
+}
+
 // Who a field is for. In a kind that keeps versions, a field is for the author alone unless it's said to be for print, so a
 // new field can't reach a printed page by accident.
 const AUDIENCES = ['print', 'author'];
@@ -44,7 +96,9 @@ const FILTER_TESTS = {
   number: ['is', 'not', 'more', 'less', 'filled', 'empty'],
   choice: ['is', 'not', 'filled', 'empty'],
   date: ['is', 'before', 'after', 'filled', 'empty'],
+  storydate: ['is', 'before', 'after', 'filled', 'empty'],
   link: ['has', 'filled', 'empty'],
+  series: ['has', 'filled', 'empty'],
   yesno: ['yes', 'no'],
 };
 const TEST_LABELS = {
@@ -120,7 +174,8 @@ function cleanField(input, at) {
   }
   if (kind === 'link') {
     if (typeof input.to === 'string' && input.to) field.to = input.to;
-    if (input.many !== false) field.many = true;
+    // "One record" is kept as a plain no, so saving the kind again can't turn it back into several.
+    field.many = input.many !== false;
   }
   return field;
 }
@@ -170,7 +225,7 @@ function cleanView(input, fields) {
   return {
     id: typeof input.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(input.id) ? input.id : randomId('v'),
     name,
-    mode: input.mode === 'cards' ? 'cards' : 'table',
+    mode: ['cards', 'tree'].includes(input.mode) ? input.mode : 'table',
     filters: (Array.isArray(input.filters) ? input.filters : []).slice(0, LIMITS.filters).map((filter) => cleanFilter(filter, fields)),
     sort: sortable ? { field: sortField, direction: input.sort.direction === 'down' ? 'down' : 'up' } : { field: '@name', direction: 'up' },
     columns,
@@ -195,6 +250,8 @@ function cleanType(input) {
   if (input.versioning === true) type.versioning = true;
   const word = typeof input.labelWord === 'string' ? input.labelWord.trim().slice(0, LIMITS.label) : '';
   if (word && word !== 'Record') type.labelWord = word;
+  const roles = cleanRoles(input.roles, fields);
+  if (Object.keys(roles).length) type.roles = roles;
   return type;
 }
 
@@ -202,19 +259,22 @@ function parseType(details) {
   try {
     const parsed = JSON.parse(details);
     return {
-      fields: parsed.fields ?? [],
+      // Kinds saved before 3.14 left "one record" unsaid.
+      fields: (parsed.fields ?? []).map((field) => (field.kind === 'link' ? { ...field, many: field.many === true } : field)),
       numbering: parsed.numbering ?? null,
       views: parsed.views ?? [],
       versioning: parsed.versioning === true,
       labelWord: typeof parsed.labelWord === 'string' && parsed.labelWord ? parsed.labelWord : 'Record',
+      roles: parsed.roles ?? {},
     };
   } catch {
-    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record' };
+    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {} };
   }
 }
 
 // What a record keeps in its details beside its values: its number, whether it's under canon lock, the notes meant for print
-// (a kind that keeps versions has these apart from the author's own notes), and a log of corrections to frozen versions.
+// (a kind that keeps versions has these apart from the author's own notes), a log of corrections to frozen versions, the
+// clashes on the timeline the author has said are meant, and the page it was brought in from.
 function parseRecord(details) {
   try {
     const parsed = JSON.parse(details);
@@ -224,18 +284,22 @@ function parseRecord(details) {
       locked: parsed.locked === true,
       printNotes: typeof parsed.printNotes === 'string' ? parsed.printNotes : '',
       corrections: Array.isArray(parsed.corrections) ? parsed.corrections : [],
+      meant: Array.isArray(parsed.meant) ? parsed.meant.filter((key) => typeof key === 'string') : [],
+      source: typeof parsed.source === 'string' ? parsed.source : '',
     };
   } catch {
-    return { number: null, values: {}, locked: false, printNotes: '', corrections: [] };
+    return { number: null, values: {}, locked: false, printNotes: '', corrections: [], meant: [], source: '' };
   }
 }
 
 // Only what's set is written, so a record that uses none of this keeps the small details it always had.
-function writeRecord({ number, values, locked, printNotes, corrections }) {
+function writeRecord({ number, values, locked, printNotes, corrections, meant, source }) {
   const out = { number: number ?? null, values: values ?? {} };
   if (locked) out.locked = true;
   if (printNotes) out.printNotes = printNotes;
   if (corrections?.length) out.corrections = corrections;
+  if (meant?.length) out.meant = meant;
+  if (source) out.source = source;
   return JSON.stringify(out);
 }
 
@@ -249,15 +313,29 @@ function versionLabel(type, number, revision, { draft = false } = {}) {
 
 const isEmpty = (value) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 
-// A value that has been checked against its field, or nothing when it's empty. Links are only checked for shape here:
-// whether the records exist is for the project to say.
-function cleanValue(field, value) {
-  if (isEmpty(value)) return undefined;
+// A value that has been checked against its field, or nothing when it's empty. Links, series and books are only checked for
+// shape here: whether they exist is for the project to say.
+function cleanValue(field, given, calendar = null) {
+  if (isEmpty(given)) return undefined;
+  // A field that used to hold story dates keeps them as words.
+  const value = (field.kind === 'text' || field.kind === 'longtext') && isDateShape(given) ? formatDate(calendar, given) : given;
   switch (field.kind) {
     case 'text':
       return text(value, LIMITS.text, field.name) || undefined;
     case 'longtext':
       return text(value, LIMITS.longtext, field.name) || undefined;
+    case 'storydate': {
+      if (typeof value !== 'string') return cleanDate(calendar, value, field.name);
+      // Words left from when the field held something else become a date if they clearly are one, and stay as they are if not,
+      // so changing a field's kind never loses what was typed.
+      const read = parseDate(calendar, value);
+      return read.date && !read.until ? read.date : text(value, LIMITS.text, field.name) || undefined;
+    }
+    case 'series': {
+      const ids = [...new Set((Array.isArray(value) ? value : [value]).filter((id) => typeof id === 'string' && id))];
+      if (ids.length > LIMITS.links) throw new Error(`${field.name} can hold up to ${LIMITS.links} series and books.`);
+      return ids.length ? ids : undefined;
+    }
     case 'number':
       return cleanNumber(value, field.name);
     case 'date':
@@ -285,12 +363,12 @@ function cleanValue(field, value) {
   }
 }
 
-function cleanValues(type, values) {
+function cleanValues(type, values, calendar = null) {
   if (values === undefined || values === null) return {};
   if (typeof values !== 'object' || Array.isArray(values)) throw new Error('Those values can’t be saved.');
   const clean = {};
   for (const field of type.fields) {
-    const value = cleanValue(field, values[field.id]);
+    const value = cleanValue(field, values[field.id], calendar);
     if (value !== undefined) clean[field.id] = value;
   }
   return clean;
@@ -345,21 +423,35 @@ function rawValue(record, field) {
   return record.values[field.id];
 }
 
-// What a value looks like in a table cell or on a card. Links need the other records' names.
-function showValue(field, value, titleOf = () => '') {
+// What a value looks like in a table cell or on a card. Links and series need the other things' names, and a story date needs
+// the calendar.
+function showValue(field, value, titleOf = () => '', calendar = null) {
   if (isEmpty(value)) return '';
   if (field.kind === 'yesno') return value ? 'Yes' : 'No';
-  if (field.kind === 'link') return value.map((id) => titleOf(id)).filter(Boolean).join(', ');
+  if (field.kind === 'storydate' || isDateShape(value)) return formatDate(calendar, value);
+  if ((field.kind === 'link' || field.kind === 'series') && Array.isArray(value)) return value.map((id) => titleOf(id)).filter(Boolean).join(', ');
   if (Array.isArray(value)) return value.join(', ');
   return String(value);
 }
 
-function passes(filter, record, type) {
+// A story date against what was typed into a filter.
+function passesDate(test, value, wanted, calendar) {
+  const read = parseDate(calendar, wanted);
+  if (!read.date || !onCalendar(calendar, value)) return false;
+  // A filter is a way of looking, not a claim, so "about" doesn't stop a date being before or after.
+  const sure = { ...value, about: false };
+  if (test === 'before') return certainlyBefore(calendar, sure, { ...read.date, about: false });
+  if (test === 'after') return certainlyBefore(calendar, { ...read.date, about: false }, sure);
+  return within(calendar, value, read.date);
+}
+
+function passes(filter, record, type, calendar = null) {
   const field = fieldsFor(type).find((item) => item.id === filter.field);
   if (!field) return true;
   const value = rawValue(record, field);
   const wanted = filter.value ?? '';
   const list = Array.isArray(value) ? value : [value];
+  if (field.kind === 'storydate' && ['is', 'before', 'after'].includes(filter.test)) return passesDate(filter.test, value, wanted, calendar);
   switch (filter.test) {
     case 'filled':
       return !isEmpty(value);
@@ -392,34 +484,40 @@ function passes(filter, record, type) {
   }
 }
 
-function compare(field, a, b, titleOf) {
+function compare(field, a, b, titleOf, calendar = null) {
   const empty = [isEmpty(a), isEmpty(b)];
   if (empty[0] || empty[1]) return Number(empty[0]) - Number(empty[1]);
+  if (field.kind === 'storydate' && calendar) {
+    // Words that aren't a date on the calendar sort after the dates.
+    const dated = [onCalendar(calendar, a), onCalendar(calendar, b)];
+    if (dated[0] && dated[1]) return compareKeys(sortKey(calendar, a), sortKey(calendar, b));
+    if (dated[0] !== dated[1]) return dated[0] ? -1 : 1;
+  }
   if (field.kind === 'number') return Number(a) - Number(b);
   if (field.kind === 'yesno') return Number(Boolean(a)) - Number(Boolean(b));
-  return showValue(field, a, titleOf).localeCompare(showValue(field, b, titleOf), undefined, { numeric: true, sensitivity: 'base' });
+  return showValue(field, a, titleOf, calendar).localeCompare(showValue(field, b, titleOf, calendar), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 // A view's records, in order. Empty values always come last, whichever way it sorts.
-function applyView(view, records, type, titleOf = () => '') {
+function applyView(view, records, type, titleOf = () => '', calendar = null) {
   const filters = view?.filters ?? [];
-  const found = records.filter((record) => filters.every((filter) => passes(filter, record, type)));
+  const found = records.filter((record) => filters.every((filter) => passes(filter, record, type, calendar)));
   const field = fieldsFor(type).find((item) => item.id === (view?.sort?.field ?? '@name')) ?? BUILT_IN[0];
   const sign = view?.sort?.direction === 'down' ? -1 : 1;
   return found.sort((a, b) => {
     const x = rawValue(a, field);
     const y = rawValue(b, field);
-    if (isEmpty(x) || isEmpty(y)) return compare(field, x, y, titleOf);
-    return sign * compare(field, x, y, titleOf) || a.title.localeCompare(b.title);
+    if (isEmpty(x) || isEmpty(y)) return compare(field, x, y, titleOf, calendar);
+    return sign * compare(field, x, y, titleOf, calendar) || a.title.localeCompare(b.title);
   });
 }
 
 // For the quick filter above a list, and for looking something up while writing: the name, number and every value.
-function matches(query, record, type, titleOf = () => '') {
+function matches(query, record, type, titleOf = () => '', calendar = null) {
   const wanted = String(query ?? '').trim().toLowerCase();
   if (!wanted) return true;
   const label = type?.numbering ? formatNumber(type.numbering, record.number) : '';
-  const haystack = [record.title, label, ...type.fields.map((field) => showValue(field, record.values[field.id], titleOf))];
+  const haystack = [record.title, label, ...type.fields.map((field) => showValue(field, record.values[field.id], titleOf, calendar))];
   return haystack.some((part) => String(part).toLowerCase().includes(wanted));
 }
 
@@ -431,7 +529,10 @@ module.exports = {
   KIND_LABELS,
   LIMITS,
   NEEDS_VALUE,
+  ROLES,
   TEST_LABELS,
+  likelyField,
+  withInside,
   applyView,
   audienceOf,
   cleanNumberOf,

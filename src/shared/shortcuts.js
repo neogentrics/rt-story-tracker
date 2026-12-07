@@ -28,6 +28,7 @@ const GROUPS = [
     items: [
       { id: 'showWrite', command: 'show-write', does: 'Write', keys: 'CmdOrCtrl+1' },
       { id: 'showRecords', command: 'show-records', does: 'Records', keys: 'CmdOrCtrl+2' },
+      { id: 'showTimeline', command: 'show-timeline', does: 'Timeline', keys: 'CmdOrCtrl+3' },
       { id: 'lookup', command: 'lookup', does: 'Look up a record', keys: 'CmdOrCtrl+K' },
       { id: 'library', command: 'library', does: 'Library', keys: 'CmdOrCtrl+Shift+L' },
       { id: 'trash', command: 'trash', does: 'Trash', keys: '' },

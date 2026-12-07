@@ -17,12 +17,13 @@ function line(label, value) {
   return { type: 'paragraph', content };
 }
 
-// `fields` are the kind's. `sections` are the notes, each a heading and a saved document. `titleOf` names a record that's linked to.
-function recordDocument({ fields, values, label, sections }, titleOf = () => '') {
+// `fields` are the kind's. `sections` are the notes, each a heading and a saved document. `titleOf` names a record that's linked to,
+// and `calendar` is what story dates are on.
+function recordDocument({ fields, values, label, sections }, titleOf = () => '', calendar = null) {
   const content = [];
   if (label) content.push(line('Number', label));
   for (const field of fields) {
-    const shown = showValue(field, values[field.id], titleOf);
+    const shown = showValue(field, values[field.id], titleOf, calendar);
     if (shown) content.push(line(field.name, shown));
   }
   for (const section of sections) {

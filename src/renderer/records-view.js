@@ -11,13 +11,14 @@ import { openTypeDialog, openTemplates, templateCards } from './type-dialog.js';
 const lastTypeKey = (projectId) => `lastRecordType:${projectId}`;
 
 export class RecordsView {
-  constructor(root, { api, remember, projectId, onError, onInfo, onOpenChapter }) {
+  constructor(root, { api, remember, projectId, onError, onInfo, onOpenChapter, onOutline }) {
     this.api = api;
     this.remember = remember;
     this.projectId = projectId;
     this.onError = onError;
     this.onInfo = onInfo;
     this.onOpenChapter = onOpenChapter;
+    this.onOutline = onOutline;
     this.types = [];
     this.typeId = null;
     this.trail = [];
@@ -288,6 +289,8 @@ export class RecordsView {
       type: type ?? this.types.find((item) => item.id === this.typeId) ?? null,
       onError: this.onError,
       onDone: async (result) => {
+        // Series the import made are in the outline now.
+        if (result.outline) this.onOutline(result.outline);
         await this.loadTypes();
         if (this.browser && result.typeId === this.typeId) await this.browser.refresh();
         else await this.openType(result.typeId);

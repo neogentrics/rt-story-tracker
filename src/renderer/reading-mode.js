@@ -62,11 +62,11 @@ export class ReadingMode {
     return this.open ? this.leave() : this.enter();
   }
 
-  // What Reading mode would show: the record that's open in Records, or the chapter on the page last used.
+  // What Reading mode would show: the record that's open in Records or beside the timeline, or the chapter on the page last used.
   target() {
     const { room } = this;
-    if (room.mode === 'records') {
-      const id = room.records?.page?.id;
+    if (room.mode !== 'write') {
+      const id = (room.mode === 'records' ? room.records : room.timeline)?.page?.id;
       return id ? { kind: 'record', id } : null;
     }
     const id = room.activePage.chapterId;
@@ -81,7 +81,7 @@ export class ReadingMode {
       await this.room.attempt(async () => {
         const target = this.target();
         if (!target) {
-          this.room.showInfo(this.room.mode === 'records' ? 'Open a record to read it.' : 'Open a chapter to read it.');
+          this.room.showInfo(this.room.mode === 'write' ? 'Open a chapter to read it.' : 'Open a record to read it.');
           return;
         }
         // What's read is what's saved.
@@ -123,14 +123,14 @@ export class ReadingMode {
   }
 
   async loadRecord(id) {
-    const { type, record, notes, printNotes, targets } = await this.api.getRecord(id);
+    const { type, record, notes, printNotes, targets, calendar } = await this.api.getRecord(id);
     const mine = toShow(notesContent(), notes);
     // A kind that keeps versions has notes for print apart from the author's own. Both are on the record page, so both are here.
     const print = type.versioning ? toShow(printNotesContent(), printNotes) : null;
     const sections = print
       ? [{ heading: 'Notes for print', document: print.document }, { heading: 'Author-only notes', document: mine.document }]
       : [{ heading: 'Notes', document: mine.document }];
-    const content = recordDocument({ fields: type.fields, values: record.values, label: record.label, sections }, (other) => targets[other]?.title ?? '');
+    const content = recordDocument({ fields: type.fields, values: record.values, label: record.label, sections }, (other) => targets[other]?.title ?? '', calendar);
     return { kind: 'record', id, title: record.title, document: content, extensions: notesContent(), note: mine.unread || print?.unread ? UNREAD_WORDS : '' };
   }
 

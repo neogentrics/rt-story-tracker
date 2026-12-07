@@ -462,16 +462,22 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     return file;
   });
   handle('records:overview', () => workspace().records.overview());
+  handle('records:calendar', () => ({ calendar: workspace().records.calendar() }));
+  handle('records:saveCalendar', (input) => ({ calendar: workspace().records.saveCalendar(input) }));
   handle('records:list', (typeId) => workspace().records.list(typeId));
   handle('records:get', (id) => workspace().records.get(id));
   handle('records:create', (input) => workspace().records.create(input));
   handle('records:save', (input) => workspace().records.save(input));
+  handle('records:movePlace', (input) => workspace().records.movePlace(input));
+  handle('records:timeline', () => workspace().records.timeline());
+  handle('records:meanClash', (input) => workspace().records.meanClash(input));
   handle('records:nextNumber', (input) => workspace().records.nextNumber(input));
   handle('records:find', (input) => workspace().records.find(input));
   handle('records:backlinks', (id) => workspace().records.backlinks(id));
   handle('records:createType', (input) => workspace().records.createType(input));
   handle('records:saveType', (input) => workspace().records.saveType(input));
   handle('records:templates', () => workspace().records.templates());
+  handle('records:setUpTimeline', () => workspace().records.setUpTimeline());
   handle('records:applyTemplate', (id) => workspace().records.applyTemplate(id));
   handle('records:books', () => workspace().records.books());
   handle('records:freeze', (input) => workspace().records.freeze(input));
@@ -480,7 +486,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:print', busy(unlocked((input) => printRecords(workspace, window, input))));
   handle('records:importFiles', () => chooseRecordFiles(window));
   handle('records:importFolder', () => chooseRecordFolder(window));
-  handle('records:importPreview', (typeId) => recordImporter.preview(typeId ? workspace().records.typeItem(typeId) : null));
+  handle('records:importDatabase', (index) => recordImporter.loadDatabase(index));
+  handle('records:importPreview', ({ typeId, sort }) => recordImporter.preview(typeId ? workspace().records.typeItem(typeId) : null, { records: workspace().records, sort }));
   handle('records:importRun', busy((input) => recordImporter.run(workspace().records, input)));
   handle('attachments:list', (id) => workspace().listAttachments(id));
   // The Files view. Ids arrive as a list, so many can be changed in one go.

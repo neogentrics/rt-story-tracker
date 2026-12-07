@@ -183,6 +183,12 @@ const STEPS = [
     version: 9,
     up() {},
   },
+  {
+    // No tables change here either. 3.14 adds story dates and fields for series, and 3.13 and earlier drop a value whose kind of
+    // field they don't know the next time they save that record. So they mustn't open a project once 3.14 has.
+    version: 10,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

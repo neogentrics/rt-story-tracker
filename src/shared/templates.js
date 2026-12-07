@@ -25,6 +25,7 @@ const TEMPLATES = [
       {
         key: 'place',
         name: 'Place',
+        roles: { inside: 'Part of' },
         fields: [
           { name: 'Kind', kind: 'choice', options: ['City', 'Town', 'Building', 'Region', 'Other'] },
           { name: 'Part of', kind: 'link', to: 'place', many: false },
@@ -52,6 +53,7 @@ const TEMPLATES = [
       {
         key: 'place',
         name: 'Place',
+        roles: { inside: 'Part of' },
         fields: [
           { name: 'Kind', kind: 'choice', options: ['City', 'Town', 'Building', 'Region', 'Other'] },
           { name: 'Part of', kind: 'link', to: 'place', many: false },
@@ -118,6 +120,7 @@ const TEMPLATES = [
         key: 'place',
         name: 'Place',
         numbering: { prefix: 'P-', digits: 3 },
+        roles: { inside: 'Part of' },
         fields: [
           STATUS,
           { name: 'Kind', kind: 'choice', options: ['Planet', 'Region', 'City', 'Building', 'Other'] },
@@ -130,4 +133,35 @@ const TEMPLATES = [
   },
 ];
 
-module.exports = { TEMPLATES };
+// The two kinds the timeline sets up when there's nothing to put on it yet. They aren't offered with the templates: they're made
+// from the timeline, which uses the kinds already there where it can.
+const TIMELINE_KINDS = {
+  event: {
+    key: 'event',
+    name: 'Event',
+    roles: { when: 'When', until: 'Until', after: 'After', series: 'Series or books', where: 'Where', who: 'Who' },
+    fields: [
+      { name: 'When', kind: 'storydate' },
+      { name: 'Until', kind: 'storydate' },
+      { name: 'After', kind: 'link', to: 'event' },
+      { name: 'Series or books', kind: 'series' },
+      { name: 'Where', kind: 'link', to: 'place' },
+      { name: 'Who', kind: 'link' },
+    ],
+  },
+  place: {
+    key: 'place',
+    name: 'Place',
+    roles: { inside: 'Inside', founded: 'Founded', destroyed: 'Destroyed' },
+    fields: [
+      { name: 'Kind', kind: 'choice', options: ['Region', 'City', 'Town', 'Building', 'Other'] },
+      { name: 'Status', kind: 'text' },
+      { name: 'Ruler', kind: 'link', many: false },
+      { name: 'Inside', kind: 'link', to: 'place', many: false },
+      { name: 'Founded', kind: 'storydate' },
+      { name: 'Destroyed', kind: 'storydate' },
+    ],
+  },
+};
+
+module.exports = { TEMPLATES, TIMELINE_KINDS };

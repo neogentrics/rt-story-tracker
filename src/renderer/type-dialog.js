@@ -1,13 +1,27 @@
 // Making and changing a kind of record: its name, its fields, and how its records are numbered.
-import { FIELD_KINDS, KIND_LABELS } from '../shared/records.js';
+import { FIELD_KINDS, KIND_LABELS, ROLES, likelyField } from '../shared/records.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
 
 const SELF = '@self';
+const ADD = '@add';
+
+// A field gets its ID here, so a part on the timeline can point at it before it has been saved.
+const newId = () => `f_${Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 
 function blankField() {
-  return { name: '', kind: 'text' };
+  return { id: newId(), name: '', kind: 'text' };
 }
+
+// What a kind's records are to the timeline, and the parts its fields can play for each. `needed` parts always have a field.
+const SORTS = [
+  { id: 'none', label: 'Just records', roles: [] },
+  { id: 'events', label: 'Events on the timeline', roles: ['when', 'until', 'after', 'where', 'who', 'series'], needed: ['when'] },
+  { id: 'places', label: 'Places', roles: ['inside', 'founded', 'destroyed'], needed: ['inside'] },
+  { id: 'lives', label: 'People or things with a lifetime', roles: ['born', 'died'] },
+];
+
+const sortOf = (roles) => (roles.when ? 'events' : roles.inside ? 'places' : roles.born || roles.died ? 'lives' : 'none');
 
 function numberingDraft(numbering) {
   return numbering ? { prefix: numbering.prefix, digits: numbering.digits, ranges: numbering.ranges.map((range) => ({ ...range })) } : null;
@@ -21,6 +35,9 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
     numbering: numberingDraft(type?.numbering ?? null),
     versioning: type?.versioning === true,
     labelWord: type?.labelWord ?? 'Record',
+    sort: sortOf(type?.roles ?? {}),
+    // For each part: a field's ID, ADD for a new field, or '' for none.
+    roles: { ...(type?.roles ?? {}) },
   };
 
   const was = new Map((type?.fields ?? []).map((field) => [field.id, field.audience]));
@@ -45,11 +62,13 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
       field.kind = kind.value;
       if (field.kind === 'choice') field.options ??= [];
       drawFields();
+      drawRoles();
     });
     const fieldName = el('input', { type: 'text', maxlength: '200', value: field.name, 'aria-label': 'Field name', placeholder: 'Field name' });
     fieldName.addEventListener('input', () => {
       field.name = fieldName.value;
     });
+    fieldName.addEventListener('change', () => drawRoles());
     const extra = [];
     // A kind that keeps versions says who each field is for. A field that doesn't say is for the author alone.
     const audience = draft.versioning
@@ -114,6 +133,7 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
           onclick: () => {
             draft.fields.splice(at, 1);
             drawFields();
+            drawRoles();
           },
         }, icon('close')),
       ),
@@ -214,14 +234,82 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
     fill(versionBox, ...parts);
   };
 
+  // What a part starts as: a field that's plainly it, a new one where the part is needed, and otherwise nothing.
+  const startRoles = (sort) => {
+    for (const role of sort.roles) {
+      if (draft.fields.some((field) => field.id === draft.roles[role])) continue;
+      const likely = likelyField(role, draft.fields);
+      draft.roles[role] = likely ? likely.id : sort.needed?.includes(role) || sort.id === 'lives' ? ADD : '';
+    }
+  };
+
+  const roleBox = el('div', { class: 'roles-editor' });
+  const drawRoles = () => {
+    const sort = SORTS.find((one) => one.id === draft.sort);
+    const pick = el('select', { id: 'type-sort', 'aria-label': 'These records are' }, SORTS.map((one) => el('option', { value: one.id }, one.label)));
+    pick.value = draft.sort;
+    pick.addEventListener('change', () => {
+      draft.sort = pick.value;
+      startRoles(SORTS.find((one) => one.id === draft.sort));
+      drawRoles();
+    });
+    const parts = [el('label', { class: 'field' }, el('span', {}, 'These records are'), pick)];
+    for (const role of sort.roles) {
+      const { kind, name: label } = ROLES[role];
+      const usable = draft.fields.filter((field) => field.kind === kind && field.name.trim());
+      const choice = el(
+        'select',
+        { 'aria-label': label, dataset: { role } },
+        sort.needed?.includes(role) ? null : el('option', { value: '' }, 'Not used'),
+        usable.map((field) => el('option', { value: field.id }, field.name)),
+        el('option', { value: ADD }, `Add a field called ${label}`),
+      );
+      choice.value = draft.roles[role] ?? '';
+      if (choice.selectedIndex < 0) {
+        choice.value = sort.needed?.includes(role) ? ADD : '';
+        draft.roles[role] = choice.value;
+      }
+      choice.addEventListener('change', () => {
+        draft.roles[role] = choice.value;
+      });
+      parts.push(el('label', { class: 'role-line' }, el('span', {}, label), choice));
+    }
+    if (draft.sort === 'events') parts.push(el('p', { class: 'quiet-note' }, 'Records with a date go on the timeline. After puts one event after another when you don’t know the dates.'));
+    if (draft.sort === 'places') parts.push(el('p', { class: 'quiet-note' }, 'Inside says which one place a place is in. These records can then be shown as a tree.'));
+    if (draft.sort === 'lives') parts.push(el('p', { class: 'quiet-note' }, 'The timeline can then say when an event has someone in it before they were born or after they died.'));
+    fill(roleBox, ...parts);
+  };
+
+  // The parts as they'll be saved, adding the fields that were asked for.
+  const takeRoles = (fields) => {
+    const roles = {};
+    for (const role of SORTS.find((one) => one.id === draft.sort).roles) {
+      let id = draft.roles[role];
+      if (id === ADD) {
+        const { kind, name: label } = ROLES[role];
+        const taken = fields.some((field) => field.name.trim().toLowerCase() === label.toLowerCase());
+        const field = { id: newId(), name: taken ? `${label} (timeline)` : label, kind, ...(draft.versioning ? { audience: 'author' } : {}) };
+        if (kind === 'link') field.many = role !== 'inside';
+        const places = types.find((other) => other.roles?.inside && other.id !== type?.id);
+        if (role === 'where' && places) field.to = places.id;
+        fields.push(field);
+        id = field.id;
+      }
+      if (id) roles[role] = id;
+    }
+    return roles;
+  };
+
   const save = async () => {
     try {
       const fields = draft.fields.filter((field) => field.name.trim() || field.kind !== 'text');
+      const roles = takeRoles(fields);
       const numbering = draft.numbering;
       const payload = {
         versioning: draft.versioning,
         labelWord: draft.labelWord,
         title: draft.title,
+        roles,
         // Turning versions on and off again in this window shouldn't leave every field marked, so what a field said before is kept.
         fields: fields.map((field) => ({ ...field, audience: draft.versioning ? field.audience : was.get(field.id), ...(field.to === SELF ? { to: undefined } : {}), options: field.kind === 'choice' ? field.options : undefined })),
         numbering,
@@ -266,6 +354,8 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
         fieldList.lastElementChild.querySelector('input')?.focus();
       },
     }, icon('plus'), 'Add a field'),
+    el('h3', {}, 'Timeline and places'),
+    roleBox,
     el('h3', {}, 'Versions'),
     versionBox,
     el('h3', {}, 'Numbering'),
@@ -280,6 +370,7 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
   );
   dialog.addEventListener('close', () => dialog.remove());
   drawFields();
+  drawRoles();
   drawNumbering();
   drawVersions();
   document.body.append(dialog);

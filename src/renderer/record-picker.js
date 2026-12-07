@@ -4,7 +4,7 @@ import { el } from './dom.js';
 
 const DELAY_MS = 120;
 
-export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', exclude = [], onPick, onError }) {
+export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', exclude = [], none = '', onPick, onError }) {
   document.querySelector('.record-picker')?.remove();
   let found = [];
   let at = 0;
@@ -15,6 +15,8 @@ export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', e
   const input = el('input', { type: 'text', class: 'picker-input', placeholder: 'Type a name or number', 'aria-label': 'Find a record' });
   const list = el('ul', { class: 'picker-list', role: 'listbox' });
   const box = el('div', { class: 'record-picker' }, input, list);
+  // A click in the box is the box's alone, not also one on whatever row it was opened from.
+  box.addEventListener('click', (event) => event.stopPropagation());
 
   const close = () => {
     if (closed) return;
@@ -30,7 +32,9 @@ export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', e
 
   const choose = async (entry) => {
     try {
-      if (entry.make) {
+      if (entry.none) {
+        await onPick(null);
+      } else if (entry.make) {
         const made = await api.createRecord({ typeId, title: entry.make });
         await onPick({ id: made.id, title: made.title, typeId, typeTitle, created: true });
       } else {
@@ -44,7 +48,8 @@ export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', e
 
   const draw = () => {
     const typed = input.value.trim();
-    const rows = [...found];
+    // `none` is a first row meaning no record at all, such as "At the top level".
+    const rows = none && !typed ? [{ none: true }, ...found] : [...found];
     const exact = found.some((entry) => entry.title.toLowerCase() === typed.toLowerCase());
     if (typeId && typed && !exact) rows.push({ make: typed });
     at = Math.max(0, Math.min(at, rows.length - 1));
@@ -54,7 +59,9 @@ export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', e
             el(
               'li',
               { class: `picker-row${place === at ? ' active' : ''}`, role: 'option', 'aria-selected': String(place === at), onclick: () => choose(entry) },
-              entry.make
+              entry.none
+                ? el('span', { class: 'picker-title' }, none)
+                : entry.make
                 ? el('span', { class: 'picker-title' }, `New ${typeTitle ? typeTitle.toLowerCase() : 'record'}: “${entry.make}”`)
                 : [
                     el('span', { class: 'picker-title' }, entry.title),

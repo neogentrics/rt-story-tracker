@@ -1,6 +1,7 @@
 // The records of one kind, as a table or as cards, with filters, a sort and saved views. A view is only a way of looking:
 // it never changes a record, and it's kept with the kind, so it comes back next time.
-import { BUILT_IN, FILTER_TESTS, NEEDS_VALUE, TEST_LABELS, applyView, fieldsFor, matches, showValue } from '../shared/records.js';
+import { BUILT_IN, FILTER_TESTS, NEEDS_VALUE, TEST_LABELS, applyView, fieldsFor, matches, showValue, withInside } from '../shared/records.js';
+import { example } from '../shared/calendar.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
 import { openRecordPicker } from './record-picker.js';
@@ -8,7 +9,8 @@ import { openRecordPicker } from './record-picker.js';
 const DEFAULT_COLUMNS = 5;
 const CARD_FIELDS = 4;
 
-const plainDraft = () => ({ mode: 'table', filters: [], sort: { field: '@name', direction: 'up' }, columns: [] });
+// Places open as a tree, everything else as a table.
+const plainDraft = (type) => ({ mode: type?.roles?.inside ? 'tree' : 'table', filters: [], sort: { field: '@name', direction: 'up' }, columns: [] });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -27,6 +29,9 @@ export class RecordBrowser {
     this.search = '';
     this.filtersOpen = false;
     this.names = {};
+    // The places folded shut in the tree, and the one the keyboard is on.
+    this.folded = new Set();
+    this.treeAt = null;
     this.root = el('div', { class: 'record-browser' });
     root.replaceChildren(this.root);
   }
@@ -46,7 +51,7 @@ export class RecordBrowser {
     this.data = await this.api.listRecords(typeId);
     if (!keepView || previous !== typeId) {
       this.viewId = null;
-      this.draft = plainDraft();
+      this.draft = plainDraft(this.data.type);
       this.search = '';
       this.filtersOpen = false;
     }
@@ -64,13 +69,13 @@ export class RecordBrowser {
   // What the draft is compared with, to know if it has changed.
   baseline() {
     const view = this.savedView();
-    return view ? { mode: view.mode, filters: view.filters, sort: view.sort, columns: view.columns } : plainDraft();
+    return view ? { mode: view.mode, filters: view.filters, sort: view.sort, columns: view.columns } : plainDraft(this.type);
   }
 
   chooseView(id) {
     this.viewId = id;
     const view = this.savedView();
-    this.draft = view ? copy({ mode: view.mode, filters: view.filters, sort: view.sort, columns: view.columns }) : plainDraft();
+    this.draft = view ? copy({ mode: view.mode, filters: view.filters, sort: view.sort, columns: view.columns }) : plainDraft(this.type);
     this.render();
   }
 
@@ -81,8 +86,8 @@ export class RecordBrowser {
   }
 
   shown() {
-    const found = applyView(this.draft, [...this.data.records], this.type, this.titleOf);
-    return found.filter((record) => matches(this.search, record, this.type, this.titleOf));
+    const found = applyView(this.draft, [...this.data.records], this.type, this.titleOf, this.data.calendar);
+    return found.filter((record) => matches(this.search, record, this.type, this.titleOf, this.data.calendar));
   }
 
   render() {
@@ -108,8 +113,18 @@ export class RecordBrowser {
       this.viewTabs(),
       this.controls(),
       this.filtersOpen ? this.filterPanel() : null,
-      this.draft.mode === 'cards' ? this.cards(records) : this.table(records),
+      this.body(records),
     );
+  }
+
+  // A saved view can ask for a tree after the kind has stopped being places, so that falls back to the table.
+  mode() {
+    return this.draft.mode === 'tree' && !this.type.roles?.inside ? 'table' : this.draft.mode;
+  }
+
+  body(records) {
+    const mode = this.mode();
+    return mode === 'tree' ? this.tree(records) : mode === 'cards' ? this.cards(records) : this.table(records);
   }
 
   countText(records) {
@@ -121,8 +136,7 @@ export class RecordBrowser {
   drawRecords() {
     const records = this.shown();
     this.count.textContent = this.countText(records);
-    const next = this.draft.mode === 'cards' ? this.cards(records) : this.table(records);
-    this.root.querySelector('.record-table-wrap, .record-cards, .browser-empty')?.replaceWith(next);
+    this.root.querySelector('.record-table-wrap, .record-cards, .record-tree-wrap, .browser-empty')?.replaceWith(this.body(records));
   }
 
   viewTabs() {
@@ -201,7 +215,7 @@ export class RecordBrowser {
       ),
     );
     const mode = (name, label) =>
-      el('button', { class: `mode-button${this.draft.mode === name ? ' active' : ''}`, 'aria-pressed': String(this.draft.mode === name), onclick: () => this.setDraft({ mode: name }) }, label);
+      el('button', { class: `mode-button${this.mode() === name ? ' active' : ''}`, 'aria-pressed': String(this.mode() === name), onclick: () => this.setDraft({ mode: name }) }, label);
     return el(
       'div',
       { class: 'browser-controls' },
@@ -212,9 +226,9 @@ export class RecordBrowser {
       } }, 'Filter', this.draft.filters.length ? el('span', { class: 'badge' }, String(this.draft.filters.length)) : null),
       el('label', { class: 'sort-box' }, 'Sort ', sortField),
       direction,
-      this.draft.mode === 'table' ? columns : null,
+      this.mode() === 'table' ? columns : null,
       el('span', { class: 'view-spacer' }),
-      el('div', { class: 'mode-toggle', role: 'group', 'aria-label': 'Show as' }, mode('table', 'Table'), mode('cards', 'Cards')),
+      el('div', { class: 'mode-toggle', role: 'group', 'aria-label': 'Show as' }, this.type.roles?.inside ? mode('tree', 'Tree') : null, mode('table', 'Table'), mode('cards', 'Cards')),
     );
   }
 
@@ -279,6 +293,12 @@ export class RecordBrowser {
       select.addEventListener('change', () => update({ value: select.value }, false));
       return select;
     }
+    if (field.kind === 'series') {
+      const select = el('select', { 'aria-label': 'Value' }, el('option', { value: '' }, '—'), Object.entries(this.data.targets).filter(([id]) => this.data.records.some((record) => record.values[field.id]?.includes(id))).map(([id, target]) => el('option', { value: id }, target.title)));
+      select.value = filter.value ?? '';
+      select.addEventListener('change', () => update({ value: select.value }, false));
+      return select;
+    }
     if (field.kind === 'link') {
       const button = el('button', { class: 'filter-record' }, filter.value ? this.nameFor(filter.value) : 'Choose a record…');
       button.addEventListener('click', () =>
@@ -294,7 +314,7 @@ export class RecordBrowser {
         }));
       return button;
     }
-    const input = el('input', { type: field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text', 'aria-label': 'Value', value: filter.value ?? '' });
+    const input = el('input', { type: field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text', 'aria-label': 'Value', value: filter.value ?? '', placeholder: field.kind === 'storydate' ? example(this.data.calendar) : null });
     input.addEventListener('input', () => update({ value: input.value }, false));
     return input;
   }
@@ -358,7 +378,197 @@ export class RecordBrowser {
     if (field.kind === 'link' && Array.isArray(raw)) {
       return raw.map((id) => el('span', { class: 'chip small' }, this.titleOf(id) || '…'));
     }
-    return field.id === '@number' ? raw : showValue(field, raw, this.titleOf);
+    return field.id === '@number' ? raw : showValue(field, raw, this.titleOf, this.data.calendar);
+  }
+
+  // Places, each under the one it's inside. A search or a filter keeps the places above a match, so it can be found. A place
+  // whose parent is in the Trash shows at the top.
+  tree(records) {
+    if (!records.length) return this.empty();
+    const field = this.type.roles.inside;
+    const all = new Map(this.data.records.map((record) => [record.id, record]));
+    const above = (record) => all.get(record.values[field]?.[0]);
+    const matched = new Set(records.map((record) => record.id));
+    const wanted = new Set();
+    for (const record of records) for (let at = record; at && !wanted.has(at.id); at = above(at)) wanted.add(at.id);
+    const children = new Map();
+    // In the order the sort chose: matches first as they came, then the ones only shown to hold them.
+    const ordered = [...records, ...this.data.records.filter((record) => wanted.has(record.id) && !matched.has(record.id))];
+    for (const record of ordered) {
+      const parent = above(record)?.id ?? null;
+      children.set(parent, [...(children.get(parent) ?? []), record]);
+    }
+    const searching = Boolean(this.search || this.draft.filters.length);
+    const drawn = new Set();
+    const branch = (record, level) => {
+      if (drawn.has(record.id)) return null;
+      drawn.add(record.id);
+      const kids = children.get(record.id) ?? [];
+      const open = searching || !this.folded.has(record.id);
+      const parent = above(record);
+      const move = el('button', { type: 'button', class: 'tree-move', 'aria-label': `Move ${record.title}`, onclick: (event) => {
+        event.stopPropagation();
+        this.pickPlace(record, move);
+      } }, 'Move…');
+      const row = el(
+        'div',
+        {
+          class: `tree-row${matched.has(record.id) ? '' : ' only-above'}`,
+          draggable: 'true',
+          onclick: () => this.onOpenRecord(record.id),
+          ondragstart: (event) => {
+            event.dataTransfer.setData('text/rtst-place', record.id);
+            event.dataTransfer.effectAllowed = 'move';
+          },
+          ondragover: (event) => {
+            if (!event.dataTransfer.types.includes('text/rtst-place')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            row.classList.add('drop-here');
+          },
+          ondragleave: () => row.classList.remove('drop-here'),
+          ondrop: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            row.classList.remove('drop-here');
+            const id = event.dataTransfer.getData('text/rtst-place');
+            if (id && id !== record.id) this.movePlace(id, record.id);
+          },
+        },
+        kids.length
+          ? el('button', { type: 'button', class: 'tree-fold', tabindex: '-1', 'aria-label': `${open ? 'Fold' : 'Unfold'} ${record.title}`, onclick: (event) => {
+              event.stopPropagation();
+              this.fold(record.id, open);
+            } }, open ? '▾' : '▸')
+          : el('span', { class: 'tree-fold', 'aria-hidden': 'true' }),
+        el('span', { class: 'tree-name' }, record.title || 'Untitled'),
+        el('span', { class: 'tree-note' }, this.visibleColumns().filter((one) => one.id !== field && one.kind !== 'longtext').slice(0, 2).map((one) => showValue(one, record.values[one.id], this.titleOf, this.data.calendar)).filter(Boolean).join(' · ')),
+        move,
+      );
+      return el(
+        'li',
+        {
+          role: 'treeitem',
+          class: 'tree-item',
+          tabindex: '-1',
+          'aria-level': String(level),
+          'aria-expanded': kids.length ? String(open) : null,
+          'aria-label': record.title || 'Untitled',
+          dataset: { id: record.id, parent: parent?.id ?? '' },
+          onkeydown: (event) => this.treeKey(event, record, kids, open),
+          onfocus: (event) => {
+            event.stopPropagation();
+            this.treeAt = record.id;
+          },
+        },
+        row,
+        kids.length && open ? el('ul', { role: 'group' }, kids.map((kid) => branch(kid, level + 1))) : null,
+      );
+    };
+    const items = (children.get(null) ?? []).map((record) => branch(record, 1));
+    // Anything in a loop (only possible in a damaged file) is still shown.
+    for (const record of ordered) if (!drawn.has(record.id) && !this.isFoldedAway(record, above)) items.push(branch(record, 1));
+    const list = el('ul', { class: 'record-tree', role: 'tree', 'aria-label': this.type.title }, items);
+    const first = list.querySelector(`[data-id="${CSS.escape(this.treeAt ?? '')}"]`) ?? list.querySelector('[role="treeitem"]');
+    if (first) first.tabIndex = 0;
+    const wrap = el(
+      'div',
+      {
+        class: 'record-tree-wrap',
+        ondragover: (event) => {
+          if (event.dataTransfer.types.includes('text/rtst-place')) event.preventDefault();
+        },
+        ondrop: (event) => {
+          event.preventDefault();
+          const id = event.dataTransfer.getData('text/rtst-place');
+          if (id) this.movePlace(id, null);
+        },
+      },
+      list,
+      el('p', { class: 'quiet-note' }, 'Drag a place onto another to put it inside, or onto the space below to bring it to the top. Move… does the same from the keyboard.'),
+    );
+    return wrap;
+  }
+
+  isFoldedAway(record, above) {
+    const seen = new Set();
+    for (let at = above(record); at && !seen.has(at.id); at = above(at)) {
+      if (this.folded.has(at.id)) return true;
+      seen.add(at.id);
+    }
+    return false;
+  }
+
+  fold(id, shut) {
+    if (shut) this.folded.add(id);
+    else this.folded.delete(id);
+    this.treeAt = id;
+    this.drawRecords();
+    this.focusPlace(id);
+  }
+
+  focusPlace(id) {
+    const items = [...this.root.querySelectorAll('.record-tree [role="treeitem"]')];
+    const next = items.find((item) => item.dataset.id === id);
+    if (!next) return;
+    for (const item of items) item.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  }
+
+  treeKey(event, record, kids, open) {
+    // A key pressed on a button inside the row belongs to the button.
+    if (event.target !== event.currentTarget) return;
+    const items = [...this.root.querySelectorAll('.record-tree [role="treeitem"]')];
+    const at = items.indexOf(event.currentTarget);
+    const go = (item) => item && this.focusPlace(item.dataset.id);
+    const keys = {
+      ArrowDown: () => go(items[at + 1]),
+      ArrowUp: () => go(items[at - 1]),
+      Home: () => go(items[0]),
+      End: () => go(items.at(-1)),
+      ArrowRight: () => (kids.length && !open ? this.fold(record.id, false) : kids.length ? go(items[at + 1]) : null),
+      ArrowLeft: () => (kids.length && open ? this.fold(record.id, true) : this.focusPlace(event.currentTarget.dataset.parent)),
+      Enter: () => this.onOpenRecord(record.id),
+    };
+    if (!keys[event.key]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    keys[event.key]();
+  }
+
+  pickPlace(record, anchor) {
+    const field = this.type.roles.inside;
+    // A place can't go into itself or anything inside it, so those aren't offered.
+    const within = withInside(record.id, this.data.records.map((one) => one.id), (id) => this.data.records.find((one) => one.id === id)?.values[field]?.[0]);
+    openRecordPicker({
+      api: this.api,
+      anchor,
+      typeId: this.type.id,
+      typeTitle: this.type.title,
+      exclude: [...within],
+      none: record.values[field] ? 'At the top level' : '',
+      onError: this.onError,
+      onPick: (entry) => this.movePlace(record.id, entry?.id ?? null),
+    });
+  }
+
+  async movePlace(id, inside, confirmLocked = false) {
+    const record = this.data.records.find((one) => one.id === id);
+    try {
+      if (!record || (record.values[this.type.roles.inside]?.[0] ?? null) === inside) return;
+      await this.api.movePlace({ id, inside, confirmLocked });
+      if (inside) this.folded.delete(inside);
+      this.treeAt = id;
+      await this.refresh();
+      this.focusPlace(id);
+    } catch (error) {
+      if (/^Canon lock/.test(error.message) && !confirmLocked) {
+        if (window.confirm(`“${record.title}” is under canon lock. Move it anyway?`)) await this.movePlace(id, inside, true);
+        return;
+      }
+      this.onError(error.message);
+    }
   }
 
   table(records) {
@@ -424,7 +634,7 @@ export class RecordBrowser {
             'dl',
             {},
             shown.flatMap((field) => {
-              const text = showValue(field, record.values[field.id], this.titleOf);
+              const text = showValue(field, record.values[field.id], this.titleOf, this.data.calendar);
               return text ? [el('dt', {}, field.name), el('dd', {}, text)] : [];
             }),
           ),

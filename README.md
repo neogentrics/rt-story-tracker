@@ -102,7 +102,9 @@ open the app from *System Settings → Privacy & Security*.
 | **Tables, cards and saved views** | Filter, sort, choose columns and save the way you've set it up. A view never changes a record |
 | **Versions of a record** | Freeze a record for each book, with what changed filled in. A frozen version can never be changed. A printable part and an author-only part, canon lock, and records printed as a PDF with a label like Record 0100 · Revision 2 |
 | **Numbering** | `W-001`, with the next free number offered, ranges for each series, and no number used twice |
-| **Bring in records** | From spreadsheets (CSV) or Markdown files, or a whole folder. You see where each column goes before anything is written |
+| **Bring in records** | From spreadsheets (CSV) or Markdown files, a whole folder, or an unzipped Notion export. You see where each column goes before anything is written, and get a report of what landed |
+| **Timeline** | Your events as a line with a row for each series, or as a table, on your own calendar of eras and months, with warnings where dates contradict each other |
+| **Places** | Places inside places, shown as a tree, each with what happens there |
 | **The other Recon Towers apps** | An Apps panel lists the ones on this computer, installed or running, and links you once. A linked app can send you documents, see a short line about what's open, and ask for a book's word count, never your writing |
 | **Series, books, parts, chapters** | Three columns, as in the old app. A project holds series and books, and a book holds parts and chapters |
 | **Move things around** | Drag a chapter to reorder it, into a part, or to another book. Alt and the arrow keys work too |
@@ -143,7 +145,7 @@ open the app from *System Settings → Privacy & Security*.
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
-Coming next, in 3.13: Connect Claude, a Reading mode and a tutorial. Then a timeline and places, lore, ideas and research. See the [roadmap](ROADMAP.md).
+Coming after 3.14: lore pages, story ideas, research and dictionaries. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 
@@ -200,6 +202,7 @@ npm run test:e2e
 The plan behind it all is in the [product plan](docs/product-plan.md), the [decisions](docs/decisions.md) and the designs for
 the [database](docs/design/database.md), [file types](docs/design/file-types.md),
 [passwords and recovery](docs/design/passwords-and-recovery.md), [records](docs/design/records.md),
+[timeline and places](docs/design/timeline-and-places.md),
 [Connect Claude](docs/design/connect-claude.md), [Reading mode](docs/design/reading-mode.md),
 [working with RT Markdown Reader](docs/design/working-with-rt-markdown-reader.md) and
 [the apps finding each other](docs/design/the-suite.md). The tutorial has [a design of its own](docs/design/tutorial.md).

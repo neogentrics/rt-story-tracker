@@ -1512,6 +1512,7 @@ textarea {
 
 .room.reading > .columns,
 .room.reading > .records-room,
+.room.reading > .timeline-room,
 .room.reading > .focus-exit {
   display: none;
 }
@@ -3173,7 +3174,8 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
   background: var(--selected);
 }
 
-.room[data-mode='records'] .write-only {
+.room[data-mode='records'] .write-only,
+.room[data-mode='timeline'] .write-only {
   display: none;
 }
 
@@ -3362,12 +3364,19 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
   display: inline-flex;
 }
 
+.mode-toggle .mode-button {
+  border-radius: 0;
+}
+
+.mode-toggle .mode-button + .mode-button {
+  border-left: 0;
+}
+
 .mode-toggle .mode-button:first-child {
   border-radius: 8px 0 0 8px;
 }
 
 .mode-toggle .mode-button:last-child {
-  border-left: 0;
   border-radius: 0 8px 8px 0;
 }
 
@@ -3693,7 +3702,9 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
 }
 
 .record-notes,
-.record-backlinks {
+.record-backlinks,
+.place-inside,
+.place-events {
   margin-top: 1.4rem;
 }
 
@@ -4904,4 +4915,616 @@ kbd {
 
 html[data-theme='contrast'] .tour-ring {
   box-shadow: 0 0 0 2px var(--sheet);
+}
+
+/* Story dates, series, and the calendar window */
+
+.date-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.record-field .date-boxes select,
+.record-field .date-boxes input[type='number'] {
+  width: auto;
+  max-width: 12rem;
+}
+
+.record-field .date-boxes .date-year {
+  width: 7.5rem;
+}
+
+.record-field .date-boxes .date-day {
+  width: 5rem;
+}
+
+.date-problem {
+  margin: 0.3rem 0 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.series-list {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding-top: 0.35rem;
+}
+
+.series-list .in-series {
+  margin-left: 1.4rem;
+}
+
+.series-list .series-name {
+  font-weight: 700;
+}
+
+.calendar-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+}
+
+.calendar-choice {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+}
+
+.calendar-choice small {
+  display: block;
+  color: var(--sheet-ink-soft);
+}
+
+.calendar-list {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.era-line,
+.month-line {
+  display: grid;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.era-line {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 6rem) minmax(0, 11rem) minmax(0, 6.5rem) auto auto auto;
+}
+
+.month-line {
+  grid-template-columns: minmax(0, 1fr) 5.5rem auto auto auto;
+}
+
+.era-line > :is(input, select),
+.month-line > input {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 46rem) {
+  .era-line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
+  }
+}
+
+/* Parts a kind's fields play on the timeline, in the type dialog. */
+.roles-editor .role-line {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.25rem 0;
+}
+
+/* Places as a tree. */
+.record-tree-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.25rem 0 3rem;
+}
+
+.record-tree,
+.record-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.record-tree ul {
+  margin-left: 1.4rem;
+}
+
+.tree-item:focus {
+  outline: none;
+}
+
+.tree-item:focus-visible > .tree-row {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tree-row {
+  position: relative;
+}
+
+.tree-row .record-picker {
+  left: auto;
+  right: 0;
+}
+
+.tree-row:hover,
+.tree-row.drop-here {
+  background: var(--hover);
+}
+
+.tree-row.drop-here {
+  outline: 2px dashed var(--accent);
+}
+
+.tree-row.only-above .tree-name {
+  opacity: 0.6;
+}
+
+.tree-fold {
+  width: 1.4rem;
+  flex: none;
+  text-align: center;
+}
+
+button.tree-fold {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.tree-name {
+  overflow-wrap: anywhere;
+}
+
+.tree-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.65;
+  font-size: 0.85em;
+}
+
+.tree-move {
+  font-size: 0.8em;
+  opacity: 0;
+}
+
+.tree-row:hover .tree-move,
+.tree-item:focus > .tree-row .tree-move,
+.tree-move:focus-visible,
+.tree-move:has(+ .record-picker) {
+  opacity: 1;
+}
+
+/* Where a place is. */
+.place-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.9em;
+}
+
+.place-path .place-step {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* The timeline. */
+.timeline-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.timeline {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: var(--soft-shadow);
+  --ink: var(--sheet-ink);
+  --ink-soft: var(--sheet-ink-soft);
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-head h2 {
+  margin: 0;
+}
+
+.timeline-filters,
+.timeline-zoom,
+.timeline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.timeline-filters select {
+  max-width: 12rem;
+}
+
+.timeline-actions {
+  margin-left: auto;
+}
+
+#clashes-button.has-clashes {
+  border-color: var(--danger);
+  font-weight: 700;
+}
+
+.timeline-clashes {
+  flex: none;
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+}
+
+.timeline-clashes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-clashes .clash {
+  padding: 0.35rem 0;
+}
+
+.timeline-clashes .clash + .clash {
+  border-top: 1px solid var(--panel-edge);
+}
+
+.timeline-clashes p {
+  margin: 0 0 0.3rem;
+}
+
+.clash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.85em;
+}
+
+.clash-meant {
+  font-style: italic;
+}
+
+.clash-mark {
+  margin-right: 0.3em;
+  color: var(--danger);
+}
+
+.timeline-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.timeline-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timeline-side {
+  width: min(24rem, 45%);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--panel-edge);
+  padding-left: 0.8rem;
+}
+
+.timeline-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-record {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.timeline-record .record-page {
+  padding: 0.5rem 0 1rem;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.timeline-empty {
+  margin: auto;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.timeline-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+}
+
+.timeline-scroll.panning {
+  cursor: grabbing;
+}
+
+.line-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+
+.line-row.eras,
+.line-row.dates {
+  position: sticky;
+  z-index: 3;
+  background: var(--sheet);
+}
+
+.line-row.eras {
+  top: 0;
+  height: 1.6rem;
+}
+
+.line-row.dates {
+  top: 1.6rem;
+  height: 1.9rem;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.lane-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 8.5rem;
+  flex: none;
+  padding: 0.35rem 0.6rem;
+  background: var(--sheet);
+  border-right: 1px solid var(--panel-edge);
+  font-weight: 700;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.line-track {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.era-band,
+.date-tick,
+.break-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8em;
+  line-height: 1.6rem;
+}
+
+.era-band {
+  background: var(--selected);
+  border-left: 2px solid var(--accent);
+  padding: 0 0.4rem;
+  overflow: visible;
+}
+
+.era-band > span {
+  position: sticky;
+  left: 9rem;
+}
+
+.date-tick {
+  padding: 0 0.3rem;
+  color: var(--ink-soft);
+}
+
+.break-mark {
+  text-align: center;
+  font-weight: 700;
+}
+
+.line-row.lane {
+  border-bottom: 1px solid var(--panel-edge);
+  min-height: 2.6rem;
+}
+
+.line-cell {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.3rem 3px;
+}
+
+.line-cell.after-break::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--column) * -0.3);
+  border-left: 2px dashed var(--panel-edge);
+}
+
+.timeline-event {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 0.85em;
+  padding: 0.25rem 0.4rem;
+  border-left: 3px solid var(--accent);
+  /* Scrolled into sight, it clears the dates above and the series names beside. */
+  scroll-margin: 4rem 0.5rem 0.5rem 9rem;
+}
+
+.timeline-event.clashing {
+  border-left-color: var(--danger);
+}
+
+.timeline-event.chosen,
+.timeline-table .record-row.chosen {
+  background: var(--selected);
+  font-weight: 700;
+}
+
+.timeline-undated {
+  flex: none;
+  max-height: 8rem;
+  overflow: auto;
+}
+
+.timeline-undated h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+}
+
+.timeline-undated > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.timeline-undated .timeline-event {
+  width: auto;
+  max-width: 16rem;
+}
+
+/* Where a record is in a clash. */
+.record-clashes {
+  margin-bottom: 0.7rem;
+}
+
+.record-clash {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  margin-bottom: 0.3rem;
+  font-size: 0.9em;
+}
+
+.record-clash.meant {
+  border-color: var(--panel-edge);
+  color: var(--ink-soft);
+}
+
+.record-clash button {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.85em;
+}
+
+@container (max-width: 48rem) {
+  .timeline-room {
+    padding: 0.4rem;
+  }
+
+  .timeline-body {
+    position: relative;
+  }
+
+  .timeline-side {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(22rem, 100%);
+    background: var(--sheet);
+    z-index: 5;
+  }
+}
+
+/* Bringing in: which database, what else has to be asked, and the check afterwards. */
+.import-databases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.import-databases p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.import-database.active {
+  background: var(--selected);
+  font-weight: 700;
+}
+
+.import-questions {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.import-check .import-table-wrap {
+  max-height: 14rem;
+}
+
+.import-check tr.short td,
+.import-check tr.short th {
+  font-weight: 700;
 }

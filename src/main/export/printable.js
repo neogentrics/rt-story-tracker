@@ -9,7 +9,7 @@ const { SMALL_HEADINGS, documentHtml, documentMarkdown, escapeXml } = require('.
 
 // source: { title, number, values, authorNotes, printNotes, fields, versioning, revision, draft, changes }. `fields` and
 // `versioning` come from the version when it was frozen, so a printed version is what was frozen, whatever the kind is now.
-function printable(type, source, { names = () => '' } = {}) {
+function printable(type, source, { names = () => '', calendar = null } = {}) {
   const versioning = source.versioning ?? type.versioning;
   const fields = source.fields ?? type.fields;
   const shape = { ...type, versioning };
@@ -17,7 +17,7 @@ function printable(type, source, { names = () => '' } = {}) {
   for (const field of fields) {
     if (audienceOf(shape, field) !== 'print') continue;
     // Long text keeps its line breaks. Anything else is one line.
-    const raw = showValue(field, source.values[field.id], names);
+    const raw = showValue(field, source.values[field.id], names, calendar);
     const text = field.kind === 'longtext' ? raw.trim() : raw.replace(/\s*\n\s*/g, ' ');
     if (text) shown.push({ name: field.name, kind: field.kind, text, long: field.kind === 'longtext' });
   }

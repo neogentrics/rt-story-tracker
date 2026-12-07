@@ -168,7 +168,7 @@ export class VersionView {
     const note = (document) => plainText(toDocument(document)).trim();
     const list = (items) => (items.length ? el('ul', { class: 'change-list' }, items.map((item) => el('li', {}, item))) : el('p', { class: 'quiet-note' }, 'None.'));
     const fields = version.fields.map((field) => {
-      const text = showValue(field, version.values[field.id], names);
+      const text = showValue(field, version.values[field.id], names, version.calendar);
       return el(
         'div',
         { class: 'record-field' },

@@ -118,6 +118,7 @@ export class ClaudeInRoom {
     if (page === room.page) return room.pageRoot;
     if (page === room.secondPage) return room.secondRoot;
     if (page === room.lookup.page) return room.lookup.root;
+    if (page === room.timeline?.page) return room.timeline.side;
     return room.records.pane;
   }
 
@@ -171,7 +172,10 @@ export class ClaudeInRoom {
       else await this.readAgain(itemId);
     }
     if (outline) room.renderListsWhenFree();
-    if (itemId || records) await room.records?.refresh();
+    if (itemId || records) {
+      await room.records?.refresh();
+      if (room.mode === 'timeline') await room.timeline.refresh();
+    }
   }
 
   async readAgain(itemId) {
@@ -193,6 +197,7 @@ export class ClaudeInRoom {
     }
     room.lookup.forget(itemId);
     await room.records?.forget(itemId);
+    await room.timeline?.forget(itemId);
   }
 
   destroy() {

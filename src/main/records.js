@@ -12,16 +12,20 @@ const {
   parseRecord,
   parseType,
   showValue,
+  withInside,
   writeRecord,
 } = require('../shared/records');
+const { cleanCalendar, compareKeys, formatDate, isDate, isDateShape, readCalendar, sortKey } = require('../shared/calendar');
+const { clashesFor, findClashes } = require('../shared/timeline');
 const { printable } = require('./export/printable');
-const { TEMPLATES } = require('../shared/templates');
+const { TEMPLATES, TIMELINE_KINDS } = require('../shared/templates');
 const { parseDocument } = require('../shared/text');
 
 const MAX_NAME = 500;
 const MAX_NOTES = 8 * 1024 * 1024;
 const MAX_FOUND = 30;
 const LOCKED_WORDS = 'Canon lock';
+const MAX_MEANT = 100;
 const LIMIT_CORRECTIONS = 200;
 
 const parseVersion = (item) => {
@@ -50,7 +54,7 @@ const sameNotes = (a, b) => withoutEmpty(a) === withoutEmpty(b);
 
 // What changed between the last frozen version and the record now. Two lists, because what changed in an author-only field is
 // itself author-only: the printed list names print fields and nothing else.
-function changesBetween(type, last, now, names) {
+function changesBetween(type, last, now, names, calendar) {
   const out = { print: [], author: [] };
   if (!last) return out;
   if (last.title !== now.title) out.print.push(`Name changed from ${quote(last.title)} to ${quote(now.title)}`);
@@ -59,7 +63,7 @@ function changesBetween(type, last, now, names) {
     const before = last.values?.[field.id];
     const after = now.values?.[field.id];
     if (same(before, after)) continue;
-    const text = `${field.name}: ${quote(showValue(field, before, names))} → ${quote(showValue(field, after, names))}`;
+    const text = `${field.name}: ${quote(showValue(field, before, names, calendar))} → ${quote(showValue(field, after, names, calendar))}`;
     out[audienceOf(type, field) === 'print' ? 'print' : 'author'].push(field.kind === 'longtext' ? `${field.name} changed` : text);
   }
   if (!sameNotes(last.printNotes, now.printNotes)) out.print.push('Notes changed');
@@ -104,6 +108,86 @@ class Records {
     return { id: item.id, title: item.title, ...type, count: this.project.recordCount(item.id), frozen: this.project.versionCount(item.id) };
   }
 
+  // The calendar story dates are on, or null.
+  calendar() {
+    return readCalendar(this.project.calendarItem()?.details ?? '');
+  }
+
+  // How many dates use each era and each month, wherever they are: records, ones in the Trash and frozen versions. And the
+  // highest year and day used, which a calendar can't be made too small for.
+  calendarUse() {
+    const eras = new Map();
+    const months = new Map();
+    let dates = 0;
+    for (const kind of ['record', 'recordversion']) {
+      for (const item of this.project.itemsOfKind(kind)) {
+        let values;
+        try {
+          values = JSON.parse(item.details).values ?? {};
+        } catch {
+          continue;
+        }
+        for (const value of Object.values(values)) {
+          if (!isDateShape(value)) continue;
+          dates += 1;
+          const era = eras.get(value.era) ?? { count: 0, last: -Infinity };
+          eras.set(value.era, { count: era.count + 1, last: Math.max(era.last, value.year) });
+          if (!value.month) continue;
+          const month = months.get(value.month) ?? { count: 0, day: 0 };
+          months.set(value.month, { count: month.count + 1, day: Math.max(month.day, value.day ?? 0) });
+        }
+      }
+    }
+    return { eras, months, dates };
+  }
+
+  // Dates keep their era and month by ID, so renaming and reordering are free. What would leave a date meaning nothing is
+  // refused, and says how many dates are in the way.
+  saveCalendar(input) {
+    const clean = cleanCalendar(input);
+    const project = this.project;
+    return project.db.transaction(() => {
+      const item = project.calendarItem();
+      const before = this.calendar();
+      if (before) {
+        const use = this.calendarUse();
+        const next = readCalendar(clean);
+        const count = (number) => `${number} ${number === 1 ? 'date uses' : 'dates use'}`;
+        if (before.preset !== next.preset && use.dates) throw new Error(`${count(use.dates)} this calendar, so it can’t be swapped for the other kind.`);
+        for (const era of before.eras) {
+          const used = use.eras.get(era.id);
+          if (!used) continue;
+          const kept = next.eras.find((other) => other.id === era.id);
+          if (!kept) throw new Error(`${count(used.count)} the era “${era.name || 'with no name'}”, so it can’t be taken away.`);
+          if (kept.last !== null && kept.last !== undefined && used.last > kept.last) throw new Error(`There’s a date in year ${used.last} of “${kept.name || 'the era'}”, so that can’t end at ${kept.last}.`);
+        }
+        for (const month of before.months) {
+          const used = use.months.get(month.id);
+          if (!used) continue;
+          const kept = next.months.find((other) => other.id === month.id);
+          if (!kept) throw new Error(`${count(used.count)} the month “${month.name}”, so it can’t be taken away.`);
+          if (next.preset === 'own' && used.day > kept.days) throw new Error(`There’s a date on day ${used.day} of “${kept.name}”, so it can’t be only ${kept.days} days long.`);
+        }
+      }
+      const id = item?.id ?? project.addItem({ kind: 'calendar', parentId: project.id, title: 'Calendar' }).id;
+      project.putItem({ id, details: JSON.stringify(clean) });
+      return this.calendar();
+    })();
+  }
+
+  // The series and books a record can be tied to, in outline order. A book in a series says which.
+  seriesList() {
+    const found = [];
+    const walk = (node, series) => {
+      if (node.kind === 'series') {
+        found.push({ id: node.id, title: node.title, kind: 'series', seriesId: null });
+        node.children.forEach((child) => walk(child, node.id));
+      } else if (node.kind === 'book') found.push({ id: node.id, title: node.title, kind: 'book', seriesId: series });
+    };
+    for (const node of this.project.outline()?.children ?? []) walk(node, null);
+    return found;
+  }
+
   // Link values only keep records that still exist. A record in the Trash is kept, because it may come back.
   recordView(item, type) {
     const { number, values, locked } = parseRecord(item.details);
@@ -111,6 +195,7 @@ class Records {
     for (const field of type.fields) {
       let value = values[field.id];
       if (field.kind === 'link' && Array.isArray(value)) value = value.filter((id) => this.project.getItem(id)?.kind === 'record');
+      if (field.kind === 'series' && Array.isArray(value)) value = value.filter((id) => ['series', 'book'].includes(this.project.getItem(id)?.kind));
       if (value !== undefined && !(Array.isArray(value) && value.length === 0)) shown[field.id] = value;
     }
     return {
@@ -129,6 +214,14 @@ class Records {
   // Name and type for each record that others link to, so a link can show who it is and say if it's in the Trash.
   targetsOf(type, records) {
     const targets = {};
+    for (const field of type.fields.filter((item) => item.kind === 'series')) {
+      for (const record of records) {
+        for (const id of record.values[field.id] ?? []) {
+          const item = !targets[id] && this.project.getItem(id);
+          if (item) targets[id] = { title: item.title, trashed: this.project.isHidden(id) };
+        }
+      }
+    }
     const linkFields = type.fields.filter((field) => field.kind === 'link');
     for (const record of records) {
       for (const field of linkFields) {
@@ -152,7 +245,7 @@ class Records {
     const item = this.typeItem(typeId);
     const type = parseType(item.details);
     const records = this.project.recordRows(item.id).map((row) => this.recordView(row, type));
-    return { type: this.typeView(item), records, targets: this.targetsOf(type, records) };
+    return { type: this.typeView(item), records, targets: this.targetsOf(type, records), calendar: this.calendar() };
   }
 
   get(id) {
@@ -172,6 +265,11 @@ class Records {
       revision: (versions.at(-1)?.number ?? 0) + 1,
       targets: this.targetsOf(type, [record]),
       backlinks: this.backlinks(id),
+      calendar: this.calendar(),
+      series: type.fields.some((field) => field.kind === 'series') ? this.seriesList() : [],
+      place: type.roles.inside ? this.placeInfo(item, type) : null,
+      // Only a kind that plays a part on the timeline can be in a clash, or one that events link to.
+      clashes: this.typesWith('when').length ? this.clashesOf(item.id) : [],
     };
   }
 
@@ -198,6 +296,11 @@ class Records {
   // Checks that every link points at a record that exists, and at the right type if the field names one.
   checkLinks(type, values, ownId) {
     for (const field of type.fields) {
+      if (field.kind === 'series' && values[field.id]) {
+        const there = values[field.id].filter((id) => ['series', 'book'].includes(this.project.getItem(id)?.kind));
+        if (there.length) values[field.id] = there;
+        else delete values[field.id];
+      }
       if (field.kind !== 'link' || !values[field.id]) continue;
       const kept = [];
       for (const id of values[field.id]) {
@@ -205,11 +308,148 @@ class Records {
         const target = this.project.getItem(id);
         if (target?.kind !== 'record') continue;
         if (field.to && target.parentId !== field.to) throw new Error(`${field.name} links to a different kind of record.`);
+        if (ownId && type.roles?.inside === field.id) this.checkNotInside(id, ownId, field);
         kept.push(id);
       }
       if (kept.length) values[field.id] = kept;
       else delete values[field.id];
     }
+  }
+
+  // A place can't end up inside itself, however far round. Places in the Trash count, so putting one back can't make a loop.
+  checkNotInside(targetId, ownId, field) {
+    const seen = new Set();
+    for (let at = targetId; at && !seen.has(at); at = parseRecord(this.project.getItem(at)?.details ?? '').values[field.id]?.[0]) {
+      if (at === ownId) {
+        const name = (id) => this.project.getItem(id)?.title ?? '';
+        throw new Error(`“${name(targetId)}” is already inside “${name(ownId)}”, so “${name(ownId)}” can’t go inside it.`);
+      }
+      seen.add(at);
+    }
+  }
+
+  // Where a place is, and what's in it. The path stops below a place that's in the Trash, which is where the tree stops too.
+  placeInfo(item, type) {
+    const field = type.roles.inside;
+    const insideOf = (row) => parseRecord(row.details).values[field]?.[0];
+    const path = [];
+    const seen = new Set([item.id]);
+    for (let at = insideOf(item); at && !seen.has(at); ) {
+      const above = this.project.getItem(at);
+      if (above?.kind !== 'record' || this.project.isHidden(at)) break;
+      path.unshift({ id: above.id, title: above.title });
+      seen.add(at);
+      at = insideOf(above);
+    }
+    const rows = this.project.recordRows(item.parentId);
+    const above = new Map(rows.map((row) => [row.id, insideOf(row)]));
+    const children = rows
+      .filter((row) => above.get(row.id) === item.id)
+      .map((row) => ({ id: row.id, title: row.title }))
+      .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+    const within = withInside(item.id, above.keys(), (id) => above.get(id));
+    return { field, path, children, events: this.eventsAt(within) };
+  }
+
+  // The events that happen at any of these places, in story order. Those with no date come last.
+  eventsAt(placeIds) {
+    const calendar = this.calendar();
+    const found = [];
+    for (const typeItem of this.typesWith('when')) {
+      const { roles } = parseType(typeItem.details);
+      if (!roles.where) continue;
+      for (const row of this.project.recordRows(typeItem.id)) {
+        const { values } = parseRecord(row.details);
+        const here = (values[roles.where] ?? []).find((id) => placeIds.has(id));
+        if (!here) continue;
+        const date = values[roles.when];
+        found.push({
+          id: row.id,
+          title: row.title,
+          when: date ? formatDate(calendar, date) : '',
+          key: isDate(calendar, date) ? sortKey(calendar, date) : null,
+          where: this.project.getItem(here)?.title ?? '',
+          whereId: here,
+        });
+      }
+    }
+    found.sort((a, b) => (!a.key !== !b.key ? (a.key ? -1 : 1) : (a.key && compareKeys(a.key, b.key)) || a.title.localeCompare(b.title)));
+    return found.map(({ key, ...event }) => event);
+  }
+
+  // Puts a place inside another, or at the top level when `inside` is null.
+  movePlace({ id, inside, confirmLocked }) {
+    const item = this.recordItem(id);
+    const type = parseType(this.project.getItem(item.parentId).details);
+    if (!type.roles.inside) throw new Error('This kind of record isn’t places.');
+    const values = { ...parseRecord(item.details).values };
+    if (inside) values[type.roles.inside] = [needId(inside)];
+    else delete values[type.roles.inside];
+    return this.save({ id: item.id, values, confirmLocked });
+  }
+
+  // Everything the timeline is drawn from: the events, and the places and people the checks need. Links to records that are
+  // in the Trash are left out, as they are everywhere on the timeline.
+  timeline() {
+    const calendar = this.calendar();
+    const kinds = [];
+    const events = [];
+    const places = [];
+    const people = [];
+    const names = {};
+    for (const typeItem of this.project.recordTypes()) {
+      const type = parseType(typeItem.details);
+      const { roles } = type;
+      if (!roles.when && !roles.inside && !roles.born && !roles.died) continue;
+      if (roles.when) kinds.push({ id: typeItem.id, title: typeItem.title, roles });
+      for (const row of this.project.recordRows(typeItem.id)) {
+        const record = parseRecord(row.details);
+        const value = (role) => record.values[roles[role]];
+        const list = (role) => value(role) ?? [];
+        const base = { id: row.id, title: row.title || 'Untitled', typeId: typeItem.id };
+        if (roles.when) {
+          events.push({ ...base, when: value('when'), until: value('until'), after: list('after'), where: list('where'), who: list('who'), series: list('series'), locked: record.locked, meant: record.meant });
+        }
+        if (roles.inside) places.push({ ...base, inside: value('inside')?.[0] ?? null, founded: value('founded'), destroyed: value('destroyed') });
+        if (roles.born || roles.died) people.push({ ...base, born: value('born'), died: value('died') });
+      }
+    }
+    // The names of what events link to. A link to something in the Trash is taken off the event for the timeline.
+    const alive = (id) => {
+      if (id in names) return true;
+      const item = this.project.getItem(id);
+      if (item?.kind !== 'record' || this.project.isHidden(id)) return false;
+      names[id] = item.title || 'Untitled';
+      return true;
+    };
+    for (const event of events) for (const role of ['after', 'where', 'who']) event[role] = event[role].filter(alive);
+    return { calendar, kinds, events, places, people, names, series: this.seriesList(), hasPlaces: this.typesWith('inside').length > 0 };
+  }
+
+  // The clashes that involve one record, for its page.
+  clashesOf(id) {
+    const { open, meant } = clashesFor(this.timeline());
+    const involves = (clash) => clash.events.includes(id) || clash.about.includes(id);
+    return [...open.filter(involves), ...meant.filter(involves).map((clash) => ({ ...clash, meant: true }))];
+  }
+
+  // "This is meant" hides one clash. It's kept on the first of its events, and said again, takes the hiding off.
+  meanClash({ key, meant, confirmLocked }) {
+    return this.project.db.transaction(() => {
+      const data = this.timeline();
+      const clash = findClashes(data).find((one) => one.key === key);
+      if (!clash) throw new Error('That clash isn’t there any more.');
+      const holders = meant ? [clash.events[0]] : clash.events;
+      for (const id of holders) {
+        const item = this.recordItem(id);
+        const before = parseRecord(item.details);
+        const next = meant ? [...new Set([...before.meant, key])].slice(-MAX_MEANT) : before.meant.filter((one) => one !== key);
+        if (next.length === before.meant.length && meant === before.meant.includes(key)) continue;
+        if (before.locked && !confirmLocked) throw new Error(`${LOCKED_WORDS}: “${item.title}” is settled. Say yes to change it.`);
+        this.project.putItem({ id: item.id, details: writeRecord({ ...before, meant: next }) });
+      }
+      return { meant: Boolean(meant) };
+    })();
   }
 
   // Numbers stay taken while a record waits in the Trash, so putting it back can't clash.
@@ -248,7 +488,7 @@ class Records {
     const type = parseType(typeItem.details);
     const project = this.project;
     return project.db.transaction(() => {
-      const clean = cleanValues(type, values);
+      const clean = cleanValues(type, values, this.calendar());
       this.checkLinks(type, clean, null);
       let wanted = cleanNumberOf(number);
       // A type with numbering gives a new record the next free number, unless the caller says none or picks one.
@@ -282,7 +522,7 @@ class Records {
       }
       let kept = before.values;
       if (values !== undefined) {
-        kept = cleanValues(type, values);
+        kept = cleanValues(type, values, this.calendar());
         this.checkLinks(type, kept, item.id);
       }
       let notesForPrint = before.printNotes;
@@ -298,14 +538,38 @@ class Records {
     })();
   }
 
-  createType({ title, fields, numbering, versioning, labelWord }) {
-    const clean = cleanType({ fields: fields ?? [], numbering, versioning, labelWord });
+  createType({ title, fields, numbering, versioning, labelWord, roles }) {
+    const clean = cleanType({ fields: fields ?? [], numbering, versioning, labelWord, roles });
     return this.project.db.transaction(() => {
       this.checkTypeLinks(clean, null);
       const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: this.uniqueTypeName(cleanName(title, 'New type')) });
+      this.ownLinks(clean, item.id);
       const saved = this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
       return this.typeView(saved);
     })();
+  }
+
+  // "Inside" is a link to one other place of the same kind, and "After" a link to events of the same kind. A field given either
+  // part is made so, unless what's already in it says otherwise.
+  ownLinks(type, typeId) {
+    for (const role of ['inside', 'after']) {
+      const field = type.fields.find((one) => one.id === type.roles?.[role]);
+      if (!field) continue;
+      if (field.to && field.to !== typeId) {
+        if (role === 'after') continue;
+        throw new Error(`${field.name} links to another kind of record, so it can’t say which place a place is inside.`);
+      }
+      for (const row of this.project.recordRows(typeId, { all: true })) {
+        const held = parseRecord(row.details).values[field.id] ?? [];
+        if (role === 'inside' && held.length > 1) throw new Error(`“${row.title}” is linked to ${held.length} places in ${field.name}. A place can be inside only one, so take the others off first.`);
+        if (held.some((id) => this.project.getItem(id) && this.project.getItem(id).parentId !== typeId)) {
+          if (role === 'after') return;
+          throw new Error(`“${row.title}” links to something in ${field.name} that isn’t one of these, so that field can’t say what a place is inside.`);
+        }
+      }
+      field.to = typeId;
+      if (role === 'inside') field.many = false;
+    }
   }
 
   uniqueTypeName(name) {
@@ -323,7 +587,7 @@ class Records {
 
   // Fields keep their IDs when they're renamed or reordered, so values survive. A removed field's values stay stored but
   // aren't shown, so adding it back is a new field.
-  saveType({ id, title, fields, numbering, views, versioning, labelWord }) {
+  saveType({ id, title, fields, numbering, views, versioning, labelWord, roles }) {
     const item = this.typeItem(id);
     const old = parseType(item.details);
     const clean = cleanType({
@@ -332,12 +596,14 @@ class Records {
       views: views ?? old.views,
       versioning: versioning === undefined ? old.versioning : versioning,
       labelWord: labelWord === undefined ? old.labelWord : labelWord,
+      roles: roles === undefined ? old.roles : roles,
     });
     if (old.versioning && !clean.versioning && this.project.versionCount(item.id) > 0) {
       throw new Error('This kind has frozen versions, so it keeps versions for good. Frozen versions are never taken away.');
     }
     this.checkTypeLinks(clean, item.id);
     return this.project.db.transaction(() => {
+      this.ownLinks(clean, item.id);
       const changes = { id: item.id, details: JSON.stringify(clean) };
       if (title !== undefined) changes.title = this.renamedTypeName(item, cleanName(title, item.title));
       const saved = this.project.putItem(changes);
@@ -362,34 +628,67 @@ class Records {
     if (!template) throw new Error("That template isn't known.");
     return this.project.db.transaction(() => {
       const byKey = new Map();
-      const made = [];
+      const wanted = [];
       const skipped = [];
       for (const spec of template.types) {
-        const existing = this.project.recordTypes().find((item) => item.title.toLowerCase() === spec.name.toLowerCase());
+        const existing = this.typeNamed(spec.name);
         if (existing) {
           byKey.set(spec.key, existing.id);
           skipped.push(spec.name);
-          continue;
-        }
-        const clean = cleanType({
-          fields: spec.fields.map((field) => ({ ...field, to: undefined })),
-          numbering: spec.numbering ?? null,
-        });
-        const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: spec.name });
-        this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
-        byKey.set(spec.key, item.id);
-        made.push({ spec, id: item.id, clean });
+        } else wanted.push(spec);
       }
-      // Links need every type to exist first, so they're filled in as a second step.
-      for (const { spec, id: typeId, clean } of made) {
-        const fields = clean.fields.map((field, at) => {
-          const wanted = spec.fields[at].to;
-          return wanted && byKey.has(wanted) ? { ...field, to: byKey.get(wanted) } : field;
-        });
-        this.project.putItem({ id: typeId, details: JSON.stringify({ ...clean, fields }) });
-      }
-      return { made: made.map(({ spec }) => spec.name), skipped, ...this.overview() };
+      this.makeKinds(wanted, byKey);
+      return { made: wanted.map((spec) => spec.name), skipped, ...this.overview() };
     })();
+  }
+
+  typeNamed(name) {
+    return this.project.recordTypes().find((item) => item.title.toLowerCase() === name.toLowerCase());
+  }
+
+  // The kind of record playing a part: 'when' finds events, 'inside' finds places.
+  typesWith(role) {
+    return this.project.recordTypes().filter((item) => parseType(item.details).roles[role]);
+  }
+
+  // What the timeline needs to start: a kind for events, and somewhere for them to happen. Kinds already there are used.
+  setUpTimeline() {
+    return this.project.db.transaction(() => {
+      const byKey = new Map();
+      const wanted = [];
+      const places = this.typesWith('inside')[0] ?? ['Place', 'Places', 'Location', 'Locations'].map((name) => this.typeNamed(name)).find(Boolean);
+      if (places) byKey.set('place', places.id);
+      else wanted.push(TIMELINE_KINDS.place);
+      const events = this.typesWith('when')[0];
+      if (events) byKey.set('event', events.id);
+      else wanted.push({ ...TIMELINE_KINDS.event, name: this.uniqueTypeName(TIMELINE_KINDS.event.name) });
+      this.makeKinds(wanted, byKey);
+      return { made: wanted.map((spec) => spec.name), ...this.overview() };
+    })();
+  }
+
+  makeKinds(specs, byKey) {
+    const made = specs.map((spec) => {
+      const clean = cleanType({
+        fields: spec.fields.map((field) => ({ ...field, to: undefined })),
+        numbering: spec.numbering ?? null,
+      });
+      const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: spec.name });
+      this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
+      byKey.set(spec.key, item.id);
+      // Parts are named by the field's name here, and kept by its ID.
+      const roles = Object.fromEntries(Object.entries(spec.roles ?? {}).map(([role, name]) => [role, clean.fields.find((field) => field.name === name)?.id]));
+      return { spec, id: item.id, clean: Object.keys(roles).length ? { ...clean, roles } : clean };
+    });
+    // Links need every type to exist first, so they're filled in as a second step.
+    for (const { spec, id: typeId, clean } of made) {
+      const fields = clean.fields.map((field, at) => {
+        const wanted = spec.fields[at].to;
+        const linked = wanted && byKey.has(wanted) ? { ...field, to: byKey.get(wanted) } : { ...field };
+        return linked;
+      });
+      this.project.putItem({ id: typeId, details: JSON.stringify({ ...clean, fields }) });
+    }
   }
 
   // Versions
@@ -433,7 +732,7 @@ class Records {
         throw new Error(`Nothing has changed since version ${last.number}.`);
       }
       const names = (other) => this.project.getItem(other)?.title ?? '';
-      const changes = changesBetween(type, last, { title: item.title, number: now.number, values: now.values, printNotes: now.printNotes, authorNotes }, names);
+      const changes = changesBetween(type, last, { title: item.title, number: now.number, values: now.values, printNotes: now.printNotes, authorNotes }, names, this.calendar());
       for (const fix of now.corrections) changes.author.push(`Corrects version ${fix.version}: ${fix.note}`);
       const number = (last?.number ?? 0) + 1;
       this.project.putItem({
@@ -476,7 +775,7 @@ class Records {
     const typeItem = this.project.getItem(record.parentId);
     const type = parseType(typeItem.details);
     const targets = {};
-    for (const field of version.fields.filter((item) => item.kind === 'link')) {
+    for (const field of version.fields.filter((item) => item.kind === 'link' || item.kind === 'series')) {
       for (const other of version.values[field.id] ?? []) targets[other] = this.project.getItem(other)?.title ?? '';
     }
     return {
@@ -488,6 +787,7 @@ class Records {
       frozenAt: version.frozenAt,
       title: version.title,
       label: printable(type, this.versionSource(type, version, row.body), { names: (other) => targets[other] ?? '' }).label,
+      calendar: this.calendar(),
       recordLabel: formatNumber(type.numbering, version.recordNumber),
       fields: version.fields,
       values: version.values,
@@ -535,6 +835,7 @@ class Records {
     const type = parseType(typeItem.details);
     const names = (other) => this.project.getItem(other)?.title ?? '';
     const wanted = Array.isArray(ids) ? new Set(ids.filter((value) => typeof value === 'string')) : null;
+    const calendar = this.calendar();
     const rows = this.project.recordRows(typeItem.id).filter((row) => !wanted || wanted.has(row.id));
     rows.sort((a, b) => (parseRecord(a.details).number ?? Infinity) - (parseRecord(b.details).number ?? Infinity) || a.title.localeCompare(b.title));
     const pages = [];
@@ -544,11 +845,11 @@ class Records {
       if (version !== 'working' && version !== 'frozen') {
         const one = versions.find((candidate) => candidate.id === version);
         if (!one) continue;
-        pages.push(printable(type, this.versionSource(type, parseVersion(one), one.body), { names }));
+        pages.push(printable(type, this.versionSource(type, parseVersion(one), one.body), { names, calendar }));
       } else if (version === 'frozen' && type.versioning) {
         const last = versions.at(-1);
         if (!last) skipped += 1;
-        else pages.push(printable(type, this.versionSource(type, parseVersion(last), last.body), { names }));
+        else pages.push(printable(type, this.versionSource(type, parseVersion(last), last.body), { names, calendar }));
       } else {
         const now = parseRecord(row.details);
         pages.push(printable(type, {
@@ -559,7 +860,7 @@ class Records {
           authorNotes: row.body,
           revision: (versions.length ? parseVersion(versions.at(-1)).number : 0) + 1,
           draft: type.versioning,
-        }, { names }));
+        }, { names, calendar }));
       }
     }
     return { pages, skipped, title: typeItem.title };
@@ -585,8 +886,9 @@ class Records {
 
   // The same filter and order a saved view uses, for callers that want a view's records without the window.
   view(typeId, view) {
-    const { type, records } = this.list(typeId);
-    return applyView(view, records, type);
+    const { type, records, calendar } = this.list(typeId);
+    const names = (id) => this.project.getItem(id)?.title ?? '';
+    return applyView(view, records, type, names, calendar);
   }
 }
 
