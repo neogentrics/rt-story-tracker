@@ -8,8 +8,8 @@ tags: [design, timeline, places]
 
 # Timeline and places
 
-For 3.14. **Nothing here is built yet.** It's written as if the picks in [the choices](#choices-for-the-owner) were taken, and
-changes with the answers. As with records, nothing about any one author's story is in the app or in this page: the names in
+For 3.14. The owner chose all six as recommended on 7 December 2026 ([the choices](#the-owners-choices), and
+[decision 34](../decisions.md)). As with records, nothing about any one author's story is in the app or in this page: the names in
 the examples are made up.
 
 ## The short version
@@ -187,24 +187,26 @@ the written dates, an export folder shaped like Notion's, and an older version r
 all three systems, and the line is checked in every theme and from the keyboard. **The owner's real timeline and places are
 the owner's to try,** on their own computer, and stay out of the repo.
 
-## Choices for the owner
+## The owner's choices
+
+Answered on 7 December 2026: **1c, 2a, 3a, 4c, 5a, 6a**, each marked *(chosen)* below.
 
 1. **Months and days in your own calendar?**
    - a. Years only
    - b. Years, plus 12 normal months
-   - c. Your own month names and lengths, used only when you want them **(pick)**
+   - c. Your own month names and lengths, used only when you want them **(chosen)**
    - d. Your own months, weekdays and leap years
    - e. Something else
    - f. None: no own calendar, normal dates only
 2. **How many calendars in one project?**
-   - a. One for everything **(pick)**
+   - a. One for everything **(chosen)**
    - b. One main one, with other ways of counting the same years shown beside it
    - c. Several, each with its own months, lined up by one shared day
    - d. Several, kept apart, each with its own line
    - e. Something else
    - f. None: no calendar, just put events in order by hand
 3. **A place's ruler and status change over the years. Keep that?**
-   - a. Just one of each, as things stand now. Write a change as an event **(pick)**
+   - a. Just one of each, as things stand now. Write a change as an event **(chosen)**
    - b. A dated list on the place: who ruled from when to when
    - c. Events change them, and the place shows who ruled at any date
    - d. As they were in each book, using frozen versions
@@ -213,19 +215,19 @@ the owner's to try,** on their own computer, and stay out of the repo.
 4. **What should it warn you about?**
    - a. Dead or not yet born, and events out of order
    - b. Those, and someone in two places at once
-   - c. Those, and a place used before it's built or after it's gone **(pick)**
+   - c. Those, and a place used before it's built or after it's gone **(chosen)**
    - d. Those, and trips too fast for the distance (you'd have to enter distances)
    - e. Something else
    - f. None: no warnings
 5. **How should the line be laid out?**
-   - a. A row for each series **(pick)**
+   - a. A row for each series **(chosen)**
    - b. One row, coloured by series
    - c. A row for each place
    - d. A row for each character
    - e. Something else
    - f. None: the table only
 6. **How should your Notion timeline and places get in?**
-   - a. Export from Notion, bring the folder in, check the report **(pick)**
+   - a. Export from Notion, bring the folder in, check the report **(chosen)**
    - b. You tidy them into spreadsheets first, and bring those in
    - c. Claude copies them across through Connect Claude, and you check them (Claude reads them)
    - d. The app signs in to Notion and reads them itself (work moved up from 3.18)

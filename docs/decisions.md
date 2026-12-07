@@ -352,6 +352,20 @@ So is Discord: the Reader sends there too, but it's neither a blog nor a wiki, a
 moves up from *Find your way around* (3.23) and brings the Help menu's Tutorial item with it. The other releases keep their
 numbers.
 
+### 34. Timeline and places (3.14)
+
+✅ **Chosen by the owner, 7 December 2026: all six as recommended.** [The design](design/timeline-and-places.md) has the other
+options offered.
+
+| Question | Chosen |
+|---|---|
+| Months and days in your own calendar? | Your own month names and lengths, used only when you want them |
+| How many calendars in one project? | One for everything |
+| A place's ruler and status change over the years. Keep that? | Just one of each, as things stand now. A change is written as an event |
+| What should it warn about? | Dead or not yet born, events out of order, someone in two places at once, and a place used before it was founded or after it was destroyed |
+| How is the line laid out? | A row for each series |
+| How do a Notion timeline and places get in? | Export from Notion, bring the folder in, check the report |
+
 ## The order, and where to start
 
 ### 22. Build order
