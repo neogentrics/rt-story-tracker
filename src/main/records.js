@@ -16,6 +16,7 @@ const {
   writeRecord,
 } = require('../shared/records');
 const { cleanCalendar, compareKeys, formatDate, isDate, isDateShape, readCalendar, sortKey } = require('../shared/calendar');
+const { clashesFor, findClashes } = require('../shared/timeline');
 const { printable } = require('./export/printable');
 const { TEMPLATES, TIMELINE_KINDS } = require('../shared/templates');
 const { parseDocument } = require('../shared/text');
@@ -24,6 +25,7 @@ const MAX_NAME = 500;
 const MAX_NOTES = 8 * 1024 * 1024;
 const MAX_FOUND = 30;
 const LOCKED_WORDS = 'Canon lock';
+const MAX_MEANT = 100;
 const LIMIT_CORRECTIONS = 200;
 
 const parseVersion = (item) => {
@@ -266,6 +268,8 @@ class Records {
       calendar: this.calendar(),
       series: type.fields.some((field) => field.kind === 'series') ? this.seriesList() : [],
       place: type.roles.inside ? this.placeInfo(item, type) : null,
+      // Only a kind that plays a part on the timeline can be in a clash, or one that events link to.
+      clashes: this.typesWith('when').length ? this.clashesOf(item.id) : [],
     };
   }
 
@@ -382,6 +386,70 @@ class Records {
     if (inside) values[type.roles.inside] = [needId(inside)];
     else delete values[type.roles.inside];
     return this.save({ id: item.id, values, confirmLocked });
+  }
+
+  // Everything the timeline is drawn from: the events, and the places and people the checks need. Links to records that are
+  // in the Trash are left out, as they are everywhere on the timeline.
+  timeline() {
+    const calendar = this.calendar();
+    const kinds = [];
+    const events = [];
+    const places = [];
+    const people = [];
+    const names = {};
+    for (const typeItem of this.project.recordTypes()) {
+      const type = parseType(typeItem.details);
+      const { roles } = type;
+      if (!roles.when && !roles.inside && !roles.born && !roles.died) continue;
+      if (roles.when) kinds.push({ id: typeItem.id, title: typeItem.title, roles });
+      for (const row of this.project.recordRows(typeItem.id)) {
+        const record = parseRecord(row.details);
+        const value = (role) => record.values[roles[role]];
+        const list = (role) => value(role) ?? [];
+        const base = { id: row.id, title: row.title || 'Untitled', typeId: typeItem.id };
+        if (roles.when) {
+          events.push({ ...base, when: value('when'), until: value('until'), after: list('after'), where: list('where'), who: list('who'), series: list('series'), locked: record.locked, meant: record.meant });
+        }
+        if (roles.inside) places.push({ ...base, inside: value('inside')?.[0] ?? null, founded: value('founded'), destroyed: value('destroyed') });
+        if (roles.born || roles.died) people.push({ ...base, born: value('born'), died: value('died') });
+      }
+    }
+    // The names of what events link to. A link to something in the Trash is taken off the event for the timeline.
+    const alive = (id) => {
+      if (id in names) return true;
+      const item = this.project.getItem(id);
+      if (item?.kind !== 'record' || this.project.isHidden(id)) return false;
+      names[id] = item.title || 'Untitled';
+      return true;
+    };
+    for (const event of events) for (const role of ['after', 'where', 'who']) event[role] = event[role].filter(alive);
+    return { calendar, kinds, events, places, people, names, series: this.seriesList(), hasPlaces: this.typesWith('inside').length > 0 };
+  }
+
+  // The clashes that involve one record, for its page.
+  clashesOf(id) {
+    const { open, meant } = clashesFor(this.timeline());
+    const involves = (clash) => clash.events.includes(id) || clash.about.includes(id);
+    return [...open.filter(involves), ...meant.filter(involves).map((clash) => ({ ...clash, meant: true }))];
+  }
+
+  // "This is meant" hides one clash. It's kept on the first of its events, and said again, takes the hiding off.
+  meanClash({ key, meant, confirmLocked }) {
+    return this.project.db.transaction(() => {
+      const data = this.timeline();
+      const clash = findClashes(data).find((one) => one.key === key);
+      if (!clash) throw new Error('That clash isn’t there any more.');
+      const holders = meant ? [clash.events[0]] : clash.events;
+      for (const id of holders) {
+        const item = this.recordItem(id);
+        const before = parseRecord(item.details);
+        const next = meant ? [...new Set([...before.meant, key])].slice(-MAX_MEANT) : before.meant.filter((one) => one !== key);
+        if (next.length === before.meant.length && meant === before.meant.includes(key)) continue;
+        if (before.locked && !confirmLocked) throw new Error(`${LOCKED_WORDS}: “${item.title}” is settled. Say yes to change it.`);
+        this.project.putItem({ id: item.id, details: writeRecord({ ...before, meant: next }) });
+      }
+      return { meant: Boolean(meant) };
+    })();
   }
 
   // Numbers stay taken while a record waits in the Trash, so putting it back can't clash.

@@ -62,11 +62,11 @@ export class ReadingMode {
     return this.open ? this.leave() : this.enter();
   }
 
-  // What Reading mode would show: the record that's open in Records, or the chapter on the page last used.
+  // What Reading mode would show: the record that's open in Records or beside the timeline, or the chapter on the page last used.
   target() {
     const { room } = this;
-    if (room.mode === 'records') {
-      const id = room.records?.page?.id;
+    if (room.mode !== 'write') {
+      const id = (room.mode === 'records' ? room.records : room.timeline)?.page?.id;
       return id ? { kind: 'record', id } : null;
     }
     const id = room.activePage.chapterId;
@@ -81,7 +81,7 @@ export class ReadingMode {
       await this.room.attempt(async () => {
         const target = this.target();
         if (!target) {
-          this.room.showInfo(this.room.mode === 'records' ? 'Open a record to read it.' : 'Open a chapter to read it.');
+          this.room.showInfo(this.room.mode === 'write' ? 'Open a chapter to read it.' : 'Open a record to read it.');
           return;
         }
         // What's read is what's saved.

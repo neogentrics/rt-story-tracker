@@ -273,7 +273,8 @@ function parseType(details) {
 }
 
 // What a record keeps in its details beside its values: its number, whether it's under canon lock, the notes meant for print
-// (a kind that keeps versions has these apart from the author's own notes), and a log of corrections to frozen versions.
+// (a kind that keeps versions has these apart from the author's own notes), a log of corrections to frozen versions, the
+// clashes on the timeline the author has said are meant, and the page it was brought in from.
 function parseRecord(details) {
   try {
     const parsed = JSON.parse(details);
@@ -283,18 +284,22 @@ function parseRecord(details) {
       locked: parsed.locked === true,
       printNotes: typeof parsed.printNotes === 'string' ? parsed.printNotes : '',
       corrections: Array.isArray(parsed.corrections) ? parsed.corrections : [],
+      meant: Array.isArray(parsed.meant) ? parsed.meant.filter((key) => typeof key === 'string') : [],
+      source: typeof parsed.source === 'string' ? parsed.source : '',
     };
   } catch {
-    return { number: null, values: {}, locked: false, printNotes: '', corrections: [] };
+    return { number: null, values: {}, locked: false, printNotes: '', corrections: [], meant: [], source: '' };
   }
 }
 
 // Only what's set is written, so a record that uses none of this keeps the small details it always had.
-function writeRecord({ number, values, locked, printNotes, corrections }) {
+function writeRecord({ number, values, locked, printNotes, corrections, meant, source }) {
   const out = { number: number ?? null, values: values ?? {} };
   if (locked) out.locked = true;
   if (printNotes) out.printNotes = printNotes;
   if (corrections?.length) out.corrections = corrections;
+  if (meant?.length) out.meant = meant;
+  if (source) out.source = source;
   return JSON.stringify(out);
 }
 

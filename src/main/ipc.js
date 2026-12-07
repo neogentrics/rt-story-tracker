@@ -469,6 +469,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:create', (input) => workspace().records.create(input));
   handle('records:save', (input) => workspace().records.save(input));
   handle('records:movePlace', (input) => workspace().records.movePlace(input));
+  handle('records:timeline', () => workspace().records.timeline());
+  handle('records:meanClash', (input) => workspace().records.meanClash(input));
   handle('records:nextNumber', (input) => workspace().records.nextNumber(input));
   handle('records:find', (input) => workspace().records.find(input));
   handle('records:backlinks', (id) => workspace().records.backlinks(id));

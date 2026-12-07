@@ -448,6 +448,7 @@ function onMenu(command) {
   if (command === 'focus') room?.toggleFocus();
   if (command === 'show-write') room?.showMode('write');
   if (command === 'show-records') room?.showMode('records');
+  if (command === 'show-timeline') room?.showMode('timeline');
   if (command === 'lookup') room?.toggleLookup();
   if (command === 'history') room?.showHistory();
   if (command === 'trash') {

@@ -225,6 +225,7 @@ class Linking {
     const title = space.project.title();
     const { mode, chapterId } = space.activity;
     if (mode === 'records') return { state: 'open', line: `Looking at records in “${title}”` };
+    if (mode === 'timeline') return { state: 'open', line: `Looking at the timeline of “${title}”` };
     const chapter = chapterId ? space.project.getItem(chapterId) : null;
     if (chapter?.kind === 'chapter' && !chapter.trashedAt) return { state: 'open', line: `Editing “${chapter.title}” in “${title}”` };
     return { state: 'open', line: `Open: “${title}”` };

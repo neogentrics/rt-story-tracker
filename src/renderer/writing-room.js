@@ -21,6 +21,7 @@ import { openInbox } from './inbox-dialog.js';
 import { LookupPanel } from './lookup-panel.js';
 import { Page } from './page.js';
 import { RecordsView } from './records-view.js';
+import { TimelineView } from './timeline-view.js';
 import { ensurePass } from './security-dialog.js';
 import { openTrash } from './trash.js';
 
@@ -67,6 +68,7 @@ export class WritingRoom {
     this.secondPage = null;
     this.mode = 'write';
     this.records = null;
+    this.timeline = null;
 
     this.message = el('div', { id: 'room-message', class: 'room-message', role: 'alert', hidden: true });
     this.subtitle = el('p', { id: 'room-subtitle', class: 'room-subtitle' });
@@ -99,6 +101,8 @@ export class WritingRoom {
     this.writeButton = el('button', { id: 'mode-write', class: 'mode-tab active', 'aria-pressed': 'true', onclick: () => this.showMode('write') }, 'Write');
     this.recordsButton = el('button', { id: 'mode-records', class: 'mode-tab', 'aria-pressed': 'false', onclick: () => this.showMode('records') }, 'Records');
     this.recordsRoot = el('div', { class: 'records-room', hidden: true });
+    this.timelineButton = el('button', { id: 'mode-timeline', class: 'mode-tab', 'aria-pressed': 'false', onclick: () => this.showMode('timeline') }, 'Timeline');
+    this.timelineRoot = el('div', { class: 'timeline-room', hidden: true });
     this.columns = el('div', { class: 'columns' });
 
     this.addDropZone(this.bookList, () => this.outline.id);
@@ -140,7 +144,7 @@ export class WritingRoom {
               this.splitters.apply();
             }),
             el('button', { id: 'open-library', class: 'bar-primary', title: 'Library', 'aria-label': 'Library', onclick: () => onLibrary() }, icon('library'), el('span', { class: 'bar-text' }, 'Library')),
-            el('div', { class: 'mode-tabs', role: 'group', 'aria-label': 'Show' }, this.writeButton, this.recordsButton),
+            el('div', { class: 'mode-tabs', role: 'group', 'aria-label': 'Show' }, this.writeButton, this.recordsButton, this.timelineButton),
           ),
           barTitle,
           barRight,
@@ -148,6 +152,7 @@ export class WritingRoom {
         this.message,
         this.columns,
         this.recordsRoot,
+        this.timelineRoot,
         el('button', { class: 'focus-exit', onclick: () => this.toggleFocus() }, icon('close'), 'Leave focus mode'),
       ),
     );
@@ -259,10 +264,11 @@ export class WritingRoom {
     this.splitters?.destroy();
     closeMenu();
     this.records?.destroy();
+    this.timeline?.destroy();
     document.querySelectorAll('.mention-pop, .record-picker').forEach((node) => node.remove());
   }
 
-  // Writing and Records are two ways of looking at one project. Whatever is being typed is saved before switching.
+  // Writing, Records and the Timeline are three ways of looking at one project. Whatever is being typed is saved before switching.
   async showMode(mode) {
     if (mode === this.mode) return;
     await this.attempt(async () => {
@@ -275,9 +281,10 @@ export class WritingRoom {
       this.barFit.close();
       this.barFit.fit();
       this.reportActivity();
-      this.columns.hidden = mode === 'records';
+      this.columns.hidden = mode !== 'write';
       this.recordsRoot.hidden = mode !== 'records';
-      for (const [button, name] of [[this.writeButton, 'write'], [this.recordsButton, 'records']]) {
+      this.timelineRoot.hidden = mode !== 'timeline';
+      for (const [button, name] of [[this.writeButton, 'write'], [this.recordsButton, 'records'], [this.timelineButton, 'timeline']]) {
         button.classList.toggle('active', mode === name);
         button.setAttribute('aria-pressed', String(mode === name));
       }
@@ -291,6 +298,20 @@ export class WritingRoom {
           onOpenChapter: (id) => this.openChapterFromRecords(id),
         });
         await this.records.show();
+      }
+      if (mode === 'timeline') {
+        this.timeline ??= new TimelineView(this.timelineRoot, {
+          api: this.api,
+          remember: this.remember,
+          projectId: this.projectId,
+          onError: (text) => this.showMessage(text),
+          onOpenChapter: (id) => this.openChapterFromRecords(id),
+          onOpenInRecords: async (id) => {
+            await this.showMode('records');
+            await this.records.openRecord(id);
+          },
+        });
+        await this.timeline.show();
       }
     });
   }
@@ -671,6 +692,7 @@ export class WritingRoom {
     this.reveal(id);
     this.clearMessage();
     await this.records?.refresh();
+    if (this.mode === 'timeline') await this.timeline.refresh();
   }
 
   clearMessage() {
@@ -693,11 +715,12 @@ export class WritingRoom {
     await this.secondPage?.flush();
     await this.lookup.flush();
     await this.records?.flush();
+    await this.timeline?.flush();
   }
 
   // Every page that saves by itself.
   savingPages() {
-    return [this.page, this.secondPage, this.lookup.page, this.records?.page].filter(Boolean);
+    return [this.page, this.secondPage, this.lookup.page, this.records?.page, this.timeline?.page].filter(Boolean);
   }
 
   // For a lock that can't wait for flush(), which saves one page after another. Here they all try at once, so one that's stuck can't

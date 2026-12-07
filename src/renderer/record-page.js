@@ -26,7 +26,7 @@ function notesToShow(content, body) {
 }
 
 export class RecordPage {
-  constructor(root, { api, onError, onOpenRecord, onOpenChapter, onOpenVersion, onSaved, onTrashed, compact = false }) {
+  constructor(root, { api, onError, onOpenRecord, onOpenChapter, onOpenVersion, onSaved, onTrashed, onClashes, compact = false }) {
     this.api = api;
     this.onError = onError;
     this.onOpenRecord = onOpenRecord;
@@ -34,6 +34,7 @@ export class RecordPage {
     this.onOpenVersion = onOpenVersion;
     this.onSaved = onSaved;
     this.onTrashed = onTrashed;
+    this.onClashes = onClashes;
     this.compact = compact;
     this.data = null;
     this.editor = null;
@@ -81,6 +82,7 @@ export class RecordPage {
       if (input.printNotes !== undefined && JSON.stringify(this.printEditor.getJSON()) === input.printNotes) this.printTouched = false;
       Object.assign(this.data.record, { updatedAt: saved.updatedAt, number: saved.number, label: saved.label });
       this.onSaved?.(saved);
+      this.checkClashes();
       return true;
     } catch (error) {
       // Canon lock, and a number someone else has, are the author's to settle. Trying again would only say the same thing every few seconds.
@@ -205,12 +207,15 @@ export class RecordPage {
     this.printHost = el('div', { class: 'record-notes-host print-notes-host' });
     this.lockBanner = el('div', { class: 'lock-banner', role: 'status', hidden: true });
     this.backlinksBox = el('section', { class: 'record-backlinks', 'aria-label': 'Linked from' });
+    this.clashBox = el('div', { class: 'record-clashes', role: 'status' });
+    this.renderClashes();
     // fill, not replaceChildren: a part that isn't there would be written as the word "null".
     fill(
       this.root,
       head,
       this.placePath(),
       this.lockBanner,
+      this.clashBox,
       this.versionStrip(),
       el(
         'div',
@@ -229,6 +234,50 @@ export class RecordPage {
     this.buildNotes();
     this.renderBacklinks();
     this.applyLock();
+  }
+
+  // Where this record is in a clash on the timeline. A warning, never a block.
+  renderClashes() {
+    const clashes = this.data.clashes ?? [];
+    this.clashBox.hidden = !clashes.length;
+    this.clashBox.replaceChildren(
+      ...clashes.map((clash) =>
+        el(
+          'div',
+          { class: `record-clash${clash.meant ? ' meant' : ''}`, dataset: { rule: clash.rule } },
+          el('span', { 'aria-hidden': 'true' }, clash.meant ? '' : '⚠'),
+          el('span', {}, clash.meant ? `Marked as meant: ${clash.text}` : clash.text),
+          el('button', { type: 'button', class: 'clash-meant', onclick: () => this.mean(clash.key, !clash.meant) }, clash.meant ? 'Warn me again' : 'This is meant'),
+        )),
+    );
+  }
+
+  // After a save, only the warnings are read again, so the page stays as it is.
+  async checkClashes() {
+    const id = this.id;
+    try {
+      const { clashes } = await this.api.getRecord(id);
+      if (this.id !== id) return;
+      this.data.clashes = clashes;
+      this.renderClashes();
+    } catch {
+      // The record has just gone. There's nothing to warn about.
+    }
+  }
+
+  async mean(key, meant, confirmLocked = false) {
+    try {
+      await this.flush();
+      await this.api.meanClash({ key, meant, confirmLocked: confirmLocked || this.confirmedLock });
+      await this.checkClashes();
+      this.onClashes?.();
+    } catch (error) {
+      if (/^Canon lock/.test(error.message) && !confirmLocked) {
+        if (window.confirm('That event is under canon lock. Change it anyway?')) await this.mean(key, meant, true);
+        return;
+      }
+      this.onError(error.message);
+    }
   }
 
   // A place says where it is: the places it's inside, outermost first.

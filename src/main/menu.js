@@ -112,6 +112,7 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
       submenu: [
         { label: 'Write', accelerator: key('showWrite'), click: () => send('show-write') },
         { label: 'Records', accelerator: key('showRecords'), click: () => send('show-records') },
+        { label: 'Timeline', accelerator: key('showTimeline'), click: () => send('show-timeline') },
         { label: 'Look Up a Record', accelerator: key('lookup'), click: () => send('lookup') },
         { type: 'separator' },
         { label: 'Reading Mode', accelerator: key('readingMode'), click: () => send('reading-mode') },

@@ -1512,6 +1512,7 @@ textarea {
 
 .room.reading > .columns,
 .room.reading > .records-room,
+.room.reading > .timeline-room,
 .room.reading > .focus-exit {
   display: none;
 }
@@ -3173,7 +3174,8 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
   background: var(--selected);
 }
 
-.room[data-mode='records'] .write-only {
+.room[data-mode='records'] .write-only,
+.room[data-mode='timeline'] .write-only {
   display: none;
 }
 
@@ -5136,4 +5138,358 @@ button.tree-fold {
   padding: 0;
   color: var(--accent);
   text-decoration: underline;
+}
+
+/* The timeline. */
+.timeline-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.timeline {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-radius: 14px;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: var(--soft-shadow);
+  --ink: var(--sheet-ink);
+  --ink-soft: var(--sheet-ink-soft);
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-head h2 {
+  margin: 0;
+}
+
+.timeline-filters,
+.timeline-zoom,
+.timeline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.timeline-filters select {
+  max-width: 12rem;
+}
+
+.timeline-actions {
+  margin-left: auto;
+}
+
+#clashes-button.has-clashes {
+  border-color: var(--danger);
+  font-weight: 700;
+}
+
+.timeline-clashes {
+  flex: none;
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+}
+
+.timeline-clashes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-clashes .clash {
+  padding: 0.35rem 0;
+}
+
+.timeline-clashes .clash + .clash {
+  border-top: 1px solid var(--panel-edge);
+}
+
+.timeline-clashes p {
+  margin: 0 0 0.3rem;
+}
+
+.clash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.85em;
+}
+
+.clash-meant {
+  font-style: italic;
+}
+
+.clash-mark {
+  margin-right: 0.3em;
+  color: var(--danger);
+}
+
+.timeline-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.timeline-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timeline-side {
+  width: min(24rem, 45%);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--panel-edge);
+  padding-left: 0.8rem;
+}
+
+.timeline-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-record {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.timeline-record .record-page {
+  padding: 0.5rem 0 1rem;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.timeline-empty {
+  margin: auto;
+  max-width: 34rem;
+  text-align: center;
+}
+
+.timeline-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+}
+
+.timeline-scroll.panning {
+  cursor: grabbing;
+}
+
+.line-row {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+
+.line-row.eras,
+.line-row.dates {
+  position: sticky;
+  z-index: 3;
+  background: var(--sheet);
+}
+
+.line-row.eras {
+  top: 0;
+  height: 1.6rem;
+}
+
+.line-row.dates {
+  top: 1.6rem;
+  height: 1.9rem;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.lane-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 8.5rem;
+  flex: none;
+  padding: 0.35rem 0.6rem;
+  background: var(--sheet);
+  border-right: 1px solid var(--panel-edge);
+  font-weight: 700;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.line-track {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.era-band,
+.date-tick,
+.break-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8em;
+  line-height: 1.6rem;
+}
+
+.era-band {
+  background: var(--selected);
+  border-left: 2px solid var(--accent);
+  padding: 0 0.4rem;
+  overflow: visible;
+}
+
+.era-band > span {
+  position: sticky;
+  left: 9rem;
+}
+
+.date-tick {
+  padding: 0 0.3rem;
+  color: var(--ink-soft);
+}
+
+.break-mark {
+  text-align: center;
+  font-weight: 700;
+}
+
+.line-row.lane {
+  border-bottom: 1px solid var(--panel-edge);
+  min-height: 2.6rem;
+}
+
+.line-cell {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.3rem 3px;
+}
+
+.line-cell.after-break::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--column) * -0.3);
+  border-left: 2px dashed var(--panel-edge);
+}
+
+.timeline-event {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 0.85em;
+  padding: 0.25rem 0.4rem;
+  border-left: 3px solid var(--accent);
+}
+
+.timeline-event.clashing {
+  border-left-color: var(--danger);
+}
+
+.timeline-event.chosen,
+.timeline-table .record-row.chosen {
+  background: var(--selected);
+  font-weight: 700;
+}
+
+.timeline-undated {
+  flex: none;
+  max-height: 8rem;
+  overflow: auto;
+}
+
+.timeline-undated h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+}
+
+.timeline-undated > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.timeline-undated .timeline-event {
+  width: auto;
+  max-width: 16rem;
+}
+
+/* Where a record is in a clash. */
+.record-clashes {
+  margin-bottom: 0.7rem;
+}
+
+.record-clash {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  margin-bottom: 0.3rem;
+  font-size: 0.9em;
+}
+
+.record-clash.meant {
+  border-color: var(--panel-edge);
+  color: var(--ink-soft);
+}
+
+.record-clash button {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.85em;
+}
+
+@container (max-width: 48rem) {
+  .timeline-room {
+    padding: 0.4rem;
+  }
+
+  .timeline-body {
+    position: relative;
+  }
+
+  .timeline-side {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(22rem, 100%);
+    background: var(--sheet);
+    z-index: 5;
+  }
 }

@@ -144,6 +144,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   createRecord: (input) => call('records:create', input),
   saveRecord: (input) => call('records:save', input),
   movePlace: (input) => call('records:movePlace', input),
+  recordTimeline: () => call('records:timeline'),
+  meanClash: (input) => call('records:meanClash', input),
   nextRecordNumber: (input) => call('records:nextNumber', input),
   findRecords: (input) => call('records:find', input),
   recordBacklinks: (id) => call('records:backlinks', id),
