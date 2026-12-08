@@ -258,6 +258,17 @@ async function textMenu(window, params) {
     onPage,
     replace: (word) => window.webContents.replaceMisspelling(word),
     learn: (word) => window.webContents.session.addWordToSpellCheckerDictionary(word),
+    // The reading window has no project of its own to add to.
+    learnForProject: window === mainWindow && workspace?.project
+      ? (word) => {
+        try {
+          workspace.records.addWord(word);
+          window.webContents.send('menu:command', 'dictionary-changed');
+        } catch (error) {
+          dialog.showErrorBox('Couldn’t add the word', error.message);
+        }
+      }
+      : null,
     send: (command) => window.webContents.send('menu:command', command),
   });
   if (template.length) Menu.buildFromTemplate(template).popup({ window });
@@ -522,8 +533,8 @@ async function updateAnswer() {
   const messages = {
     current: { message: 'You’re up to date', detail: `RT Story Tracker ${app.getVersion()} is the latest version.` },
     downloading: { message: `Version ${result.version} is downloading`, detail: 'You’ll be asked to restart when it’s ready.' },
-    ready: { message: `Version ${result.version} is ready to install`, detail: 'Choose Help, then Restart to Update, or press Restart to update at the top of the window.' },
-    available: { message: `Version ${result.version} is available`, detail: 'This copy can’t update itself. Choose Download at the top of the window.' },
+    ready: { message: `Version ${result.version} is ready to install`, detail: 'Choose Help, then Restart to Update, or press Restart to update at the bottom of the window.' },
+    available: { message: `Version ${result.version} is available`, detail: 'This copy can’t update itself. Choose Open the download page at the bottom of the window.' },
     off: { message: 'Updates are off in this copy of the app', detail: '' },
     error: { type: 'warning', message: 'Couldn’t check for updates', detail: result.message ? `${result.message}` : 'Check your internet connection and try again.' },
   };

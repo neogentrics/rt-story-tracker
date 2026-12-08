@@ -5,6 +5,33 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.15.0] - 2026-12-07
+
+For **3.15**, the first of five smaller releases: dictionary, lore pages and story ideas.
+
+**Update every computer.** Once 3.15 has opened a project, 3.14 and earlier won't open it, so they can't save over what they
+don't know. A copy of the project is kept before the change.
+
+### Added
+- **Lore pages.** A ready-made kind of record where the writing comes first and the fields are folded away. Pages go inside
+  pages and show as a tree. Each page keeps **earlier versions** to compare and restore.
+- **Bring in a folder of pages** (Markdown or text, including an unzipped Notion export): the folders become the tree, and
+  links between the pages become `@` links. Pictures aren't brought in, and the app says so. This has been tested with
+  made-up pages only.
+- **Story ideas.** *File → Jot an Idea* (Ctrl or Cmd, Shift, K) from anywhere in a project. Ideas have a status and tags,
+  with new tags typed on the spot. **Make a book from this** adds the book and marks the idea used.
+- **A dictionary for each project:** how a word is said, its other forms, what it means and its language. Read aloud and audio
+  export use how it's said, and the spelling checker is told to skip its words. They're not added to your computer's
+  spelling list.
+
+### Changed
+- **The pronunciation list is now part of the dictionary.** What was in it is moved there when a project opens. The window
+  that listed it is still there.
+- Right-clicking a misspelled word in a project now asks where it goes: **this project's dictionary** or **this computer's
+  spelling list**.
+- **Updates are shown the same way as in the other Recon Towers apps:** a card at the bottom of the window, with
+  **Restart to update** and **Later**, in place of the bar across the top. After *Later*, a dot stays on Preferences.
+
 ## [3.14.0] - 2026-12-07
 
 For **3.14**, Timeline and places.

@@ -122,6 +122,9 @@ open the app from *System Settings → Privacy & Security*.
 | **Audio export** | A chapter or a book as an MP3, or on Windows and Mac an audiobook with chapters, read by the natural voices |
 | **Highlighting and letter colours** | A few colours, or any other. On screen each one's shade shifts with the theme and the Look so the words stay easy to read, the chapter keeps the colour you chose, and exports use a shade that reads on paper. Markdown and plain text can't carry colours, and the app says so |
 | **Split view** | Two chapters side by side |
+| **Lore pages** | Pages about your world, one inside another, with links both ways and earlier versions. Bring in a folder of Markdown or text pages |
+| **Story ideas** | Jot one from anywhere, tag it, and make a book from it when it's ready |
+| **Dictionary** | Your project's own words: how they're said, for read aloud, and left alone by the spelling checker |
 | **Import** | Word, Markdown, plain text, RTF, HTML, EPUB, OpenDocument, PDF text, Scrivener and Pages, split into chapters, with word counts compared. Your original file is never changed |
 | **Find my files** | Point it at a folder. It sorts everything into series, books, chapters and versions, files the rest as covers, art, audio, video, notes or finished copies, asks what it can't tell, and accounts for every file. Your originals are never touched |
 | **Keeps up with your folder** | Change your files where you found them, and the app lists what changed, what's new and what's gone. Compare side by side and choose. Nothing changes by itself, replaced words are kept, and the folder is only read |
@@ -145,7 +148,9 @@ open the app from *System Settings → Privacy & Security*.
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
-Coming after 3.14: lore pages, story ideas, research and dictionaries. See the [roadmap](ROADMAP.md).
+**New in 3.15:** lore pages, story ideas and a dictionary for each project.
+
+Coming after 3.15.0: one search and checking links, then research, citations and search by meaning. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

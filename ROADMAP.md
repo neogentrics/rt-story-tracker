@@ -41,8 +41,8 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
-| [v3.14](#v314--timeline-and-places) | Timeline and places | 🚧 Built, waiting to go out |
-| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
+| [v3.14](#v314--timeline-and-places) | Timeline and places | ✅ Released ([3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0), 2026-12-07) |
+| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 📝 Next: 3.15.0 built, waiting to ship. Four more to follow |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
 | [v3.18](#v318--leaving-notion) | Leaving Notion | Planned |
@@ -378,7 +378,7 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 🙋 One timeline across every series, on your own calendar.
 
-Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-places.md) records the six choices the owner made.
+✅ **Released as [3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0) on 2026-12-07.** [The design](docs/design/timeline-and-places.md) records the six choices the owner made.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -394,6 +394,10 @@ Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-pla
 
 🙋 Everything else a story needs.
 
+**Out in five smaller releases** ([the design](docs/design/lore-and-research.md), [decision 35](docs/decisions.md)):
+3.15.0 with dictionary, lore pages and story ideas, **built and not released yet**; 3.15.1 with One search and Check links;
+3.15.2 with research and web clips; 3.15.3 with citations; and 3.15.4 with smart search.
+
 | Feature | Size | Details |
 |---|:-:|---|
 | 🙋 Lore pages | M | Free pages, with links both ways. |
@@ -402,7 +406,7 @@ Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-pla
 | 🙋 Research | M | Sources, notes, pictures and PDFs, attached to what they're for. Clips from Recon Browser become Research records, with the source as the citation. |
 | Citations | M | Bring in sources from BibTeX or Zotero, cite them, and build the list at the end. For research and non-fiction. Built into this app, and to come from the [shared code module](#ongoing--polish--distribution). |
 | One search | M | Across chapters, records, lore and research. |
-| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. Whether its code comes from the shared code module isn't decided. |
+| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. Its code and the citations code move from RT Markdown Reader into the shared code module when their releases come. |
 | Check links | S | Finds mentions and links that lead nowhere, across chapters, records and lore. Built into this app, with no other app needed. Whether its code comes from the shared code module isn't decided. |
 
 **Test:** load the Universe Bible, Races and Research Library, and find a fact by search alone.

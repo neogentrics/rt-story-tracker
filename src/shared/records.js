@@ -54,6 +54,20 @@ const ROLES = {
   died: { kind: 'storydate', name: 'Died', also: ['death', 'date of death'] },
 };
 
+// What a ready-made kind is for, and which of its fields the app uses for what. Kept apart from the roles above, which the
+// author chooses in the kind's own window.
+const PURPOSES = ['lore', 'idea', 'word'];
+const PARTS = { tags: 'choice', status: 'choice', books: 'series', forms: 'text', say: 'text', meaning: 'longtext' };
+
+function cleanParts(parts, fields) {
+  const kept = {};
+  for (const [part, kind] of Object.entries(PARTS)) {
+    const field = fields.find((one) => one.id === parts?.[part]);
+    if (field?.kind === kind) kept[part] = field.id;
+  }
+  return kept;
+}
+
 // The field a part would most likely be, going by what it's called.
 function likelyField(role, fields) {
   const { kind, name, also } = ROLES[role];
@@ -171,6 +185,8 @@ function cleanField(input, at) {
   if (kind === 'choice') {
     field.options = cleanOptions(input.options);
     if (input.many) field.many = true;
+    // A new choice can be typed on the record itself, and is offered from then on.
+    if (input.open) field.open = true;
   }
   if (kind === 'link') {
     if (typeof input.to === 'string' && input.to) field.to = input.to;
@@ -252,6 +268,10 @@ function cleanType(input) {
   if (word && word !== 'Record') type.labelWord = word;
   const roles = cleanRoles(input.roles, fields);
   if (Object.keys(roles).length) type.roles = roles;
+  if (PURPOSES.includes(input.purpose)) {
+    type.purpose = input.purpose;
+    type.parts = cleanParts(input.parts, fields);
+  }
   return type;
 }
 
@@ -266,9 +286,11 @@ function parseType(details) {
       versioning: parsed.versioning === true,
       labelWord: typeof parsed.labelWord === 'string' && parsed.labelWord ? parsed.labelWord : 'Record',
       roles: parsed.roles ?? {},
+      purpose: PURPOSES.includes(parsed.purpose) ? parsed.purpose : null,
+      parts: parsed.parts ?? {},
     };
   } catch {
-    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {} };
+    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {}, purpose: null, parts: {} };
   }
 }
 
@@ -529,6 +551,7 @@ module.exports = {
   KIND_LABELS,
   LIMITS,
   NEEDS_VALUE,
+  PURPOSES,
   ROLES,
   TEST_LABELS,
   likelyField,

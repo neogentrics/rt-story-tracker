@@ -56,12 +56,12 @@ export async function openPronunciations({ api, onError }) {
     return line;
   };
 
-  const list = await api.pronunciations();
+  const list = await api.pronunciationRows();
   rows.append(...(list.length ? list : [{}]).map(row));
 
   const dialog = el('dialog', { id: 'pronunciation', class: 'dialog pronunciation-window', 'aria-label': 'Pronunciation list' },
     el('h2', {}, 'Pronunciation list'),
-    el('p', { class: 'quiet-note' }, 'For this project. Write the second box the way the word sounds, for example “Siobhan” and “shiv-awn”. Whole words are matched, in any capitals. Your writing isn’t changed.'),
+    el('p', { class: 'quiet-note' }, 'For this project, and kept in its dictionary. Write the second box the way the word sounds, for example “Siobhan” and “shiv-awn”. Whole words are matched, in any capitals. Your writing isn’t changed.'),
     rows,
     el('button', {
       type: 'button',

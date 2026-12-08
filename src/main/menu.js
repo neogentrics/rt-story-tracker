@@ -53,6 +53,7 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
       submenu: [
         { label: 'New Chapter', accelerator: key('newChapter'), click: () => send('new-chapter') },
         { label: 'New Book', accelerator: key('newBook'), click: () => send('new-book') },
+        { label: 'Jot an Idea…', accelerator: key('jotIdea'), click: () => send('jot-idea') },
         { type: 'separator' },
         { label: 'Open…', accelerator: key('openFile'), click: () => send('open-file') },
         { label: 'Save a Copy…', accelerator: key('saveCopy'), click: () => send('export') },

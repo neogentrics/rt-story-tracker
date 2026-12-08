@@ -15,12 +15,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
 export class RecordBrowser {
-  constructor(root, { api, onOpenRecord, onNewRecord, onEditType, onImport, onPrint, onError }) {
+  constructor(root, { api, onOpenRecord, onNewRecord, onEditType, onImport, onImportPages, onPrint, onError }) {
     this.api = api;
     this.onOpenRecord = onOpenRecord;
     this.onNewRecord = onNewRecord;
     this.onEditType = onEditType;
     this.onImport = onImport;
+    this.onImportPages = onImportPages;
     this.onPrint = onPrint;
     this.onError = onError;
     this.data = null;
@@ -106,6 +107,7 @@ export class RecordBrowser {
           { class: 'browser-actions' },
           this.onPrint ? el('button', { id: 'print-records-button', onclick: () => this.onPrint(type, this.shown().map((record) => record.id)) }, icon('print'), 'Print') : null,
           this.onImport ? el('button', { id: 'import-records', onclick: () => this.onImport(type) }, icon('import'), 'Bring in') : null,
+          this.onImportPages && type.purpose === 'lore' ? el('button', { id: 'import-pages', onclick: () => this.onImportPages() }, icon('import'), 'Folder of pages') : null,
           el('button', { id: 'edit-type', onclick: () => this.onEditType(type) }, icon('pencil'), 'Edit type'),
           el('button', { id: 'new-record', class: 'primary', onclick: () => this.onNewRecord(type) }, icon('plus'), `New ${type.title.toLowerCase()}`),
         ),
@@ -485,7 +487,7 @@ export class RecordBrowser {
         },
       },
       list,
-      el('p', { class: 'quiet-note' }, 'Drag a place onto another to put it inside, or onto the space below to bring it to the top. Move… does the same from the keyboard.'),
+      el('p', { class: 'quiet-note' }, `Drag a ${this.type.purpose === 'lore' ? 'page' : 'place'} onto another to put it inside, or onto the space below to bring it to the top. Move… does the same from the keyboard.`),
     );
     return wrap;
   }

@@ -1,11 +1,15 @@
 {
   "now": {
-    "title": "3.14, Timeline and places, is built and waiting to go out",
-    "note": "3.13.0 is the latest release. 3.14, Timeline and places, is built and not yet released. Once 3.14 has opened a project, 3.13 and earlier won’t open it, so update every computer.",
+    "title": "3.15.0, lore pages, story ideas and the dictionary, is built and not released yet",
+    "note": "3.14.0, Timeline and places, is the latest release, out on 7 December 2026. 3.15 comes in five smaller releases. The first, 3.15.0, is built and waits for you to merge and release it.",
     "items": [
       {
+        "title": "3.15 in five releases",
+        "text": "3.15.0: dictionary, lore pages and story ideas, built and not released yet. Then 3.15.1: one search and checking links. 3.15.2: research and web clips. 3.15.3: citations. 3.15.4: smart search. Once 3.15 has opened a project, 3.14 and earlier won’t open it, so update every computer."
+      },
+      {
         "title": "3.14: Timeline and places",
-        "text": "Your own calendar, one timeline across every series as a line or a table, places inside places, warnings when dates contradict each other, and bringing a Notion export in with a report to check. The Notion part has only been tried with made-up exports."
+        "text": "Released 7 December 2026. Your own calendar, one timeline across every series as a line or a table, places inside places, warnings when dates contradict each other, and bringing a Notion export in with a report to check. The Notion part has only been tried with made-up exports."
       },
       {
         "title": "3.13: Connect Claude, Reading mode and the Tutorial",
@@ -53,17 +57,17 @@
       },
       {
         "title": "Released before this",
-        "text": "3.13.0 is the latest release. Before it came 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "3.14.0 is the latest release. Before it came 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
         "title": "Next",
-        "text": "After 3.14 comes 3.15: lore, ideas, research and dictionaries. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
+        "text": "3.15.1, one search and checking links, comes after 3.15.0. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
       }
     ]
   },
   "waiting": {
     "title": "A test and {decisions} decisions",
-    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, bringing your own Notion timeline and places into 3.14 and checking the report, and the decisions below."
+    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, bringing your own Notion timeline and places into 3.14 and checking the report, trying 3.15.0’s spelling marks on Windows and Mac, and the decisions below."
   },
   "questions": [
     {

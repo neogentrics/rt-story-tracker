@@ -38,6 +38,16 @@ const HELP_TOPICS = [
     ],
   },
   {
+    id: 'lore',
+    title: 'Lore, ideas and the dictionary',
+    body: [
+      'In Records, choose Templates for Lore pages, Story ideas or Dictionary. Each is a kind of record, so it has links, the Trash and the lock like any other, and you can change its fields.',
+      'A lore page is mainly its writing: its fields are folded under Details, and Earlier versions, at the top, brings back what it said before. Pages can go inside pages. Folder of pages brings in Markdown or text files, with folders as the tree and links between pages kept. Unzip a Notion export first. Pictures aren’t brought in.',
+      'Jot an Idea, in the File menu, keeps an idea from anywhere in the project. Open it later to tag it, and Make a book from this when it’s ready.',
+      'A dictionary word can say how it sounds, which read aloud uses, and its other forms, such as a plural. The spelling checker is told to skip its words in chapters and notes, though not in one-line boxes such as a name. Right-click a misspelled word to add it to this project’s dictionary or to this computer’s spelling list, which every project shares.',
+    ],
+  },
+  {
     id: 'timeline',
     title: 'Timeline and places',
     body: [
@@ -52,7 +62,7 @@ const HELP_TOPICS = [
     title: 'Hearing it read',
     body: [
       'Read Aloud, on the formatting bar and in the View menu, reads from the sentence the cursor is in and draws a line under each sentence as it goes. The bar has pause, back and on by a sentence or a paragraph, the speed and the voice. Escape stops it. At the end of a chapter it carries on into the next, unless you switch that off.',
-      'It can read with your computer’s own voices, or with natural voices that you download once, if you ask for them, under Preferences, Reading Aloud. Both work offline, and nothing that’s read is sent anywhere. There you can also teach it how a name sounds, with a pronunciation list kept inside each project.',
+      'It can read with your computer’s own voices, or with natural voices that you download once, if you ask for them, under Preferences, Reading Aloud. Both work offline, and nothing that’s read is sent anywhere. There you can also teach it how a name sounds: what you add is kept in the project’s dictionary.',
       'While it reads, or while audio is being made, a project with a password doesn’t lock itself for being left alone. Lock Project, locking your computer and sleep still lock it, so lock your computer if you walk away.',
       'Export as Audio, under File then This Project, makes an MP3 of a chapter or a book, and on Windows and Mac an audiobook with chapters. It uses the natural voices and can take a long while. If you share the audio, say clearly that a computer made the voice: the voices’ licence requires it.',
     ],

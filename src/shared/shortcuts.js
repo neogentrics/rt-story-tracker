@@ -14,6 +14,7 @@ const GROUPS = [
     items: [
       { id: 'newChapter', command: 'new-chapter', does: 'New chapter', keys: 'CmdOrCtrl+N' },
       { id: 'newBook', command: 'new-book', does: 'New book', keys: 'CmdOrCtrl+Shift+N' },
+      { id: 'jotIdea', command: 'jot-idea', does: 'Jot an idea', keys: 'CmdOrCtrl+Shift+K' },
       { id: 'find', command: 'find', does: 'Find', keys: 'CmdOrCtrl+F' },
       { id: 'replace', command: 'replace', does: 'Replace', keys: 'CmdOrCtrl+H', macKeys: 'CmdOrCtrl+Alt+F' },
       { id: 'findNext', command: 'find-next', does: 'Find the next match', keys: 'F3' },

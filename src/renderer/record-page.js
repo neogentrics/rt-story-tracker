@@ -14,6 +14,8 @@ import { openRecordPicker } from './record-picker.js';
 import { openCalendarDialog } from './calendar-dialog.js';
 import { dateField } from './date-field.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
+import { openHistory } from './history.js';
+import { ProjectWords, refreshProjectWords } from './spell-words.js';
 
 const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', refused: 'Not saved', failed: 'Couldn’t save. Trying again…' };
 const UNREAD_NOTES = 'These notes have something in them that this version of the app can’t show, so they can’t be edited here. Nothing in them has been changed. Below are their words, without formatting. A newer version of RT Story Tracker may open them.';
@@ -26,7 +28,7 @@ function notesToShow(content, body) {
 }
 
 export class RecordPage {
-  constructor(root, { api, onError, onOpenRecord, onOpenChapter, onOpenVersion, onSaved, onTrashed, onClashes, compact = false }) {
+  constructor(root, { api, onError, onOpenRecord, onOpenChapter, onOpenVersion, onSaved, onTrashed, onClashes, onBook, compact = false }) {
     this.api = api;
     this.onError = onError;
     this.onOpenRecord = onOpenRecord;
@@ -35,6 +37,7 @@ export class RecordPage {
     this.onSaved = onSaved;
     this.onTrashed = onTrashed;
     this.onClashes = onClashes;
+    this.onBook = onBook;
     this.compact = compact;
     this.data = null;
     this.editor = null;
@@ -83,6 +86,7 @@ export class RecordPage {
       Object.assign(this.data.record, { updatedAt: saved.updatedAt, number: saved.number, label: saved.label });
       this.onSaved?.(saved);
       this.checkClashes();
+      if (this.data?.type.purpose === 'word') refreshProjectWords(this.api).catch((error) => this.onError(error.message));
       return true;
     } catch (error) {
       // Canon lock, and a number someone else has, are the author's to settle. Trying again would only say the same thing every few seconds.
@@ -199,6 +203,7 @@ export class RecordPage {
       type.numbering ? this.numberControl(type) : null,
       this.lockControl(),
       this.stateLabel,
+      type.purpose === 'lore' ? el('button', { class: 'row-action page-history', title: 'Earlier versions of this page', 'aria-label': 'Earlier versions of this page', onclick: () => this.history() }, icon('history')) : null,
       el('button', { class: 'row-action print-record', title: 'Print this record', 'aria-label': `Print ${record.title}`, onclick: () => this.print() }, icon('print')),
       el('button', { class: 'row-action', title: 'Move to Trash', 'aria-label': `Move ${record.title} to Trash`, onclick: () => this.trash() }, icon('trash')),
     );
@@ -220,20 +225,67 @@ export class RecordPage {
       el(
         'div',
         { class: 'record-body' },
-        type.fields.length ? this.fieldsBox : el('p', { class: 'quiet-note' }, 'This kind of record has no fields yet. Add some with Edit type.'),
+        this.ideaActions(),
+        this.fieldsPart(),
         this.placeParts(),
         type.versioning
           ? [
               el('section', { class: 'record-notes' }, el('h3', {}, 'Notes for print'), el('p', { class: 'quiet-note' }, 'These can be printed and exported.'), this.printHost),
               el('section', { class: 'record-notes author-notes' }, el('h3', {}, 'Author-only notes'), el('p', { class: 'quiet-note' }, 'Never printed, exported or shown to another app.'), this.notesHost),
             ]
-          : el('section', { class: 'record-notes' }, el('h3', {}, 'Notes'), this.notesHost),
+          : el('section', { class: 'record-notes' }, el('h3', {}, type.purpose === 'lore' ? 'Page' : 'Notes'), this.notesHost),
         this.backlinksBox,
       ),
     );
     this.buildNotes();
     this.renderBacklinks();
     this.applyLock();
+  }
+
+  // On a lore page the writing is the thing, so its fields are folded away above it.
+  fieldsPart() {
+    const { type } = this.data;
+    if (!type.fields.length) return el('p', { class: 'quiet-note' }, 'This kind of record has no fields yet. Add some with Edit type.');
+    if (type.purpose !== 'lore') return this.fieldsBox;
+    return el('details', { class: 'lore-details' }, el('summary', {}, 'Details'), this.fieldsBox);
+  }
+
+  ideaActions() {
+    if (this.data.type.purpose !== 'idea' || this.compact || !this.onBook) return null;
+    return el(
+      'div',
+      { class: 'idea-actions' },
+      el('button', { type: 'button', id: 'idea-book', onclick: () => this.makeBook() }, icon('plus'), 'Make a book from this'),
+    );
+  }
+
+  async makeBook() {
+    try {
+      await this.flush();
+      const { record } = this.data;
+      let confirmLocked = false;
+      if (record.locked) {
+        if (!window.confirm(`“${this.title}” is under canon lock. Mark it used anyway?`)) return;
+        confirmLocked = true;
+      }
+      const made = await this.api.bookFromIdea({ id: record.id, confirmLocked });
+      const title = this.title;
+      await this.open(record.id);
+      this.onBook(made, title);
+    } catch (error) {
+      this.onError(error.message);
+    }
+  }
+
+  async history() {
+    const id = this.id;
+    await openHistory({
+      api: this.api,
+      what: 'page',
+      page: { chapterId: id, editor: this.editor, flush: () => this.flush() },
+      onRestored: () => this.open(id),
+      onError: this.onError,
+    }).catch((error) => this.onError(error.message));
   }
 
   // Where this record is in a clash on the timeline. A warning, never a block.
@@ -297,9 +349,10 @@ export class RecordPage {
     const { place } = this.data;
     if (!place) return null;
     const open = (id, ...parts) => el('li', {}, el('button', { type: 'button', class: 'backlink', onclick: () => this.onOpenRecord(id) }, ...parts));
+    const heading = this.data.type.purpose === 'lore' ? 'Pages inside this one' : 'Inside this place';
     return [
       place.children.length
-        ? el('section', { class: 'place-inside', 'aria-label': 'Inside this place' }, el('h3', {}, 'Inside this place'), el('ul', { class: 'backlink-list' }, place.children.map((child) => open(child.id, el('span', { class: 'backlink-title' }, child.title || 'Untitled')))))
+        ? el('section', { class: 'place-inside', 'aria-label': heading }, el('h3', {}, heading), el('ul', { class: 'backlink-list' }, place.children.map((child) => open(child.id, el('span', { class: 'backlink-title' }, child.title || 'Untitled')))))
         : null,
       place.events.length
         ? el(
@@ -538,14 +591,36 @@ export class RecordPage {
   manyChoices(field, set) {
     const current = this.values[field.id] ?? [];
     const options = [...field.options, ...current.filter((item) => !field.options.includes(item))];
-    if (!options.length) return el('span', { class: 'quiet-note' }, 'No choices yet. Add some with Edit type.');
+    if (!options.length && !field.open) return el('span', { class: 'quiet-note' }, 'No choices yet. Add some with Edit type.');
     const boxes = options.map((option) => {
       const box = el('input', { type: 'checkbox' });
       box.checked = current.includes(option);
       box.addEventListener('change', () => set(boxes.filter((item) => item.box.checked).map((item) => item.option)));
       return { option, box };
     });
-    return el('div', { class: 'choice-list' }, boxes.map(({ option, box }) => el('label', { class: 'check' }, box, option)));
+    const list = el('div', { class: 'choice-list' }, boxes.map(({ option, box }) => el('label', { class: 'check' }, box, option)));
+    if (!field.open) return list;
+    // A new one is typed here, ticked at once, and offered on every record from then on.
+    const input = el('input', { type: 'text', class: 'new-choice', maxlength: '200', placeholder: 'New, then Enter', 'aria-label': `New in ${field.name}` });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const typed = input.value.trim();
+      input.value = '';
+      if (!typed) return;
+      const there = boxes.find((item) => item.option.toLowerCase() === typed.toLowerCase());
+      if (there) there.box.checked = true;
+      else {
+        const box = el('input', { type: 'checkbox' });
+        box.checked = true;
+        box.addEventListener('change', () => set(boxes.filter((item) => item.box.checked).map((item) => item.option)));
+        boxes.push({ option: typed, box });
+        list.append(el('label', { class: 'check' }, box, typed));
+      }
+      set(boxes.filter((item) => item.box.checked).map((item) => item.option));
+    });
+    list.append(input);
+    return list;
   }
 
   async setUpCalendar() {
@@ -640,7 +715,7 @@ export class RecordPage {
     this.editor = new Editor({
       element: this.notesHost,
       injectCSS: false,
-      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id })],
+      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }), ProjectWords],
       content: notes.document,
       editable: !notes.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': versioning ? 'Author-only notes' : 'Notes', spellcheck: 'true' } },
@@ -658,7 +733,7 @@ export class RecordPage {
     this.printEditor = new Editor({
       element: this.printHost,
       injectCSS: false,
-      extensions: printContent,
+      extensions: [...printContent, ProjectWords],
       content: print.document,
       editable: !print.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },

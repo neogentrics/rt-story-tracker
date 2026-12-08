@@ -164,4 +164,49 @@ const TIMELINE_KINDS = {
   },
 };
 
-module.exports = { TEMPLATES, TIMELINE_KINDS };
+// The three kinds that have a screen of their own: lore pages, story ideas and dictionary words. A project has one of each at
+// most, found by what it's for and not by its name, so it can be renamed. `parts` says which field plays which part, by name
+// here and by ID once made. They're records like any other: every field can be changed or removed.
+const STORY_KINDS = {
+  lore: {
+    key: 'lore',
+    name: 'Lore',
+    summary: 'Pages about your world, one inside another, each with room to write.',
+    purpose: 'lore',
+    roles: { inside: 'Inside' },
+    parts: { tags: 'Tags' },
+    fields: [
+      { name: 'Inside', kind: 'link', to: 'lore', many: false },
+      { name: 'Tags', kind: 'choice', many: true, open: true, options: [] },
+    ],
+  },
+  idea: {
+    key: 'idea',
+    name: 'Idea',
+    summary: 'Story ideas, jotted from anywhere, with tags and a status. One can become a book.',
+    purpose: 'idea',
+    parts: { status: 'Status', tags: 'Tags', books: 'Series or books' },
+    fields: [
+      { name: 'Status', kind: 'choice', options: ['New', 'Growing', 'Used', 'Set aside'] },
+      { name: 'Tags', kind: 'choice', many: true, open: true, options: [] },
+      { name: 'Series or books', kind: 'series' },
+    ],
+  },
+  word: {
+    key: 'word',
+    name: 'Word',
+    summary: 'This project’s dictionary: how a word is said and what it means. Read aloud and spelling use it.',
+    purpose: 'word',
+    parts: { forms: 'Other forms', say: 'Say it like', meaning: 'Meaning' },
+    fields: [
+      { name: 'Other forms', kind: 'text' },
+      { name: 'Say it like', kind: 'text' },
+      { name: 'Written pronunciation', kind: 'text' },
+      { name: 'Meaning', kind: 'longtext' },
+      { name: 'Language', kind: 'text' },
+      { name: 'See also', kind: 'link', to: 'word' },
+    ],
+  },
+};
+
+module.exports = { STORY_KINDS, TEMPLATES, TIMELINE_KINDS };

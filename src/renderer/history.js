@@ -27,7 +27,8 @@ export function differences(older, newer) {
   });
 }
 
-export async function openHistory({ api, page, onRestored, onError }) {
+// For a chapter, or for a lore page: `what` is what it's called, and `page` gives its ID as `chapterId`.
+export async function openHistory({ api, page, onRestored, onError, what = 'chapter' }) {
   document.getElementById('history')?.remove();
   await page.flush();
   const chapterId = page.chapterId;
@@ -44,7 +45,7 @@ export async function openHistory({ api, page, onRestored, onError }) {
   const against = el(
     'select',
     { id: 'history-against', 'aria-label': 'Compare with', onchange: () => show() },
-    el('option', { value: 'now' }, 'The chapter now'),
+    el('option', { value: 'now' }, `The ${what} now`),
     versions.map((version) => el('option', { value: String(version.id) }, when(version.at))),
   );
   const restore = el('button', { id: 'history-restore', class: 'primary', disabled: true, onclick: () => bringBack() }, icon('restore'), 'Restore this version');
@@ -65,7 +66,7 @@ export async function openHistory({ api, page, onRestored, onError }) {
   }
 
   async function bringBack() {
-    const sure = window.confirm(`Go back to the version from ${when(chosen.at)}? The chapter as it is now is kept in this list.`);
+    const sure = window.confirm(`Go back to the version from ${when(chosen.at)}? The ${what} as it is now is kept in this list.`);
     if (!sure) return;
     const { outline } = await api.restoreVersion({ chapterId, versionId: chosen.id });
     dialog.close();
@@ -83,7 +84,7 @@ export async function openHistory({ api, page, onRestored, onError }) {
           'button',
           { class: 'history-row', onclick: () => choose(version, row) },
           el('span', { class: 'history-when' }, when(version.at)),
-          el('span', { class: 'history-note' }, `${words(version.words)} · ${REASONS[version.reason] ?? 'Saved'}`),
+          el('span', { class: 'history-note' }, [what === 'chapter' ? words(version.words) : null, REASONS[version.reason] ?? 'Saved'].filter(Boolean).join(' · ')),
         ),
       );
       return row;

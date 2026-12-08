@@ -6,6 +6,7 @@ const { findInDocument, replaceInDocument } = require('../shared/find');
 const { findNode } = require('../shared/outline');
 const { parseDocument, plainText, toDocument } = require('../shared/text');
 const { Records } = require('./records');
+const { parseType } = require('../shared/records');
 const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
 const MAX_PREVIEW = 30 * 1024 * 1024;
@@ -91,6 +92,11 @@ class Workspace {
     this.locked = this.library.isLocked(id);
     this.lastReplace = null;
     this.project.tidy();
+    try {
+      this.records.takeInPronunciations();
+    } catch {
+      // The old list is left where it is, and tried again next time. A project always opens.
+    }
     return { id, title: this.project.title(), outline: this.project.outline(), progress: this.progress(), locked: this.locked };
   }
 
@@ -357,9 +363,25 @@ class Workspace {
     this.library.restoreProject(needId(id));
   }
 
+  // Chapters keep earlier versions, and so do lore pages.
   listVersions(chapterId) {
-    if (this.need(chapterId).kind !== 'chapter') throw new Error("That isn't a chapter.");
+    const item = this.need(chapterId);
+    const lore = item.kind === 'record' && parseType(this.project.getItem(item.parentId).details).purpose === 'lore';
+    if (item.kind !== 'chapter' && !lore) throw new Error("That isn't a chapter.");
     return this.project.listVersions(chapterId);
+  }
+
+  // A new book with the idea's name. The idea stays, marked used and linked to it.
+  bookFromIdea({ id, confirmLocked }) {
+    const idea = this.records.recordItem(id);
+    const project = this.project;
+    const bookId = project.db.transaction(() => {
+      const book = project.addItem({ kind: 'book', parentId: project.id, title: cleanTitle(idea.title, 'New book') });
+      project.addItem({ kind: 'chapter', parentId: book.id, title: FIRST_CHAPTER });
+      this.records.ideaUsed({ id, bookId: book.id, confirmLocked });
+      return book.id;
+    })();
+    return { bookId, outline: this.outline() };
   }
 
   // Both sides of a comparison, as the window shows them.
@@ -375,7 +397,9 @@ class Workspace {
     const current = this.need(chapterId);
     this.project.db.transaction(() => {
       this.project.keepVersion(current, 'restore');
-      this.project.putItem({ id: chapterId, title: version.title, body: version.body });
+      // A record is saved the way its page saves it, so canon lock holds and its links are worked out again.
+      if (current.kind === 'record') this.records.save({ id: chapterId, title: version.title, notes: version.body });
+      else this.project.putItem({ id: chapterId, title: version.title, body: version.body });
     })();
     return { outline: this.outline() };
   }

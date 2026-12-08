@@ -13,6 +13,7 @@ import { askNewPassword, openSecurity } from './security-dialog.js';
 import { createTour } from './tour.js';
 import { openTrash } from './trash.js';
 import { WritingRoom } from './writing-room.js';
+import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
 
 const api = window.storyTracker;
 const root = document.getElementById('app');
@@ -47,6 +48,8 @@ async function enterRoom(opened, { practice = false } = {}) {
   lockedOpen = Boolean(opened.locked);
   idle.used();
   room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}), onSecurity: showSecurity, remember, onUsed: () => idle.used() });
+  // The dot for a waiting update moves to this screen's Preferences button.
+  notice?.refresh();
   await room.start();
   ready();
   if (!practice) await room.showInbox();
@@ -248,6 +251,7 @@ async function showHome() {
       });
     },
   });
+  notice?.refresh();
   ready();
 }
 
@@ -388,34 +392,46 @@ function startTutorial() {
   if (!document.querySelector('dialog[open]')) tour.start();
 }
 
-function showUpdate(status) {
-  const banner = document.getElementById('update-banner');
-  if (status.state === 'ready') {
-    banner.replaceChildren(
-      `Version ${status.version} is ready to install.`,
-      el('button', {
-        id: 'update-restart',
-        onclick: async () => {
-          await room?.flush();
-          await api.installUpdate();
-        },
-      }, 'Restart to update'),
-    );
-  } else if (status.state === 'available') {
-    banner.replaceChildren(
-      `Version ${status.version} is available.`,
-      el('a', { href: status.url, target: '_blank', rel: 'noreferrer' }, 'Download'),
-    );
-  } else {
-    return;
-  }
-  banner.hidden = false;
+// The update card, the same in every Recon Towers app (recon-core's update-notice). This app has no Help button, so after Later
+// the dot sits on Preferences.
+let notice = null;
+let updateUrl = '';
+
+// Why the app can't be restarted this moment, or nothing.
+const cantRestart = () => (document.getElementById('audio-export') ? 'Finish or close Export as audio first.' : '');
+
+// What's being typed is saved before the app is closed to update.
+async function restartToUpdate() {
+  if (cantRestart()) throw new Error(cantRestart());
+  await room?.flush();
+  await api.installUpdate();
 }
+
+// In a narrow window Preferences moves into the More menu, so the dot goes on More instead.
+function preferencesButton() {
+  const button = document.querySelector('.prefs-button, #library-prefs');
+  return button?.closest('.more-menu') ? button.closest('.more-wrap').querySelector('.more-button') : button;
+}
+// The bar fits itself first.
+window.addEventListener('resize', () => requestAnimationFrame(() => requestAnimationFrame(() => notice?.refresh())));
+
+function showUpdate(status) {
+  notice ??= createUpdateNotice({
+    onRestart: () => restartToUpdate().catch((error) => room?.showMessage(error.message)),
+    onDownload: () => window.open(updateUrl, '_blank', 'noreferrer'),
+    canRestart: cantRestart,
+    dotTarget: preferencesButton,
+  });
+  updateUrl = status?.url ?? '';
+  updateReady = status?.state === 'ready';
+  notice.update(status ?? {});
+}
+let updateReady = false;
 
 // What can be done without leaving Reading mode. Anything else needs the rest of the app, so Reading mode is left for it first.
 const KEEPS_READING = new Set([
   'reading-mode', 'read-aloud', 'print', 'export-book', 'export', 'open-file', 'library', 'preferences', 'settings-changed',
-  'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update',
+  'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update', 'dictionary-changed',
 ]);
 
 function onMenu(command) {
@@ -440,7 +456,9 @@ function onMenu(command) {
   if (command === 'context-comment') room?.commentOnSelection();
   if (command === 'find-next') room?.findStep(1);
   if (command === 'find-previous') room?.findStep(-1);
-  if (command === 'restart-to-update') document.getElementById('update-restart')?.click();
+  if (command === 'restart-to-update' && updateReady) restartToUpdate().catch((error) => room?.showMessage(error.message));
+  if (command === 'jot-idea') room?.jotIdea();
+  if (command === 'dictionary-changed') room?.wordsChanged().catch((error) => room?.showMessage(error.message));
   if (command === 'about') openAbout(api);
   if (command === 'tutorial') startTutorial();
   if (command === 'help-center') openHelp({ page: 'center', api });

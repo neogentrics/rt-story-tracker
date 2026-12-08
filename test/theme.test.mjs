@@ -44,7 +44,7 @@ test('theme: an edited, missing or added file is caught', () => {
 
 test('theme: the app loads the shared looks after its own styles, and has no other copy beside them', () => {
   const loaded = [...read('src/renderer/page-styles.css').matchAll(/@import '([^']+)';/g)].map((m) => m[1]);
-  assert.deepEqual(loaded, ['./style.css', './shared/theme/glass.css', './shared/theme/metallic.css', './looks-fit.css'], 'the app’s own styles, the looks, then what its themes need on top');
+  assert.deepEqual(loaded, ['./style.css', './shared/theme/glass.css', './shared/theme/metallic.css', './looks-fit.css', '../main/core/update-notice/update-notice.css'], 'the app’s own styles, the looks, then what its themes need on top');
   assert.match(read('scripts/build-renderer.mjs'), /style: join\(root, 'src\/renderer\/page-styles\.css'\)/, 'and that is what the window is built with');
   // Without this on the root, the looks leave every part of this app unstyled.
   assert.match(read('src/renderer/index.html'), /<html lang="en" data-app="story-tracker">/);

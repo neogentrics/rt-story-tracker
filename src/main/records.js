@@ -6,6 +6,7 @@ const {
   cleanType,
   cleanValues,
   formatNumber,
+  LIMITS,
   matches,
   nextFreeNumber,
   audienceOf,
@@ -18,8 +19,9 @@ const {
 const { cleanCalendar, compareKeys, formatDate, isDate, isDateShape, readCalendar, sortKey } = require('../shared/calendar');
 const { clashesFor, findClashes } = require('../shared/timeline');
 const { printable } = require('./export/printable');
-const { TEMPLATES, TIMELINE_KINDS } = require('../shared/templates');
-const { parseDocument } = require('../shared/text');
+const { STORY_KINDS, TEMPLATES, TIMELINE_KINDS } = require('../shared/templates');
+const { documentFromText, parseDocument } = require('../shared/text');
+const { cleanPronunciations } = require('../shared/reading');
 
 const MAX_NAME = 500;
 const MAX_NOTES = 8 * 1024 * 1024;
@@ -399,7 +401,7 @@ class Records {
     const names = {};
     for (const typeItem of this.project.recordTypes()) {
       const type = parseType(typeItem.details);
-      const { roles } = type;
+      const roles = type.purpose === 'lore' ? { ...type.roles, inside: undefined } : type.roles;
       if (!roles.when && !roles.inside && !roles.born && !roles.died) continue;
       if (roles.when) kinds.push({ id: typeItem.id, title: typeItem.title, roles });
       for (const row of this.project.recordRows(typeItem.id)) {
@@ -494,6 +496,7 @@ class Records {
       // A type with numbering gives a new record the next free number, unless the caller says none or picks one.
       if (number === undefined && type.numbering) wanted = nextFreeNumber(type.numbering, new Set(this.usedNumbers(typeItem.id).keys()));
       this.checkNumber(typeItem, type, wanted);
+      this.learnChoices(typeItem, type, clean);
       const added = project.addItem({ kind: 'record', parentId: typeItem.id, title: cleanName(title, 'Untitled') });
       const saved = project.putItem({
         id: added.id,
@@ -524,6 +527,7 @@ class Records {
       if (values !== undefined) {
         kept = cleanValues(type, values, this.calendar());
         this.checkLinks(type, kept, item.id);
+        this.learnChoices(typeItem, type, kept);
       }
       let notesForPrint = before.printNotes;
       if (printNotes !== undefined) {
@@ -532,7 +536,11 @@ class Records {
       }
       if (locked !== undefined && typeof locked !== 'boolean') throw new Error('Canon lock is on or off.');
       changes.details = writeRecord({ ...before, number: wanted, values: kept, printNotes: notesForPrint, locked: locked ?? before.locked });
-      if (notes !== undefined) changes.body = this.checkNotes(notes);
+      if (notes !== undefined) {
+        changes.body = this.checkNotes(notes);
+        // A lore page is writing, so what it said before is kept, as a chapter's is.
+        if (type.purpose === 'lore' && !sameNotes(item.body, changes.body)) this.project.versionIfDue(item);
+      }
       const saved = this.project.putItem(changes);
       return this.recordView(saved, type);
     })();
@@ -597,6 +605,8 @@ class Records {
       versioning: versioning === undefined ? old.versioning : versioning,
       labelWord: labelWord === undefined ? old.labelWord : labelWord,
       roles: roles === undefined ? old.roles : roles,
+      purpose: old.purpose,
+      parts: old.parts,
     });
     if (old.versioning && !clean.versioning && this.project.versionCount(item.id) > 0) {
       throw new Error('This kind has frozen versions, so it keeps versions for good. Frozen versions are never taken away.');
@@ -619,11 +629,24 @@ class Records {
   }
 
   templates() {
-    return TEMPLATES.map(({ id, name, summary, types }) => ({ id, name, summary, types: types.map((type) => type.name) }));
+    const ready = [
+      { id: 'lore', name: 'Lore pages', kind: STORY_KINDS.lore },
+      { id: 'idea', name: 'Story ideas', kind: STORY_KINDS.idea },
+      { id: 'word', name: 'Dictionary', kind: STORY_KINDS.word },
+    ];
+    return [
+      ...TEMPLATES.map(({ id, name, summary, types }) => ({ id, name, summary, types: types.map((type) => type.name) })),
+      ...ready.map(({ id, name, kind }) => ({ id, name, summary: kind.summary, types: [kind.name] })),
+    ];
   }
 
   // Makes the template's types that aren't there yet. A type with the same name is left alone, and links point at it.
   applyTemplate(id) {
+    if (Object.hasOwn(STORY_KINDS, id)) {
+      const there = this.kindFor(id);
+      const made = there ? there : this.setUpKind(id);
+      return { made: there ? [] : [made.title], skipped: there ? [there.title] : [], ...this.overview() };
+    }
     const template = TEMPLATES.find((item) => item.id === id);
     if (!template) throw new Error("That template isn't known.");
     return this.project.db.transaction(() => {
@@ -646,9 +669,176 @@ class Records {
     return this.project.recordTypes().find((item) => item.title.toLowerCase() === name.toLowerCase());
   }
 
-  // The kind of record playing a part: 'when' finds events, 'inside' finds places.
+  // The kind of record playing a part: 'when' finds events, 'inside' finds places. Lore pages sit inside each other too, and
+  // aren't places.
   typesWith(role) {
-    return this.project.recordTypes().filter((item) => parseType(item.details).roles[role]);
+    return this.project.recordTypes().filter((item) => {
+      const type = parseType(item.details);
+      return type.roles[role] && !(role === 'inside' && type.purpose === 'lore');
+    });
+  }
+
+  // The project's kind for lore, ideas or words, or nothing yet.
+  kindFor(purpose) {
+    return this.project.recordTypes().find((item) => parseType(item.details).purpose === purpose);
+  }
+
+  setUpKind(purpose) {
+    const there = this.kindFor(purpose);
+    if (there) return there;
+    const spec = STORY_KINDS[purpose];
+    if (!spec) throw new Error("That kind isn't known.");
+    return this.project.db.transaction(() => {
+      const byKey = new Map();
+      this.makeKinds([{ ...spec, name: this.uniqueTypeName(spec.name) }], byKey);
+      return this.project.getItem(byKey.get(spec.key));
+    })();
+  }
+
+  // What's typed into an open choice is offered from then on.
+  learnChoices(typeItem, type, values) {
+    let changed = false;
+    for (const field of type.fields.filter((one) => one.open)) {
+      for (const value of [values[field.id] ?? []].flat()) {
+        if (field.options.some((option) => option.toLowerCase() === value.toLowerCase())) continue;
+        if (field.options.length >= LIMITS.options) break;
+        field.options = [...field.options, value];
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    const stored = JSON.parse(typeItem.details);
+    stored.fields = stored.fields.map((field) => ({ ...field, ...(field.open ? { options: type.fields.find((one) => one.id === field.id).options } : {}) }));
+    this.project.putItem({ id: typeItem.id, details: JSON.stringify(stored) });
+  }
+
+  // Story ideas
+
+  // From anywhere in the project: a title and a few lines.
+  jotIdea({ title, text = '' }) {
+    if (typeof text !== 'string' || typeof title !== 'string') throw new Error('An idea is words.');
+    if (!title.trim() && !text.trim()) throw new Error('Write the idea first.');
+    return this.project.db.transaction(() => {
+      const typeItem = this.setUpKind('idea');
+      const { parts, fields } = parseType(typeItem.details);
+      const status = fields.find((field) => field.id === parts.status);
+      const name = title.trim() || text.trim().split('\n')[0].slice(0, 60);
+      return this.create({
+        typeId: typeItem.id,
+        title: name,
+        values: status?.options.length ? { [status.id]: status.options[0] } : {},
+        notes: text.trim() ? JSON.stringify(documentFromText(text.trim())) : '',
+      });
+    })();
+  }
+
+  // After a book has been made from an idea: the idea stays, marked used, and linked to the book.
+  ideaUsed({ id, bookId, confirmLocked }) {
+    const item = this.recordItem(id);
+    const { parts, purpose } = parseType(this.project.getItem(item.parentId).details);
+    if (purpose !== 'idea') throw new Error("That isn't a story idea.");
+    const values = { ...parseRecord(item.details).values };
+    if (parts.status) values[parts.status] = 'Used';
+    if (parts.books) values[parts.books] = [...new Set([...(values[parts.books] ?? []), bookId])];
+    return this.save({ id: item.id, values, confirmLocked });
+  }
+
+  // The dictionary
+
+  // Each word with its other forms and how it's said.
+  words() {
+    const typeItem = this.kindFor('word');
+    if (!typeItem) return [];
+    const { parts } = parseType(typeItem.details);
+    return this.project.recordRows(typeItem.id).map((row) => {
+      const { values } = parseRecord(row.details);
+      return {
+        id: row.id,
+        word: row.title,
+        forms: String(values[parts.forms] ?? '').split(/[,;]/).map((form) => form.trim()).filter(Boolean),
+        say: String(values[parts.say] ?? ''),
+      };
+    });
+  }
+
+  wordNamed(word, words = this.words()) {
+    const wanted = word.toLowerCase();
+    return words.find((one) => one.word.toLowerCase() === wanted) ?? words.find((one) => one.forms.some((form) => form.toLowerCase() === wanted)) ?? null;
+  }
+
+  addWord(word, say = '') {
+    const name = cleanName(word, '');
+    if (!name) throw new Error('There’s no word to add.');
+    return this.project.db.transaction(() => {
+      const there = this.wordNamed(name);
+      if (there) return there.id;
+      const typeItem = this.setUpKind('word');
+      const { parts } = parseType(typeItem.details);
+      return this.create({ typeId: typeItem.id, title: name, values: say && parts.say ? { [parts.say]: say } : {} }).id;
+    })();
+  }
+
+  // For read aloud: every word that has a "say it like", and its other forms. A form that is the word with something on the
+  // end, such as a plural, is said with the same ending.
+  spoken() {
+    const rows = new Map();
+    for (const { word, forms, say } of this.words()) {
+      if (!say) continue;
+      for (const form of forms) {
+        const ending = form.toLowerCase().startsWith(word.toLowerCase()) ? form.slice(word.length) : '';
+        rows.set(form.toLowerCase(), { word: form, say: `${say}${ending}` });
+      }
+      rows.set(word.toLowerCase(), { word, say });
+    }
+    return cleanPronunciations([...rows.values()]);
+  }
+
+  // The pronunciation window's rows: the words that say how they're said.
+  pronunciationRows() {
+    return cleanPronunciations(this.words());
+  }
+
+  // The window saves its whole list. A row is a word's "say it like", made if there's no such word. A word whose row was
+  // taken away stays in the dictionary, and is no longer respelled.
+  savePronunciations(list) {
+    const wanted = cleanPronunciations(list);
+    this.project.db.transaction(() => {
+      const words = this.words();
+      const kept = new Set();
+      const set = (id, say) => {
+        const item = this.recordItem(id);
+        const { parts } = parseType(this.project.getItem(item.parentId).details);
+        if (!parts.say) return;
+        const values = { ...parseRecord(item.details).values };
+        if ((values[parts.say] ?? '') === say) return;
+        if (say) values[parts.say] = say;
+        else delete values[parts.say];
+        // Respelling a word under canon lock is the author's own act in that window.
+        this.save({ id, values, confirmLocked: true });
+      };
+      for (const row of wanted) {
+        const there = this.wordNamed(row.word, words);
+        const id = there?.id ?? this.addWord(row.word);
+        kept.add(id);
+        set(id, row.say);
+      }
+      for (const word of words) if (word.say && !kept.has(word.id)) set(word.id, '');
+    })();
+    return this.pronunciationRows();
+  }
+
+  // Before 3.15 a project kept its pronunciation list by itself. Its rows become dictionary words, once.
+  takeInPronunciations() {
+    const old = this.project.pronunciations();
+    if (!old.length) return 0;
+    this.project.db.transaction(() => {
+      for (const row of old) {
+        const there = this.wordNamed(row.word);
+        if (!there) this.addWord(row.word, row.say);
+      }
+      this.project.savePronunciations([]);
+    })();
+    return old.length;
   }
 
   // What the timeline needs to start: a kind for events, and somewhere for them to happen. Kinds already there are used.
@@ -672,13 +862,15 @@ class Records {
       const clean = cleanType({
         fields: spec.fields.map((field) => ({ ...field, to: undefined })),
         numbering: spec.numbering ?? null,
+        purpose: spec.purpose,
       });
       const item = this.project.addItem({ kind: 'recordtype', parentId: this.project.id, title: spec.name });
       this.project.putItem({ id: item.id, details: JSON.stringify(clean) });
       byKey.set(spec.key, item.id);
       // Parts are named by the field's name here, and kept by its ID.
       const roles = Object.fromEntries(Object.entries(spec.roles ?? {}).map(([role, name]) => [role, clean.fields.find((field) => field.name === name)?.id]));
-      return { spec, id: item.id, clean: Object.keys(roles).length ? { ...clean, roles } : clean };
+      const parts = Object.fromEntries(Object.entries(spec.parts ?? {}).map(([part, name]) => [part, clean.fields.find((field) => field.name === name)?.id]));
+      return { spec, id: item.id, clean: { ...clean, ...(Object.keys(roles).length ? { roles } : {}), ...(spec.purpose ? { parts } : {}) } };
     });
     // Links need every type to exist first, so they're filled in as a second step.
     for (const { spec, id: typeId, clean } of made) {
