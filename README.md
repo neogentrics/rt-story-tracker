@@ -35,6 +35,18 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 <td><img src="docs/screenshots/theme-glass.png" alt="A chapter in the Dusk theme with Glass on"><br><b>Make it yours.</b> Twenty-six themes in a Solid, Metallic or Glass look, and seventeen fonts.</td>
 </tr>
 <tr>
+<td><img src="docs/screenshots/timeline.png" alt="A timeline with a row for each series, and one event open beside it"><br><b>Timeline.</b> Your story’s events on one line, a row for each series, with warnings when dates contradict each other.</td>
+<td><img src="docs/screenshots/places.png" alt="Places shown as a tree, each inside another"><br><b>Places.</b> Places inside places, shown as a tree.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/read-aloud.png" alt="A chapter being read aloud, with the sentence underlined and the player along the bottom"><br><b>Read aloud.</b> Hear a chapter with offline voices, sentence by sentence.</td>
+<td><img src="docs/screenshots/connect-claude.png" alt="Preferences, AI and Claude, with Claude Desktop and Claude Code added"><br><b>Connect Claude.</b> Off until you turn it on, and you choose what it may do in each project.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/claude-suggestion.png" alt="A change Claude suggested, shown word by word with Accept and Reject"><br><b>Claude suggests.</b> Nothing changes until you accept it.</td>
+<td><img src="docs/screenshots/dark.png" alt="A chapter open in the dark theme"><br><b>In the dark.</b> It follows your computer, or stays as you set it.</td>
+</tr>
+<tr>
 <td><img src="docs/screenshots/find.png" alt="Find and replace, with every match marked on the page"><br><b>Find and replace.</b> In a chapter, a book or the whole project, with an Undo.</td>
 <td><img src="docs/screenshots/comments.png" alt="A comment beside the words it's about"><br><b>Comments.</b> Notes on a selection that stay out of the book.</td>
 </tr>
