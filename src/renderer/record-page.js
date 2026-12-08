@@ -8,7 +8,9 @@ import { readNumber } from '../shared/records.js';
 import { documentFromText, plainText, toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
 import { icon } from './icons.js';
-import { mentionSuggestions } from './mentions.js';
+import { mentionSuggestions, selectMention } from './mentions.js';
+import { FindHighlight, setFind, stepFind } from './find-plugin.js';
+import { matchesIn } from '../shared/find.js';
 import { notesContent, printNotesContent } from './page-schema.js';
 import { openRecordPicker } from './record-picker.js';
 import { openCalendarDialog } from './calendar-dialog.js';
@@ -149,6 +151,44 @@ export class RecordPage {
 
   async flush() {
     if (this.data) await this.saver.flush();
+  }
+
+  // Goes to the place a search or Check links found: the name, a field, or somewhere in the notes. `find` is the words searched
+  // for, and `mention` the record an @ points at.
+  reveal({ part, fieldId }, { find = null, mention = null } = {}) {
+    if (!this.data) return;
+    const selectIn = (input) => {
+      const [match] = find ? matchesIn(input.value ?? '', find.query, find) : [];
+      input.focus();
+      if (match && input.setSelectionRange && /^(text|search|textarea)$/.test(input.type)) input.setSelectionRange(match.start, match.end);
+    };
+    if (part === 'name') selectIn(this.titleInput);
+    if (part === 'field') {
+      const folded = this.root.querySelector('.lore-details');
+      if (folded) folded.open = true;
+      const row = this.root.querySelector(`.record-field[data-field="${CSS.escape(fieldId)}"]`);
+      if (!row) return;
+      row.classList.add('search-hit');
+      row.scrollIntoView({ block: 'center' });
+      const input = row.querySelector('input:not([type="checkbox"]), textarea, select, button');
+      if (input) selectIn(input);
+    }
+    const editor = part === 'printNotes' ? this.printEditor : part === 'notes' ? this.editor : null;
+    if (!editor) return;
+    if (mention && selectMention(editor, mention)) return;
+    if (!find) return;
+    editor.commands.focus();
+    setFind(editor, find.query, find);
+    stepFind(editor, 1);
+    editor.view.dom.querySelector('.find-current')?.scrollIntoView({ block: 'center' });
+    // The marks are only to show the place, so they go at the next click or key.
+    const clear = () => {
+      editor.view.dom.removeEventListener('keydown', clear);
+      editor.view.dom.removeEventListener('pointerdown', clear);
+      if (!editor.isDestroyed) setFind(editor, '', {});
+    };
+    editor.view.dom.addEventListener('keydown', clear);
+    editor.view.dom.addEventListener('pointerdown', clear);
   }
 
   // For a lock that can't wait for flush(). True when what's on the page was saved. A change canon lock refused hasn't been.
@@ -715,7 +755,7 @@ export class RecordPage {
     this.editor = new Editor({
       element: this.notesHost,
       injectCSS: false,
-      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }), ProjectWords],
+      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }), FindHighlight, ProjectWords],
       content: notes.document,
       editable: !notes.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': versioning ? 'Author-only notes' : 'Notes', spellcheck: 'true' } },
@@ -733,7 +773,7 @@ export class RecordPage {
     this.printEditor = new Editor({
       element: this.printHost,
       injectCSS: false,
-      extensions: [...printContent, ProjectWords],
+      extensions: [...printContent, FindHighlight, ProjectWords],
       content: print.document,
       editable: !print.unread,
       editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },

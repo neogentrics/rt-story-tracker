@@ -16,6 +16,7 @@ const GROUPS = [
       { id: 'newBook', command: 'new-book', does: 'New book', keys: 'CmdOrCtrl+Shift+N' },
       { id: 'jotIdea', command: 'jot-idea', does: 'Jot an idea', keys: 'CmdOrCtrl+Shift+K' },
       { id: 'find', command: 'find', does: 'Find', keys: 'CmdOrCtrl+F' },
+      { id: 'searchAll', command: 'search-all', does: 'Search everything', keys: 'CmdOrCtrl+Shift+A' },
       { id: 'replace', command: 'replace', does: 'Replace', keys: 'CmdOrCtrl+H', macKeys: 'CmdOrCtrl+Alt+F' },
       { id: 'findNext', command: 'find-next', does: 'Find the next match', keys: 'F3' },
       { id: 'findPrevious', command: 'find-previous', does: 'Find the previous match', keys: 'Shift+F3' },
@@ -33,6 +34,7 @@ const GROUPS = [
       { id: 'lookup', command: 'lookup', does: 'Look up a record', keys: 'CmdOrCtrl+K' },
       { id: 'library', command: 'library', does: 'Library', keys: 'CmdOrCtrl+Shift+L' },
       { id: 'trash', command: 'trash', does: 'Trash', keys: '' },
+      { id: 'checkLinks', command: 'check-links', does: 'Check links', keys: '' },
     ],
   },
   {

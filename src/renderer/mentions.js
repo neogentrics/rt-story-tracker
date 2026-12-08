@@ -48,6 +48,20 @@ export const MentionMark = Mark.create({
   },
 });
 
+// Puts the selection on the first @ that points at a record, and brings it into view.
+export function selectMention(editor, id) {
+  let found = null;
+  editor.state.doc.descendants((node, position) => {
+    if (!found && node.isText && node.marks.some((mark) => mark.type.name === 'mention' && mark.attrs.id === id)) found = { from: position, to: position + node.nodeSize };
+    return !found;
+  });
+  if (!found) return false;
+  editor.commands.focus();
+  editor.commands.setTextSelection(found);
+  editor.commands.scrollIntoView();
+  return true;
+}
+
 // Where the cursor is, if it's just after an @ and the start of a name.
 function triggerAt(state) {
   const { selection } = state;

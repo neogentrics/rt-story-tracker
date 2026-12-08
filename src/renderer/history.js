@@ -8,6 +8,7 @@ const REASONS = {
   auto: 'Saved along the way',
   restore: 'Before a restore',
   replace: 'Before a replace',
+  links: 'Before a link was changed',
   imported: 'From your files',
   folder: 'Before an update from the folder',
   unused: 'From the folder, not used',

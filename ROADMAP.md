@@ -42,7 +42,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | ✅ Released ([3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0), 2026-12-07) |
-| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 📝 Next: 3.15.0 built, waiting to ship. Four more to follow |
+| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 🚧 [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) released 2026-12-08. 3.15.1 built, waiting to ship. Three more to follow |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
 | [v3.18](#v318--leaving-notion) | Leaving Notion | Planned |
@@ -395,8 +395,9 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 🙋 Everything else a story needs.
 
 **Out in five smaller releases** ([the design](docs/design/lore-and-research.md), [decision 35](docs/decisions.md)):
-3.15.0 with dictionary, lore pages and story ideas, **built and not released yet**; 3.15.1 with One search and Check links;
-3.15.2 with research and web clips; 3.15.3 with citations; and 3.15.4 with smart search.
+3.15.0 with dictionary, lore pages and story ideas, **released as [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) on
+2026-12-08**; 3.15.1 with One search and Check links, **built and not released yet**; 3.15.2 with research and web clips;
+3.15.3 with citations; and 3.15.4 with smart search.
 
 | Feature | Size | Details |
 |---|:-:|---|

@@ -5531,3 +5531,81 @@ button.tree-fold {
 .import-check tr.short th {
   font-weight: 700;
 }
+
+/* Search everything and Check links */
+
+#search-query {
+  width: 100%;
+}
+
+.search-options {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.45rem;
+}
+
+.search-results {
+  max-height: min(26rem, calc(100vh - 20rem));
+  overflow: auto;
+}
+
+.search-list,
+.links-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-where {
+  display: block;
+  color: var(--sheet-ink-soft);
+  font-size: 0.8rem;
+}
+
+.pdf-words {
+  max-height: min(28rem, calc(100vh - 15rem));
+  overflow: auto;
+  user-select: text;
+}
+
+.links-list {
+  max-height: min(28rem, calc(100vh - 16rem));
+  overflow: auto;
+}
+
+.link-row {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.link-row p {
+  margin: 0.3rem 0;
+}
+
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.record-field.search-hit {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.search-results .find-result-text {
+  color: var(--sheet-ink-soft);
+}
+
+.search-results .find-result {
+  justify-content: start;
+}
+
+/* The box for choosing a record opens inside its row, and the list scrolls to show it. */
+.link-row .record-picker {
+  position: static;
+  order: 1;
+  flex-basis: 100%;
+}

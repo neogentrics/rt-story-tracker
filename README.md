@@ -125,6 +125,8 @@ open the app from *System Settings → Privacy & Security*.
 | **Saves itself** | A couple of seconds after you pause, and every five seconds while you type. There's no Save button to forget |
 | **Spell check** | With your own dictionary, so invented names stop being marked wrong |
 | **Find and replace** | In a chapter, a book or the whole project. A replace across chapters has an Undo |
+| **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
+| **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
 | **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic or Glass, seventeen fonts, and control of text size and page width |
 | **Focus mode** | Just the page, until you press Esc |
 | **Tutorial** | A hands-on tour on a practice book, from *Help → Tutorial*, so you can try things without touching your own writing |
@@ -160,9 +162,10 @@ open the app from *System Settings → Privacy & Security*.
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
-**New in 3.15:** lore pages, story ideas and a dictionary for each project.
+**New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
+project and a check for links that lead nowhere.
 
-Coming after 3.15.0: one search and checking links, then research, citations and search by meaning. See the [roadmap](ROADMAP.md).
+Coming after 3.15.1: research, citations and search by meaning. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

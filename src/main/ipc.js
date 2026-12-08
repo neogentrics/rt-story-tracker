@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
+const { checkLinks, fixLink } = require('./check-links');
+const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
 const { FolderImport } = require('./folder');
@@ -390,6 +392,11 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('find:search', (input) => workspace().search(input));
   handle('find:replaceAll', (input) => workspace().replaceAll(input));
   handle('find:undo', () => workspace().undoReplace());
+  // Not counted as busy: a search only reads, so a lock doesn't wait for it.
+  handle('search:all', (input) => searchProject(workspace(), input ?? {}));
+  handle('search:pdf', (input) => readPdfWords(workspace(), input ?? {}));
+  handle('links:check', () => checkLinks(workspace()));
+  handle('links:fix', (input) => fixLink(workspace(), input ?? {}));
   handle('settings:get', () => settings().values);
   handle('settings:save', (changes) => {
     const menuShows = ({ shortcuts, theme, surface }) => JSON.stringify([shortcuts, theme, surface]);
