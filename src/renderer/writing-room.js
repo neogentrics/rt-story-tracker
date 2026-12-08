@@ -9,7 +9,7 @@ import { ReadAloud } from './read-aloud.js';
 import { ReadingMode } from './reading-mode.js';
 import { openHistory } from './history.js';
 import { openJotIdea } from './jot-idea.js';
-import { refreshProjectWords } from './spell-words.js';
+import { refreshProjectWords, setProjectWords } from './spell-words.js';
 import { createBarFit } from './bar-fit.js';
 import { openFiles } from './files-dialog.js';
 import { openFolderChanges, summarise } from './folder-changes.js';
@@ -268,6 +268,8 @@ export class WritingRoom {
     this.records?.destroy();
     this.timeline?.destroy();
     document.querySelectorAll('.mention-pop, .record-picker').forEach((node) => node.remove());
+    // The project's own words go with it.
+    setProjectWords([]);
   }
 
   // Writing, Records and the Timeline are three ways of looking at one project. Whatever is being typed is saved before switching.
