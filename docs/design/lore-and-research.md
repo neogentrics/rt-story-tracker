@@ -8,8 +8,8 @@ tags: [design, lore, research, search, dictionary]
 
 # Lore and research
 
-For 3.15. **The first of its five releases, 3.15.0, is built** (dictionary, lore pages, story ideas); the rest isn't. The
-[choices](#the-owners-choices) at the end are made. As with
+For 3.15. **Two of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
+links). The rest isn't. The [choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
 ## The short version
@@ -138,7 +138,9 @@ attached PDFs. Results are grouped by what they are, and choosing one opens it a
 - It uses the same matching rules as Find.
 - Author-only notes are searched, since it's your own screen. The Trash isn't.
 - It starts by reading through the project, as Find does. An index is added only if a large project proves slow.
-- Ctrl+Shift+F is already Focus mode, so it needs another shortcut.
+- Ctrl+Shift+F is already Focus mode, so it's Ctrl or Cmd, Shift, A.
+- As built in 3.15.1, a PDF's words are held in memory while the project is open, and nothing is added to the project.
+  Keeping them inside it is left to release 3, if reading them again proves slow.
 
 ## Check links
 

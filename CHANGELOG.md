@@ -5,7 +5,30 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-## [3.15.0] - 2026-12-07
+## [3.15.1] - 2026-12-08
+
+For **3.15**, the second of five smaller releases: one search and checking links.
+
+**3.15.0 can still open your projects.** This adds nothing to them. Coming from 3.14 or earlier, see 3.15.0 below: update
+every computer.
+
+### Added
+- **Search everything** (*Edit → Search Everything*, Ctrl or Cmd, Shift, A, or the button at the top): one box for chapters,
+  every kind of record (names, fields and notes) and the words of attached PDFs. Results are grouped by what they are, and
+  choosing one opens it at the match. A PDF opens as its words. It matches as *Find* does, searches author-only notes and
+  leaves the Trash out. A PDF that's only a scan has no words to find.
+- **Check links** (*File → This Project → Check Links*): every `@` and link field whose record is in the Trash or gone for
+  good. For each, open the page, put the record back, point the link somewhere else, or drop it and keep the words. Web
+  addresses aren't visited. Frozen and earlier versions aren't checked.
+
+### Fixed
+- Pressing Escape in the box for choosing a record, when it's inside a window, closes only the box.
+
+### Security
+- Updated **fast-xml-parser** to 5.12.1, which fixes a way a made-up XML file could make it very slow
+  ([GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc), medium).
+
+## [3.15.0] - 2026-12-08
 
 For **3.15**, the first of five smaller releases: dictionary, lore pages and story ideas.
 
