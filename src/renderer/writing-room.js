@@ -9,6 +9,9 @@ import { ReadAloud } from './read-aloud.js';
 import { ReadingMode } from './reading-mode.js';
 import { openHistory } from './history.js';
 import { openJotIdea } from './jot-idea.js';
+import { openSearch } from './search-dialog.js';
+import { openCheckLinks } from './links-dialog.js';
+import { selectMention } from './mentions.js';
 import { refreshProjectWords, setProjectWords } from './spell-words.js';
 import { createBarFit } from './bar-fit.js';
 import { openFiles } from './files-dialog.js';
@@ -113,6 +116,7 @@ export class WritingRoom {
     const tools = [
       iconButton('lookup-button write-only', 'records', 'Look up a record', () => this.toggleLookup()),
       iconButton('find-button write-only', 'search', 'Find and replace', () => this.find()),
+      iconButton('search-all-button', 'searchall', 'Search everything', () => this.searchAll()),
       iconButton('import-button', 'import', 'Import', () => this.showImport()),
       iconButton('export-button', 'export', 'Export', () => this.showExport()),
       iconButton('attachments-button', 'attach', 'Files', () => this.showAttachments()),
@@ -474,6 +478,61 @@ export class WritingRoom {
       this.activePage = this.page;
       this.showSelection();
     });
+  }
+
+  // One search for the whole project. What was searched for is still there the next time, while the project is open.
+  searchAll() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      this.lastSearch ??= { query: '', matchCase: false, wholeWord: false };
+      openSearch({ api: this.api, last: this.lastSearch, onOpen: (result, find) => this.openFound(result, find) });
+    });
+  }
+
+  async openFound(result, find) {
+    if (result.kind === 'chapter') {
+      await this.openChapterFromRecords(result.id);
+      if (result.where.part === 'text' && this.page.chapterId === result.id) this.page.findBar.showMatch(find.query, find);
+      return;
+    }
+    await this.showMode('records');
+    await this.records.openRecord(result.id);
+    if (this.records.page?.id === result.id) this.records.page.reveal(result.where, { find });
+  }
+
+  showCheckLinks() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      await openCheckLinks({
+        api: this.api,
+        onBefore: () => this.flush(),
+        onChanged: () => this.linksChanged(),
+        onOpen: (link) => this.openLink(link),
+      });
+    });
+  }
+
+  // A link was changed behind the pages' backs, so whatever shows it is read again.
+  async linksChanged() {
+    await this.page.refresh();
+    await this.secondPage?.refresh();
+    await this.lookup.page?.refresh();
+    if (this.records?.page?.id) await this.records.page.refresh();
+    await this.records?.refresh();
+    if (this.mode === 'timeline') await this.timeline.refresh();
+  }
+
+  async openLink(link) {
+    if (link.sourceKind === 'chapter') {
+      await this.openChapterFromRecords(link.sourceId);
+      if (this.page.chapterId === link.sourceId && this.page.editor) selectMention(this.page.editor, link.targetId);
+      return;
+    }
+    await this.showMode('records');
+    await this.records.openRecord(link.sourceId);
+    if (this.records.page?.id === link.sourceId) this.records.page.reveal(link, { mention: link.targetId });
   }
 
   // Jot an idea, from anywhere in the project.

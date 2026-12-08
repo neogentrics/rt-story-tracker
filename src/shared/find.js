@@ -118,4 +118,4 @@ function replaceInDocument(document, query, replacement, options) {
   return { document: copy, count };
 }
 
-module.exports = { findInDocument, matchesIn, replaceInDocument };
+module.exports = { findInDocument, matchesIn, replaceInDocument, snippet };

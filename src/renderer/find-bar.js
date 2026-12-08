@@ -81,6 +81,17 @@ export class FindBar {
     this.search();
   }
 
+  // Opens on the first match of words searched for somewhere else.
+  showMatch(query, { matchCase = false, wholeWord = false } = {}) {
+    this.root.hidden = false;
+    this.scope.value = 'chapter';
+    this.query.value = query;
+    this.matchCase.checked = matchCase;
+    this.wholeWord.checked = wholeWord;
+    this.search();
+    this.step(1);
+  }
+
   close() {
     if (this.root.hidden) return;
     this.root.hidden = true;

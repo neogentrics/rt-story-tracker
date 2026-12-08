@@ -100,6 +100,8 @@ export function openRecordPicker({ api, anchor, typeId = null, typeTitle = '', e
     }
     const rows = box.rows ?? [];
     if (event.key === 'Escape') {
+      // Inside a window, such as Check links, Escape closes only the box.
+      event.preventDefault();
       event.stopPropagation();
       close();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

@@ -452,6 +452,8 @@ function onMenu(command) {
     });
   }
   if (command === 'find') room?.find();
+  if (command === 'search-all') room?.searchAll();
+  if (command === 'check-links') room?.showCheckLinks();
   if (command === 'replace') room?.find({ replacing: true });
   if (command === 'context-comment') room?.commentOnSelection();
   if (command === 'find-next') room?.findStep(1);
