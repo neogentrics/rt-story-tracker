@@ -10,6 +10,7 @@ import { FindHighlight } from './find-plugin.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
 import { chapterContent } from './page-schema.js';
+import { ProjectWords } from './spell-words.js';
 import { ReadingMark } from './reading-mark.js';
 import { StyleMenu } from './style-menu.js';
 
@@ -263,7 +264,7 @@ export class Page {
     this.editor = new Editor({
       element: this.host,
       injectCSS: false,
-      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError }), FindHighlight, ReadingMark],
+      extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError }), FindHighlight, ReadingMark, ProjectWords],
       content: this.unread ? documentFromText(plainText(saved)) : saved,
       editable: !this.unread,
       editorProps: {

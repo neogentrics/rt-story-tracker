@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
+const { importLore } = require('./lore-import');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
 const { FolderImport } = require('./folder');
 const { FolderCheck } = require('./folder/recheck');
@@ -473,6 +474,13 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:meanClash', (input) => workspace().records.meanClash(input));
   handle('records:nextNumber', (input) => workspace().records.nextNumber(input));
   handle('records:find', (input) => workspace().records.find(input));
+  handle('dictionary:words', () => (workspace().project ? workspace().records.words() : []));
+  handle('records:jotIdea', (input) => workspace().records.jotIdea(input ?? {}));
+  handle('records:bookFromIdea', (input) => workspace().bookFromIdea(input ?? {}));
+  handle('lore:import', busy(async () => {
+    const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Choose a folder of pages', properties: ['openDirectory'] }));
+    return canceled ? null : importLore(workspace().records, filePaths[0]);
+  }));
   handle('records:backlinks', (id) => workspace().records.backlinks(id));
   handle('records:createType', (input) => workspace().records.createType(input));
   handle('records:saveType', (input) => workspace().records.saveType(input));

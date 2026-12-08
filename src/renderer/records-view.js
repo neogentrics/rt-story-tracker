@@ -133,6 +133,7 @@ export class RecordsView {
       onNewRecord: (type) => this.newRecord(type),
       onEditType: (type) => this.editType(type),
       onImport: (type) => this.bringIn(type),
+      onImportPages: () => this.bringInPages(),
       onPrint: (type, ids) => openPrintRecords({ api: this.api, type, ids, onError: this.onError }),
     });
     this.renderTypes();
@@ -167,6 +168,10 @@ export class RecordsView {
         onOpenChapter: (chapterId) => this.onOpenChapter(chapterId),
         onOpenVersion: (versionId) => this.openVersion(versionId),
         onTrashed: (record) => this.recordTrashed(record),
+        onBook: ({ outline }, title) => {
+          this.onOutline(outline);
+          this.onInfo(`“${title}” is a book now. It’s in Write.`);
+        },
       });
       await this.page.open(id, { fresh });
       this.typeId = this.page.data.type.id;
@@ -296,6 +301,24 @@ export class RecordsView {
         else await this.openType(result.typeId);
       },
     });
+  }
+
+  // A folder of Markdown or text pages becomes lore: the folders are the tree, and links between pages stay links.
+  async bringInPages() {
+    try {
+      await this.flush();
+      const result = await this.api.importLore();
+      if (!result) return;
+      await this.loadTypes();
+      await this.openType(result.typeId);
+      const count = (number, word) => `${number} ${number === 1 ? word : `${word}s`}`;
+      const already = result.skipped ? ` ${count(result.skipped, 'page')} already here ${result.skipped === 1 ? 'was' : 'were'} left alone.` : '';
+      this.onInfo(`Brought in ${count(result.pages, 'page')} with ${count(result.links, 'link')} between them.${already}`, result.problems.length
+        ? { label: 'What wasn’t', run: () => window.alert(result.problems.join('\n')) }
+        : undefined);
+    } catch (error) {
+      this.onError(error.message);
+    }
   }
 
   templates() {

@@ -189,6 +189,12 @@ const STEPS = [
     version: 10,
     up() {},
   },
+  {
+    // No tables change. 3.15 adds kinds of record that say what they're for (lore, ideas, dictionary words), and 3.14 and
+    // earlier would drop that the next time they saved the kind. So they mustn't open a project once 3.15 has.
+    version: 11,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

@@ -394,7 +394,7 @@ test('find looks across every type by name or number, best match first', () => {
 
 test('a template makes its types and links them, and a second go leaves what’s there alone', () => {
   const { records } = project();
-  assert.deepEqual(records.templates().map((template) => template.id), ['novel', 'series', 'universe']);
+  assert.deepEqual(records.templates().map((template) => template.id), ['novel', 'series', 'universe', 'lore', 'idea', 'word']);
   const first = records.applyTemplate('universe');
   assert.deepEqual(first.made, ['Character', 'Weapon', 'Material', 'Place']);
   const weapon = first.types.find((type) => type.title === 'Weapon');

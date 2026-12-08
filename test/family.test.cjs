@@ -90,7 +90,7 @@ test('File stays short, as the Reader’s does: the project’s own commands are
   for (const moved of ['Import…', 'Find My Files…', 'Check Folder for Changes…', 'Files…', 'Book Details…', 'Documents Sent Here…', 'Claude…', 'Earlier Versions of This Chapter…', 'Trash', 'Password and Lock…', 'Lock Project']) {
     assert.equal(top.includes(moved), false, `${moved} is in This Project, not File`);
   }
-  assert.deepEqual(top.filter((label) => label !== '-'), ['New Chapter', 'New Book', 'Open…', 'Save a Copy…', 'This Project', 'Export…', 'Print…', 'Library', 'Exit'], 'Export and Print are at the top level, as in the Reader');
+  assert.deepEqual(top.filter((label) => label !== '-'), ['New Chapter', 'New Book', 'Jot an Idea…', 'Open…', 'Save a Copy…', 'This Project', 'Export…', 'Print…', 'Library', 'Exit'], 'Export and Print are at the top level, as in the Reader');
   // They still work, with the keys they had.
   const again = menuFor();
   const topAgain = again.template.find((menu) => menu.label === 'File').submenu;
@@ -107,9 +107,10 @@ test('the words are the Reader’s where it has them: Open…, Exit, Check for U
   assert.equal(labels(file).includes('Open Project File…'), false);
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.js'), 'utf8');
   for (const words of ['You’re up to date', 'is ready to install', 'Couldn’t check for updates', "title: 'Check for Updates'"]) assert.ok(main.includes(words), words);
-  const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'app.js'), 'utf8');
-  for (const words of ['is ready to install.', 'Restart to update', 'is available.', 'Download']) assert.ok(app.includes(words), words);
-  assert.equal(/is out\./.test(app), false);
+  // The window's words are the shared update card's (recon-core), the same in every app.
+  const card = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'core', 'update-notice', 'update-notice.js'), 'utf8');
+  for (const words of ['is ready to install.', 'Restart to update', 'is available.', 'Open the download page', 'Later']) assert.ok(card.includes(words), words);
+  assert.equal(/is out\./.test(card), false);
 });
 
 test('Preferences ends the Edit menu, as in the Reader, and on a Mac it’s in the app menu; View keeps zoom in a submenu', () => {

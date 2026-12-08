@@ -149,17 +149,19 @@ test('the list is kept inside the project, encrypted, in a table made when it’
   space.closeProject();
   const every = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? every(path.join(dir, entry.name)) : [path.join(dir, entry.name)]));
   for (const file of every(root)) assert.ok(!fs.readFileSync(file).includes(secret), `${path.basename(file)} holds a name in the clear`);
+  // 3.15: opening the project moves the list into its dictionary, once.
   space.openProject(id);
-  assert.equal(space.project.pronunciations()[0].word, secret);
+  assert.deepEqual(space.project.pronunciations(), []);
+  assert.deepEqual(space.records.spoken(), [{ word: secret, say: 'KWIL-ee-van-tharn' }]);
   // A damaged entry reads as no list, and can be saved over.
   space.project.db.prepare("UPDATE read_aloud SET value = 'not json'").run();
   assert.deepEqual(space.project.pronunciations(), []);
   const packed = path.join(tempDir(), 'names.rtstory');
-  space.project.savePronunciations([{ word: secret, say: 'again' }]);
   space.library.packProject(id, packed);
   const elsewhere = new Library(path.join(tempDir(), 'elsewhere'));
   elsewhere.importProject(packed);
-  const arrived = elsewhere.openProject(id);
-  assert.deepEqual(arrived.pronunciations(), [{ word: secret, say: 'again' }], 'it travels with the project file');
-  arrived.close();
+  const other = new Workspace(elsewhere);
+  spaces.push(other);
+  other.openProject(id);
+  assert.deepEqual(other.records.spoken(), [{ word: secret, say: 'KWIL-ee-van-tharn' }], 'it travels with the project file');
 });

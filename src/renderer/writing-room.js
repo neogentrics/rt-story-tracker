@@ -8,6 +8,8 @@ import { AudioExport } from './audio-export.js';
 import { ReadAloud } from './read-aloud.js';
 import { ReadingMode } from './reading-mode.js';
 import { openHistory } from './history.js';
+import { openJotIdea } from './jot-idea.js';
+import { refreshProjectWords } from './spell-words.js';
 import { createBarFit } from './bar-fit.js';
 import { openFiles } from './files-dialog.js';
 import { openFolderChanges, summarise } from './folder-changes.js';
@@ -288,6 +290,8 @@ export class WritingRoom {
         button.classList.toggle('active', mode === name);
         button.setAttribute('aria-pressed', String(mode === name));
       }
+      // A word may have been added or taken away in Records.
+      if (mode === 'write') await refreshProjectWords(this.api);
       if (mode === 'records') {
         this.records ??= new RecordsView(this.recordsRoot, {
           api: this.api,
@@ -470,7 +474,32 @@ export class WritingRoom {
     });
   }
 
+  // Jot an idea, from anywhere in the project.
+  jotIdea() {
+    openJotIdea({
+      api: this.api,
+      onSaved: async (record) => {
+        await this.records?.refresh();
+        this.showInfo(`“${record.title}” is kept with your story ideas.`, {
+          label: 'Open it',
+          run: () => this.attempt(async () => {
+            this.clearMessage();
+            await this.showMode('records');
+            await this.records.openRecord(record.id);
+          }),
+        });
+      },
+    });
+  }
+
+  // A word was added to the dictionary from a right-click.
+  async wordsChanged() {
+    await refreshProjectWords(this.api);
+    if (this.mode === 'records') await this.records?.refresh();
+  }
+
   async start() {
+    await refreshProjectWords(this.api);
     this.renderLists();
     const remembered = this.remember.get(lastChapterKey(this.projectId));
     const node = remembered && findNode(this.outline, remembered);

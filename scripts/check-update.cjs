@@ -98,9 +98,9 @@ async function waitForVersion(version) {
   await window.click('.ProseMirror');
   await window.keyboard.type(SENTENCE);
 
-  await window.waitForSelector('#update-restart', { timeout: 180000 });
+  await window.waitForSelector('.rt-update-primary', { timeout: 180000 });
   console.log('The update downloaded, and the app offered to restart.');
-  await window.click('#update-restart').catch(() => {}); // The app may close before the click reports back.
+  await window.click('.rt-update-primary').catch(() => {}); // The app may close before the click reports back.
   await waitForVersion(newVersion);
   console.log(`Installed version is now ${newVersion}.`);
   server.close();

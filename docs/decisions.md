@@ -366,6 +366,22 @@ options offered.
 | How is the line laid out? | A row for each series |
 | How do a Notion timeline and places get in? | Export from Notion, bring the folder in, check the report |
 
+### 35. Lore and research (3.15)
+
+✅ **Chosen by the owner, 7 December 2026: all eight as recommended.** [The design](design/lore-and-research.md) has the other
+options offered.
+
+| Question | Chosen |
+|---|---|
+| What comes out first? | Dictionary, lore pages and story ideas |
+| What numbers do the smaller releases get? | 3.15.0, 3.15.1, 3.15.2 and so on. Later releases keep their numbers |
+| Where do story ideas live? | In each project, beside its records |
+| A word added by right-click goes where? | You pick each time: this project, or this computer's spelling list |
+| Clips already in the Research book? | You tick which ones become Research records. Those chapters go to the Trash |
+| How does a PDF in research open? | Its words in the app. Save a copy to see the pages |
+| Which smart search? | multilingual-e5-small, a 135 MB download, as RT Markdown Reader uses |
+| How do smart search and citations get here? | RT Markdown Reader's code moves into the shared module, and both apps use it, when releases 4 and 5 come |
+
 ## The order, and where to start
 
 ### 22. Build order

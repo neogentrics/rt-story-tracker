@@ -8,7 +8,8 @@ tags: [design, lore, research, search, dictionary]
 
 # Lore and research
 
-For 3.15. **Nothing here is built.** It ends with [the choices](#the-owners-choices) that have to be made first. As with
+For 3.15. **The first of its five releases, 3.15.0, is built** (dictionary, lore pages, story ideas); the rest isn't. The
+[choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
 ## The short version
@@ -91,7 +92,7 @@ Today *Add to Dictionary* goes to one spelling list shared by every project, whi
 [sits outside the lock](passwords-and-recovery.md). So **dictionary words are never copied there.** Instead the page tells
 the spell checker to skip them.
 
-This was tried on Linux with the app's own Electron: a made-up word was underlined as written, and not underlined when
+**Built in 3.15.0.** This was tried on Linux with the app's own Electron: a made-up word was underlined as written, and not underlined when
 wrapped that way, with nothing added to any list. **Windows and Mac use other spell checkers, so that's the first thing to
 check before building.** One-line boxes, such as a record's name, would still be marked.
 
@@ -228,6 +229,9 @@ releases 1 to 3 are out.
 - The smart search index is kept inside the project.
 
 ## The owner's choices
+
+**All eight were chosen as marked, on 7 December 2026** ([decision 35](../decisions.md)). Smart search and citations move into
+the shared module when releases 4 and 5 come, and not before.
 
 1. **What comes out first?**
    - a. Dictionary, lore pages and story ideas **(my pick)**

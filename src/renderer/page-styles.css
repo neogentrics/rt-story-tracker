@@ -6,3 +6,5 @@
 @import './shared/theme/glass.css';
 @import './shared/theme/metallic.css';
 @import './looks-fit.css';
+/* The update card, from the shared code module (core.lock). */
+@import '../main/core/update-notice/update-notice.css';

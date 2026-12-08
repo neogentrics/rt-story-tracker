@@ -26,8 +26,10 @@ function registerReadAloud({ handle, unlocked, readAloud, audioFiles, workspace,
   handle('voice:speak', (job) => readAloud().speak(job ?? {}));
   handle('voice:cancel', () => readAloud().cancel());
 
-  handle('reading:words', () => workspace().open().pronunciations());
-  handle('reading:saveWords', (list) => workspace().open().savePronunciations(list));
+  // How the project's dictionary says its words. `reading:words` is what's spoken, other forms and all.
+  handle('reading:words', () => workspace().records.spoken());
+  handle('reading:rows', () => workspace().records.pronunciationRows());
+  handle('reading:saveWords', (list) => workspace().records.savePronunciations(list));
 
   handle('audio:begin', unlocked(async ({ format, name } = {}) => {
     if (!Object.hasOwn(FORMATS, format)) throw new Error('That kind of audio file isn’t known.');
