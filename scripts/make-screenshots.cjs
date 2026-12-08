@@ -2,9 +2,11 @@
 // Remakes docs/screenshots from the real app, with a made-up library so no real writing ends up in a public repo.
 // Run it with: npm run build:renderer && node scripts/make-screenshots.cjs
 const { _electron: electron } = require('playwright-core');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const readline = require('node:readline');
 const { AppLink } = require('../src/main/app-link');
 const { Library } = require('../src/main/storage/library');
 const { Workspace } = require('../src/main/workspace');
@@ -14,6 +16,66 @@ const out = path.join(root, 'docs', 'screenshots');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-shots-'));
 // Linked apps meet in a folder of the pictures' own, so nothing real on this computer shows in them or hears from them.
 process.env.NMR_LINK_DIR = path.join(profile, 'shared');
+// Connect Claude writes into Claude's own settings, so those are stand-ins too: nothing of Claude's on this computer is touched.
+const claudeDesktop = path.join(profile, 'claude_desktop_config.json');
+const claudeCode = path.join(profile, process.platform === 'win32' ? 'claude.cmd' : 'claude');
+fs.writeFileSync(claudeDesktop, '{}\n');
+if (process.platform === 'win32') fs.writeFileSync(claudeCode, '@echo off\r\n');
+else fs.writeFileSync(claudeCode, '#!/bin/sh\n', { mode: 0o755 });
+const claudeEnv = { RTST_CLAUDE_FROM_SOURCE: '1', RTST_CLAUDE_DESKTOP_CONFIG: claudeDesktop, RTST_CLAUDE_BIN: claudeCode };
+
+// The helper, started from the entry Claude's settings were given, and asked to suggest a change as Claude would.
+async function suggestAsClaude(change) {
+  const entry = JSON.parse(fs.readFileSync(claudeDesktop, 'utf8')).mcpServers['rt-story-tracker'];
+  const child = spawn(entry.command, entry.args, { env: { ...process.env, ...claudeEnv, RTST_USER_DATA: profile, ...entry.env }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const lines = readline.createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  const ask = async (id, method, params) => {
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    return JSON.parse((await lines.next()).value).result;
+  };
+  await ask(1, 'initialize', { protocolVersion: '2025-06-18' });
+  const result = await ask(2, 'tools/call', { name: 'suggest_chapter_edit', arguments: change });
+  child.kill();
+  if (result.isError) throw new Error(result.content[0].text);
+}
+
+// A calendar of the story's own, and a few events across the three books.
+function makeTimeline(space, books) {
+  space.records.saveCalendar({ preset: 'own', eras: [{ name: '', short: '' }], months: [] });
+  space.records.setUpTimeline();
+  const { types } = space.records.overview();
+  const kind = (name) => types.find((type) => type.title === name);
+  const field = (type, name) => type.fields.find((item) => item.name === name).id;
+  const places = kind('Place');
+  const events = kind('Event');
+  const people = kind('Character');
+  const place = (title, inside) => space.records.create({ typeId: places.id, title, values: inside ? { [field(places, 'Part of')]: [inside] } : {} }).id;
+  const flats = place('The Salt Flats');
+  const lowPan = place('Low Pan', flats);
+  const ferry = place('The Ferry Stage', flats);
+  const house = place('The House on the Lane', lowPan);
+  const who = Object.fromEntries(space.records.list(people.id).records.map((record) => [record.title, record.id]));
+  for (const [title, year, book, where, person] of [
+    ['Road opened', '12', 3, flats],
+    ['Ledger begun', '31', 3, lowPan],
+    ['Ledger found', '74', 0, house, 'Marit Vale'],
+    ['First door', '75', 0, lowPan, 'Baker Tamsin'],
+    ['Night ferry', '76', 1, ferry, 'Ferryman Orrin'],
+    ['Last door', '78', 1, house, 'Marit Vale'],
+  ]) {
+    space.records.create({
+      typeId: events.id,
+      title,
+      values: {
+        [field(events, 'When')]: year,
+        [field(events, 'Series or books')]: [books[book]],
+        [field(events, 'Where')]: [where],
+        ...(person ? { [field(events, 'Who')]: [who[person]] } : {}),
+      },
+    });
+  }
+}
+
 const WIDTH = 1440;
 const HEIGHT = 873;
 
@@ -104,9 +166,10 @@ function makeLibrary() {
   save(add('chapter', partTwo, 'The Seven Doors'), 'The Seven Doors', NOTES);
   add('chapter', partTwo, 'The Ferryman');
 
-  add('book', series, 'The Seventh Door');
-  add('book', series, 'What the Salt Keeps');
-  add('book', id, 'Stories from the Road');
+  const second = add('book', series, 'The Seventh Door');
+  const third = add('book', series, 'What the Salt Keeps');
+  const stories = add('book', id, 'Stories from the Road');
+  makeTimeline(space, [firstBook.id, second, third, stories]);
   space.closeProject();
 
   const other = space.createProject('Harbour Lights').outline.children[0];
@@ -127,8 +190,8 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const launch = (userData) =>
     electron.launch({
       executablePath: require('electron'),
-      args: [root],
-      env: { ...process.env, RTST_USER_DATA: userData },
+      args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+      env: { ...process.env, ...claudeEnv, RTST_USER_DATA: userData },
     });
   const open = async (app) => {
     const window = await app.firstWindow();
@@ -171,6 +234,21 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await window.waitForSelector('.record-page .save-state[data-state="saved"]');
   await pause(400);
   await shot(window, 'record');
+  // The timeline, and the places inside places.
+  await window.click('#mode-timeline');
+  await window.waitForSelector('.timeline-room .timeline-event, .timeline-room [data-id]');
+  // One event open beside the line.
+  await window.click('.timeline-event[aria-label^="Ledger found"]');
+  await window.waitForSelector('.timeline-side .record-page');
+  await pause(800);
+  await shot(window, 'timeline');
+  await window.click('#mode-records');
+  await window.locator('#type-list .row-main', { hasText: 'Place' }).click();
+  if (await window.locator('#records-back').isVisible()) await window.locator('#type-list .row-main', { hasText: 'Place' }).click();
+  await window.waitForSelector('.record-tree');
+  await pause(400);
+  await shot(window, 'places');
+
   await window.click('#mode-write');
   await window.waitForSelector('.ProseMirror .mention-mark');
   await window.click('.ProseMirror .mention-mark', { modifiers: ['ControlOrMeta'] });
@@ -197,6 +275,23 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   await row('The Third Stair').locator('.row-main').click();
   await window.waitForFunction(() => document.querySelector('#chapter-title').value === 'The Third Stair');
+  // Read aloud, with a stand-in for the computer's voice: a build machine has no sound.
+  await window.evaluate(() => {
+    const voice = { name: 'Computer voice', lang: 'en-GB', localService: true, default: true };
+    window.readAloudStandIn = {
+      Utterance: class {
+        constructor(words) {
+          this.text = words;
+        }
+      },
+      synth: { getVoices: () => [voice], speak() {}, cancel() {} },
+    };
+  });
+  await window.click('.ProseMirror p:nth-child(2)');
+  await window.click('.read-aloud-button');
+  await pause(1200);
+  await shot(window, 'read-aloud');
+  await window.keyboard.press('Escape');
   await send('find');
   await window.fill('.find-query', 'the');
   await window.selectOption('.find-scope', 'chapter');
@@ -348,6 +443,31 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   await app.close();
   app = await launch(profile);
   window = await open(app);
+  await window.waitForSelector('.ProseMirror');
+
+  // Connect Claude: turning it on in Preferences, then a change Claude suggested, waiting for the author.
+  await window.locator('#chapter-list .row', { hasText: 'The Mule' }).locator('.row-main').click();
+  await window.waitForFunction(() => document.querySelector('#chapter-title').value === 'The Mule');
+  const mule = await window.evaluate(() => document.querySelector('#chapter-list .row.selected').dataset.id);
+  await window.click('.prefs-button');
+  await window.click('#prefs-tab-ai');
+  await window.check('#pref-claude-on');
+  await window.waitForFunction(() => !document.querySelector('#pref-claude-desktop').disabled);
+  await window.click('#pref-claude-desktop');
+  await window.waitForSelector('.claude-app[data-app="desktop"][data-added="true"]');
+  await window.click('#pref-claude-code');
+  await window.waitForSelector('.claude-app[data-app="code"][data-added="true"]', { timeout: 30000 });
+  await pause(500);
+  await shot(window, 'connect-claude');
+  await window.click('#pref-close');
+  await window.evaluate(() => window.storyTracker.setClaudeLevel('suggest'));
+  await suggestAsClaude({ chapter_id: mule, old_text: 'took the news badly', new_text: 'did not care for the news', reason: 'It sounds more like this mule.' });
+  await window.click('.claude-button');
+  await window.waitForSelector('#claude-suggestions .claude-card');
+  await pause(500);
+  await shot(window, 'claude-suggestion');
+  await window.click('#claude-close');
+
   await window.click('#open-library');
   await window.waitForSelector('#new-title');
   await window.fill('#new-title', 'A Book in Progress');
