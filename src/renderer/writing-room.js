@@ -37,7 +37,7 @@ const KIND_ICONS = { series: 'series', book: 'book', part: 'part', chapter: 'cha
 
 // The order the top bar's buttons move into the More menu as it narrows, the least used first. The last few stay until the word counts
 // have gone.
-const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
+const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'search-all-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
 const STAY_LONGEST = 3;
 
 function iconButton(id, name, label, onclick) {
