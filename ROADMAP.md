@@ -41,8 +41,8 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.11](#v311--files-you-bring-in) | Files you bring in | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.11.0)) |
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
-| [v3.14](#v314--timeline-and-places) | Timeline and places | 🚧 Built, waiting to go out |
-| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | Planned |
+| [v3.14](#v314--timeline-and-places) | Timeline and places | ✅ Released ([3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0), 2026-12-07) |
+| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 📝 Next: being designed |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
 | [v3.18](#v318--leaving-notion) | Leaving Notion | Planned |
@@ -378,7 +378,7 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 🙋 One timeline across every series, on your own calendar.
 
-Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-places.md) records the six choices the owner made.
+✅ **Released as [3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0) on 2026-12-07.** [The design](docs/design/timeline-and-places.md) records the six choices the owner made.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -393,6 +393,9 @@ Built for 3.14.0 and not yet released. [The design](docs/design/timeline-and-pla
 ## v3.15 — Lore, ideas, research, dictionaries
 
 🙋 Everything else a story needs.
+
+Next, and not being built yet. [The design](docs/design/lore-and-research.md) suggests five smaller releases and ends with the
+choices the owner has to make first.
 
 | Feature | Size | Details |
 |---|:-:|---|
