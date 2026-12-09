@@ -7,7 +7,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [3.15.1] - 2026-12-08
 
-For **3.15**, the second of five smaller releases: one search and checking links.
+For **3.15**, the second of five smaller releases: one search and checking links. Also new buttons that stand out, and a
+fourth look, Crystal.
 
 **3.15.0 can still open your projects.** This adds nothing to them. Coming from 3.14 or earlier, see 3.15.0 below: update
 every computer.
@@ -20,6 +21,14 @@ every computer.
 - **Check links** (*File → This Project → Check Links*): every `@` and link field whose record is in the Trash or gone for
   good. For each, open the page, put the record back, point the link somewhere else, or drop it and keep the words. Web
   addresses aren't visited. Frozen and earlier versions aren't checked.
+- **Crystal**, a fourth look beside Solid, Metallic and Glass, in *Preferences* under *Appearance* and in *View → Look*: cut and
+  bright where Glass is frosted, with the selected book and chapter drawn as a cut stone. The page you write on stays flat.
+
+### Changed
+- **Buttons stand out, in every theme and look.** Those on the top bar, under the lists, on the formatting bar, in Find and at
+  the foot of windows now take a colour from across the wheel from the theme's own: a blue theme gets orange buttons, a red one
+  teal. The main button keeps the theme's accent. Links at the foot of a window, such as *Export as audio*, are buttons now.
+  High Contrast keeps its own. Both come from the themes the Recon Towers apps share (`recon-theme` v0.5.0).
 
 ### Fixed
 - Pressing Escape in the box for choosing a record, when it's inside a window, closes only the box.

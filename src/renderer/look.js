@@ -28,6 +28,8 @@ function setColors(theme) {
   set('--danger', theme.danger);
   set('--on-danger-bg', theme.dangerBg);
   style.colorScheme = theme.tone;
+  set('--page-scheme', theme.tone);
+  set('--chrome-scheme', theme.chromeTone);
   document.documentElement.dataset.tone = theme.tone;
 }
 

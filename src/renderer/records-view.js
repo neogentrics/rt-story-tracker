@@ -72,7 +72,7 @@ export class RecordsView {
       ...this.types.map((type) =>
         el(
           'li',
-          { class: `row${type.id === this.typeId ? ' selected' : ''}`, dataset: { id: type.id } },
+          { class: `row${type.id === this.typeId ? ' selected row-selected' : ''}`, dataset: { id: type.id } },
           el(
             'button',
             { class: 'row-main', 'aria-current': String(type.id === this.typeId), onclick: () => this.openType(type.id) },

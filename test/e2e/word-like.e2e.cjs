@@ -318,7 +318,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     }).map((button) => button.getAttribute('aria-label'));
     return { out, wider: one.scrollWidth > one.clientWidth + 1, height: Math.round(frame.height), width: Math.round(frame.width) };
   }));
-  const LOOKS = ['solid', 'metallic', 'glass'];
+  const LOOKS = ['solid', 'metallic', 'glass', 'crystal'];
   const wear = async (look) => {
     await window.evaluate((surface) => Object.assign(document.documentElement.dataset, { theme: 'light', surface }), look);
     await frames(window);
@@ -357,26 +357,27 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     assert.equal(await pressed(window, 'Underline'), 'true');
     let measured = 0;
     for (const theme of Object.keys(THEMES)) {
-      for (const look of ['solid', 'metallic', 'glass']) {
+      for (const look of ['solid', 'metallic', 'glass', 'crystal']) {
         await window.evaluate(([name, surface]) => {
           Object.assign(document.documentElement.dataset, { theme: name, surface });
         }, [theme, look]);
         await frames(window);
-        // The button that's on can be told from one that's off by more than a shade: a tint in Solid, and a line round it in the
-        // other looks. High Contrast is always Solid.
+        // The button that's on can be told from one that's off by more than a shade: a ring from the shared buttons, and a line round it
+        // too in the finishes. High Contrast is always Solid.
         const [on, off] = await window.evaluate(() => ['true', 'false'].map((state) => {
           const style = getComputedStyle(document.querySelector(`.format-bar .tool[aria-pressed="${state}"]`));
-          return { line: style.outlineStyle, tint: style.backgroundColor };
+          return { line: style.outlineStyle, ring: style.boxShadow };
         }));
-        if (look === 'solid' || theme === 'contrast') assert.notEqual(on.tint, off.tint, `${theme}, ${look}: on has its tint`);
-        else assert.deepEqual([on.line, off.line], ['solid', 'none'], `${theme}, ${look}: on has a line round it`);
+        // High Contrast keeps its own marks.
+        if (theme !== 'contrast') assert.notEqual(on.ring, off.ring, `${theme}, ${look}: on is ringed or pressed in`);
+        if (look !== 'solid' && theme !== 'contrast') assert.deepEqual([on.line, off.line], ['solid', 'none'], `${theme}, ${look}: on has a line round it`);
         const result = await measure(window, { 'style button': '.format-bar .style-tool', 'letter buttons': '.format-bar .tool.face-bold, .format-bar .tool.face-italic, .format-bar .tool.face-underline, .format-bar .tool.face-strike, .format-bar .tool.face-script' });
         assert.deepEqual(result.failures, [], `${theme}, ${look}, ${size.width}x${size.height}`);
         assert.deepEqual(result.counts, { 'style button': 1, 'letter buttons': 6 }, `${theme}, ${look}, ${size.width}x${size.height}: all were measured`);
         measured += 7;
       }
     }
-    console.log(`  ${size.width}x${size.height}: ${measured} buttons measured over ${Object.keys(THEMES).length} themes in three Looks`);
+    console.log(`  ${size.width}x${size.height}: ${measured} buttons measured over ${Object.keys(THEMES).length} themes in four Looks`);
   }
   await window.evaluate(() => Object.assign(document.documentElement.dataset, { theme: 'light', surface: 'solid' }));
 

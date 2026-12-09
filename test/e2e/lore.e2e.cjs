@@ -106,7 +106,7 @@ const openKind = (window, name) => window.locator('#type-list .row-main', { hasT
   assert.match(await card.innerText(), /Version 9\.0\.0 is ready to install/);
   assert.equal(await window.evaluate(() => document.activeElement.classList.contains('page-text')), true);
   for (const theme of ['light', 'dark']) {
-    for (const surface of ['glass', 'metallic']) {
+    for (const surface of ['glass', 'metallic', 'crystal']) {
       const colour = await card.evaluate((node, [name, look]) => {
         Object.assign(document.documentElement.dataset, { theme: name, surface: look });
         return getComputedStyle(node).backgroundColor;

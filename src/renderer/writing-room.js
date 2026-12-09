@@ -1007,6 +1007,7 @@ export class WritingRoom {
     for (const row of [...this.bookList.children, ...this.chapterList.children]) {
       const selected = row.dataset.id === this.bookId || row.dataset.id === this.chapterId;
       row.classList.toggle('selected', selected);
+      row.classList.toggle('row-selected', selected); // The shared name, which Crystal draws as a cut stone.
       row.classList.toggle('beside', row.dataset.id === this.secondPage?.chapterId);
       row.querySelector('.row-main').setAttribute('aria-current', String(selected));
       // A folded series or part says when the book or chapter that's open is inside it.

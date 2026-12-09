@@ -3,6 +3,10 @@
 // something frosted. So this hides the letters and icons, takes a picture of the window, and for each piece of text looks at the pixels
 // behind where it sits and tests the text's real colour against the worst of them (4.5 to 1 for text, 3 to 1 for icons and large
 // text). The way of measuring is RT Markdown Reader's (its test/e2e/metallic.e2e.cjs).
+//
+// A button also has to stand out from what it sits on, by 3 to 1 (the parts of a control, WCAG 1.4.11): its middle, or the ring round
+// it, against the surface just outside it. These are the buttons the shared buttons.css colours, and the main ones.
+const BUTTONS = '.tb-btn, .bar-button:not(.in-menu), .bar-primary, :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.quiet), button.primary';
 const frames = (window) => window.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 // What's measured is kept in a list rather than marked on the page. An editor draws its text again when something in it is marked, which
@@ -53,7 +57,7 @@ async function measure(window, groups, { inset = 0 } = {}) {
   const shot = (await window.screenshot()).toString('base64');
   // A margin asked for on top, to find words that a shift of a line, as another system's fonts make, would leave short.
   const asked = Number(process.env.RTST_LOOKS_MARGIN ?? 0);
-  const failures = await window.evaluate(async ([picture, edge, margin]) => {
+  const failures = await window.evaluate(async ([picture, edge, margin, buttons]) => {
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== window.hideSheet);
     const bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
@@ -132,10 +136,34 @@ async function measure(window, groups, { inset = 0 } = {}) {
           }
         }
       }
+      // High Contrast keeps its own plain buttons.
+      if (node.matches(buttons) && document.documentElement.dataset.theme !== 'contrast') {
+        const at = node.getBoundingClientRect();
+        const point = (px, py) => [...pixels.getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1).data.slice(0, 3)];
+        const middle = [at.left + at.width / 2, at.top + at.height / 2];
+        // The surface above, below and beside it, wherever there isn't another button. The middle one of those readings counts: a
+        // neighbour's shadow falls on one side, and isn't what the button sits on.
+        const around = [[middle[0], at.top - 3], [middle[0], at.bottom + 3], [at.left - 3, middle[1]], [at.right + 3, middle[1]]]
+          .filter(([px, py]) => px >= 0 && py >= 0 && px < window.innerWidth && py < window.innerHeight && !document.elementFromPoint(px, py)?.closest('button'));
+        const found = around.map((spot) => {
+          const behind = point(...spot);
+          // Off its middle too, where the middle is a letter's or an icon's own place.
+          let apart = Math.max(ratio(point(...middle), behind), ratio(point(at.left + 4, middle[1]), behind));
+          if (style.outlineStyle !== 'none') {
+            const ring = rgba(style.outlineColor);
+            apart = Math.max(apart, ratio([0, 1, 2].map((k) => ring[3] * ring[k] + (1 - ring[3]) * behind[k]), behind));
+          }
+          return { apart, behind };
+        }).sort((a, b) => a.apart - b.apart);
+        if (found.length) {
+          const { apart, behind } = found[Math.floor(found.length / 2)];
+          if (apart < 3) short.push({ name, who: `button ${node.id ? `#${node.id}` : String(node.className).split(' ')[0] || 'button'} “${(node.textContent || node.getAttribute('aria-label') || '').trim().slice(0, 20)}” doesn’t stand out`, worst: Number(apart.toFixed(2)), need: 3, colour: style.backgroundColor, behind: behind.join(',') });
+        }
+      }
       if (worst < need) short.push({ name, who: `${node.id ? `#${node.id}` : String(node.className).split(' ')[0] || node.tagName.toLowerCase()} “${(node.textContent || node.getAttribute('aria-label') || '').trim().slice(0, 20)}”`, worst: Number(worst.toFixed(2)), need, colour: style.color, behind: behind.join(',') });
     }
     return short;
-  }, [shot, inset, asked]);
+  }, [shot, inset, asked, BUTTONS]);
   return { failures, counts };
 }
 

@@ -1,10 +1,14 @@
 /* Everything the window is drawn with, in the order the Recon Towers apps load it: the app's own base styles, then the shared looks,
-   then what this app's own styles need on top of them. The looks are copies from recon-theme (theme.lock): they're changed there,
+   then what this app's own styles need on top of them,
+   and the shared buttons last of all, which is what gives buttons their contrasting colour. The looks are copies from recon-theme (theme.lock): they're changed there,
    never here. This app's styles go by names of their own, so the shared theme.css isn't loaded: its colours reach the window
    through src/shared/theme-data.json. */
 @import './style.css';
 @import './shared/theme/glass.css';
 @import './shared/theme/metallic.css';
+@import './shared/theme/crystal.css';
 @import './looks-fit.css';
 /* The update card, from the shared code module (core.lock). */
 @import '../main/core/update-notice/update-notice.css';
+/* Last, so it wins over everything above (recon-theme's docs/adopting.md). */
+@import './shared/theme/buttons.css';
