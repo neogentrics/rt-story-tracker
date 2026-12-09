@@ -103,6 +103,20 @@ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVE
 FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## Smart search's model
+
+**The model isn't part of the app, and isn't in the installer.** multilingual-e5-small, by Liang Wang and others, is
+published under the MIT License ([intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), which
+declares `license: mit`). It's used here in the ONNX form published by Xenova
+([Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), revision
+`761b726dd34fb83930e26aab4e9ac3899aa1fa78`): `onnx/model_quantized.onnx` and `tokenizer.json`, the model's word list. They're
+downloaded only if you turn smart search on and agree, each checked against a SHA-256 fingerprint built into the app. The
+agreement window offers the licence before anything is downloaded. Neither publisher's page shows a separate copyright line, so
+none is reproduced here: the licence is the one on those pages.
+
+The same engine, ONNX Runtime Web, runs it, bundled into `dist/smart-worker.cjs` with its WebAssembly files in `dist/voice/`,
+the same files read aloud uses. Its notice is under *Read aloud's voices*, above.
+
 ## better-sqlite3-multiple-ciphers
 
 The MIT License (MIT)

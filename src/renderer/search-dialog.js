@@ -1,5 +1,6 @@
 // Search everything: one box for the whole project, with what's found grouped by what it is. Choosing a result opens it at the
-// match. A PDF opens as its words.
+// match. A PDF opens as its words. Smart search (3.15.4), once it's on, adds a group of passages that mean the same as the words
+// typed, each marked smart, beside the rest.
 import { matchesIn } from '../shared/find.js';
 import { el } from './dom.js';
 import { ensurePass } from './security-dialog.js';
@@ -53,9 +54,16 @@ export function showPdfWords({ api, id, title, context = '', find = { query: '' 
   });
 }
 
+// The window hears about the model's download and the reading of the project through one listener, for as long as it lives.
+let onSmart = null;
+let listening = false;
+
+const percent = (done, total) => (total ? Math.min(100, Math.floor((done / total) * 100)) : 0);
+
 export function openSearch({ api, last, onOpen }) {
   let timer = null;
   let asked = 0;
+  let smart = { installed: false, downloading: false, enabled: false, indexing: null, error: '' };
   const query = el('input', { id: 'search-query', type: 'search', placeholder: 'Search the whole project', 'aria-label': 'Search the whole project' });
   query.value = last.query;
   const matchCase = el('input', { id: 'search-case', type: 'checkbox' });
@@ -64,6 +72,66 @@ export function openSearch({ api, last, onOpen }) {
   wholeWord.checked = last.wholeWord;
   const status = el('p', { id: 'search-status', class: 'quiet-note', role: 'status' });
   const results = el('div', { id: 'search-results', class: 'search-results' });
+
+  // Smart search: what it is, whether it's ready, and the buttons for each step. Nothing is downloaded until the window that asks has
+  // been agreed to.
+  const smartSummary = el('summary', { id: 'smart-summary' }, 'Smart search');
+  const smartNote = el('p', { id: 'smart-note', class: 'quiet-note', role: 'status' });
+  const smartBar = el('progress', { id: 'smart-progress', max: '100', value: '0', 'aria-label': 'Smart search progress', hidden: true });
+  const smartActions = el('div', { class: 'smart-actions' });
+  const smartBox = el('details', { id: 'smart-box', class: 'smart-box' }, smartSummary, smartNote, smartBar, smartActions);
+  const smartWork = async (work) => {
+    for (const button of smartActions.querySelectorAll('button')) button.disabled = true;
+    try {
+      smart = await work();
+    } catch (error) {
+      smart = { ...smart, error: error.message };
+    }
+    drawSmart();
+    if (smart.enabled && query.value.trim()) search();
+  };
+  const smartButton = (id, label, work) => el('button', { id, type: 'button', onclick: () => smartWork(work) }, label);
+  const drawSmart = () => {
+    const percentDone = smart.downloading ? percent(smart.done, smart.total) : smart.indexing ? percent(smart.indexing.done, smart.indexing.total) : 0;
+    smartBar.hidden = !(smart.downloading || smart.indexing);
+    smartBar.value = percentDone;
+    const buttons = [];
+    let words;
+    let summary;
+    if (smart.downloading) {
+      summary = `Smart search: downloading, ${percentDone}%`;
+      words = `Downloading the model, ${percentDone}% of about ${Math.round(smart.total / 1e6)} MB.`;
+      buttons.push(smartButton('smart-cancel', 'Cancel the download', () => api.smartCancelDownload()));
+    } else if (!smart.installed) {
+      summary = 'Smart search: off';
+      words = 'Smart search also finds passages that mean the same as your words, even where no word is the same. It needs a one-time download of about 135 MB. Everything is read on this computer, and nothing you write is sent anywhere.';
+      buttons.push(smartButton('smart-download', 'Download…', () => api.smartInstall()));
+    } else if (!smart.enabled) {
+      summary = 'Smart search: ready to turn on';
+      words = 'The model is on this computer. Turn it on to read this project. The list it makes of what your pages mean stays inside the project, locked with it.';
+      buttons.push(smartButton('smart-enable', 'Turn on in this project', () => api.smartEnable()));
+      buttons.push(smartButton('smart-remove', 'Remove the download…', () => api.smartRemove()));
+    } else {
+      summary = smart.indexing ? `Smart search: reading, ${percentDone}%` : 'Smart search: on';
+      words = smart.indexing
+        ? `Reading your project for meaning: ${smart.indexing.done} of ${smart.indexing.total} passages. You can search meanwhile, but only what’s read so far is found.`
+        : `Smart search is on. Passages that mean the same as your words are shown as smart results, beside the rest. ${smart.passages} ${smart.passages === 1 ? 'passage' : 'passages'} read.`;
+      buttons.push(smartButton('smart-disable', 'Turn off in this project…', () => api.smartDisable()));
+      buttons.push(smartButton('smart-remove', 'Remove the download…', () => api.smartRemove()));
+    }
+    smartSummary.textContent = summary;
+    smartNote.textContent = smart.error ? `${words} ${smart.error}` : words;
+    smartNote.classList.toggle('dialog-error', Boolean(smart.error));
+    smartActions.replaceChildren(...buttons);
+  };
+  onSmart = (now) => {
+    smart = now;
+    drawSmart();
+  };
+  if (!listening) {
+    api.onSmartProgress((now) => onSmart?.(now));
+    listening = true;
+  }
 
   const choose = (result, find) => {
     if (result.kind === 'pdf') {
@@ -87,6 +155,27 @@ export function openSearch({ api, last, onOpen }) {
       ),
     );
 
+  // A passage found by meaning: no word has to match, so there is nothing to mark, and it says it is smart.
+  const smartRow = (result, find) =>
+    el(
+      'li',
+      {},
+      el(
+        'button',
+        { type: 'button', class: 'find-result', dataset: { id: result.id, kind: result.kind, smart: 'true' }, onclick: () => choose({ ...result, smart: true, where: { part: 'name' } }, find) },
+        el('span', { class: 'find-result-title' }, result.title || 'Untitled', ' ', el('span', { class: 'smart-tag' }, 'smart')),
+        el('span', { class: 'search-where' }, result.context),
+        el('span', { class: 'find-result-text' }, result.snippet),
+      ),
+    );
+
+  const smartGroup = (found, find) => el(
+    'section',
+    { class: 'search-group', dataset: { group: 'smart' }, 'aria-label': 'By meaning, smart search' },
+    el('h3', {}, `By meaning (${found.results.length})`),
+    el('ul', { class: 'search-list' }, found.results.map((result) => smartRow(result, find))),
+  );
+
   const search = async () => {
     const find = { query: query.value, matchCase: matchCase.checked, wholeWord: wholeWord.checked };
     Object.assign(last, find);
@@ -97,6 +186,8 @@ export function openSearch({ api, last, onOpen }) {
       return;
     }
     status.textContent = 'Searching…';
+    // Smart search is asked at the same time, and never holds up the words that match.
+    const meaning = smart.installed && smart.enabled ? api.smartSearch(find.query).catch(() => null) : Promise.resolve(null);
     try {
       const found = await api.searchAll(find);
       // A slower, older search doesn't write over a newer one.
@@ -111,6 +202,12 @@ export function openSearch({ api, last, onOpen }) {
           el('ul', { class: 'search-list' }, group.results.map((result) => row(result, find))),
           group.places > group.results.length ? el('p', { class: 'quiet-note' }, `The first ${group.results.length} are shown. Type more to narrow it down.`) : null,
         )));
+      const smartFound = await meaning;
+      if (mine !== asked) return;
+      if (smartFound?.results.length) {
+        results.append(smartGroup(smartFound, find));
+        status.textContent = `${status.textContent} ${plural(smartFound.results.length, 'passage', 'passages')} by meaning.`;
+      }
     } catch (error) {
       if (mine === asked) status.textContent = error.message;
     }
@@ -138,16 +235,24 @@ export function openSearch({ api, last, onOpen }) {
     el('div', { class: 'search-options' }, el('label', { class: 'check' }, matchCase, 'Match case'), el('label', { class: 'check' }, wholeWord, 'Whole words')),
     status,
     results,
+    smartBox,
     el('div', { class: 'dialog-actions' }, el('button', { id: 'search-close', type: 'button', onclick: () => dialog.close() }, 'Close')),
   );
   dialog.addEventListener('close', () => {
     clearTimeout(timer);
     asked += 1;
+    onSmart = null;
     dialog.remove();
   });
   document.body.append(dialog);
   dialog.showModal();
   query.focus();
   query.select();
+  api.smartStatus().then((now) => {
+    smart = now;
+    drawSmart();
+    if (smart.installed && smart.enabled && query.value.trim()) search();
+  }).catch(() => drawSmart());
+  drawSmart();
   search();
 }

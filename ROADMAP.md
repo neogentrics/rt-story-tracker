@@ -399,7 +399,7 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 2026-12-08**; 3.15.1 with One search, Check links, the new buttons and the Crystal look, **released as
 [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) on 2026-12-08**; 3.15.2 with research and web
 clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) on 2026-12-09**; 3.15.3 with citations,
-**built and not released yet**; and 3.15.4 with smart search.
+**built and not released yet**; and 3.15.4 with smart search, **built and not released yet**.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -409,7 +409,7 @@ clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/re
 | 🙋 Research | M | Sources, notes, pictures and PDFs, attached to what they're for. Clips from Recon Browser become Research records, with the source as the citation. |
 | Citations | M | **Built in 3.15.3, not released yet.** Bring in sources from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter as a hidden mark, and every export format adds the list at the end. APA, MLA, Chicago, IEEE and Harvard, with no footnotes. The code that reads sources and writes the styles is now a piece of the [shared code module](#ongoing--polish--distribution), `citations`, and this app has its own copy. RT Markdown Reader still has its own and can switch over later. |
 | One search | M | Across chapters, records, lore and research. |
-| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. Its code and the citations code move from RT Markdown Reader into the shared code module when their releases come. |
+| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. **Built for 3.15.4, not released yet:** its code moved from RT Markdown Reader into the shared code module (recon-core, `smart-search`), and this app has its own copy. |
 | Check links | S | Finds mentions and links that lead nowhere, across chapters, records and lore. Built into this app, with no other app needed. Whether its code comes from the shared code module isn't decided. |
 
 **Test:** load the Universe Bible, Races and Research Library, and find a fact by search alone.

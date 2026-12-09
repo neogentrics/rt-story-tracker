@@ -35,6 +35,29 @@ project as it was is kept first. Without this, an older version could open a pro
 - The citation code (reading sources, formatting, the styles) is now a piece of the shared code module, recon-core, in this
   app’s own copy, so it works with only this app installed.
 
+For **3.15**, the fifth of five smaller releases: smart search. (Not yet given a version number or date.)
+
+**Nothing here stops an older version opening a project.** Smart search adds no database step: what it keeps is in two
+tables made only when you turn it on in a project, and older versions ignore them.
+
+### Added for smart search
+- **Smart search,** in *Search everything*: find a page by what it means, so *who looks after the light on the headland*
+  can find a page about a lighthouse keeper. Its results are marked *smart* and sit under the ones that match your words.
+  It’s off until you turn it on.
+- **The model is downloaded once, and only after you agree.** About 140 MB (multilingual-e5-small, MIT licence, about 90
+  languages), with its licence shown first, each file checked against a fingerprint built into the app. Remove it from the same
+  box. It runs on your computer, in a process of its own that exists only while a question or the reading is going on.
+- **What it works out stays in the project,** encrypted with it, and is never sent anywhere. A locked project has no smart
+  search, and locking ends the process. Turning it off in a project deletes what was kept.
+- **Only changed pages are read again,** in the background. Word search works throughout.
+- The code comes from RT Markdown Reader through the shared module recon-core (`smart-search`), as this app’s own copy.
+
+### Measured
+On a 2017 desktop processor (Ryzen 7 1700, 8 threads), on Linux, with the real model and a made-up project of 107,693 words in
+50 chapters: reading all 999 passages took 90.7 seconds (about 1,200 words a second); a question took 41 ms (the slowest 91 ms);
+the app’s main process held 194 MB afterwards. **Not measured:** Windows, Mac, a laptop, the process’s own memory, real
+writing, or invented words.
+
 ## [3.15.2] - 2026-12-08
 
 For **3.15**, the third of five smaller releases: research and web clips.

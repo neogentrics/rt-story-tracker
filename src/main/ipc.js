@@ -352,7 +352,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, audioFiles, workspace, updater, settings, backups, security, linking, inbox, claude, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, security, linking, inbox, claude, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -432,6 +432,32 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   // Not counted as busy: a search only reads, so a lock doesn't wait for it.
   handle('search:all', (input) => searchProject(workspace(), input ?? {}));
   handle('search:pdf', (input) => readPdfWords(workspace(), input ?? {}));
+  // Smart search. Cancel is the button chosen by Enter and Escape, so nothing is downloaded, or agreed to, by accident. Reading the
+  // project and searching it need an open project: a locked one has none, and locking ends the process.
+  const chooseSmart = async (box, safe) => (await dialog.showMessageBox(window(), { noLink: true, defaultId: safe, cancelId: safe, ...box })).response;
+  handle('smart:status', () => smart().status());
+  handle('smart:install', () => smart().install({
+    ask: (terms) => chooseSmart({ type: 'question', ...terms }, terms.buttons.length - 1),
+    openLicence: (url) => shell.openExternal(url),
+  }));
+  handle('smart:cancelDownload', () => smart().cancelDownload());
+  handle('smart:remove', async () => ((await chooseSmart({
+    type: 'question',
+    title: 'Smart search',
+    message: 'Remove the smart search model?',
+    detail: 'This frees the space it uses. Smart search stops working in every project until you download it again. The lists kept inside your projects stay, and work again then. Turn it off in a project to take its list out.',
+    buttons: ['Remove', 'Cancel'],
+  }, 1)) === 0 ? smart().remove() : smart().status()));
+  handle('smart:enable', () => smart().enable());
+  handle('smart:disable', async () => ((await chooseSmart({
+    type: 'question',
+    title: 'Smart search',
+    message: 'Turn off smart search in this project?',
+    detail: 'The list it made of what your pages mean is taken out of the project. Your writing isn’t touched. You can turn it on again, and it reads the project again.',
+    buttons: ['Turn Off', 'Cancel'],
+  }, 1)) === 0 ? smart().disable() : smart().status()));
+  // Not counted as busy: a search only reads, so a lock doesn't wait for it, and locking drops it.
+  handle('smart:search', (query) => smart().search(query));
   handle('links:check', () => checkLinks(workspace()));
   handle('links:fix', (input) => fixLink(workspace(), input ?? {}));
   handle('settings:get', () => settings().values);
