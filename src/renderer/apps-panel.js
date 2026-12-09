@@ -6,6 +6,7 @@ import { STATES, TITLE, UPDATE, dotOf, dotWords } from '../shared/suite-apps.js'
 import { createClaudeRow } from './claude-prefs.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
+import { openLinkAll } from './link-all-dialog.js';
 
 // The toolbar listens for this, so its dot is right after anything changes here.
 export const APPS_EVENT = 'apps-status';
@@ -25,7 +26,17 @@ export function createAppsPanel(api, { onClaudeSettings } = {}) {
   const toggle = el('input', { id: 'pref-link', type: 'checkbox', onchange: () => change(() => api.setLink(toggle.checked)) });
   const refresh = el('button', { id: 'apps-refresh', type: 'button', onclick: () => change(() => api.linkStatus({ refresh: true })) }, 'Refresh');
 
+  // Link all is here whenever some app that's on this computer can be linked, and it is never pushed: this button is the only way in
+  // after the one question at start-up.
+  let linkAll = null;
+  const linkAllButton = el('button', { id: 'apps-link-all', type: 'button', hidden: true, onclick: () => {
+    if (linkAll) openLinkAll(api, linkAll, { onDone: () => change(() => api.linkStatus()) });
+  } }, 'Link all');
+
   const show = (status) => {
+    linkAll = status.linkAll?.list?.length ? status.linkAll : null;
+    linkAllButton.hidden = !linkAll;
+    linkAllButton.setAttribute('aria-label', linkAll ? `Link all: ${linkAll.list.map((app) => app.name).join(', ')}` : 'Link all');
     toggle.checked = status.on;
     off.hidden = status.on;
     // "Couldn't check for updates" is said once, and everything else carries on. A site that hasn't published the file yet says nothing.
@@ -95,7 +106,7 @@ export function createAppsPanel(api, { onClaudeSettings } = {}) {
     list,
     claude.node,
     note,
-    el('p', {}, refresh),
+    el('p', {}, refresh, ' ', linkAllButton),
   );
   return { node, load: () => Promise.all([change(() => api.linkStatus()), claude.load()]), show };
 }

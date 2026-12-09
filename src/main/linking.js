@@ -10,6 +10,7 @@ const { APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFold
 const { exportFile, safeName } = require('./export');
 const { buildModel, coloursIn } = require('./export/model');
 const { fromInstaller, launchInstalled, readInstalled, writeInstalled } = require('./installed');
+const { LinkAll, cleanAnswer, needUpdate, shouldAsk, toLink } = require('./core/link-all/link-all');
 const { writeFileSafely } = require('./storage/keys');
 const { colouredWords } = require('../shared/colour');
 const { SUITE_APPS, UPDATE, appById, isNewer, linkability, stateOf, updateButton, updateLine } = require('../shared/suite-apps');
@@ -43,8 +44,10 @@ const nodesOf = (node, kind) => (node.kind === kind ? [node] : node.children.fla
 class Linking {
   // launchPath is where this app starts from, for the installed list, and is null when it isn't an installed copy.
   // startApp starts another installed app, and openPage opens a web page for the person.
-  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir() }) {
-    Object.assign(this, { workspace, settings, vault, inbox, root, home, dataDir, version, ask, places, launch, launchPath, startApp, openPage, platform, tempDir });
+  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir(), mayOfferLinkAll = false, onLinkAll = () => {}, linkAllWait = {} }) {
+    // mayOfferLinkAll is false where nobody is there to be asked: a self-test, or a test that isn't about Link all. onLinkAll is told each
+    // step while Link all is going.
+    Object.assign(this, { workspace, settings, vault, inbox, root, home, dataDir, version, ask, places, launch, launchPath, startApp, openPage, platform, tempDir, mayOfferLinkAll, onLinkAll, linkAllWait });
     // Where the latest versions come from (a Versions, made by the app). Without one nothing is asked and no nudge is shown.
     this.versions = versions ?? { answer: null, check: async () => ({ state: 'unavailable', apps: {} }) };
     this.file = path.join(root, LINKS_FILE);
@@ -52,6 +55,8 @@ class Linking {
     fs.rmSync(path.join(root, OLD_LINKS_FILE), { force: true });
     this.memory = null;
     this.server = null;
+    // Link all, while it's going: { stop }. It can't be started twice.
+    this.linkAllRun = null;
     this.sentFolder = null;
     this.sweep();
   }
@@ -199,7 +204,75 @@ class Linking {
     } catch {
       updates = { state: 'unreachable', apps: {} };
     }
-    return { on: this.settings.values.appLink, safe: this.vault.available(), apps: await this.apps({ latest: updates.apps }), updates: updates.state };
+    const apps = await this.apps({ latest: updates.apps });
+    return { on: this.settings.values.appLink, safe: this.vault.available(), apps, updates: updates.state, linkAll: this.linkAllIn(apps) };
+  }
+
+  // Link all. The rules and the words are in core/link-all, which every Recon app shares. This is only what's this app's own: which
+  // rows count as able to link, where the answer is kept, and how another app is opened and asked.
+
+  // What the panel's rows say, as Link all sees them. An app whose protocol doesn't fit is never offered, and is named so the person
+  // knows why.
+  linkAllIn(apps) {
+    const options = { self: APP_ID, compatible: (row) => !row.needsUpdate };
+    const named = (rows) => rows.map(({ id, name }) => ({ id, name }));
+    return {
+      list: named(toLink(apps, options)),
+      needUpdate: named(needUpdate(apps, options)),
+      answered: cleanAnswer(this.settings.values.linkAll),
+      // Link all needs this app to be listening, so saying yes turns App Link on, and the question says so.
+      turnsOn: !this.settings.values.appLink,
+      going: Boolean(this.linkAllRun),
+    };
+  }
+
+  // At start-up: whether to ask, and if so about which apps. Asked once, in a window that has somebody there; after any answer, never.
+  async linkAllOffer() {
+    if (!this.mayOfferLinkAll || this.linkAllRun) return { offer: false };
+    const apps = await this.apps();
+    const state = this.linkAllIn(apps);
+    return { ...state, offer: shouldAsk({ answered: state.answered, apps, self: APP_ID, compatible: (row) => !row.needsUpdate }) };
+  }
+
+  // 'no' is remembered so it isn't asked again. The Link all button in the panel is still there.
+  answerLinkAll(answer) {
+    this.settings.save({ linkAll: cleanAnswer(answer) });
+    return cleanAnswer(this.settings.values.linkAll);
+  }
+
+  // Opens each app that isn't linked, one at a time, and asks it to link. The person clicks Link in each one. Gives the done list.
+  async linkAll() {
+    if (this.linkAllRun) throw new Error('Linking is already going.');
+    const run = { stop: new AbortController() };
+    this.linkAllRun = run;
+    try {
+      if (!this.settings.values.appLink) await this.setOn(true);
+      if (!this.server) throw new Error('App Link couldn’t start.');
+      if (!cleanAnswer(this.settings.values.linkAll)) this.settings.save({ linkAll: 'yes' });
+      const { list, needUpdate: tooOld } = this.linkAllIn(await this.apps());
+      const runner = new LinkAll({
+        running: async (id) => (await this.server.found()).some((item) => item.id === id),
+        open: async (id) => {
+          const entry = readInstalled(this.sharedFolder()).find((item) => item.id === id);
+          if (!entry) throw new Error('That app isn’t installed here.');
+          this.startApp(entry);
+        },
+        pair: (id) => this.server.pairWith(id),
+        show: (step) => this.onLinkAll(step),
+        // How long to wait for an app to come up. Only a test changes it.
+        ...this.linkAllWait,
+      });
+      const results = await runner.run(list, { signal: run.stop.signal });
+      return { results, needUpdate: tooOld };
+    } finally {
+      this.linkAllRun = null;
+    }
+  }
+
+  // Stops after the app being asked now. The ones not reached are in the done list as not linked.
+  stopLinkAll() {
+    this.linkAllRun?.stop.abort();
+    return Boolean(this.linkAllRun);
   }
 
   // Looked at when the app starts, if App Link is on. The panel looks when it opens.

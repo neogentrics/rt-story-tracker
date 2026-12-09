@@ -91,6 +91,7 @@ const DEFAULT_SETTINGS = {
   backupKeep: 10,
   lockAfter: 15,
   appLink: false,
+  linkAll: '',
   shortcuts: {},
   reopenLast: true,
   readAloud: DEFAULT_READ_ALOUD,
@@ -136,6 +137,8 @@ function cleanSettings(input) {
     backupKeep: Math.round(within('backupKeep')),
     lockAfter: Object.hasOwn(LOCK_AFTER, source.lockAfter) ? Number(source.lockAfter) : DEFAULT_SETTINGS.lockAfter,
     appLink: source.appLink === true,
+    // Whether Link all was answered, and how: 'yes', 'no', or '' for never. It's only asked at start-up while this is ''.
+    linkAll: source.linkAll === 'yes' || source.linkAll === 'no' ? source.linkAll : '',
     shortcuts: cleanShortcuts(source.shortcuts),
     reopenLast: source.reopenLast !== false,
     readAloud: cleanReadAloud(source.readAloud),

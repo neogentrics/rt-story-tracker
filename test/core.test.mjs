@@ -17,6 +17,7 @@ test('core: the shared code here is exactly what core.lock says, taken in at a t
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(lock.pieces['read-aloud'].files), ['supertonic.js', 'voice-text.js', 'voice-tone.js', 'voice-worker.js', 'voices.js']);
   assert.deepEqual(Object.keys(lock.pieces['update-notice'].files), ['update-notice.css', 'update-notice.js']);
+  assert.deepEqual(Object.keys(lock.pieces['link-all'].files), ['link-all.js']);
 });
 
 test('core: an edited, missing or added file is caught, and so is a package that doesn’t match', () => {
@@ -63,10 +64,11 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
 
   fs.mkdirSync(repo, { recursive: true });
   git('init', '-q', '-b', 'main');
-  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] } }));
+  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] }, 'link-all': { files: ['l.js'] } }));
   put('update-notice/n.js', 'card\n');
   put('citations/c.js', 'cite\n');
   put('smart-search/s.js', 'smart\n');
+  put('link-all/l.js', 'link\n');
   put('read-aloud/a.js', 'one\n');
   put('read-aloud/not-listed.js', 'stays behind\n');
   commit('first');

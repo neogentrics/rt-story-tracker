@@ -5772,3 +5772,32 @@ button.tree-fold {
   letter-spacing: 0.02em;
   vertical-align: 0.08em;
 }
+
+/* Link all: one question, then a step for each app and a list of what happened. */
+.dialog.link-all {
+  width: min(640px, calc(100vw - 3rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.3rem 1.8rem;
+  font-size: 1rem;
+}
+
+.link-all .link-all-step {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.link-all .link-all-list {
+  margin: 0.6rem 0;
+  padding-left: 1.4rem;
+  line-height: 1.7;
+}
+
+.link-all .link-all-state {
+  color: var(--sheet-ink-soft);
+}
+
+#apps-link-all {
+  min-height: 2.35rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--panel-edge);
+}

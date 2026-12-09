@@ -58,7 +58,25 @@ On a 2017 desktop processor (Ryzen 7 1700, 8 threads), on Linux, with the real m
 the app’s main process held 194 MB afterwards. **Not measured:** Windows, Mac, a laptop, the process’s own memory, real
 writing, or invented words.
 
-## [3.15.2] - 2026-12-08
+For **Link all**, a change to how the app links with other apps. (Not yet given a version number or date.)
+
+**Nothing here stops an older version opening a project.** It changes how the app links with other apps, not what a project holds.
+
+### Added for Link all
+- **Link all.** On start-up, if other Recon Towers apps are on this computer and not linked, the app asks once: *Link all your
+  Recon apps?* Say yes and each unlinked app is opened in turn, with a step that says to click *Link* in it, then a list of what
+  happened: linked, or not linked and why. *Stop* stops after the app being asked. Saying yes turns on App Link if it was off, and
+  the question says so.
+- **Say no and it never asks again,** but the Recon Towers apps panel has a *Link all* button whenever some app on this computer can
+  be linked. Nothing else asks.
+- **An app that needs an update to link is named, not offered,** and is never opened.
+- The code is a new piece of the shared module recon-core, `link-all`, which any Recon Towers app can take in. This app’s copy is
+  at `src/main/core/link-all`. The screens and what to open and ask are this app’s own.
+- **Links already made are not touched,** and a test now holds that. A link was always kept by the other app’s id and never its
+  version, so after either app is updated it is still there. Only a change to the App Link protocol itself can break one, and the
+  panel then says which app needs an update.
+
+## [3.15.2] - 2026-12-09
 
 For **3.15**, the third of five smaller releases: research and web clips.
 

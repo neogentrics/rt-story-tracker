@@ -4,6 +4,7 @@ import { el } from './dom.js';
 import { applyLook } from './look.js';
 import { openAbout } from './about-dialog.js';
 import { openHelp } from './help-dialog.js';
+import { offerLinkAll } from './link-all-dialog.js';
 import { stopShortcutCapture } from './shortcuts-editor.js';
 import { openPreferences, settingsChanged } from './prefs.js';
 import { listenForVoiceDownload } from './reading-prefs.js';
@@ -258,6 +259,8 @@ async function showHome() {
 // The library, where the Tutorial is offered if it hasn't been yet in this run.
 async function showLibrary() {
   await showHome();
+  // Link all is asked first, once, and the Tutorial waits for the answer.
+  await offerLinkAll(api);
   tour.offer();
 }
 
@@ -547,7 +550,11 @@ async function start() {
     await showHome();
   });
   // Not when the app was opened to show a file.
-  if (!openedWithFile && document.body.dataset.state === 'ready') tour.offer();
+  if (!openedWithFile && document.body.dataset.state === 'ready') {
+    // Link all is asked first, once, and the Tutorial waits for the answer.
+    await offerLinkAll(api);
+    tour.offer();
+  }
 }
 
 start();
