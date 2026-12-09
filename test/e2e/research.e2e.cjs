@@ -165,6 +165,9 @@ const INBOX = { 'inbox words': '#inbox .quiet-note, #inbox-source, #inbox .field
   // The button for filed clips is shown by hand, to be measured with the rest of the page.
   await window.evaluate(() => { document.querySelector('#filed-clips-button').hidden = false; });
   if (shots) await window.screenshot({ path: path.join(shots, 'before-page.png') });
+  // The source's page has the citation fields now, so it's taller than the window was. It's shown from its top, in a window tall enough for the rest.
+  await window.setViewportSize({ width: 1200, height: 1500 });
+  await window.locator('.copy-address').scrollIntoViewIfNeeded();
   await everywhere('source-page', PAGE);
 
   // The PDF shows its words, with Save a copy for the pages.
