@@ -52,7 +52,7 @@ export const MentionMark = Mark.create({
 export function selectMention(editor, id) {
   let found = null;
   editor.state.doc.descendants((node, position) => {
-    if (!found && node.isText && node.marks.some((mark) => mark.type.name === 'mention' && mark.attrs.id === id)) found = { from: position, to: position + node.nodeSize };
+    if (!found && node.isText && node.marks.some((mark) => (mark.type.name === 'mention' || mark.type.name === 'citation') && mark.attrs.id === id)) found = { from: position, to: position + node.nodeSize };
     return !found;
   });
   if (!found) return false;

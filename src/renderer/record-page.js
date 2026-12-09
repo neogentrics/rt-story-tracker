@@ -4,7 +4,7 @@
 import { Editor, getSchema } from '@tiptap/core';
 import { canRead } from '../shared/readable.js';
 import { Saver } from '../shared/saver.js';
-import { readNumber } from '../shared/records.js';
+import { isLooseDate, readNumber } from '../shared/records.js';
 import { documentFromText, plainText, toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
 import { icon } from './icons.js';
@@ -619,11 +619,19 @@ export class RecordPage {
         input.addEventListener('input', () => set(input.value === '' ? undefined : Number(input.value)));
         return input;
       }
+      // A whole date, a month or a year by itself (3.15.3), so it's typed. A date that isn't one yet isn't saved, and says why.
       case 'date': {
-        const input = el('input', { id, type: 'date' });
+        const hint = el('small', { id: `${id}-hint`, class: 'date-hint', role: 'alert', hidden: true }, 'Write a date as 2019-03-05, a month as 2019-03, or just a year as 2019.');
+        const input = el('input', { id, type: 'text', class: 'loose-date', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Year, or 2019-03-05', 'aria-describedby': `${id}-hint` });
         input.value = value ?? '';
-        input.addEventListener('input', () => set(input.value));
-        return input;
+        input.addEventListener('input', () => {
+          const text = input.value.trim();
+          const fine = text === '' || isLooseDate(text);
+          input.setAttribute('aria-invalid', String(!fine));
+          hint.hidden = fine;
+          if (fine) set(text === '' ? undefined : text);
+        });
+        return el('div', { class: 'date-loose' }, input, hint);
       }
       case 'storydate':
         return dateField({ calendar: this.data.calendar, value, id, label: field.name, onChange: set, onSetUp: () => this.setUpCalendar() });

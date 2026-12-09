@@ -1,5 +1,5 @@
 'use strict';
-const { BrowserWindow, dialog, ipcMain, nativeImage, session, shell } = require('electron');
+const { BrowserWindow, dialog, ipcMain, nativeImage, net, session, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -9,6 +9,8 @@ const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
 const { filedClips, moveClips, sourceFiles } = require('./research');
+const { MAX_FILE_BYTES } = require('./citations');
+const { ZOTERO_URL } = require('./core/citations/bibliography');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
 const { FolderImport } = require('./folder');
 const { FolderCheck } = require('./folder/recheck');
@@ -78,6 +80,40 @@ async function chooseImport(window) {
   });
   if (canceled) return null;
   return importer.inspect(filePaths[0]);
+}
+
+// Sources from a file of BibTeX or CSL JSON. The file is chosen here, in the system's own dialog, and never named by the window.
+async function bringInSources(workspace, window) {
+  const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), {
+    title: 'Bring in sources',
+    properties: ['openFile'],
+    filters: [{ name: 'BibTeX or CSL JSON', extensions: ['bib', 'bibtex', 'json'] }],
+  }));
+  if (canceled || !filePaths[0]) return null;
+  const [file] = filePaths;
+  if (fs.statSync(file).size > MAX_FILE_BYTES) throw new Error('That file is too big to be a list of sources.');
+  return workspace().citations.bringInFile(path.basename(file), fs.readFileSync(file, 'utf8'));
+}
+
+// Zotero is only ever asked on this computer. A test can point it at its own stand-in with RT_ZOTERO_URL, and even then only
+// at an address on this computer.
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+function zoteroAddress(env = process.env) {
+  const wanted = env.RT_ZOTERO_URL;
+  if (!wanted) return ZOTERO_URL;
+  try {
+    return LOCAL_HOSTS.has(new URL(wanted).hostname) ? wanted : ZOTERO_URL;
+  } catch {
+    return ZOTERO_URL;
+  }
+}
+
+async function readZotero(workspace) {
+  const here = (url, options) => {
+    if (!LOCAL_HOSTS.has(new URL(url).hostname)) throw new Error('Only Zotero on this computer is asked.');
+    return net.fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
+  };
+  return workspace().citations.bringInZotero(here, zoteroAddress());
 }
 
 // Errors come back as plain results, so the window can show the app's own words and not Electron's wrapper around them.
@@ -499,6 +535,13 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('research:files', (id) => sourceFiles(workspace(), id));
   handle('research:filed', () => filedClips(workspace()));
   handle('research:move', busy((ids) => moveClips(workspace(), ids)));
+  handle('citations:overview', () => workspace().citations.overview());
+  handle('citations:find', (query) => workspace().citations.find(query));
+  handle('citations:text', (input) => workspace().citations.text(input ?? {}));
+  handle('citations:bringInFile', busy(() => bringInSources(workspace, window)));
+  handle('citations:zotero', busy(() => readZotero(workspace)));
+  handle('citations:setStyle', busy((style) => workspace().citations.setStyle(String(style))));
+  handle('citations:refresh', busy(() => workspace().citations.refresh()));
   handle('records:freeze', (input) => workspace().records.freeze(input));
   handle('records:getVersion', (id) => workspace().records.getVersion(id));
   handle('records:correct', (input) => workspace().records.correct(input));

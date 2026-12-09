@@ -42,7 +42,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | ✅ Released ([3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0), 2026-12-07) |
-| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 🚧 [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) and [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) released 2026-12-08. 3.15.2 built, not released. Two more to follow |
+| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 🚧 [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) and [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) released 2026-12-08, [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) released 2026-12-09. 3.15.3 built, not released. One more to follow |
 | [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
 | [v3.18](#v318--leaving-notion) | Leaving Notion | Planned |
@@ -398,7 +398,8 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 3.15.0 with dictionary, lore pages and story ideas, **released as [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) on
 2026-12-08**; 3.15.1 with One search, Check links, the new buttons and the Crystal look, **released as
 [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) on 2026-12-08**; 3.15.2 with research and web
-clips, **built and not released yet**; 3.15.3 with citations; and 3.15.4 with smart search.
+clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) on 2026-12-09**; 3.15.3 with citations,
+**built and not released yet**; and 3.15.4 with smart search.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -406,7 +407,7 @@ clips, **built and not released yet**; 3.15.3 with citations; and 3.15.4 with sm
 | 🙋 Story ideas | S | Jot it, tag it, and turn it into a book when it's ready. |
 | 🙋 Dictionaries | M | Glossary and invented words, with meanings and a pronunciation guide, including words from other languages. Feeds spell check and read aloud in this app, so a name is taught once. If RT Markdown Reader is linked, its voices can use the pronunciations too, over App Link: a bonus, never needed. |
 | 🙋 Research | M | Sources, notes, pictures and PDFs, attached to what they're for. Clips from Recon Browser become Research records, with the source as the citation. |
-| Citations | M | Bring in sources from BibTeX or Zotero, cite them, and build the list at the end. For research and non-fiction. Built into this app, and to come from the [shared code module](#ongoing--polish--distribution). |
+| Citations | M | **Built in 3.15.3, not released yet.** Bring in sources from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter as a hidden mark, and every export format adds the list at the end. APA, MLA, Chicago, IEEE and Harvard, with no footnotes. The code that reads sources and writes the styles is now a piece of the [shared code module](#ongoing--polish--distribution), `citations`, and this app has its own copy. RT Markdown Reader still has its own and can switch over later. |
 | One search | M | Across chapters, records, lore and research. |
 | 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. Its code and the citations code move from RT Markdown Reader into the shared code module when their releases come. |
 | Check links | S | Finds mentions and links that lead nowhere, across chapters, records and lore. Built into this app, with no other app needed. Whether its code comes from the shared code module isn't decided. |
@@ -587,7 +588,7 @@ these devices sync with it.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds one piece, the engine for read aloud, which this app took in with 3.12. Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
+| 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds three pieces: the engine for read aloud, which this app took in with 3.12, the update card, and, since 3.15.3, citations. Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
 | Code signing | S | Windows and Mac, as for RT Markdown Reader. |
 | Tutorial & Help Center | M | The Tutorial, with its item in the Help menu, is built in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). The longer Help Center guides are built in [v3.23](#v323--find-your-way-around); until then the Help Center is a short page of topics. |
 | Accessibility | S | Screen readers, contrast and keyboard use, checked in the tests. Started in 3.10: one test opens every main screen and checks every control has a name and the main flows work from the keyboard. |

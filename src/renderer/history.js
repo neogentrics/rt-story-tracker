@@ -13,6 +13,7 @@ const REASONS = {
   folder: 'Before an update from the folder',
   unused: 'From the folder, not used',
   claude: 'Before a change by Claude',
+  citations: 'Before citations were updated',
 };
 
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

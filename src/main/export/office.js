@@ -141,7 +141,8 @@ function withMirroredMargins(buffer) {
 
 async function toDocx(model, layout) {
   const trim = TRIM_SIZES[layout.trim];
-  const single = model.books.length === 1 && model.books[0].sections.length === 1;
+  // One chapter on its own gets no title page, and the list of sources it cites doesn't make it more.
+  const single = model.books.length === 1 && model.books[0].sections.filter((section) => !section.references).length === 1;
   const sections = model.books.map((book) => ({
     properties: {
       titlePage: !single,

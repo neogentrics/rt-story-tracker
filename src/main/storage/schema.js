@@ -205,6 +205,15 @@ const STEPS = [
       db.exec('CREATE TABLE IF NOT EXISTS file_words (sha256 TEXT PRIMARY KEY, words TEXT NOT NULL)');
     },
   },
+  {
+    // No tables change. 3.15.3 adds citations: a mark in a chapter that points at a research source, the fields on a source that a
+    // citation needs, and a Date field that can be a year by itself. 3.15.2 and earlier don't know the mark, so a chapter with one
+    // would open there as an empty page, which the first word typed would save over the chapter, and they would drop a Date that
+    // isn't a whole date. So they mustn't open a project once 3.15.3 has. (The mark is why this can't wait until a project first
+    // uses a citation: the step is what stops the old version, and it has to be there before the first one is written.)
+    version: 13,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

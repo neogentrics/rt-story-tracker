@@ -6,6 +6,7 @@ const { findInDocument, replaceInDocument } = require('../shared/find');
 const { findNode } = require('../shared/outline');
 const { parseDocument, plainText, toDocument } = require('../shared/text');
 const { Records } = require('./records');
+const { Citations } = require('./citations');
 const { parseType } = require('../shared/records');
 const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
@@ -50,6 +51,7 @@ class Workspace {
     this.busy = 0;
     this.activity = { mode: 'write', chapterId: null };
     this.records = new Records(this);
+    this.citations = new Citations(this);
   }
 
   listProjects() {

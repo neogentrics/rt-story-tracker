@@ -5679,3 +5679,60 @@ button.tree-fold {
   order: 1;
   flex-basis: 100%;
 }
+
+/* Citations (3.15.3). The words of a citation are ordinary words with a faint underline, so they can be told from the writing
+   round them without being a different colour. Nothing here is a colour of its own: it's the theme's accent. */
+.page-text .cite-mark {
+  border-radius: 3px;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.reading-page .cite-mark {
+  box-shadow: none;
+}
+
+.cite-list,
+.sources-list {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cite-source {
+  align-items: flex-start;
+  padding-block: 0.3rem;
+}
+
+.cite-source small,
+.sources-list small {
+  display: block;
+  color: var(--muted);
+}
+
+.cite-who {
+  font-weight: 600;
+}
+
+.sources-list li {
+  padding-block: 0.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+
+.sources-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.date-loose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.date-hint {
+  color: var(--danger, #b3261e);
+}

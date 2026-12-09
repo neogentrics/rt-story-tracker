@@ -5,7 +5,7 @@
 const crypto = require('node:crypto');
 const { toDocument } = require('../../shared/text');
 
-const NOTES = new Set(['comment', 'mention']);
+const NOTES = new Set(['comment', 'mention', 'citation']);
 const USUAL = { textAlign: 'left', start: 1 };
 
 function settings(attrs) {

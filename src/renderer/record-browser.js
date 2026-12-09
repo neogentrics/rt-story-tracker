@@ -321,7 +321,7 @@ export class RecordBrowser {
         }));
       return button;
     }
-    const input = el('input', { type: field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text', 'aria-label': 'Value', value: filter.value ?? '', placeholder: field.kind === 'storydate' ? example(this.data.calendar) : null });
+    const input = el('input', { type: field.kind === 'number' ? 'number' : 'text', 'aria-label': 'Value', value: filter.value ?? '', placeholder: field.kind === 'storydate' ? example(this.data.calendar) : field.kind === 'date' ? '2019 or 2019-03-05' : null });
     input.addEventListener('input', () => update({ value: input.value }, false));
     return input;
   }

@@ -613,6 +613,8 @@ class Records {
       roles: roles === undefined ? old.roles : roles,
       purpose: old.purpose,
       parts: old.parts,
+      cite: old.cite,
+      citeStyle: old.citeStyle,
     });
     if (old.versioning && !clean.versioning && this.project.versionCount(item.id) > 0) {
       throw new Error('This kind has frozen versions, so it keeps versions for good. Frozen versions are never taken away.');
@@ -877,7 +879,7 @@ class Records {
       // Parts are named by the field's name here, and kept by its ID.
       const roles = Object.fromEntries(Object.entries(spec.roles ?? {}).map(([role, name]) => [role, clean.fields.find((field) => field.name === name)?.id]));
       const parts = Object.fromEntries(Object.entries(spec.parts ?? {}).map(([part, name]) => [part, clean.fields.find((field) => field.name === name)?.id]));
-      return { spec, id: item.id, clean: { ...clean, ...(Object.keys(roles).length ? { roles } : {}), ...(spec.purpose ? { parts } : {}) } };
+      return { spec, id: item.id, clean: { ...clean, ...(Object.keys(roles).length ? { roles } : {}), ...(spec.purpose ? { parts, ...(spec.cite ? { cite: true } : {}) } : {}) } };
     });
     // Links need every type to exist first, so they're filled in as a second step.
     for (const { spec, id: typeId, clean } of made) {

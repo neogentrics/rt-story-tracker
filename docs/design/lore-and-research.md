@@ -8,8 +8,9 @@ tags: [design, lore, research, search, dictionary]
 
 # Lore and research
 
-For 3.15. **Three of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
-links), both released on 8 December 2026, and 3.15.2 (research and web clips), built and not released. The other two aren't.
+For 3.15. **Four of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
+links), both released on 8 December 2026, 3.15.2 (research and web clips), released on 9 December 2026, and 3.15.3
+(citations), built and not released. The last isn't.
 The [choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
@@ -139,7 +140,7 @@ Calls made while building it, which are the owner's to overrule:
 - **A moved chapter's comments, highlighting and letter colours stay with it in the Trash,** because a record's notes have
   none. The window says which chapters that's true of. After 30 days they're gone.
 - **Pictures filed with older clips stay with their book,** since nothing says which clip each came with. *Files* can move them.
-- **Date and Date read take whole dates only.** A year by itself waits for citations.
+- **Date and Date read took whole dates only.** A year by itself waited for citations, and 3.15.3 has it.
 
 ## Citations
 
@@ -152,6 +153,60 @@ Calls made while building it, which are the owner's to overrule:
 The Reader already reads these sources and formats these styles. How this app gets that code is
 [choice 8](#the-owners-choices). The size is the risk: every export format has to carry a citation, which is why it could be
 an L.
+
+### As built in 3.15.3
+
+- **Where the code lives.** Reading BibTeX, CSL JSON and Zotero, and the five styles, moved from RT Markdown Reader into the
+  shared module as a piece called `citations` (recon-core v0.3.1, two files, with the Reader's Markdown syntax left behind).
+  This app has its own copy in `src/main/core/citations/`, put there by `scripts/core-sync.mjs` and checked against `core.lock`,
+  so it works with only this app installed. What's this app's own is in `src/main/citations.js`: which field is which part
+  of a source, the mark in a chapter, and the project.
+- **A source** is a Research record. The kind of source is a choice field, and its words are read (a choice with *thesis* in
+  it is a thesis, one with *master* in it a master's thesis), so renaming a choice doesn't break it. A source with no kind
+  chosen is worked out from what it has: where it appeared makes it an article, a publisher a book, only an address a web page.
+  Authors are typed as *Marsh, Ines; Okoye, Tobias* (or *Ines Marsh and Tobias Okoye*; a group's name goes in braces).
+- **A Research kind from before** gets the new fields once, the first time citations are used, and the kind is marked so a field
+  you remove isn't put back. It's done as a logged change when you first use it, not by the database step, which can't write the
+  change log.
+- **A citation** is a mark named `citation` (source, page, and whether it's written into the sentence) over the words it reads
+  as. The words are what the project's style makes of the source, so they show everywhere, and search finds them. Words that
+  already read right are never rewritten.
+- **Update the citations in my chapters** (and changing the style) writes every citation out again, per book, since a numbered
+  style numbers in the order a book first cites. A chapter that changes first keeps its earlier version, *Before citations were
+  updated*. A citation whose source is gone keeps its words, and *Check links* finds it.
+- **Exports** work the citation out from the mark when the book is put together, so all nine formats and *Export everything*
+  get the same words and a list of the sources that book cited, headed *References*, *Works Cited* or *Bibliography* as the
+  style has it. A book that cites nothing has no list. A single chapter exported alone has its citations and the list of what it cited.
+- **Zotero** is only asked on this computer (127.0.0.1 or localhost). A test can point it at a stand-in with `RT_ZOTERO_URL`, and
+  even then only at an address on this computer.
+- **A year by itself** goes in any Date field, as 2019, 2019-03 or 2019-03-05. It's typed, not picked.
+- **Database step 13** changes nothing in the tables. It raises the version so 3.15.2 and earlier won't open the project and
+  could not drop the new fields the next time they save the kind. A copy is kept first, as in step 12.
+
+Calls made while building it, which are the owner's to overrule:
+
+- **The list of sources is one for each book,** not one for the whole project, since a numbered style numbers by book.
+- **No footnotes.** A citation with no year says *n.d.*, and one with no author uses the title, as the styles do.
+- **The style is the project's,** kept on the Research kind. The export window has no style box of its own.
+- **Zotero's own notes and attachments are left out.** Only its sources come in.
+
+**Not tried.** Zotero itself: it has only been asked by a stand-in server playing it, so the real Zotero's answers, and its
+setting that lets other programs ask, are untested. Windows and Mac haven't run the new tests. No real book or paper was used.
+
+#### How RT Markdown Reader switches over
+
+For the hub to hand to the Reader session; this repo doesn't change the Reader. The same steps are in recon-core's
+`citations/README.md`.
+
+1. Add `citations` to `pieces` in the Reader's `scripts/core-sync.mjs`, run it at recon-core v0.3.1 (or later), and make
+   `test/core.test.mjs` expect the new piece. The files land in `src/main/core/citations/`.
+2. Delete `src/main/bibliography.js`. In `main.js` use `require('./core/citations/bibliography')`. The names are the same, plus
+   `parseAuthors`, `writeAuthors` and `MAX_ENTRIES`.
+3. `src/renderer/citations.js` keeps what is the Reader's own (the `[@key]` syntax, `parseItems`, `citationsPlugin`, the HTML that
+   links a citation to its line) and imports `STYLES`, `styleKey`, `assign`, `sortKey`, `listOrder`, `refId`, `referenceHtml`,
+   `pickerLine` and `searchSources` from the module. `styles.js` is CommonJS, which esbuild bundles as it does `voice-text.js`.
+4. The bibliography and style tests are in recon-core's `test/citations/`. The Reader keeps its page tests.
+5. Run the Reader's `citations.test.mjs` and `citations.e2e.cjs`: the output for the same sources should match byte for byte.
 
 ## One search
 
@@ -235,7 +290,8 @@ of reach, as now. Nothing about the access levels changes.
 ## Older versions
 
 A kind of record that says it's lore, an idea, a word or research is something 3.14 doesn't know, and it could drop that the
-next time it saves the kind. So releases 1, 3 and 4 each add a database step. Search and smart search only add things that
+next time it saves the kind. So releases 1, 3 and 4 each add a database step (3.15.2 added step 12, and 3.15.3 step 13 for
+the citation fields). Search and smart search only add things that
 older versions ignore.
 
 ## How it'll be checked
