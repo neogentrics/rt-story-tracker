@@ -32,7 +32,7 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 </tr>
 <tr>
 <td><img src="docs/screenshots/lookup.png" alt="A chapter open with a character looked up beside it"><br><b>Look it up while you write.</b> Type @ to link a name, then check it without leaving the page.</td>
-<td><img src="docs/screenshots/theme-glass.png" alt="A chapter in the Dusk theme with Glass on"><br><b>Make it yours.</b> Twenty-six themes in a Solid, Metallic or Glass look, and seventeen fonts.</td>
+<td><img src="docs/screenshots/theme-glass.png" alt="A chapter in the Dusk theme with Glass on"><br><b>Make it yours.</b> Twenty-six themes in a Solid, Metallic, Glass or Crystal look, and seventeen fonts.</td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/timeline.png" alt="A timeline with a row for each series, and one event open beside it"><br><b>Timeline.</b> Your story’s events on one line, a row for each series, with warnings when dates contradict each other.</td>
@@ -127,7 +127,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Find and replace** | In a chapter, a book or the whole project. A replace across chapters has an Undo |
 | **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
 | **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
-| **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic or Glass, seventeen fonts, and control of text size and page width |
+| **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic, Glass or Crystal, seventeen fonts, and control of text size and page width |
 | **Focus mode** | Just the page, until you press Esc |
 | **Tutorial** | A hands-on tour on a practice book, from *Help → Tutorial*, so you can try things without touching your own writing |
 | **Goals** | Words a day and words for a chapter |
@@ -163,7 +163,7 @@ open the app from *System Settings → Privacy & Security*.
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
 **New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
-project and a check for links that lead nowhere.
+project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal.
 
 Coming after 3.15.1: research, citations and search by meaning. See the [roadmap](ROADMAP.md).
 

@@ -1,6 +1,6 @@
 ---
 title: "Design: the shared Looks in this app"
-subtitle: How Solid, Metallic and Glass come from recon-theme, what this app supplies, and what it adds on top
+subtitle: How Solid, Metallic, Glass and Crystal come from recon-theme, what this app supplies, and what it adds on top
 author: Recon Towers Dev Department
 date: 2026-11-29
 tags: [design, themes, looks]
@@ -19,12 +19,22 @@ shared files. That list, name by name, is now in `recon-theme`'s own notes.
 |---|---|
 | `src/renderer/shared/theme/` | A copy of the shared `theme` module. **Never edited here** |
 | `theme.lock` | The tag, the commit and a hash of each file. `test/theme.test.mjs` fails if a copy differs |
-| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.4.0` (add `--check` to only compare) |
+| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.5.0` (add `--check` to only compare) |
 | `scripts/theme-data.mjs` | Makes `src/shared/theme-data.json` from the copied `themes.json` and `theme.css`. The sync runs it. The same test fails if the file falls behind |
-| `src/renderer/page-styles.css` | What the window is built with: the app's styles, `glass.css`, `metallic.css`, then `looks-fit.css` |
+| `src/renderer/page-styles.css` | What the window is built with: the app's styles, `glass.css`, `metallic.css`, `crystal.css`, `looks-fit.css`, and `buttons.css` last |
 | `src/renderer/looks-fit.css` | What this app's own styles need on top of the shared Looks |
 
 The sync copies the whole module. Building and testing need no access to `recon-theme`.
+
+## The buttons and Crystal (3.15.1, v0.5.0)
+
+`buttons.css` colours the app's rows of buttons in every theme and look, and `crystal.css` is the fourth Look. Both go by the
+`color-scheme` of the part a button is on, so each bar, panel and window says whether it's light or dark (`--chrome-scheme` and
+`--page-scheme`, from `chromeTone` in `theme-data.json`). The selected row of a list carries the shared name `row-selected`.
+Crystal Sapphire (`data-crystal="sapphire"`) isn't offered.
+
+`looks-fit.css` takes the finish's shine off the buttons when the computer asks for more contrast, or for less transparency
+with Glass: `buttons.css` leaves it on. That's for `recon-theme` to change, and the rule here can go then.
 
 ## The themes
 

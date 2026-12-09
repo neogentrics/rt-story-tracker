@@ -14,7 +14,7 @@ const BEFORE = ['system', 'light', 'dark', 'sepia', 'mist', 'slate', 'forest', '
 test('every theme 3.12 saved becomes the one that looks as it did', () => {
   const moved = { blueOrange: 'blue-orange', evergreen: 'evergreen-soft' };
   for (const theme of BEFORE) {
-    for (const surface of ['solid', 'metallic', 'glass']) {
+    for (const surface of ['solid', 'metallic', 'glass', 'crystal']) {
       const now = cleanSettings({ theme, surface });
       assert.equal(now.theme, moved[theme] ?? theme, theme);
       assert.ok(now.theme === 'system' || THEMES[now.theme], theme);

@@ -1,5 +1,5 @@
 'use strict';
-// The Look: Solid, Metallic or Glass. It can be chosen in Preferences and in the View menu, it's remembered, it's left off wherever it
+// The Look: Solid, Metallic, Glass or Crystal. It can be chosen in Preferences and in the View menu, it's remembered, it's left off wherever it
 // should be, and the real text on it can be read in every theme.
 //
 // It measures for itself, from the pixels on screen (./measure.cjs says how and why).
@@ -164,7 +164,7 @@ const PASSWORD = 'nine quiet lanterns';
   };
 
   // Which looks each theme is measured with: all three, except Aero, which is only ever Glass, and High Contrast, only ever Solid.
-  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass']]));
+  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal']]));
   const only = process.env.RTST_LOOKS?.split(',');
   if (only) combos.splice(0, combos.length, ...combos.filter(([id, look]) => only.includes(`${id}:${look}`) || only.includes(look) || only.includes(id)));
 
@@ -203,7 +203,7 @@ const PASSWORD = 'nine quiet lanterns';
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');
   assert.deepEqual(await window.$$eval('#prefs-pane-appearance select, #prefs-pane-appearance input', (nodes) => nodes.slice(0, 2).map((node) => node.id)), ['pref-theme', 'pref-surface']);
-  assert.deepEqual(await window.$$eval('#pref-surface option', (options) => options.map((option) => [option.value, option.textContent])), [['solid', 'Solid'], ['metallic', 'Metallic'], ['glass', 'Glass']]);
+  assert.deepEqual(await window.$$eval('#pref-surface option', (options) => options.map((option) => [option.value, option.textContent])), [['solid', 'Solid'], ['metallic', 'Metallic'], ['glass', 'Glass'], ['crystal', 'Crystal']]);
   // The themes as the shared list has them: following the computer first, then each group under its heading.
   assert.deepEqual(await window.$$eval('#pref-theme > *', (nodes) => nodes.map((node) => (node.tagName === 'OPTION' ? [node.textContent] : [node.label, ...[...node.children].map((option) => `${option.value}=${option.textContent}`)]))), [
     ['Same as this computer'],
@@ -222,7 +222,7 @@ const PASSWORD = 'nine quiet lanterns';
   await window.selectOption('#pref-surface', 'metallic');
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
   assert.equal(await window.evaluate(() => window.storyTracker.settings().then((saved) => saved.surface)), 'metallic');
-  assert.deepEqual(await viewLook(app), [['Solid', 'radio', false, true], ['Metallic', 'radio', true, true], ['Glass', 'radio', false, true]]);
+  assert.deepEqual(await viewLook(app), [['Solid', 'radio', false, true], ['Metallic', 'radio', true, true], ['Glass', 'radio', false, true], ['Crystal', 'radio', false, true]]);
   await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('look-glass').click());
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass' && document.querySelector('#pref-surface').value === 'glass');
   // High Contrast is drawn one way only. The box says so, and the choice comes back with another theme.
@@ -232,7 +232,7 @@ const PASSWORD = 'nine quiet lanterns';
     await window.waitForFunction((wanted) => document.documentElement.dataset.surface === wanted, shown);
     assert.deepEqual([await window.inputValue('#pref-surface'), await window.isDisabled('#pref-surface')], [shown, true]);
     assert.match(await window.textContent('#pref-look-note'), /is always/);
-    assert.deepEqual((await viewLook(app)).map((item) => [item[2], item[3]]), ['solid', 'metallic', 'glass'].map((id) => [id === shown, id === shown]), `${theme} in the View menu`);
+    assert.deepEqual((await viewLook(app)).map((item) => [item[2], item[3]]), ['solid', 'metallic', 'glass', 'crystal'].map((id) => [id === shown, id === shown]), `${theme} in the View menu`);
     await window.selectOption('#pref-theme', 'light');
     await window.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
     assert.equal(await window.isDisabled('#pref-surface'), false);
@@ -260,14 +260,14 @@ const PASSWORD = 'nine quiet lanterns';
   await media(NORMAL);
   await set({ theme: 'light', surface: 'solid' });
   const plain = await drawn();
-  for (const look of ['metallic', 'glass']) {
+  for (const look of ['metallic', 'glass', 'crystal']) {
     await set({ theme: 'light', surface: look });
     assert.notDeepEqual(await drawn(), plain, `${look} is on to start with`);
   }
   const OFF = [
-    ['forced colours', { ...NORMAL, 'forced-colors': 'active' }, '', ['metallic', 'glass']],
-    ['a request for more contrast', { ...NORMAL, 'prefers-contrast': 'more' }, '', ['metallic', 'glass']],
-    ['printing', NORMAL, 'print', ['metallic', 'glass']],
+    ['forced colours', { ...NORMAL, 'forced-colors': 'active' }, '', ['metallic', 'glass', 'crystal']],
+    ['a request for more contrast', { ...NORMAL, 'prefers-contrast': 'more' }, '', ['metallic', 'glass', 'crystal']],
+    ['printing', NORMAL, 'print', ['metallic', 'glass', 'crystal']],
     ['a request for less transparency', { ...NORMAL, 'prefers-reduced-transparency': 'reduce' }, '', ['glass']],
   ];
   for (const [what, features, kind, looks] of OFF) {
@@ -282,7 +282,7 @@ const PASSWORD = 'nine quiet lanterns';
   await media(NORMAL);
   await set({ theme: 'contrast', surface: 'solid' });
   const flat = await drawn();
-  for (const look of ['metallic', 'glass']) {
+  for (const look of ['metallic', 'glass', 'crystal']) {
     await set({ theme: 'contrast', surface: look });
     assert.deepEqual(await drawn(), flat, `${look} is off for High Contrast`);
   }

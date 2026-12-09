@@ -1,6 +1,6 @@
 'use strict';
 // Highlighting and letter colours (issue 54), in the real app: choosing them by mouse and keyboard, what's saved, undo, Find and word
-// counts, every theme in all three Looks in small windows with the contrast measured from the pixels on screen, a restart, the Word and
+// counts, every theme in all four Looks in small windows with the contrast measured from the pixels on screen, a restart, the Word and
 // PDF files the app writes, and what the app says where colour can't go.
 const { _electron: electron } = require('playwright-core');
 const assert = require('node:assert/strict');
@@ -286,15 +286,15 @@ const marksIn = (document) => {
   await window.keyboard.press('Escape');
   await window.waitForSelector('.page-find', { state: 'hidden' });
 
-  // Every theme, in all three Looks, in small windows. The shades are the ones for the theme, and every coloured word can be read.
+  // Every theme, in all four Looks, in small windows. The shades are the ones for the theme, and every coloured word can be read.
   const set = async (changes) => {
     await window.evaluate((wanted) => window.storyTracker.saveSettings(wanted), changes);
     await menu(app, 'settings-changed');
     await window.waitForFunction((wanted) => document.documentElement.dataset.theme === wanted.theme && document.documentElement.dataset.surface === wanted.surface, changes);
     await frames(window);
   };
-  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass']]));
-  assert.deepEqual([...new Set(combos.map(([, look]) => look))].sort(), ['glass', 'metallic', 'solid']);
+  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal']]));
+  assert.deepEqual([...new Set(combos.map(([, look]) => look))].sort(), ['crystal', 'glass', 'metallic', 'solid']);
   const all = await window.evaluate(() => document.querySelectorAll('.ProseMirror [data-highlight], .ProseMirror [data-color]').length);
   const bad = [];
   for (const size of SMALL) {

@@ -35,6 +35,7 @@
     "accent": "#3b5bdb"
    },
    "colours": {
+    "chromeTone": "light",
     "barStart": "#dde5ff",
     "barEnd": "#cdeee4",
     "onBar": "#1d2330",
@@ -70,6 +71,7 @@
     "accent": "#a0521a"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#3f2411",
     "barEnd": "#56601f",
     "onBar": "#fbf3e4",
@@ -105,6 +107,7 @@
     "accent": "#355f94"
    },
    "colours": {
+    "chromeTone": "light",
     "barStart": "#cdd9e8",
     "barEnd": "#c3e6de",
     "onBar": "#1f2935",
@@ -140,6 +143,7 @@
     "accent": "#7c9cff"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#12172c",
     "barEnd": "#0f4444",
     "onBar": "#dfe3ea",
@@ -175,6 +179,7 @@
     "accent": "#5fcf8e"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0f2a1c",
     "barEnd": "#3f5018",
     "onBar": "#d6e4da",
@@ -210,6 +215,7 @@
     "accent": "#b197fc"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#201739",
     "barEnd": "#7a2a5e",
     "onBar": "#f1ecf8",
@@ -245,6 +251,7 @@
     "accent": "#1b5fc1"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0e2c57",
     "barEnd": "#0f6e72",
     "onBar": "#f1f6fd",
@@ -280,6 +287,7 @@
     "accent": "#b3122a"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#4a0c18",
     "barEnd": "#a63e16",
     "onBar": "#fff1ee",
@@ -315,6 +323,7 @@
     "accent": "#1d4e89"
    },
    "colours": {
+    "chromeTone": "light",
     "barStart": "#ffd23f",
     "barEnd": "#ffa53c",
     "onBar": "#2a2208",
@@ -350,6 +359,7 @@
     "accent": "#ffd60a"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#000000",
     "barEnd": "#000000",
     "onBar": "#ffffff",
@@ -380,6 +390,7 @@
     "accent": "#a97df3"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0e1019",
     "barEnd": "#153b4c",
     "onBar": "#f8fafc",
@@ -415,6 +426,7 @@
     "accent": "#b16cf0"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#060606",
     "barEnd": "#103137",
     "onBar": "#ffffff",
@@ -450,6 +462,7 @@
     "accent": "#8fb3d9"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#1d252d",
     "barEnd": "#284255",
     "onBar": "#f1f5f9",
@@ -485,6 +498,7 @@
     "accent": "#dda0dd"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#410c22",
     "barEnd": "#6a2a47",
     "onBar": "#ffe5f7",
@@ -520,6 +534,7 @@
     "accent": "#4f8ff7"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0b162a",
     "barEnd": "#233e69",
     "onBar": "#f0f7ff",
@@ -555,6 +570,7 @@
     "accent": "#06b6d4"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#081f2b",
     "barEnd": "#14445c",
     "onBar": "#f0fdff",
@@ -590,6 +606,7 @@
     "accent": "#6cd18e"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0d281e",
     "barEnd": "#144638",
     "onBar": "#f0fdf4",
@@ -625,6 +642,7 @@
     "accent": "#50c878"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#142d23",
     "barEnd": "#264839",
     "onBar": "#eaf4ee",
@@ -660,6 +678,7 @@
     "accent": "#ffd166"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#390710",
     "barEnd": "#6d1f1f",
     "onBar": "#fff5f5",
@@ -695,6 +714,7 @@
     "accent": "#f65a75"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#2e090d",
     "barEnd": "#6d232c",
     "onBar": "#fff1f2",
@@ -730,6 +750,7 @@
     "accent": "#f59e0b"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#201a08",
     "barEnd": "#513f10",
     "onBar": "#fffbeb",
@@ -765,6 +786,7 @@
     "accent": "#1962a1"
    },
    "colours": {
+    "chromeTone": "light",
     "barStart": "#cfe3f5",
     "barEnd": "#c6e8df",
     "onBar": "#10202e",
@@ -800,6 +822,7 @@
     "accent": "#1d4ed8"
    },
    "colours": {
+    "chromeTone": "light",
     "barStart": "#c6dcf1",
     "barEnd": "#c3e4ea",
     "onBar": "#08131e",
@@ -837,6 +860,7 @@
     "accent": "#ff8c00"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#0f2236",
     "barEnd": "#2e414f",
     "onBar": "#ffe4c4",
@@ -874,6 +898,7 @@
     "accent": "#75b3d5"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#121c2a",
     "barEnd": "#404239",
     "onBar": "#f8fafc",
@@ -911,6 +936,7 @@
     "accent": "#d289b2"
    },
    "colours": {
+    "chromeTone": "dark",
     "barStart": "#1a1526",
     "barEnd": "#223947",
     "onBar": "#fbf7fc",

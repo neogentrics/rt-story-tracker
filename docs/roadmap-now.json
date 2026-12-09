@@ -1,11 +1,11 @@
 {
   "now": {
-    "title": "3.15.1, one search and checking links, is built and not released yet",
-    "note": "3.15.0, lore pages, story ideas and the dictionary, is the latest release, out on 8 December 2026. 3.15 comes in five smaller releases. The second, 3.15.1, is built and waits for you to merge and release it.",
+    "title": "3.15.1, one search, checking links and the Crystal look, is built and not released yet",
+    "note": "3.15.0, lore pages, story ideas and the dictionary, is the latest release, out on 8 December 2026. 3.15 comes in five smaller releases. The second, 3.15.1, is built, with the new buttons and the Crystal look added, and is released once that last part is merged.",
     "items": [
       {
         "title": "3.15 in five releases",
-        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, built and not released yet. Then 3.15.2: research and web clips. 3.15.3: citations. 3.15.4: smart search. Once 3.15 has opened a project, 3.14 and earlier won’t open it, so update every computer."
+        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, built and not released yet. Then 3.15.2: research and web clips. 3.15.3: citations. 3.15.4: smart search. Once 3.15 has opened a project, 3.14 and earlier won’t open it, so update every computer."
       },
       {
         "title": "3.14: Timeline and places",

@@ -97,7 +97,7 @@ const DEFAULT_SETTINGS = {
 };
 
 // A finish for the app's own panels, on top of any theme. The names and the setting, `surface`, are RT Markdown Reader's.
-const LOOKS = { solid: { label: 'Solid' }, metallic: { label: 'Metallic' }, glass: { label: 'Glass' } };
+const LOOKS = { solid: { label: 'Solid' }, metallic: { label: 'Metallic' }, glass: { label: 'Glass' }, crystal: { label: 'Crystal' } };
 
 // The look a theme is really drawn with. A flat theme, High Contrast, is always Solid, whatever was chosen. The choice is kept,
 // and comes back with another theme.

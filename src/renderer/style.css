@@ -245,6 +245,7 @@ textarea {
    the shared theme.css isn't loaded. */
 .room-header,
 .library-bar {
+  color-scheme: var(--chrome-scheme, light);
   --text: var(--on-bar);
   --text-soft: var(--on-bar);
   --muted: var(--on-bar);
@@ -259,6 +260,7 @@ textarea {
 .format-bar,
 .page-footer,
 .comments {
+  color-scheme: var(--chrome-scheme, light);
   --page: var(--panel);
   --chrome-border: var(--panel-edge);
 }
@@ -278,6 +280,7 @@ textarea {
 .column select,
 .format-bar input,
 .comments textarea {
+  color-scheme: var(--page-scheme, light);
   --page: var(--sheet);
   --chrome-border: var(--panel-edge);
   --text: var(--sheet-ink);
@@ -2224,6 +2227,12 @@ mark,
 
 .dialog-actions button {
   white-space: nowrap;
+}
+
+/* A link among a window's buttons is drawn as one of them (the shared buttons.css), so its words need room round them. */
+.dialog-actions button.link,
+.prefs-foot button.link {
+  padding: 0.45rem 0.8rem;
 }
 
 #export {

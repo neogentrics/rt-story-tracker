@@ -72,6 +72,8 @@ function coloursOfTheme(rules, theme) {
   const side = coloursIn(theme.flat ? panel('--chrome') : get('--sidebar-fill'));
   const desk = coloursIn(get('--desk-fill'));
   return {
+    // Whether the bars and side panels are dark or light, which isn't always what the page is. The shared buttons and Crystal go by it.
+    chromeTone: panel('color-scheme'),
     barStart: bar[0],
     barEnd: bar.at(-1),
     onBar: colourOf(panel('--text')),

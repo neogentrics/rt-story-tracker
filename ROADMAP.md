@@ -396,7 +396,7 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 **Out in five smaller releases** ([the design](docs/design/lore-and-research.md), [decision 35](docs/decisions.md)):
 3.15.0 with dictionary, lore pages and story ideas, **released as [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) on
-2026-12-08**; 3.15.1 with One search and Check links, **built and not released yet**; 3.15.2 with research and web clips;
+2026-12-08**; 3.15.1 with One search, Check links, the new buttons and the Crystal look, **built and not released yet**; 3.15.2 with research and web clips;
 3.15.3 with citations; and 3.15.4 with smart search.
 
 | Feature | Size | Details |

@@ -9,14 +9,8 @@
   z-index: 6;
 }
 
-/* A button that reads as a link stays plain words among a window's buttons: a plate under it takes the contrast from them. */
+/* Words of a window's own on a finish. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root:not([data-surface='solid']):not([data-theme='contrast']) :is(.dialog-actions, .prefs-foot) button.link {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-  }
-
   :root:not([data-surface='solid']):not([data-theme='contrast']) .dialog button.link:not(:hover) { color: var(--sheet-ink); }
 
   :root:not([data-surface='solid']):not([data-theme='contrast']) .files-count { color: var(--sheet-ink); }
@@ -54,9 +48,6 @@
       --m-low: oklch(from var(--m-ink) 1 0 0 / clamp(.04, calc(.533 - .644 * l), .34));
     }
 
-    /* Its buttons are tinted away from their words, as in Solid, so a plate takes no contrast from them. */
-    :is(.room-header, .library-bar) :where(.bar-button:not(.in-menu), .bar-primary):not(:disabled) { background-color: var(--bar-tint); }
-
     /* Small headings and the status bar in the panel's full-strength words: the softer ones fall short on the finish. So does the
        line under the title where it's faded, so it isn't. */
     :is(.column-head h2, .comments h2, .page-footer) { color: var(--on-panel); }
@@ -83,9 +74,6 @@
        graphics card, the blur's layer has been seen without the bar painted over it. */
     :is(.speak-bar, .audio-job) { backdrop-filter: none; }
 
-    /* Its buttons go without the plate's tint, which is toward their own words. They keep the sheen, the rim and the shadow. */
-    :is(.speak-bar, .audio-job) .tb-btn:not(.speak-play, :disabled) { background-color: transparent; }
-
     /* The top bar keeps its own two colours, nearly solid. The shared mix lets a pale desk through behind white words. */
     :is(.room-header, .library-bar) {
       --g-hi: oklch(from var(--g-ink) 1 0 0 / clamp(.06, calc(.74 - .8 * l), .55));
@@ -93,8 +81,6 @@
         var(--g-sheen),
         linear-gradient(100deg, color-mix(in srgb, var(--bar-start-deep) 94%, transparent), color-mix(in srgb, var(--bar-end-deep) 94%, transparent));
     }
-
-    :is(.room-header, .library-bar) :where(.bar-button:not(.in-menu), .bar-primary):not(:disabled) { background-color: var(--bar-tint); }
 
     /* The lists and the formatting bar are less see-through, as the shared Glass already makes the comments and the status bar. */
     :is(.column:not(.page-column), .format-bar) { background-color: color-mix(in srgb, var(--page) 80%, transparent); }
@@ -106,4 +92,34 @@
     :is(.column-head h2, .comments h2, .page-footer) { color: var(--on-panel); }
     .room-subtitle { opacity: 1; }
   }
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-surface='crystal']:not([data-theme='contrast']) {
+    /* As in the other looks: the read-aloud bar's lists are filled from the bar's colour, so their words are the bar's. Light or
+       dark is the bar's too, not the page's that other lists in that column go by. */
+    .speak-bar select {
+      color: var(--inverse-fg);
+      color-scheme: inherit;
+    }
+
+    /* The selected row's words are white on a cut stone. A name being typed into it is on a box of the page's colour. */
+    .row-selected input { color: var(--sheet-ink); }
+  }
+}
+
+/* The shared buttons.css lays each finish's shine on the buttons whatever the computer asks for. Where a finish is left off, they go
+   without it, as in Solid. !important, because that file loads after this one. For recon-theme to take up. */
+@media (prefers-contrast: more) {
+  :root:not([data-surface='solid']) :is(.tb-btn, .bar-button, .bar-primary, .mode-tab, :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet)) { background-image: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface='glass'] :is(.tb-btn, .bar-button, .bar-primary, .mode-tab, :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet)) { background-image: none !important; }
+}
+
+/* Yellow's bar is brightest in Metallic's bands, where Reading mode's buttons in a small window came a hair short of standing out
+   (2.98 to 1, of 3). They're a shade deeper. */
+:root[data-theme='yellow'][data-surface='metallic'] .reading-header {
+  --btn-deep: 0.41;
 }

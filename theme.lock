@@ -1,13 +1,17 @@
 {
   "source": "neogentrics/recon-theme",
-  "tag": "v0.4.0",
-  "commit": "6fcc8445269cb473b041fbf43cbf4dd4e214a317",
+  "tag": "v0.5.0",
+  "commit": "ad57c8345bba7be4ec5cbf0946d15f3332a29aec",
   "into": "src/renderer/shared",
   "pieces": {
     "theme": {
       "dependencies": {},
       "files": {
         "brand.js": "897975c50b9098217d2a48950a17b68c1eb83c5b061209e1c14c3e9792ce0750",
+        "buttons.css": "c4dc2c0411556bd743c15f313e93157d1c466e8363ba38852380657da4930533",
+        "crystal-colors.json": "dec6cd37311748b49b8aae88b455343d2dc1e8fe3e7daa842c94fb765e142e09",
+        "crystal.css": "a389aaa33eed3e12ad49f3bff2fb85d04615357ecf889b031fd622e3c8309328",
+        "crystal.json": "b6a3e0ba8487594fc576dbc8c32c8e6dcce2e8cb867bf732d7ca22c99e4588aa",
         "glass.css": "1e7bc2abe9094cf44666482558110fd4ace8fdaa907e9bfbbae736c338f212d1",
         "metallic.css": "5ef548dda65fca39c99768c675a1db045ff111e534fc96d904307be98e158f02",
         "theme.css": "d7fa0046e75833279f17d71687d9cea620ad99527d1a6e41ecf5c2121498f661",
@@ -15,5 +19,5 @@
       }
     }
   },
-  "hash": "ff9c001e0ced50ce898915a81acc0bb62d7054b60c086f3964a6860b7be0a525"
+  "hash": "52405c0997c1f067655fec98a6834e6a949d7a90b7f81b7d2a28552a795a37c6"
 }
