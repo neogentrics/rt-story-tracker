@@ -58,7 +58,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
     }
   }, { root: list, rootMargin: '200px' });
 
-  const placeName = (place) => (place.kind === 'project' ? `${place.title} (the whole project)` : `${' '.repeat(Math.max(0, place.depth - 1))}${place.title}`);
+  const placeName = (place) => (place.kind === 'project' ? `${place.title} (the whole project)` : place.kind === 'record' ? `Research: ${place.title}` : `${' '.repeat(Math.max(0, place.depth - 1))}${place.title}`);
   const matching = () => {
     const wanted = search.trim().toLowerCase();
     return data.files.filter((file) => (section === 'all' || file.section === section) && (!wanted || `${file.name} ${file.from ?? ''}`.toLowerCase().includes(wanted)));
@@ -200,7 +200,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
       { class: 'attachment-row', dataset: { id: file.id } },
       tick,
       thumb,
-      el('div', { class: 'attachment-name' }, el('span', { title: file.from || file.name }, file.name), el('small', {}, `${sizeOf(file.size)} · ${file.owner}`)),
+      el('div', { class: 'attachment-name' }, el('span', { title: file.from || file.name }, file.name), el('small', {}, `${sizeOf(file.size)} · ${file.ownerKind === 'record' ? `Research: ${file.owner}` : file.owner}`)),
       kind,
       file.look ? el('button', { type: 'button', class: 'file-look', 'aria-label': `Look at ${file.name}`, onclick: () => look(file) }, file.look === 'sound' ? 'Play' : 'Look') : null,
       el('button', { type: 'button', 'aria-label': `Save a copy of ${file.name}`, onclick: () => attempt(async () => {
@@ -238,7 +238,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
     await load();
     say(`${filesWord(count)} moved to ${sectionLabel(to)}.`);
   }) });
-  const bulkPlace = el('select', { id: 'bulk-place', 'aria-label': 'Move the selected files to a book', onchange: () => attempt(async () => {
+  const bulkPlace = el('select', { id: 'bulk-place', 'aria-label': 'Move the selected files to a book or a research source', onchange: () => attempt(async () => {
     const to = bulkPlace.value;
     bulkPlace.value = '';
     if (!to) return;
@@ -286,7 +286,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
     }, el('span', {}, label), el('span', { class: 'files-count' }, formatCount(count)));
     fill(nav, tab('all', 'All files', data.files.length), SECTIONS.map((one) => tab(one.id, one.label, counts.get(one.id))));
     fill(bulkSection, el('option', { value: '' }, 'Move to section…'), SECTIONS.map((one) => el('option', { value: one.id }, one.label)));
-    fill(bulkPlace, el('option', { value: '' }, 'Move to book…'), data.places.map((place) => el('option', { value: place.id }, placeName(place))));
+    fill(bulkPlace, el('option', { value: '' }, 'Move to…'), data.places.map((place) => el('option', { value: place.id }, placeName(place))));
 
     thumbs.disconnect();
     const here = matching();

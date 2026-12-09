@@ -306,8 +306,14 @@ export class WritingRoom {
           onError: (text) => this.showMessage(text),
           onInfo: (text, action) => this.showInfo(text, action),
           onOpenChapter: (id) => this.openChapterFromRecords(id),
-          onOutline: (outline) => {
+          onOutline: async (outline) => {
             this.outline = outline;
+            // Filed clips that moved to Research may have included an open chapter.
+            if (this.secondPage?.chapterId && !findNode(outline, this.secondPage.chapterId)) await this.closeBeside();
+            if (this.chapterId && !findNode(outline, this.chapterId)) {
+              await this.page.clear();
+              this.chapterId = null;
+            }
             this.renderLists();
           },
         });
@@ -727,7 +733,15 @@ export class WritingRoom {
         onDifferentProject: () => this.onLibrary(),
         onNext: () => this.showInbox(),
         onAdded: async (result) => {
-          await this.afterImport(result, 'Added');
+          // A web clip is a Research record. Anything else is chapters.
+          if (result.record) {
+            this.outline = result.outline;
+            await this.showMode('records');
+            // It may be the first source, so the list of kinds is read again.
+            await this.records.loadTypes();
+            await this.records.openRecord(result.record.id);
+            this.showInfo(`“${result.record.title}” is in Research.`);
+          } else await this.afterImport(result, 'Added');
           await this.showInbox();
         },
       });

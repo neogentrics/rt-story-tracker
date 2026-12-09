@@ -6,7 +6,8 @@
 const CHILD_KINDS = {
   project: ['series', 'book', 'attachment', 'recordtype', 'calendar'],
   recordtype: ['record'],
-  record: ['recordversion'],
+  // The pictures and PDFs of a research source.
+  record: ['recordversion', 'attachment'],
   series: ['book', 'attachment'],
   book: ['part', 'chapter', 'attachment'],
   part: ['chapter', 'attachment'],

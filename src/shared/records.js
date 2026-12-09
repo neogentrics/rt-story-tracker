@@ -56,8 +56,12 @@ const ROLES = {
 
 // What a ready-made kind is for, and which of its fields the app uses for what. Kept apart from the roles above, which the
 // author chooses in the kind's own window.
-const PURPOSES = ['lore', 'idea', 'word'];
-const PARTS = { tags: 'choice', status: 'choice', books: 'series', forms: 'text', say: 'text', meaning: 'longtext' };
+const PURPOSES = ['lore', 'idea', 'word', 'research'];
+const PARTS = {
+  tags: 'choice', status: 'choice', books: 'series', forms: 'text', say: 'text', meaning: 'longtext',
+  // A research source: where it's from, and the records it's about.
+  address: 'text', sourceTitle: 'text', author: 'text', date: 'date', read: 'date', category: 'choice', about: 'link',
+};
 
 function cleanParts(parts, fields) {
   const kept = {};

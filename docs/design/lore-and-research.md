@@ -8,8 +8,9 @@ tags: [design, lore, research, search, dictionary]
 
 # Lore and research
 
-For 3.15. **Two of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
-links). The rest isn't. The [choices](#the-owners-choices) at the end are made. As with
+For 3.15. **Three of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
+links), both released on 8 December 2026, and 3.15.2 (research and web clips), built and not released. The other two aren't.
+The [choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
 ## The short version
@@ -117,6 +118,29 @@ Today a clip from Recon Browser becomes a chapter in a book called Research, wit
 nothing is filed without your choice, a locked project holds the clip in memory only, and **a picture is never fetched**.
 Source words no longer count toward a book's total. What happens to clips already filed is [choice 5](#the-owners-choices).
 
+### As built in 3.15.2
+
+- **Fields:** Web address, Source title, Author, Date, Date read, Category (Recon Browser's six), Tags, For (records) and For
+  series or books. All can be renamed or changed. What a clip has no field for is kept at the top of its notes.
+- **The page:** *Copy web address*, the fields, the pictures and files, then the notes. The list shows author, category, date
+  read and tags.
+- **Only research records keep files.** Under canon lock a source's page adds and removes none, and *Files* doesn't offer it
+  as a place to move one to. *Files* can still move or trash what it already has.
+- **PDF words are kept inside the project,** in a table of their own in the encrypted database, filled the first time search
+  reads each PDF. Reading them again was slow: on a 2017 desktop processor (Ryzen 7 1700), on Linux, 100 made-up PDFs of 20
+  pages took 6.0 seconds, 50 of 10 pages 1.5 seconds and one of 300 pages 5.7 seconds. They go when the file does.
+- **Database step 12,** so 3.15.1 and earlier won't open the project. A copy is kept first.
+- **Filed clips:** *Filed web clips…* in Records offers every chapter that starts with a clip's source lines, and every chapter
+  in the Research book, since a clip with no source has no lines. Nothing is ticked to begin with.
+
+Calls made while building it, which are the owner's to overrule:
+
+- **The app doesn't open a web address,** even on a click. It copies it.
+- **A moved chapter's comments, highlighting and letter colours stay with it in the Trash,** because a record's notes have
+  none. The window says which chapters that's true of. After 30 days they're gone.
+- **Pictures filed with older clips stay with their book,** since nothing says which clip each came with. *Files* can move them.
+- **Date and Date read take whole dates only.** A year by itself waits for citations.
+
 ## Citations
 
 - A research record can carry what a citation needs: kind of source, authors, year, where it appeared, pages, publisher, DOI.
@@ -139,8 +163,8 @@ attached PDFs. Results are grouped by what they are, and choosing one opens it a
 - Author-only notes are searched, since it's your own screen. The Trash isn't.
 - It starts by reading through the project, as Find does. An index is added only if a large project proves slow.
 - Ctrl+Shift+F is already Focus mode, so it's Ctrl or Cmd, Shift, A.
-- As built in 3.15.1, a PDF's words are held in memory while the project is open, and nothing is added to the project.
-  Keeping them inside it is left to release 3, if reading them again proves slow.
+- As built in 3.15.1, a PDF's words were held in memory while the project was open. Since 3.15.2 they're [kept inside the
+  project](#as-built-in-3152).
 
 ## Check links
 

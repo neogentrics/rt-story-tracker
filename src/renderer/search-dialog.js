@@ -2,6 +2,7 @@
 // match. A PDF opens as its words.
 import { matchesIn } from '../shared/find.js';
 import { el } from './dom.js';
+import { ensurePass } from './security-dialog.js';
 
 const DELAY_MS = 250;
 const PART = { name: 'Name', notes: 'Notes', printNotes: 'Notes for print', text: '' };
@@ -13,23 +14,30 @@ function noteFor(result) {
   return [result.context, where, plural(result.count, 'match', 'matches')].filter(Boolean).join(' · ');
 }
 
-// The words of a PDF, with every match marked and the first one in view.
-function showPdf({ api, result, find }) {
+export async function saveCopy(api, id) {
+  if (await ensurePass(api, 'A saved copy isn’t protected: anyone can open it.')) await api.saveAttachment(id);
+}
+
+// The words of a PDF, with every match marked and the first one in view. Its pages are seen by saving a copy.
+export function showPdfWords({ api, id, title, context = '', find = { query: '' }, back = 'Back to the results' }) {
   const body = el('div', { class: 'pdf-words', tabindex: '0' }, el('p', { class: 'quiet-note' }, 'Opening…'));
   const note = el('p', { class: 'quiet-note' });
   const dialog = el(
     'dialog',
-    { id: 'pdf-words', class: 'dialog wide', 'aria-label': result.title },
-    el('h2', {}, result.title),
+    { id: 'pdf-words', class: 'dialog wide', 'aria-label': title },
+    el('h2', {}, title),
     note,
     body,
-    el('div', { class: 'dialog-actions' }, el('button', { id: 'pdf-close', type: 'button', onclick: () => dialog.close() }, 'Back to the results')),
+    el('div', { class: 'dialog-actions' },
+      el('button', { id: 'pdf-save', type: 'button', onclick: () => saveCopy(api, id).catch((error) => { note.textContent = error.message; }) }, 'Save a copy'),
+      el('button', { id: 'pdf-close', type: 'button', onclick: () => dialog.close() }, back)),
   );
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
   dialog.showModal();
-  api.pdfWords({ id: result.id, ...find }).then(({ text, cut }) => {
-    note.textContent = `${result.context ? `On “${result.context}”. ` : ''}These are its words only${cut ? ', and it’s long, so this is the part around the first match' : ''}. Save a copy from Files to see the pages.`;
+  api.pdfWords({ id, ...find }).then(({ text, cut }) => {
+    note.textContent = `${context ? `On “${context}”. ` : ''}These are its words only${cut ? `, and it’s long, so this is ${find.query ? 'the part around the first match' : 'the first part'}` : ''}. Save a copy to see the pages.`;
+    if (!text.trim()) note.textContent = 'No words could be found in it, as with a PDF that’s only a scan. Save a copy to see the pages.';
     body.replaceChildren(...text.split('\n').filter((line) => line.trim()).map((line) => {
       const parts = [];
       let at = 0;
@@ -59,7 +67,7 @@ export function openSearch({ api, last, onOpen }) {
 
   const choose = (result, find) => {
     if (result.kind === 'pdf') {
-      showPdf({ api, result, find });
+      showPdfWords({ api, id: result.id, title: result.title, context: result.context, find });
       return;
     }
     dialog.close();

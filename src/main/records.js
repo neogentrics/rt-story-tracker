@@ -485,6 +485,12 @@ class Records {
     return notes;
   }
 
+  // Only a research source has pictures and files of its own.
+  holdsFiles(id) {
+    const item = this.project.getItem(String(id));
+    return item?.kind === 'record' && parseType(this.project.getItem(item.parentId).details).purpose === 'research';
+  }
+
   create({ typeId, title, number, values, notes }) {
     const typeItem = this.typeItem(typeId);
     const type = parseType(typeItem.details);
@@ -633,6 +639,7 @@ class Records {
       { id: 'lore', name: 'Lore pages', kind: STORY_KINDS.lore },
       { id: 'idea', name: 'Story ideas', kind: STORY_KINDS.idea },
       { id: 'word', name: 'Dictionary', kind: STORY_KINDS.word },
+      { id: 'research', name: 'Research', kind: STORY_KINDS.research },
     ];
     return [
       ...TEMPLATES.map(({ id, name, summary, types }) => ({ id, name, summary, types: types.map((type) => type.name) })),
@@ -678,7 +685,7 @@ class Records {
     });
   }
 
-  // The project's kind for lore, ideas or words, or nothing yet.
+  // The project's kind for lore, ideas, words or research, or nothing yet.
   kindFor(purpose) {
     return this.project.recordTypes().find((item) => parseType(item.details).purpose === purpose);
   }

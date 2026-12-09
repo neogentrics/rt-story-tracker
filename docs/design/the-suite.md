@@ -166,9 +166,9 @@ show. `category` is one of lore, character, setting, historical, science or gene
 `docs/app-link.md` in the Reader repo, and the Reader session adds them there.
 
 **What happens here.** It waits in the inbox, in memory, like any document. The window says *Recon Browser sent a web clip*,
-shows the source on a line, and asks only *Add to*, which starts on a book called Research if there is one and otherwise offers
-to make it. It goes in as **one chapter**, with the source as its first lines (`source_url: …`) and then the clip. In 3.15
-the same lines are to be read into a Research record, with the source as its citation, so nothing needs to be typed twice.
+shows the source on a line, and can say which book it's for. Since 3.15.2 it becomes a [Research record](lore-and-research.md#research)
+with the source in its fields and the words as its notes. Before that it was one chapter in a book called Research, with the
+source as its first lines.
 
 **The rules, all tested.**
 
@@ -187,8 +187,8 @@ the same lines are to be read into a Research record, with the source as its cit
 be started from the installed list like the others. It writes its own `installed/recon-browser.json`; this app doesn't.
 
 **Not built, and not tested.** Recon Browser's own sending side is in its own repo, so the tests use a small App Link playing
-Recon Browser. Fetching a picture as an attachment, with the owner's yes, isn't built. A Research book isn't kept out of word
-totals. A real clip from a real page hasn't been tried.
+Recon Browser. Fetching a picture as an attachment, with the owner's yes, isn't built. A Research book left from before 3.15.2 still counts
+toward totals until its clips are moved. A real clip from a real page hasn't been tried.
 
 ## The apps status icon
 

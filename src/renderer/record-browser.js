@@ -83,6 +83,11 @@ export class RecordBrowser {
   visibleColumns() {
     const wanted = this.draft.columns.map((id) => this.type.fields.find((field) => field.id === id)).filter(Boolean);
     if (wanted.length) return wanted;
+    // A list of sources shows who wrote each, when it was read and what it's about, not the long web address.
+    if (this.type.purpose === 'research') {
+      const useful = ['author', 'category', 'read', 'tags'].map((part) => this.type.fields.find((field) => field.id === this.type.parts[part])).filter(Boolean);
+      if (useful.length) return useful;
+    }
     return this.type.fields.filter((field) => field.kind !== 'longtext').slice(0, DEFAULT_COLUMNS);
   }
 

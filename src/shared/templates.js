@@ -164,7 +164,7 @@ const TIMELINE_KINDS = {
   },
 };
 
-// The three kinds that have a screen of their own: lore pages, story ideas and dictionary words. A project has one of each at
+// The four kinds that have a screen of their own: lore pages, story ideas, dictionary words and research sources. A project has one of each at
 // most, found by what it's for and not by its name, so it can be renamed. `parts` says which field plays which part, by name
 // here and by ID once made. They're records like any other: every field can be changed or removed.
 const STORY_KINDS = {
@@ -205,6 +205,24 @@ const STORY_KINDS = {
       { name: 'Meaning', kind: 'longtext' },
       { name: 'Language', kind: 'text' },
       { name: 'See also', kind: 'link', to: 'word' },
+    ],
+  },
+  research: {
+    key: 'research',
+    name: 'Research',
+    summary: 'Sources with their web address, author and dates, your notes, and pictures and PDFs. Web clips are filed here.',
+    purpose: 'research',
+    parts: { address: 'Web address', sourceTitle: 'Source title', author: 'Author', date: 'Date', read: 'Date read', category: 'Category', tags: 'Tags', about: 'For', books: 'For series or books' },
+    fields: [
+      { name: 'Web address', kind: 'text' },
+      { name: 'Source title', kind: 'text' },
+      { name: 'Author', kind: 'text' },
+      { name: 'Date', kind: 'date' },
+      { name: 'Date read', kind: 'date' },
+      { name: 'Category', kind: 'choice', options: ['Lore', 'Character', 'Setting', 'Historical', 'Science', 'General'] },
+      { name: 'Tags', kind: 'choice', many: true, open: true, options: [] },
+      { name: 'For', kind: 'link' },
+      { name: 'For series or books', kind: 'series' },
     ],
   },
 };

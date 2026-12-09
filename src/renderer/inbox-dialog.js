@@ -18,10 +18,12 @@ export async function openInbox({ api, books, bookId, onAdded, onNext, onDiffere
   const [item] = await api.inboxList();
   if (!item) return;
 
-  // A web clip goes to the Research book, which is made if it isn't there. Anything else goes where the author last was.
-  const research = item.clip ? books.find((entry) => entry.title.trim().toLowerCase() === 'research') : null;
-  const book = select('inbox-book', [...books.map((entry) => [entry.id, entry.title]), [NEW_BOOK, item.clip ? 'A new book called Research' : 'A new book']], item.clip ? research?.id ?? NEW_BOOK : bookId ?? NEW_BOOK);
-  const kind = select('inbox-as', item.options.map((option) => [option.mode, option.label]), item.options[0].mode);
+  // A web clip becomes a Research record, which can say what book it's for. Anything else goes into a book, where the author
+  // last was.
+  const book = item.clip
+    ? select('inbox-about', [[NEW_BOOK, 'No book in particular'], ...books.map((entry) => [entry.id, entry.title])], NEW_BOOK)
+    : select('inbox-book', [...books.map((entry) => [entry.id, entry.title]), [NEW_BOOK, 'A new book']], bookId ?? NEW_BOOK);
+  const kind = item.clip ? null : select('inbox-as', item.options.map((option) => [option.mode, option.label]), item.options[0].mode);
   const size = `${formatCount(item.words)} ${item.words === 1 ? 'word' : 'words'}${item.pictures ? `, with ${item.pictures} ${item.pictures === 1 ? 'picture' : 'pictures'}` : ''}`;
 
   const attempt = async (work) => {
@@ -38,8 +40,8 @@ export async function openInbox({ api, books, bookId, onAdded, onNext, onDiffere
     { id: 'inbox', class: 'dialog' },
     el('h2', { id: 'inbox-title' }, item.clip ? `${item.from} sent a web clip, “${item.name}”` : `${item.from} sent “${item.name}”`),
     item.clip && item.clip.line ? el('p', { id: 'inbox-source', class: 'inbox-source' }, `From ${item.clip.line}`) : null,
-    el('p', { class: 'quiet-note' }, `${size}. It’s only in memory until you add it.${item.clip ? ' It goes in as one chapter, with its source at the top. Nothing on the page is fetched.' : ''}`),
-    field('Add to', book),
+    el('p', { class: 'quiet-note' }, `${size}. It’s only in memory until you add it.${item.clip ? ' It becomes a Research record, with its source in the fields, and its words don’t count toward any book. Nothing on the page is fetched.' : ''}`),
+    field(item.clip ? 'For a book' : 'Add to', book),
     item.clip ? null : field('As', kind),
     el('div', { class: 'dialog-actions spread' },
       el('button', { id: 'inbox-other', class: 'link', onclick: () => {
@@ -54,7 +56,7 @@ export async function openInbox({ api, books, bookId, onAdded, onNext, onDiffere
         }) }, 'Throw away'),
         el('button', { id: 'inbox-later', onclick: () => dialog.close() }, 'Not now'),
         el('button', { id: 'inbox-add', class: 'primary', onclick: () => attempt(async () => {
-          const result = await api.inboxAdd({ id: item.id, bookId: book.value || null, mode: kind.value });
+          const result = await api.inboxAdd({ id: item.id, bookId: book.value || null, mode: kind?.value });
           dialog.close();
           await onAdded(result);
         }) }, 'Add'))),

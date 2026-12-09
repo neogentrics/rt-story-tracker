@@ -67,8 +67,8 @@ function sourceLine(source) {
   return parts.join(', ');
 }
 
-// The front matter kept at the top of the chapter as lines of words, in a fixed order, so that Research records (v3.15) can read
-// them back.
+// The source as lines of words, in a fixed order. Before 3.15.2 these were the top of a clip's chapter. Now they're only written
+// for what a Research record has no field to hold.
 function sourceBlocks(source) {
   return CLIP_FIELDS
     .filter((key) => source[key] !== undefined)
@@ -81,4 +81,4 @@ function researchBook(workspace) {
   return found?.id ?? null;
 }
 
-module.exports = { RESEARCH, readClip, researchBook, sourceBlocks, sourceLine };
+module.exports = { CLIP_FIELDS, RESEARCH, readClip, researchBook, sourceBlocks, sourceLine };

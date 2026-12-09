@@ -78,7 +78,12 @@ function setUp(t) {
   return { dir, root, folder, workspace, inbox, linking, browser };
 }
 
-const textOf = (space, chapterId) => space.workspace.loadChapter(chapterId).body;
+// A record, with its values by field name.
+function sourceOf(space, id) {
+  const { type, record, notes } = space.workspace.records.get(id);
+  const values = Object.fromEntries(type.fields.filter((field) => record.values[field.id] !== undefined).map((field) => [field.name, record.values[field.id]]));
+  return { type, record, notes, values };
+}
 const books = (space) => space.workspace.outline().children.filter((node) => node.kind === 'book');
 
 // The clip as it arrives
@@ -93,7 +98,7 @@ test('a document of kind research is a clip, shown with its source, and an ordin
   assert.equal(clip.from, 'Recon Browser');
   assert.equal(clip.clip.line, 'Ancient Civil Infrastructure, by Dr. Elena Vance, 2026-04-12');
   assert.equal(clip.clip.category, 'setting');
-  assert.deepEqual(clip.options.map((option) => option.mode), ['none'], 'a clip is one chapter');
+  assert.deepEqual(clip.options, [], 'a clip is a Research record, so there is nothing to split');
   assert.equal(plain.clip, null);
   assert.ok(clip.words > 5);
   assert.equal(JSON.stringify(space.inbox.list()).includes(MARKER), false, 'the window is told what it is, never the words');
@@ -144,55 +149,64 @@ test('an unknown kind is a plain document, as it was before kinds', () => {
 
 // Where it lands
 
-test('a clip is added as one chapter in Research, made if missing, with the source at the top', async (t) => {
+test('a clip becomes a Research record with its source in the fields, and its words count toward no book', async (t) => {
   const space = setUp(t);
   space.workspace.createProject('Salt Road');
+  const before = space.workspace.outline().words;
   space.inbox.take({ from: 'Recon Browser', name: 'Medieval Aqueduct Architecture', text: CLIP, kind: 'research' });
-  const [item] = space.inbox.list();
-  const result = await space.inbox.add(space.workspace, { id: item.id, bookId: null, mode: 'none' });
-  const research = books(space).find((book) => book.title === 'Research');
-  assert.ok(research, 'the Research book was made');
-  assert.equal(result.bookId, research.id);
-  assert.equal(result.chapters, 1);
-  const chapter = space.workspace.outline().children.find((book) => book.id === research.id).children[0];
-  assert.equal(chapter.title, 'Medieval Aqueduct Architecture');
-  const body = JSON.parse(textOf(space, chapter.id));
-  const lines = body.content.slice(0, 7).map((block) => block.content[0].text);
-  assert.deepEqual(lines, [
-    'source_url: https://www.recontowers.com/library/ancient-engineering',
-    'source_title: Ancient Civil Infrastructure',
-    'source_author: Dr. Elena Vance',
-    'source_date: 2026-04-12',
-    'accessed: 2026-11-18',
-    'category: setting',
-    'tags: research, aqueduct, recon-browser',
-  ]);
-  assert.match(JSON.stringify(body), new RegExp(MARKER));
-  assert.match(JSON.stringify(body), /Source: .*Ancient Civil Infrastructure/, 'the source line at the end is kept');
-  assert.equal(JSON.stringify(body).includes('---'), false, 'the fence itself is not left in the text');
+  const result = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id, bookId: null });
+  const { type, record, notes, values } = sourceOf(space, result.record.id);
+  assert.deepEqual([type.title, type.purpose, record.title], ['Research', 'research', 'Medieval Aqueduct Architecture']);
+  assert.deepEqual(values, {
+    'Web address': 'https://www.recontowers.com/library/ancient-engineering',
+    'Source title': 'Ancient Civil Infrastructure',
+    Author: 'Dr. Elena Vance',
+    Date: '2026-04-12',
+    'Date read': '2026-11-18',
+    Category: 'Setting',
+    Tags: ['research', 'aqueduct', 'recon-browser'],
+  });
+  assert.match(notes, new RegExp(MARKER));
+  assert.match(notes, /Source: .*Ancient Civil Infrastructure/, 'the source line at the end is kept');
+  assert.equal(notes.includes('source_url:'), false, 'what went into a field is not also written into the notes');
+  assert.equal(books(space).some((book) => book.title === 'Research'), false, 'no Research book is made any more');
+  assert.equal(space.workspace.outline().words, before, 'source words are nobody’s book');
   assert.deepEqual(space.inbox.list(), []);
 
-  // The next clip goes into the same book, even with another capitalisation, and the author can pick another book.
-  space.workspace.rename({ id: research.id, title: 'research' });
+  // The next clip uses the same kind, and the author can say which book it's for.
+  const [book] = books(space);
   space.inbox.take({ from: 'Recon Browser', name: 'Second clip', text: 'More words.', kind: 'research' });
-  const second = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id, bookId: null, mode: 'none' });
-  assert.equal(second.bookId, research.id);
-  assert.equal(books(space).filter((book) => /^research$/i.test(book.title)).length, 1);
-  assert.equal(second.chapters, 1);
-  const other = books(space).find((book) => book.title !== 'Research');
-  space.inbox.take({ from: 'Recon Browser', name: 'Third clip', text: 'Other words.', kind: 'research' });
-  const third = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id, bookId: other.id, mode: 'none' });
-  assert.equal(third.bookId, other.id, 'the author’s choice wins');
+  const second = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id, bookId: book.id });
+  assert.deepEqual(sourceOf(space, second.record.id).values, { 'For series or books': [book.id] });
+  assert.equal(space.workspace.records.overview().types.filter((one) => one.purpose === 'research').length, 1);
 });
 
-test('a clip added to the wrong place can be thrown away, and a failed add leaves it waiting', async (t) => {
+test('what the Research kind has no field for is kept at the top of the notes', async (t) => {
+  const space = setUp(t);
+  space.workspace.createProject('Salt Road');
+  const { records } = space.workspace;
+  const kind = records.setUpKind('research');
+  const type = records.get(records.create({ typeId: kind.id, title: 'Own' }).id).type;
+  records.saveType({ id: kind.id, title: 'Sources', fields: type.fields.filter((field) => field.name !== 'Author') });
+  space.inbox.take({ from: 'Recon Browser', name: 'Clip', text: CLIP.replace('2026-04-12', '2026-13-45'), kind: 'research' });
+  const result = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id });
+  const filed = sourceOf(space, result.record.id);
+  assert.equal(filed.type.title, 'Sources', 'found by what it is for, not by its name');
+  assert.match(filed.notes, /source_author: Dr\. Elena Vance/);
+  assert.match(filed.notes, /source_date: 2026-13-45/, 'a day that does not exist stays as words');
+});
+
+test('a clip that can’t be filed stays waiting, with nothing half-made, and can be thrown away', async (t) => {
   const space = setUp(t);
   space.workspace.createProject('Salt Road');
   space.inbox.take({ from: 'Recon Browser', name: 'Clip', text: 'Words.', kind: 'research' });
   const [item] = space.inbox.list();
-  await assert.rejects(space.inbox.add(space.workspace, { id: item.id, bookId: 'no-such-book', mode: 'none' }));
+  const real = space.workspace.records.create;
+  space.workspace.records.constructor.prototype.create = () => { throw new Error('The disk is full.'); };
+  t.after(() => { space.workspace.records.constructor.prototype.create = real; });
+  await assert.rejects(space.inbox.add(space.workspace, { id: item.id }), /disk is full/);
   assert.equal(space.inbox.list().length, 1, 'still waiting');
-  assert.equal(books(space).some((book) => book.title === 'Research'), false, 'nothing half-made');
+  assert.deepEqual(space.workspace.records.overview().types, [], 'not even the kind');
   space.inbox.drop(item.id);
   assert.deepEqual(space.inbox.list(), []);
 });
@@ -243,12 +257,11 @@ test('a picture in a clip is never fetched, on arrival or when it is added', asy
   const added = await space.inbox.add(space.workspace, { id: space.inbox.list()[0].id, bookId: null, mode: 'none' });
   await new Promise((resolve) => { setTimeout(resolve, 300); });
   assert.deepEqual(hits, [], 'nothing was requested when it was added either');
-  const chapter = space.workspace.outline().children.find((book) => book.id === added.bookId).children[0];
-  const stored = textOf(space, chapter.id);
+  const stored = space.workspace.records.get(added.record.id).notes;
   assert.match(stored, /\[Image: A weir \(http:\/\/127\.0\.0\.1:\d+\/weir\.png\)\]/, 'the reference stays, as words');
   assert.match(stored, /\[Image: Raw \(http:\/\/127\.0\.0\.1:\d+\/raw\.png\)\]/);
   assert.match(stored, /\[Image: \(http:\/\/127\.0\.0\.1:\d+\/bare\.png\)\]/);
-  assert.equal(stored.includes('"image"'), false, 'no picture node in the chapter');
+  assert.equal(stored.includes('"image"'), false, 'no picture node in the notes');
 });
 
 test('at most 20 clips wait, and one can’t be bigger than 8 MB', async (t) => {

@@ -5,10 +5,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { LinkError, cleanName, documentName } = require('./app-link');
-const { RESEARCH, readClip, researchBook, sourceBlocks, sourceLine } = require('./clips');
+const { readClip, sourceLine } = require('./clips');
 const { sectionsOf, sourceFromText } = require('./import');
 const { markdownToBlocks } = require('./import/formats');
 const { splitOptions, wordsIn } = require('./import/split');
+const { fileSource } = require('./research');
 
 const MAX_WAITING = 20;
 const MAX_FILE = 8 * 1024 * 1024;
@@ -80,7 +81,7 @@ class Inbox {
         words: wordsIn(source.blocks),
         pictures: document.pictures.length,
         clip: document.clip ? { line: sourceLine(document.clip.source), category: document.clip.source.category ?? '' } : null,
-        options: document.clip ? [{ mode: 'none', label: 'Keep it as one chapter' }] : splitOptions(source.blocks),
+        options: document.clip ? [] : splitOptions(source.blocks),
       };
     });
   }
@@ -103,22 +104,26 @@ class Inbox {
     return { bookId: made.bookId, first: made.first, chapters: made.chapters, outline: workspace.outline() };
   }
 
-  // A clip is one chapter, in the book the author chose or in Research, which is made if it isn't there. The source goes at the
-  // top of the chapter as lines of words, then the clip's own words. Nothing is fetched: a picture is only a reference.
-  async addClip(workspace, document, bookId) {
+  // A clip becomes a Research record, with its source in the fields and its words as the notes. `aboutId` is a series or book the
+  // author says it's about. Its words don't count toward any book, and nothing is fetched: a picture in the text is only a
+  // reference. Pictures the sending app handed over, from this computer, hang under the record.
+  async addClip(workspace, document, aboutId) {
+    const project = workspace.open();
     const source = this.source(document);
-    const title = source.title || titleOf(document.name);
-    const blocks = [...sourceBlocks(document.clip.source), ...source.blocks];
-    const into = bookId || researchBook(workspace);
-    const target = into ? { kind: 'book', id: into } : { title: RESEARCH };
-    const made = workspace.importSections({ target, title: RESEARCH, sections: [{ type: 'chapter', title, named: true, blocks }] });
+    const about = aboutId ? project.getItem(String(aboutId)) : null;
+    const made = fileSource(workspace.records, {
+      title: source.title || titleOf(document.name),
+      source: document.clip.source,
+      blocks: source.blocks,
+      books: about && (about.kind === 'series' || about.kind === 'book') ? [about.id] : [],
+    });
     for (const picture of document.pictures) {
       if (fs.existsSync(picture.path) && fs.statSync(picture.path).size <= MAX_PICTURE) {
-        await workspace.open().addAttachment(made.bookId, { name: picture.name, source: picture.path, type: picture.type, from: document.from });
+        await project.addAttachment(made.id, { name: picture.name, source: picture.path, type: picture.type, from: document.from });
       }
     }
     this.drop(document.id);
-    return { bookId: made.bookId, first: made.first, chapters: made.chapters, outline: workspace.outline() };
+    return { record: { id: made.id, title: made.title }, outline: workspace.outline() };
   }
 
   drop(id) {

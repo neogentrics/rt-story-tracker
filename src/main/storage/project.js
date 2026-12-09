@@ -437,6 +437,16 @@ class Project {
     return this.db.prepare('SELECT sha256 FROM attachment_files WHERE file = ?').get(this.attachment(id).file)?.sha256 ?? '';
   }
 
+  // The words read out of a stored file, kept by the mark of its contents so a new password's new file names change nothing.
+  // Null when they haven't been read yet.
+  fileWords(file) {
+    return this.db.prepare('SELECT words FROM file_words JOIN attachment_files USING (sha256) WHERE file = ?').get(file)?.words ?? null;
+  }
+
+  keepFileWords(file, words) {
+    this.db.prepare('INSERT OR REPLACE INTO file_words (sha256, words) SELECT sha256, ? FROM attachment_files WHERE file = ?').run(words, file);
+  }
+
   // What's attached to something and everything under it, leaving out what's in the Trash.
   listAttachments(rootId) {
     const rows = this.db
@@ -445,14 +455,14 @@ class Project {
                   UNION
                   SELECT items.id FROM items JOIN tree ON items.parent_id = tree.id WHERE items.trashed_at IS NULL
                 )
-                SELECT items.id, items.title, items.details, parent.title AS owner, items.parent_id AS ownerId
+                SELECT items.id, items.title, items.details, parent.title AS owner, parent.kind AS ownerKind, items.parent_id AS ownerId
                 FROM items JOIN tree ON items.id = tree.id JOIN items AS parent ON parent.id = items.parent_id
                 WHERE items.kind = 'attachment' ORDER BY parent.position, items.position`)
       .all(rootId);
-    return rows.map(({ id, title, details, owner, ownerId }) => {
+    return rows.map(({ id, title, details, owner, ownerKind, ownerId }) => {
       const { size, type, from, section } = JSON.parse(details);
       // A file saved with no section, as every file was before 3.11, is sorted by what it is each time it's listed.
-      return { id, name: title, size, type, from, owner, ownerId, section: SECTION_IDS.has(section) ? section : sectionOf(title, from) };
+      return { id, name: title, size, type, from, owner, ownerKind, ownerId, section: SECTION_IDS.has(section) ? section : sectionOf(title, from) };
     });
   }
 
@@ -482,6 +492,7 @@ class Project {
       if (used.has(file)) keep.add(file);
       else this.db.prepare('DELETE FROM attachment_files WHERE file = ?').run(file);
     }
+    this.db.prepare('DELETE FROM file_words WHERE sha256 NOT IN (SELECT sha256 FROM attachment_files)').run();
     return this.attachments.sweep(keep);
   }
 

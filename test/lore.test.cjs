@@ -186,5 +186,5 @@ test('a folder of pages comes in as a tree, with links between pages as @ links'
 
 test('3.14 and earlier won’t open a project once 3.15 has', () => {
   const { space } = project();
-  assert.equal(space.project.db.pragma('user_version', { simple: true }), 11);
+  assert.ok(space.project.db.pragma('user_version', { simple: true }) >= 11);
 });
