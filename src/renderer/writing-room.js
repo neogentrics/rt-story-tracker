@@ -11,6 +11,9 @@ import { openHistory } from './history.js';
 import { openJotIdea } from './jot-idea.js';
 import { openSearch } from './search-dialog.js';
 import { openCheckLinks } from './links-dialog.js';
+import { citationAt } from './citation-mark.js';
+import { openCitation } from './cite-dialog.js';
+import { openSources } from './sources-dialog.js';
 import { selectMention } from './mentions.js';
 import { refreshProjectWords, setProjectWords } from './spell-words.js';
 import { createBarFit } from './bar-fit.js';
@@ -505,6 +508,54 @@ export class WritingRoom {
     await this.showMode('records');
     await this.records.openRecord(result.id);
     if (this.records.page?.id === result.id) this.records.page.reveal(result.where, { find });
+  }
+
+  // Insert a citation where the cursor is in the chapter. With the cursor in one already, this changes it.
+  insertCitation() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      const page = this.activePage;
+      if (this.mode !== 'write' || !page.chapterId || !page.editor) return;
+      if (page.unread) throw new Error('This chapter can’t be edited in this version of the app.');
+      await page.flush();
+      const current = citationAt(page.editor);
+      openCitation({
+        api: this.api,
+        chapterId: page.chapterId,
+        current,
+        onError: (message) => this.showMessage(message),
+        onSources: () => this.showSources(),
+        onInsert: ({ attrs, runs }, replacing) => {
+          const { editor } = page;
+          const type = editor.state.schema.marks.citation;
+          const nodes = runs.map(({ text, italic }) => editor.state.schema.text(text, [type.create(attrs), ...(italic ? [editor.state.schema.marks.italic.create()] : [])]));
+          const range = replacing ?? { from: editor.state.selection.from, to: editor.state.selection.to };
+          editor.view.dispatch(editor.state.tr.replaceWith(range.from, range.to, nodes).scrollIntoView());
+          editor.commands.focus();
+        },
+      });
+    });
+  }
+
+  // The sources, the style and bringing more in.
+  showSources() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      await openSources({
+        api: this.api,
+        // Citations written again are changes to chapters made behind the pages' backs, and new sources show in Records.
+        onChanged: async (outline) => {
+          if (outline) await this.afterReplace(outline);
+          await this.records?.refresh();
+        },
+        onOpenResearch: () => this.attempt(async () => {
+          await this.showMode('records');
+          const research = this.records.types.find((type) => type.purpose === 'research');
+          if (research) await this.records.openType(research.id);
+        }),
+      });
+    });
   }
 
   showCheckLinks() {

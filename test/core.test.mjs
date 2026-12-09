@@ -63,8 +63,9 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
 
   fs.mkdirSync(repo, { recursive: true });
   git('init', '-q', '-b', 'main');
-  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] } }));
+  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] } }));
   put('update-notice/n.js', 'card\n');
+  put('citations/c.js', 'cite\n');
   put('read-aloud/a.js', 'one\n');
   put('read-aloud/not-listed.js', 'stays behind\n');
   commit('first');

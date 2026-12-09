@@ -61,6 +61,8 @@ const PARTS = {
   tags: 'choice', status: 'choice', books: 'series', forms: 'text', say: 'text', meaning: 'longtext',
   // A research source: where it's from, and the records it's about.
   address: 'text', sourceTitle: 'text', author: 'text', date: 'date', read: 'date', category: 'choice', about: 'link',
+  // And what a citation needs (3.15.3). `date` above is when it was published, and `author` is its authors.
+  sourceKind: 'choice', editors: 'text', container: 'text', volume: 'text', issue: 'text', pages: 'text', publisher: 'text', place: 'text', edition: 'text', doi: 'text',
 };
 
 function cleanParts(parts, fields) {
@@ -154,6 +156,15 @@ function isDate(value) {
   const [year, month, day] = value.split('-').map(Number);
   const real = new Date(Date.UTC(year, month - 1, day));
   return real.getUTCFullYear() === year && real.getUTCMonth() === month - 1 && real.getUTCDate() === day;
+}
+
+// What a Date field takes since 3.15.3: a whole date (2019-03-05), a month (2019-03) or a year by itself (2019), because a source
+// is often known no better than that. Year 0000 isn't one. A month or year sorts and compares as text, which puts 2019 before 2019-03.
+function isLooseDate(value) {
+  if (typeof value !== 'string') return false;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return isDate(value);
+  const [, year, month] = /^(\d{4})(?:-(\d{2}))?$/.exec(value) ?? [];
+  return Boolean(year) && Number(year) > 0 && (month === undefined || (Number(month) >= 1 && Number(month) <= 12));
 }
 
 function cleanNumber(value, what) {
@@ -275,6 +286,10 @@ function cleanType(input) {
   if (PURPOSES.includes(input.purpose)) {
     type.purpose = input.purpose;
     type.parts = cleanParts(input.parts, fields);
+    // 3.15.3: the fields a citation needs have been set up on this kind, so a field taken away later isn't put back. And the
+    // style its citations are written in, which main/citations.js checks against the styles it has.
+    if (input.cite === true) type.cite = true;
+    if (typeof input.citeStyle === 'string' && /^[a-z]{2,12}$/.test(input.citeStyle)) type.citeStyle = input.citeStyle;
   }
   return type;
 }
@@ -292,9 +307,11 @@ function parseType(details) {
       roles: parsed.roles ?? {},
       purpose: PURPOSES.includes(parsed.purpose) ? parsed.purpose : null,
       parts: parsed.parts ?? {},
+      cite: parsed.cite === true,
+      citeStyle: typeof parsed.citeStyle === 'string' ? parsed.citeStyle : '',
     };
   } catch {
-    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {}, purpose: null, parts: {} };
+    return { fields: [], numbering: null, views: [], versioning: false, labelWord: 'Record', roles: {}, purpose: null, parts: {}, cite: false, citeStyle: '' };
   }
 }
 
@@ -364,9 +381,11 @@ function cleanValue(field, given, calendar = null) {
     }
     case 'number':
       return cleanNumber(value, field.name);
-    case 'date':
-      if (!isDate(value)) throw new Error(`${field.name} has to be a date.`);
-      return value;
+    case 'date': {
+      const written = typeof value === 'string' ? value.trim() : value;
+      if (!isLooseDate(written)) throw new Error(`${field.name} has to be a date, a month such as 2019-03, or a year.`);
+      return written;
+    }
     case 'yesno':
       if (typeof value !== 'boolean') throw new Error(`${field.name} has to be yes or no.`);
       return value;
@@ -569,6 +588,7 @@ module.exports = {
   fieldsFor,
   formatNumber,
   isDate,
+  isLooseDate,
   matches,
   nextFreeNumber,
   parseRecord,

@@ -5,6 +5,36 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+For **3.15**, the fourth of five smaller releases: citations. This will be 3.15.3.
+
+**3.15.2 and earlier won’t open a project once 3.15.3 has, so update every computer that opens your projects.** A copy of the
+project as it was is kept first. Without this, an older version could open a project and quietly lose the details of its sources.
+
+### Added
+- **Citations.** A Research record is a source, and now holds its kind (journal article, book, chapter in a book, doctoral or
+  master’s thesis, report, web page), authors, editors, year, where it appeared, volume, issue, pages, publisher, place,
+  edition and DOI. A Research kind made earlier gets the new fields once, and one you took away isn’t put back.
+- **Insert Citation…** (*Edit* menu, Ctrl or Cmd, Shift, Y): pick a source, add a page if you like, and the citation goes into
+  the chapter as it reads in your style, such as (Marsh & Okoye, 2019, p. 9). It’s a hidden mark on those words, like `@`, so
+  the words are always worked out from the source. Click one and Insert Citation changes it.
+- **Sources and Citations…** (*File*, *This Project*): the project’s style, its sources, and *Update the citations in my
+  chapters*, which writes every citation out again from its source. Each chapter that changes keeps its earlier version.
+- **Bring in sources** from a BibTeX or CSL JSON file, or from **Zotero running on this computer**. Nothing goes over the
+  internet. A source already here (the same DOI, or the same title, year and first author) isn’t made twice.
+- **Five styles:** APA, MLA, Chicago (author-date), IEEE and Harvard. There are no footnotes, since the page has none. A numbered
+  style numbers in the order a book first cites its sources.
+- **Every export format** (Markdown, plain text, web page, XML, rich text, e-book, Word, OpenDocument and PDF, and *Export
+  everything*) has each citation as its words, and adds the list of the sources a book cited at its end.
+- A source’s citations count as mentions, so the source lists the chapters that cite it, and *Check links* finds a citation whose
+  source has gone.
+- **Database step 13,** so 3.15.2 and earlier won’t open the project. A copy is kept first.
+
+### Changed
+- **Date boxes on Research and other records take a year by itself,** such as 2019, or a month such as 2019-03, as well as a
+  whole date. A date that isn’t one yet isn’t saved, and the box says why.
+- The citation code (reading sources, formatting, the styles) is now a piece of the shared code module, recon-core, in this
+  app’s own copy, so it works with only this app installed.
+
 ## [3.15.2] - 2026-12-08
 
 For **3.15**, the third of five smaller releases: research and web clips.

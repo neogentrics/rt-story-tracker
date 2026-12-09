@@ -6,8 +6,12 @@ const { colouredWords } = require('../../shared/colour');
 const { EXPORT_FORMATS: FORMATS, cleanLayout } = require('../../shared/details');
 const { PAGE_FONTS } = require('../../shared/themes');
 const { buildModel, checkBook, coloursIn } = require('./model');
+const { STYLE_KEYS } = require('../core/citations/styles');
 const { exportRecords } = require('./records');
 const { documentMarkdown, toHtml, toMarkdown, toRtf, toText, toXml } = require('./text-formats');
+
+// The style an export was asked to write its citations in, or nothing to use the project's own.
+const cleanCiteStyle = (style) => (STYLE_KEYS.includes(style) ? style : undefined);
 
 async function exportToBuffer(model, format, layout) {
   switch (format) {
@@ -34,8 +38,8 @@ async function exportToBuffer(model, format, layout) {
   }
 }
 
-async function exportFile(project, { scope, id, format, layout, file }) {
-  const model = buildModel(project, { scope, id });
+async function exportFile(project, { scope, id, format, layout, file, citeStyle }) {
+  const model = buildModel(project, { scope, id, citeStyle: cleanCiteStyle(citeStyle) });
   if (FORMATS[format]?.oneBook && model.books.length > 1) throw new Error('An e-book holds one book. Choose a single book.');
   const data = await exportToBuffer(model, format, cleanLayout(layout, PAGE_FONTS));
   fs.writeFileSync(file, data);
@@ -45,8 +49,8 @@ async function exportFile(project, { scope, id, format, layout, file }) {
 // The formats that have no colour in them.
 const NO_COLOUR = { md: 'Markdown', txt: 'Plain text' };
 
-function checkExport(project, { scope, id, format }) {
-  const model = buildModel(project, { scope, id });
+function checkExport(project, { scope, id, format, citeStyle }) {
+  const model = buildModel(project, { scope, id, citeStyle: cleanCiteStyle(citeStyle) });
   const problems = model.books.flatMap((book) => checkBook(book, { ebook: format === 'epub' }));
   const lost = Object.hasOwn(NO_COLOUR, format) ? colouredWords(coloursIn(model)) : '';
   if (lost) problems.unshift(`${NO_COLOUR[format]} can’t keep colours, so the file won’t show them: ${lost}. Your project keeps them.`);
@@ -92,6 +96,8 @@ async function exportEverything(project, folder) {
         const name = `${number(chapter)} ${part}${safeName(section.title)}.md`;
         fs.writeFileSync(path.join(dir, name), `# ${section.title}\n\n${documentMarkdown(section.document)}\n`);
         files += 1;
+        // The list of sources (3.15.3) is made for the export and isn't an item of the project, so it has no word count or notes.
+        if (section.references) continue;
         const item = project.getItem(section.id);
         words.push([book.title, section.title, item.words]);
         for (const note of project.listChildren(section.id)) {

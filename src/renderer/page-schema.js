@@ -5,6 +5,7 @@
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import { HighlightMark, TextColourMark } from './colour-marks.js';
+import { CitationMark } from './citation-mark.js';
 import { CommentMark } from './comments.js';
 import { MentionMark } from './mentions.js';
 import { Subscript, Superscript } from './script-marks.js';
@@ -21,6 +22,7 @@ export const chapterContent = ({ onOpenRecord } = {}) => [
   Subscript,
   CommentMark,
   MentionMark.configure({ onOpen: onOpenRecord }),
+  CitationMark.configure({ onOpen: onOpenRecord }),
   HighlightMark,
   TextColourMark,
 ];

@@ -7,17 +7,18 @@
 const { parseRecord, parseType, writeRecord } = require('../shared/records');
 const { parseDocument } = require('../shared/text');
 
-const linkedTo = (mark, id) => mark.type === 'mention' && mark.attrs?.id === id;
+const POINTS = new Set(['mention', 'citation']);
+const linkedTo = (mark, id) => POINTS.has(mark.type) && mark.attrs?.id === id;
 
 // Every @ in a page: which record it points at, the words it's on and how many places it's in. Words split by bold or italic are
 // still one place.
 function mentionsWithWords(body) {
   const found = new Map();
-  const document = typeof body === 'string' && body.includes('"mention"') ? parseDocument(body) : null;
+  const document = typeof body === 'string' && (body.includes('"mention"') || body.includes('"citation"')) ? parseDocument(body) : null;
   const walk = (node) => {
     let open = new Set();
     for (const child of node.content ?? []) {
-      const ids = new Set((child.marks ?? []).filter((mark) => mark.type === 'mention' && typeof mark.attrs?.id === 'string').map((mark) => mark.attrs.id));
+      const ids = new Set((child.marks ?? []).filter((mark) => POINTS.has(mark.type) && typeof mark.attrs?.id === 'string').map((mark) => mark.attrs.id));
       for (const id of ids) {
         const entry = found.get(id) ?? { words: '', places: 0 };
         found.set(id, entry);

@@ -15,6 +15,7 @@ const GROUPS = [
       { id: 'newChapter', command: 'new-chapter', does: 'New chapter', keys: 'CmdOrCtrl+N' },
       { id: 'newBook', command: 'new-book', does: 'New book', keys: 'CmdOrCtrl+Shift+N' },
       { id: 'jotIdea', command: 'jot-idea', does: 'Jot an idea', keys: 'CmdOrCtrl+Shift+K' },
+      { id: 'insertCitation', command: 'insert-citation', does: 'Insert a citation', keys: 'CmdOrCtrl+Shift+Y' },
       { id: 'find', command: 'find', does: 'Find', keys: 'CmdOrCtrl+F' },
       { id: 'searchAll', command: 'search-all', does: 'Search everything', keys: 'CmdOrCtrl+Shift+A' },
       { id: 'replace', command: 'replace', does: 'Replace', keys: 'CmdOrCtrl+H', macKeys: 'CmdOrCtrl+Alt+F' },
@@ -35,6 +36,7 @@ const GROUPS = [
       { id: 'library', command: 'library', does: 'Library', keys: 'CmdOrCtrl+Shift+L' },
       { id: 'trash', command: 'trash', does: 'Trash', keys: '' },
       { id: 'checkLinks', command: 'check-links', does: 'Check links', keys: '' },
+      { id: 'sources', command: 'sources', does: 'Sources and citations', keys: '' },
     ],
   },
   {

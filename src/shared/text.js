@@ -42,12 +42,14 @@ function countWords(text) {
 
 // The records @-mentioned in a document. A mention is a mark on the words, so the name stays in the text, counts as
 // words and exports like any other words; the mark only says which record it points at.
+// A citation (3.15.3) points at a research source the same way, so a source knows which chapters cite it, and a link check finds
+// one whose source is gone.
 function mentionsIn(body) {
-  if (typeof body !== 'string' || !body.includes('"mention"')) return [];
+  if (typeof body !== 'string' || !(body.includes('"mention"') || body.includes('"citation"'))) return [];
   const document = parseDocument(body);
   const ids = new Set();
   const walk = (node) => {
-    for (const mark of node.marks ?? []) if (mark.type === 'mention' && typeof mark.attrs?.id === 'string') ids.add(mark.attrs.id);
+    for (const mark of node.marks ?? []) if ((mark.type === 'mention' || mark.type === 'citation') && typeof mark.attrs?.id === 'string') ids.add(mark.attrs.id);
     (node.content ?? []).forEach(walk);
   };
   if (document) walk(document);

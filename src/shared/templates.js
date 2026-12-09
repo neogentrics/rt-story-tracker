@@ -167,6 +167,24 @@ const TIMELINE_KINDS = {
 // The four kinds that have a screen of their own: lore pages, story ideas, dictionary words and research sources. A project has one of each at
 // most, found by what it's for and not by its name, so it can be renamed. `parts` says which field plays which part, by name
 // here and by ID once made. They're records like any other: every field can be changed or removed.
+// What a citation needs, on a research source (3.15.3). A source's authors go in Author, as typed: "Smith, Jane; Lee, Kim", or
+// "Jane Smith and Kim Lee", with a group's name in braces. Its year, or whole date, goes in Date. What a kind of source is decides how
+// the citation is laid out, and Where it appeared is the journal, the book a chapter is in, or the website.
+const SOURCE_KINDS = ['Journal article', 'Book', 'Chapter in a book', 'Doctoral thesis', 'Master’s thesis', 'Report', 'Web page', 'Other'];
+const CITE_FIELDS = [
+  { name: 'Kind of source', kind: 'choice', options: SOURCE_KINDS },
+  { name: 'Editors', kind: 'text' },
+  { name: 'Where it appeared', kind: 'text' },
+  { name: 'Volume', kind: 'text' },
+  { name: 'Issue', kind: 'text' },
+  { name: 'Pages', kind: 'text' },
+  { name: 'Publisher', kind: 'text' },
+  { name: 'Place published', kind: 'text' },
+  { name: 'Edition', kind: 'text' },
+  { name: 'DOI', kind: 'text' },
+];
+const CITE_PARTS = { sourceKind: 'Kind of source', editors: 'Editors', container: 'Where it appeared', volume: 'Volume', issue: 'Issue', pages: 'Pages', publisher: 'Publisher', place: 'Place published', edition: 'Edition', doi: 'DOI' };
+
 const STORY_KINDS = {
   lore: {
     key: 'lore',
@@ -210,9 +228,10 @@ const STORY_KINDS = {
   research: {
     key: 'research',
     name: 'Research',
-    summary: 'Sources with their web address, author and dates, your notes, and pictures and PDFs. Web clips are filed here.',
+    summary: 'Sources with their web address, authors and dates, your notes, and pictures and PDFs. Web clips are filed here, and a chapter can cite them.',
     purpose: 'research',
-    parts: { address: 'Web address', sourceTitle: 'Source title', author: 'Author', date: 'Date', read: 'Date read', category: 'Category', tags: 'Tags', about: 'For', books: 'For series or books' },
+    cite: true,
+    parts: { address: 'Web address', sourceTitle: 'Source title', author: 'Author', date: 'Date', read: 'Date read', category: 'Category', tags: 'Tags', about: 'For', books: 'For series or books', ...CITE_PARTS },
     fields: [
       { name: 'Web address', kind: 'text' },
       { name: 'Source title', kind: 'text' },
@@ -223,8 +242,9 @@ const STORY_KINDS = {
       { name: 'Tags', kind: 'choice', many: true, open: true, options: [] },
       { name: 'For', kind: 'link' },
       { name: 'For series or books', kind: 'series' },
+      ...CITE_FIELDS,
     ],
   },
 };
 
-module.exports = { STORY_KINDS, TEMPLATES, TIMELINE_KINDS };
+module.exports = { CITE_FIELDS, CITE_PARTS, SOURCE_KINDS, STORY_KINDS, TEMPLATES, TIMELINE_KINDS };

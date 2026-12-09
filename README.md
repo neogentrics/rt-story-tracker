@@ -126,6 +126,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Spell check** | With your own dictionary, so invented names stop being marked wrong |
 | **Find and replace** | In a chapter, a book or the whole project. A replace across chapters has an Undo |
 | **Research** | Sources with their web address, author and dates, your notes, and pictures and PDFs kept encrypted with the project. Web clips from Recon Browser are filed here, and their words don't count toward a book |
+| **Citations** | A Research record holds a source's kind, authors, year, where it appeared, pages, publisher and DOI. Bring sources in from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter, and every export adds the list. APA, MLA, Chicago, IEEE and Harvard |
 | **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
 | **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
 | **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic, Glass or Crystal, seventeen fonts, and control of text size and page width |
@@ -164,10 +165,11 @@ open the app from *System Settings → Privacy & Security*.
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
 **New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
-project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, built and not
-released yet: research sources with pictures and PDFs, and web clips filed as sources.
+project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, research sources
+with pictures and PDFs, and web clips filed as sources. In 3.15.3, built and not released yet: citations, from BibTeX, CSL JSON
+or Zotero, in five styles, in every export.
 
-Coming after 3.15.2: citations and search by meaning. See the [roadmap](ROADMAP.md).
+Coming after 3.15.3: search by meaning. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

@@ -1,11 +1,11 @@
 {
   "now": {
-    "title": "3.15.2, research and web clips, is built and not released yet",
-    "note": "3.15.1, one search, checking links and the Crystal look, is the latest release, out on 8 December 2026. 3.15 comes in five smaller releases. The third, 3.15.2, is built and waits for you to merge and release it. Once it has opened a project, 3.15.1 and earlier won’t open it.",
+    "title": "3.15.3, citations, is built and not released yet",
+    "note": "3.15.2, research and web clips, is the latest release, out on 9 December 2026. 3.15 comes in five smaller releases. The fourth, 3.15.3, is built and waits for you to merge and release it. Once it has opened a project, 3.15.2 and earlier won’t open it.",
     "items": [
       {
         "title": "3.15 in five releases",
-        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, released 8 December 2026. 3.15.2: research sources with pictures and PDFs, and web clips filed as sources, built and not released yet. Then 3.15.3: citations. 3.15.4: smart search. Once 3.15.2 has opened a project, 3.15.1 and earlier won’t open it, so update every computer."
+        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, released 8 December 2026. 3.15.2: research sources with pictures and PDFs, and web clips filed as sources, released 9 December 2026. 3.15.3: citations, from BibTeX, CSL JSON or Zotero on this computer, in five styles and every export, built and not released yet. Then 3.15.4: smart search. Once 3.15.3 has opened a project, 3.15.2 and earlier won’t open it, so update every computer."
       },
       {
         "title": "3.14: Timeline and places",
@@ -57,11 +57,11 @@
       },
       {
         "title": "Released before this",
-        "text": "3.15.1 is the latest release. Before it came 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "3.15.2 is the latest release. Before it came 3.15.1, 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
         "title": "Next",
-        "text": "3.15.3, citations, comes after 3.15.2. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
+        "text": "3.15.4, search by meaning, comes after 3.15.3. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls, the update card, and, from 3.15.3, citations. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
       }
     ]
   },

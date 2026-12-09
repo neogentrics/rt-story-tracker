@@ -12,7 +12,7 @@ class ToolError extends Error {}
 const TEXT_BLOCKS = new Set(['paragraph', 'heading']);
 const SEPARATOR = '\n\n';
 // These two say something about particular words, so new words only get them when they land inside words that have them.
-const ABOUT_WORDS = new Set(['comment', 'mention']);
+const ABOUT_WORDS = new Set(['comment', 'mention', 'citation']);
 const TOKEN = /\n|[\p{L}\p{N}\p{M}_]+|[^\S\n]+|[\s\S]/gu;
 
 const normalise = (text) => String(text).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '');

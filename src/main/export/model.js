@@ -5,6 +5,7 @@ const { countColoured } = require('../../shared/colour');
 const { parseDetails } = require('../../shared/details');
 const { findNode } = require('../../shared/outline');
 const { toDocument } = require('../../shared/text');
+const { citeBook, sourcesOf } = require('../citations');
 
 // Marks that only mean something inside the app: a comment, and the link from a name to its record.
 const APP_ONLY_MARKS = new Set(['comment', 'mention']);
@@ -49,14 +50,18 @@ function booksIn(node) {
   return node.kind === 'book' ? [node] : node.children.flatMap(booksIn);
 }
 
-function buildModel(project, { scope, id }) {
+// `citeStyle` is the style to write citations in for this export, where the author chose another than the project's.
+function buildModel(project, { scope, id, citeStyle }) {
   const outline = project.outline();
   const projectDetails = parseDetails(project.getItem(project.id)?.details);
   const node = scope === 'project' ? outline : findNode(outline, id);
   if (!node) throw new Error("That isn't in this project.");
   const nodes = node.kind === 'chapter' ? [node] : booksIn(node);
   if (nodes.length === 0) throw new Error('There is nothing to export yet.');
-  const books = nodes.map((item) => bookOf(project, item, projectDetails));
+  // Citations are worked out from the sources as they are now, and each book gets the list of the sources it cited.
+  const cite = sourcesOf(project);
+  if (citeStyle) cite.style = citeStyle;
+  const books = nodes.map((item) => citeBook(bookOf(project, item, projectDetails), cite));
   const generated = project.now();
   return { title: node.title, books, generated, year: String(generated.getFullYear()) };
 }

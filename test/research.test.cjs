@@ -73,7 +73,7 @@ test('the ready-made Research kind has its fields, and a project has one', () =>
   const kinds = records.overview().types;
   assert.equal(kinds.length, 1);
   assert.equal(kinds[0].purpose, 'research');
-  assert.deepEqual(kinds[0].fields.map((field) => field.name), ['Web address', 'Source title', 'Author', 'Date', 'Date read', 'Category', 'Tags', 'For', 'For series or books']);
+  assert.deepEqual(kinds[0].fields.map((field) => field.name), ['Web address', 'Source title', 'Author', 'Date', 'Date read', 'Category', 'Tags', 'For', 'For series or books', 'Kind of source', 'Editors', 'Where it appeared', 'Volume', 'Issue', 'Pages', 'Publisher', 'Place published', 'Edition', 'DOI']);
 });
 
 test('a source keeps pictures and PDFs, encrypted, and no other kind of record does', async () => {
@@ -242,6 +242,6 @@ test('3.15.1 and earlier won’t open a project once this has, and a copy from b
   space.project.db.exec('DROP TABLE file_words; PRAGMA user_version = 11');
   space.closeProject();
   space.openProject(id);
-  assert.equal(space.project.db.pragma('user_version', { simple: true }), 12);
+  assert.equal(space.project.db.pragma('user_version', { simple: true }), STEPS.at(-1).version);
   assert.ok(fs.readdirSync(path.join(space.library.projectDir(id), 'backups')).some((name) => name.startsWith('before-step-12-')));
 });
