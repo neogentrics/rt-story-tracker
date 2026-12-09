@@ -20,7 +20,10 @@ const initials = (given, spaced = true) => String(given || '').split(/[\s]+/).fi
 const doiUrl = (e) => (e.doi ? `https://doi.org/${e.doi}` : '');
 const link = (url) => (url ? `<a href="${esc(url)}">${esc(url)}</a>` : '');
 const ordinal = (n) => { const v = Number(n); if (!Number.isInteger(v)) return String(n); const r = v % 100; return `${v}${r > 10 && r < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] || 'th'}`; };
-const dot = (s) => (!s ? '' : /[.?!]["”’]?$/.test(s.replace(/<[^>]+>/g, '')) ? s : `${s}.`);
+// Text with its tags taken out. It's cut at each tag and the tags dropped, rather than replaced once, so a tag written inside another
+// can't leave a new one behind. (What goes in is only what this file wrote, with every word of a source escaped.)
+const stripTags = (html) => String(html ?? '').split(/(<[^>]*>)/).filter((_, at) => at % 2 === 0).join('');
+const dot = (s) => (!s ? '' : /[.?!]["”’]?$/.test(stripTags(s)) ? s : `${s}.`);
 /** A title in quotes, with the punctuation inside. */
 const quoted = (title, mark) => { const t = esc(title); return /[?!]$/.test(title) ? `“${t}”` : `“${t}${mark}”`; };
 const people = (e) => (e.author?.length ? e.author : e.editor || []);
@@ -344,7 +347,7 @@ const unescape = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m
 
 /** HTML as a line writes it → text with the tags taken out. */
 function plainOf(html) {
-  return unescape(String(html ?? '').replace(/<[^>]+>/g, ''));
+  return unescape(stripTags(html));
 }
 
 /**

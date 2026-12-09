@@ -157,7 +157,7 @@ an L.
 ### As built in 3.15.3
 
 - **Where the code lives.** Reading BibTeX, CSL JSON and Zotero, and the five styles, moved from RT Markdown Reader into the
-  shared module as a piece called `citations` (recon-core v0.3.0, two files, with the Reader's Markdown syntax left behind).
+  shared module as a piece called `citations` (recon-core v0.3.1, two files, with the Reader's Markdown syntax left behind).
   This app has its own copy in `src/main/core/citations/`, put there by `scripts/core-sync.mjs` and checked against `core.lock`,
   so it works with only this app installed. What's this app's own is in `src/main/citations.js`: which field is which part
   of a source, the mark in a chapter, and the project.
@@ -198,7 +198,7 @@ setting that lets other programs ask, are untested. Windows and Mac haven't run 
 For the hub to hand to the Reader session; this repo doesn't change the Reader. The same steps are in recon-core's
 `citations/README.md`.
 
-1. Add `citations` to `pieces` in the Reader's `scripts/core-sync.mjs`, run it at recon-core v0.3.0 (or later), and make
+1. Add `citations` to `pieces` in the Reader's `scripts/core-sync.mjs`, run it at recon-core v0.3.1 (or later), and make
    `test/core.test.mjs` expect the new piece. The files land in `src/main/core/citations/`.
 2. Delete `src/main/bibliography.js`. In `main.js` use `require('./core/citations/bibliography')`. The names are the same, plus
    `parseAuthors`, `writeAuthors` and `MAX_ENTRIES`.
