@@ -7,6 +7,7 @@ import { RecordPage } from './record-page.js';
 import { VersionView, openPrintRecords } from './record-versions.js';
 import { openRecordsImport } from './records-import-dialog.js';
 import { openTypeDialog, openTemplates, templateCards } from './type-dialog.js';
+import { openFiledClips } from './filed-clips-dialog.js';
 
 const lastTypeKey = (projectId) => `lastRecordType:${projectId}`;
 
@@ -27,6 +28,8 @@ export class RecordsView {
 
     this.typeList = el('ul', { id: 'type-list', class: 'rows', 'aria-label': 'Kinds of record' });
     this.nav = el('div', { class: 'records-nav', hidden: true });
+    // Only there while some chapters look like web clips filed before research had records of its own.
+    this.filedButton = el('button', { id: 'filed-clips-button', class: 'filed-button', hidden: true, onclick: () => this.showFiled() }, 'Filed web clips…');
     this.pane = el('div', { class: 'records-pane' });
     root.append(
       el(
@@ -34,6 +37,7 @@ export class RecordsView {
         { class: 'column types-column', 'aria-label': 'Kinds of record' },
         el('div', { class: 'column-head' }, el('h2', {}, 'Kinds of record')),
         this.typeList,
+        this.filedButton,
         el(
           'div',
           { class: 'column-actions' },
@@ -46,8 +50,33 @@ export class RecordsView {
     );
   }
 
+  async showFiled() {
+    try {
+      await this.flush();
+      const clips = await this.api.filedClips();
+      this.filedButton.hidden = !clips.length;
+      if (!clips.length) return;
+      openFiledClips({
+        api: this.api,
+        clips,
+        onError: this.onError,
+        onMoved: async ({ moved, outline }) => {
+          await this.onOutline(outline);
+          await this.loadTypes();
+          const research = this.types.find((type) => type.purpose === 'research');
+          if (research) await this.openType(research.id);
+          this.filedButton.hidden = !(await this.api.filedClips()).length;
+          this.onInfo(`${moved} ${moved === 1 ? 'clip is' : 'clips are'} in Research now. The ${moved === 1 ? 'chapter is' : 'chapters are'} in the Trash.`);
+        },
+      });
+    } catch (error) {
+      this.onError(error.message);
+    }
+  }
+
   async show() {
     await this.loadTypes();
+    this.filedButton.hidden = !(await this.api.filedClips()).length;
     if (!this.types.length) {
       await this.showEmpty();
       return;

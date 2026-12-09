@@ -18,6 +18,7 @@ import { dateField } from './date-field.js';
 import { openFreeze, openPrintRecords } from './record-versions.js';
 import { openHistory } from './history.js';
 import { ProjectWords, refreshProjectWords } from './spell-words.js';
+import { SourceFiles } from './source-files.js';
 
 const STATE = { unsaved: 'Editing', saving: 'Saving…', saved: 'Saved', refused: 'Not saved', failed: 'Couldn’t save. Trying again…' };
 const UNREAD_NOTES = 'These notes have something in them that this version of the app can’t show, so they can’t be edited here. Nothing in them has been changed. Below are their words, without formatting. A newer version of RT Story Tracker may open them.';
@@ -266,7 +267,9 @@ export class RecordPage {
         'div',
         { class: 'record-body' },
         this.ideaActions(),
+        this.sourceActions(),
         this.fieldsPart(),
+        this.filesPart(),
         this.placeParts(),
         type.versioning
           ? [
@@ -288,6 +291,30 @@ export class RecordPage {
     if (!type.fields.length) return el('p', { class: 'quiet-note' }, 'This kind of record has no fields yet. Add some with Edit type.');
     if (type.purpose !== 'lore') return this.fieldsBox;
     return el('details', { class: 'lore-details' }, el('summary', {}, 'Details'), this.fieldsBox);
+  }
+
+  // A research source's web address can be copied, to open wherever the author likes. The app never visits it.
+  sourceActions() {
+    this.copyAddress = null;
+    const { type } = this.data;
+    const field = type.purpose === 'research' ? type.fields.find((one) => one.id === type.parts.address) : null;
+    if (!field) return null;
+    const said = el('span', { class: 'quiet-note', role: 'status' });
+    this.copyAddress = el('button', { type: 'button', class: 'copy-address', onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(this.values[field.id]);
+        said.textContent = 'Copied.';
+      } catch {
+        said.textContent = 'It couldn’t be copied. Select it in the box and copy it by hand.';
+      }
+    } }, 'Copy web address');
+    this.copyAddress.disabled = !this.values[field.id];
+    return el('div', { class: 'source-actions' }, this.copyAddress, said);
+  }
+
+  filesPart() {
+    this.sourceFiles = this.data.type.purpose === 'research' ? new SourceFiles({ api: this.api, recordId: this.data.record.id, onError: this.onError }) : null;
+    return this.sourceFiles?.root ?? null;
   }
 
   ideaActions() {
@@ -481,6 +508,7 @@ export class RecordPage {
     // opening it, and under canon lock over and over, because each refused save came back here.
     this.editor?.setEditable(!locked && !this.notesUnread, false);
     this.printEditor?.setEditable(!locked && !this.printUnread, false);
+    this.sourceFiles?.setLocked(locked);
     this.lockBanner.hidden = !this.data.record.locked;
     if (!this.data.record.locked) return;
     fill(
@@ -548,6 +576,7 @@ export class RecordPage {
   }
 
   changed() {
+    if (this.copyAddress) this.copyAddress.disabled = !this.values[this.data.type.parts.address];
     this.saver.touch();
   }
 

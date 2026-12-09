@@ -195,6 +195,16 @@ const STEPS = [
     version: 11,
     up() {},
   },
+  {
+    // 3.15.2 adds research sources: a kind that says it's research, with pictures and files under its records. 3.15.1 and earlier
+    // would drop what the kind is for the next time they saved it, so they mustn't open a project once this has. The table keeps
+    // the words read out of a PDF, so search doesn't have to read it again each time. Like the word count, it's worked out from
+    // what's there, so it's never logged or synced as a change.
+    version: 12,
+    up(db) {
+      db.exec('CREATE TABLE IF NOT EXISTS file_words (sha256 TEXT PRIMARY KEY, words TEXT NOT NULL)');
+    },
+  },
 ];
 
 module.exports = { STEPS };

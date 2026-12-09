@@ -5,6 +5,29 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.15.2] - 2026-12-08
+
+For **3.15**, the third of five smaller releases: research and web clips.
+
+**3.15.1 and earlier won’t open a project once 3.15.2 has, so update every computer that opens your projects.** A copy of
+the project as it was is kept first.
+
+### Added
+- **Research**, a ready-made kind of record: web address, source title, author, date, date read, category, tags, notes, and
+  what it’s for, as records, series or books. Its page has *Copy web address*; the app never visits the address.
+- **Pictures and PDFs** on a research record, encrypted like all attachments. A PDF shows its words in the app, with *Save a
+  copy* to see its pages. *Files* shows which source a file belongs to, and can move files to a source and back.
+- **Filed web clips…**, in Records: tick which clips filed as chapters become Research records. Those chapters go to the
+  Trash. Nothing is ticked to begin with.
+
+### Changed
+- **A new web clip becomes a Research record,** with its source in the fields, instead of a chapter in a book called Research.
+  Its words don’t count toward any book. It’s still only filed when you choose, held in memory while a project is locked, and
+  no picture is ever fetched.
+- **A PDF’s words are kept inside the project** after the first search that reads it, so it isn’t read again every time.
+  Reading 100 made-up PDFs of 20 pages took 6 seconds, and one of 300 pages 5.7 seconds, on a 2017 desktop processor.
+- Date boxes are drawn like the other boxes.
+
 ## [3.15.1] - 2026-12-08
 
 For **3.15**, the second of five smaller releases: one search and checking links. Also new buttons that stand out, and a

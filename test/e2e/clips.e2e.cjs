@@ -100,32 +100,32 @@ const filesHolding = (folder, text) => fs.readdirSync(folder, { recursive: true 
   await window.waitForSelector('#inbox[open]');
   assert.match(await window.textContent('#inbox-title'), /Recon Browser sent a web clip, “Medieval Aqueduct Architecture”/);
   assert.match(await window.textContent('#inbox-source'), /From Ancient Civil Infrastructure, by Dr\. Elena Vance, 2026-04-12/);
-  assert.equal(await window.locator('#inbox-as').count(), 0, 'a clip is one chapter, so there is nothing to choose');
-  assert.equal(await window.locator('#inbox-book option:checked').textContent(), 'A new book called Research');
+  assert.equal(await window.locator('#inbox-as').count(), 0, 'a clip is a Research record, so there is nothing to split');
+  assert.equal(await window.locator('#inbox-about option:checked').textContent(), 'No book in particular');
   assert.ok(!(await window.textContent('#inbox')).includes(MARKER), 'the window never shows the words themselves');
   assert.deepEqual(filesHolding(work, MARKER), [], 'on arrival, no file anywhere holds the clip');
 
-  // Nothing is filed until the author says so, and then it's one chapter in Research with the source at the top.
+  // Nothing is filed until the author says so, and then it's a Research record with the source in its fields.
   await window.click('#inbox-add');
   await window.waitForSelector('#inbox', { state: 'detached' });
-  await window.waitForFunction(() => document.querySelector('#book-list').textContent.includes('Research'));
-  await window.waitForFunction((marker) => document.querySelector('.ProseMirror')?.textContent.includes(marker), MARKER);
-  const text = await window.innerText('.ProseMirror');
-  assert.match(text, /^source_url: https:\/\/www\.recontowers\.com\/library\/ancient-engineering/);
-  assert.match(text, /tags: research, aqueduct/);
+  await window.waitForFunction((marker) => document.querySelector('.record-notes-text')?.textContent.includes(marker), MARKER);
+  const values = await window.$$eval('.record-field input[type="text"], .record-field input:not([type])', (boxes) => boxes.map((box) => box.value));
+  for (const value of ['https://www.recontowers.com/library/ancient-engineering', 'Ancient Civil Infrastructure', 'Dr. Elena Vance']) assert.ok(values.includes(value), value);
+  const text = await window.innerText('.record-notes-text');
   assert.match(text, /\[Image: A weir \(http:\/\/127\.0\.0\.1:\d+\/weir\.png\)\]/, 'the picture is a reference in words');
-  assert.equal(await window.locator('.ProseMirror img').count(), 0);
+  assert.equal(await window.locator('.record-notes-text img:not(.ProseMirror-separator)').count(), 0);
   await new Promise((resolve) => { setTimeout(resolve, 500); });
   assert.deepEqual(hits, [], 'the picture was never requested');
 
-  // The next clip is offered Research, which is there now, and doesn't make a second one.
+  // The next one joins the same kind, and no Research book is made.
   await browser.send('rt-story-tracker', { name: 'Second', text: 'More words.', kind: 'research' });
   await window.waitForSelector('#inbox[open]');
-  assert.equal(await window.locator('#inbox-book option:checked').textContent(), 'Research');
   await window.click('#inbox-add');
   await window.waitForSelector('#inbox', { state: 'detached' });
-  const titles = await window.locator('#book-list .row').allTextContents();
-  assert.equal(titles.filter((title) => /Research/.test(title)).length, 1);
+  await window.waitForFunction(() => document.querySelector('#type-list .row-words')?.textContent === '2');
+  assert.equal(await window.locator('#type-list .row').count(), 1);
+  await window.click('#mode-write');
+  assert.equal((await window.locator('#book-list .row').allTextContents()).filter((title) => /Research/.test(title)).length, 0);
 
   // A locked project: the clip is never offered behind the lock, and no file holds it until it's added.
   await tool(window, '.security-button');
@@ -148,7 +148,7 @@ const filesHolding = (folder, text) => fs.readdirSync(folder, { recursive: true 
   assert.deepEqual(filesHolding(work, LOCKED_MARKER), [], 'unlocked but not added: still only in memory');
   await window.click('#inbox-add');
   await window.waitForSelector('#inbox', { state: 'detached' });
-  await window.waitForFunction((marker) => document.querySelector('.ProseMirror')?.textContent.includes(marker), LOCKED_MARKER);
+  await window.waitForFunction((marker) => document.querySelector('.record-notes-text')?.textContent.includes(marker), LOCKED_MARKER);
   assert.deepEqual(hits, []);
 
   await app.close();

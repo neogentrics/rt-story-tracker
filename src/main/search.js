@@ -3,8 +3,8 @@
 // reads through the project as Find does, with Find's rules for what a match is. The Trash isn't searched. Author-only notes are,
 // since this is the author's own screen.
 //
-// Nothing is written anywhere. A PDF's words are kept in memory, so they're only read out of the file once, and they go when the
-// project closes or locks.
+// The one thing it writes is a PDF's words, into the project's own encrypted database, so the file is only read once. Reading
+// again was slow: 6 seconds for a hundred 20-page PDFs, measured on a 2017 desktop processor, every time a project was opened.
 const { findInDocument, matchesIn, snippet } = require('../shared/find');
 const { findNode } = require('../shared/outline');
 const { parseRecord, parseType, showValue } = require('../shared/records');
@@ -17,7 +17,7 @@ const MAX_PDF = 200 * 1024 * 1024;
 const MAX_SHOWN = 300000;
 const CLOSED = 'The project was closed.';
 
-// Keyed by the open project, so the words are let go with it.
+// Reads in progress, and files that couldn't be read. Keyed by the open project, so they're let go with it.
 const pdfWords = new WeakMap();
 
 function sourceText(source) {
@@ -26,14 +26,21 @@ function sourceText(source) {
   return source.sections.map((section) => `${section.title}\n${section.blocks ? textOf(section.blocks) : ''}`).join('\n');
 }
 
-// The words of one stored file, or null if it can't be read.
+// The words of one stored file, or null if it can't be read. A file that couldn't be read isn't written down, so a later version of
+// the app can try it again.
 function wordsOf(project, attachment) {
+  const saved = project.fileWords(attachment.file);
+  if (saved !== null) return Promise.resolve(saved);
   let kept = pdfWords.get(project);
   if (!kept) pdfWords.set(project, (kept = new Map()));
   if (!kept.has(attachment.file)) {
     const read = attachment.size > MAX_PDF
       ? Promise.resolve(null)
-      : project.attachments.read(attachment.file).then((data) => readSource(attachment.name, data)).then(sourceText).catch(() => null);
+      : project.attachments.read(attachment.file).then((data) => readSource(attachment.name, data)).then(sourceText).then((words) => {
+        // Locked or left while it was being read: nothing is kept.
+        if (project.db.open) project.keepFileWords(attachment.file, words);
+        return words;
+      }).catch(() => null);
     kept.set(attachment.file, read);
   }
   return kept.get(attachment.file);
@@ -114,10 +121,11 @@ const livePdfs = (project) => project
   .filter((item) => /\.pdf$/i.test(item.title) && !project.isHidden(item.id))
   .sort((a, b) => a.title.localeCompare(b.title));
 
-// Where a file is, in words: the chapter, book or series it hangs on.
+// Where a file is, in words: the chapter, book, series or research source it hangs on.
 function placeOf(workspace, item) {
   const root = workspace.outline();
-  return item.parentId === root.id ? 'This project' : findNode(root, item.parentId)?.title ?? '';
+  if (item.parentId === root.id) return 'This project';
+  return findNode(root, item.parentId)?.title ?? workspace.open().getItem(item.parentId)?.title ?? '';
 }
 
 async function searchPdfs(workspace, query, options) {

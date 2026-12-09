@@ -3,6 +3,7 @@
 // turn writing into a chapter or a record. A file is only ever read into memory here. Nothing is written out unencrypted: "Save a copy"
 // is the one way out, and it's somewhere else.
 const path = require('node:path');
+const { parseRecord } = require('../shared/records');
 const { SECTION_IDS } = require('../shared/sections');
 const { plainText, countWords } = require('../shared/text');
 const { imageSize, readSource, sectionsOf } = require('./import');
@@ -14,6 +15,7 @@ const MAX_SHOWN = 20000;
 const PICTURES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 const SOUNDS = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', m4b: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' };
 const WRITING = new Set(['md', 'markdown', 'mdown', 'txt', 'text', 'rtf', 'html', 'htm', 'xhtml', 'docx', 'doc', 'epub', 'odt', 'pdf', 'pages']);
+// A research source holds files too.
 const HOLDERS = new Set(['project', 'series', 'book']);
 
 const extensionOf = (name) => path.extname(name).slice(1).toLowerCase();
@@ -65,6 +67,13 @@ class Files {
     for (const place of places) {
       if (place.kind === 'book' && within.has(place.id) && project.cover(place.id)) covers.push({ bookId: place.id, book: place.title });
     }
+    // Research sources come after the books. One under canon lock isn't offered: it's settled.
+    const research = this.workspace.records.kindFor('research');
+    if (research && !project.isHidden(research.id)) {
+      for (const row of project.recordRows(research.id)) {
+        if (!parseRecord(row.details).locked) places.push({ id: row.id, kind: 'record', title: row.title, depth: 1 });
+      }
+    }
     return { files: project.listAttachments(root.id).map((file) => ({ ...file, ...abilities(file.name) })), covers, places };
   }
 
@@ -83,7 +92,8 @@ class Files {
   move(ids, parentId) {
     const project = this.project;
     const parent = project.getItem(String(parentId));
-    if (!parent || !HOLDERS.has(parent.kind) || parent.trashedAt) throw new Error("Files can't be moved there.");
+    const holds = parent && (HOLDERS.has(parent.kind) || this.workspace.records.holdsFiles(parent.id));
+    if (!holds || project.isHidden(parent.id)) throw new Error("Files can't be moved there.");
     project.db.transaction(() => {
       for (const id of ids) {
         if (this.need(id).parentId !== parent.id) project.moveItem(String(id), { parentId: parent.id });

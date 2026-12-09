@@ -37,7 +37,7 @@ const MOD = 'ControlOrMeta';
   // The first time, Records offers ways to start.
   await window.click('#mode-records');
   await window.waitForSelector('.records-empty');
-  assert.equal(await window.locator('.template-card').count(), 6, 'three templates, and lore pages, story ideas and a dictionary');
+  assert.equal(await window.locator('.template-card').count(), 7, 'three templates, and lore pages, story ideas, a dictionary and research');
   await window.click('.template-card[data-template="series"] .use-template');
   await window.waitForSelector('.record-browser');
   assert.deepEqual(await window.locator('#type-list .row-title').allTextContents(), ['Character', 'Place', 'Object', 'Group']);

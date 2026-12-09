@@ -245,7 +245,7 @@ class Workspace {
   }
 
   async addAttachments({ parentId, files }) {
-    this.need(parentId);
+    if (this.need(parentId).kind === 'record' && !this.records.holdsFiles(parentId)) throw new Error('Only a research source keeps files of its own.');
     const added = [];
     for (const file of files) added.push(await this.project.addAttachment(parentId, { name: path.basename(file), source: file, type: typeOf(file) }));
     return added.length;

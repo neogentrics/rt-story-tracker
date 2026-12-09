@@ -8,6 +8,7 @@ const { busyWhile, whileChoosing } = require('./busy');
 const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
+const { filedClips, moveClips, sourceFiles } = require('./research');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
 const { FolderImport } = require('./folder');
 const { FolderCheck } = require('./folder/recheck');
@@ -495,6 +496,9 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:setUpTimeline', () => workspace().records.setUpTimeline());
   handle('records:applyTemplate', (id) => workspace().records.applyTemplate(id));
   handle('records:books', () => workspace().records.books());
+  handle('research:files', (id) => sourceFiles(workspace(), id));
+  handle('research:filed', () => filedClips(workspace()));
+  handle('research:move', busy((ids) => moveClips(workspace(), ids)));
   handle('records:freeze', (input) => workspace().records.freeze(input));
   handle('records:getVersion', (id) => workspace().records.getVersion(id));
   handle('records:correct', (input) => workspace().records.correct(input));

@@ -125,6 +125,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Saves itself** | A couple of seconds after you pause, and every five seconds while you type. There's no Save button to forget |
 | **Spell check** | With your own dictionary, so invented names stop being marked wrong |
 | **Find and replace** | In a chapter, a book or the whole project. A replace across chapters has an Undo |
+| **Research** | Sources with their web address, author and dates, your notes, and pictures and PDFs kept encrypted with the project. Web clips from Recon Browser are filed here, and their words don't count toward a book |
 | **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
 | **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
 | **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic, Glass or Crystal, seventeen fonts, and control of text size and page width |
@@ -163,9 +164,10 @@ open the app from *System Settings → Privacy & Security*.
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
 **New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
-project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal.
+project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, built and not
+released yet: research sources with pictures and PDFs, and web clips filed as sources.
 
-Coming after 3.15.1: research, citations and search by meaning. See the [roadmap](ROADMAP.md).
+Coming after 3.15.2: citations and search by meaning. See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 
@@ -174,7 +176,7 @@ than the usual handling, as `kinds`:
 
 | Kind | What this app does with it |
 |---|---|
-| `research` | A web clip. It waits to be filed with its source, and starts on a book called *Research* |
+| `research` | A web clip. It waits until you add it, and becomes a Research record with its source in the fields |
 
 A document of any other kind arrives as a plain document, and you choose where it goes.
 
