@@ -1,7 +1,7 @@
 {
   "source": "neogentrics/recon-core",
-  "tag": "v0.3.1",
-  "commit": "a12a1ae8cab5097aafa543d5f4ac7fef4b2c507b",
+  "tag": "v0.4.1",
+  "commit": "fdeedd3392fcd79de65144feb912102f5a69599a",
   "into": "src/main/core",
   "pieces": {
     "read-aloud": {
@@ -29,7 +29,17 @@
         "bibliography.js": "1abc5d0e2df1ff502c6ab7ae2a03a2c21d452f9210cfafbf4b38b46314d3b063",
         "styles.js": "9b53a4def4fac36a659890024b68221321eeec70902cb0d7f89b1c19d131235b"
       }
+    },
+    "smart-search": {
+      "dependencies": {
+        "onnxruntime-web": "^1.31.1"
+      },
+      "files": {
+        "smart-core.js": "f26a83a12f301e6081528d856903f8053aa003914d1f4869e8a1a637ee8d6a8c",
+        "smart-search.js": "038f407ede4c8e1b6ed1c5cd7be1726e2438d66b159873877426a47c839fa517",
+        "smart-worker.js": "ea7349dedf13b1379b87473016043de9cbd01a341be3649f5f27bdaf2a7f58bf"
+      }
     }
   },
-  "hash": "2cda39eb2adb45795e2edbba0da0ba2a6187258dd7990ac568433314b217b24a"
+  "hash": "cc72a6248d9d1426be82b8eaac112619c423650a26605675e5937129671d4669"
 }

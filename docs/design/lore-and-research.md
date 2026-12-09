@@ -282,6 +282,45 @@ The index holds numbers worked out from your words, so it's treated as your word
 database,** encrypted with it, and is never sent anywhere. The Reader keeps its index in files beside the model, and that part
 isn't to be copied. A locked project has no search, and locking ends the process.
 
+### As built in 3.15.4
+
+- **Model:** multilingual-e5-small in Xenova's ONNX form, revision `761b726`: `onnx/model_quantized.onnx` (118,308,185 bytes) and
+  `tokenizer.json` (17,082,730 bytes), each checked against a SHA-256 built into the app. About 140 MB, once, only after a
+  system message that offers *Download*, *Read the Licence* and *Cancel*, with Cancel as the default.
+- **Where the code lives:** the model's download, tokenizer, quantised index and worker are the recon-core piece `smart-search`
+  (the Reader's code, moved), and this app has its own copy at `src/main/core/smart-search`, as with read aloud. The app adds
+  `src/main/smart.js`, which owns the index in the project and decides what is read. **The Reader itself isn't changed.** To
+  switch it over later: take recon-core v0.4.1 or later, delete its copies of the same files, and keep its own index files, which
+  can stay as they are.
+- **Process:** a utility process on the same engine as read aloud (`dist/smart-worker.cjs`, WebAssembly in `dist/voice/`). It only
+  turns text into numbers. It's started when something needs it, ends after five idle minutes, and is ended at once when the
+  project is closed or locked. Opening a project starts nothing.
+- **In the project:** two tables, `smart_state` and `smart_index`, made when smart search is first turned on in a project. **No
+  database step was added,** since older versions ignore tables they don't know, and a project that has them still opens in
+  3.15.3 and earlier. For each page the index holds its numbers, a short fingerprint of its text, and which line each passage
+  starts on. **No passage of text is stored:** a result's snippet is cut from the page as it is now.
+- **Reading:** passages of about 900 characters, up to 400 for a page, in batches of eight, in the background. A search starts a
+  reread of anything that has changed. Results are those close enough to the best one, with the folder's average direction taken
+  away (see `smart-core.js`) so that short vague passages don't look near everything.
+- **Choosing a result** opens the page without marking a match, because the match is a meaning, not a word.
+- **Measured** on 7 December 2026 and again on 9 December 2026 with the real model, on a 2017 desktop processor (Ryzen 7 1700,
+  8 threads), on Linux, with a made-up project of 107,693 words in 50 chapters (`scripts/measure-smart.cjs`):
+
+| | Measured |
+|---|--:|
+| Reading the whole project, first time (999 passages) | 90.7 s |
+| Words read each second | about 1,190 |
+| One question, median of 5 | 41 ms |
+| One question, slowest of 5 | 91 ms |
+| The app's main process afterwards | 194 MB |
+
+- **What couldn't be tested:** Windows and Mac; a laptop or any computer slower than this one; the process's own memory
+  (the design's 700 MB estimate is unchecked); real writing; invented words; a very large project (500,000 words); the
+  installed app, where the self-test reports the process starting and giving numbers back, but only with the app's test-mode
+  stand-in. **The checks that run on every change use that stand-in,** which treats a few words (car, automobile, sedan,
+  vehicle; cat, feline, kitten) as one meaning. **They prove the plumbing, not the quality of the answers.** The model itself was
+  run only by hand, on Linux, on a made-up project, and found its planted chapter first for the one question tried.
+
 ## Connect Claude
 
 Because these are records, Claude sees them under the access you've chosen, and author-only notes never. Attachments stay out

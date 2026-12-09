@@ -46,7 +46,11 @@ for (const file of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.mjs']
   cpSync(join(root, 'node_modules/onnxruntime-web/dist', file), join(dist, 'voice', file));
 }
 await build({
-  entryPoints: { 'voice-worker': join(root, 'src/main/core/read-aloud/voice-worker.js') },
+  entryPoints: {
+    'voice-worker': join(root, 'src/main/core/read-aloud/voice-worker.js'),
+    // Smart search: the process that reads for meaning, with the same ONNX Runtime files in voice/.
+    'smart-worker': join(root, 'src/main/core/smart-search/smart-worker.js'),
+  },
   outdir: dist,
   outExtension: { '.js': '.cjs' },
   bundle: true,

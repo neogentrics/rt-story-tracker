@@ -507,7 +507,8 @@ export class WritingRoom {
     }
     await this.showMode('records');
     await this.records.openRecord(result.id);
-    if (this.records.page?.id === result.id) this.records.page.reveal(result.where, { find });
+    // A result found by meaning has no word to show.
+    if (!result.smart && this.records.page?.id === result.id) this.records.page.reveal(result.where, { find });
   }
 
   // Insert a citation where the cursor is in the chapter. With the cursor in one already, this changes it.

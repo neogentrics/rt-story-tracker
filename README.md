@@ -128,6 +128,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Research** | Sources with their web address, author and dates, your notes, and pictures and PDFs kept encrypted with the project. Web clips from Recon Browser are filed here, and their words don't count toward a book |
 | **Citations** | A Research record holds a source's kind, authors, year, where it appeared, pages, publisher and DOI. Bring sources in from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter, and every export adds the list. APA, MLA, Chicago, IEEE and Harvard |
 | **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
+| **Smart search** | Find a page by what it means, not only by its words, in about 90 languages. Off until you turn it on. It downloads a model of about 140 MB once, after you agree, and works on your computer. What it works out stays inside the project, encrypted with it, and a locked project has none |
 | **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
 | **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic, Glass or Crystal, seventeen fonts, and control of text size and page width |
 | **Focus mode** | Just the page, until you press Esc |

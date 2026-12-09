@@ -26,6 +26,8 @@ const { Security } = require('./security');
 const { AudioFiles } = require('./read-aloud/audio-files');
 const { checkEngine } = require('./read-aloud/engine-check');
 const { ReadAloud, workerIn } = require('./read-aloud');
+const { checkSmart } = require('./smart-check');
+const { SmartSearch, workerIn: smartWorkerIn } = require('./smart');
 const { runSelfTest, writeInWindow } = require('./self-test');
 const { Settings } = require('./settings');
 const { Tutorial } = require('./tutorial');
@@ -47,6 +49,7 @@ let workspace = null;
 let settings = null;
 let folderLinks = null;
 let readAloud = null;
+let smart = null;
 let audioFiles = null;
 let backups = null;
 let security = null;
@@ -176,10 +179,22 @@ function openLibrary() {
       // Only a test, running from the source, can have a voice that plays a tone and a download that downloads nothing.
       fake: !app.isPackaged && process.env.RTST_FAKE_VOICES === '1',
     });
+    smart = new SmartSearch({
+      workspace,
+      // The model is downloaded to here, if the author asks for it. It's never part of the app.
+      root: path.join(app.getPath('userData'), 'smart-search'),
+      worker: smartWorkerIn(app.getAppPath()),
+      fetch: (url, options) => net.fetch(url, options),
+      fork: forkSmart,
+      onProgress: (status) => mainWindow?.webContents.send('smart:progress', status),
+      // As with the voices: only a test, running from the source, can have a model that hashes words and a download that downloads nothing.
+      fake: !app.isPackaged && process.env.RTST_FAKE_SMART === '1',
+    });
     audioFiles = new AudioFiles();
     // Closing or locking a project ends the voice, which holds its words in memory, and any audio export with it.
     workspace.whenClosed(() => {
       readAloud.hush();
+      smart.hush();
       audioFiles.abandonAll();
     });
     backups = new Backups(workspace, settings);
@@ -336,6 +351,11 @@ function forkVoice(script) {
   return utilityProcess.fork(script, [], { serviceName: 'RT Story Tracker voices', stdio: 'ignore' });
 }
 
+// The process that reads for meaning (smart.js). It holds the words it's given in memory, so closing or locking a project ends it.
+function forkSmart(script) {
+  return utilityProcess.fork(script, [], { serviceName: 'RT Story Tracker smart search', stdio: 'ignore' });
+}
+
 // The speech engine and the MP3 encoder both load from inside the installed app, so this is only proven by doing it from there. The
 // encoder has to be a file of its own outside the app's archive, so that it can be replaced.
 async function voiceFromHere() {
@@ -475,6 +495,8 @@ async function selfTest() {
     console.log(`Self-test: lock is ${locked}`);
     const voice = await Promise.race([voiceFromHere().catch((error) => error.message), timeout(90000, 'timed out')]);
     console.log(`Self-test: voice is ${voice}`);
+    const reading = await Promise.race([checkSmart({ fork: forkSmart, worker: smartWorkerIn(app.getAppPath()) }), timeout(90000, 'timed out')]);
+    console.log(`Self-test: smart search is ${reading}`);
     const connector = await Promise.race([claudeFromHere().catch((error) => error.message), timeout(60000, 'timed out')]);
     console.log(`Self-test: Claude’s helper ${connector}`);
     workspace.closeProject();
@@ -486,8 +508,9 @@ async function selfTest() {
     report.checks.push({ name: 'reads those three files back in, and keeps an attachment', passed: imported === 'imported', detail: imported });
     report.checks.push({ name: 'locks a project with a password and opens it again', passed: locked === 'locked', detail: locked });
     report.checks.push({ name: 'starts the speech engine, and encodes MP3 with an encoder that can be replaced', passed: voice === 'ready', detail: voice });
+    report.checks.push({ name: 'starts the smart search process from inside the app, and gets vectors from it', passed: reading === 'ready', detail: reading });
     report.checks.push({ name: 'starts Claude’s helper from inside the app, and answers it', passed: connector === 'answered', detail: connector });
-    report.ok = report.ok && state === 'ready' && writing === 'saved' && printed === 'exported' && imported === 'imported' && locked === 'locked' && voice === 'ready' && connector === 'answered';
+    report.ok = report.ok && state === 'ready' && writing === 'saved' && printed === 'exported' && imported === 'imported' && locked === 'locked' && voice === 'ready' && reading === 'ready' && connector === 'answered';
   } catch (error) {
     report = { ok: false, error: error.stack };
   }
@@ -613,6 +636,7 @@ if (!app.requestSingleInstanceLock()) {
       updater,
       folderLinks: () => folderLinks,
       readAloud: () => readAloud,
+      smart: () => smart,
       audioFiles: () => audioFiles,
       backups: () => backups,
       security: () => security,
