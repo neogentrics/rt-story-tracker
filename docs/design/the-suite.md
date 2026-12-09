@@ -242,6 +242,49 @@ library screen doesn't have one yet. Recon Browser has been added to the shared 
 asked for status. `test/e2e/apps-status.e2e.cjs` drives the real window through every dot, the panel, Refresh, Link, Remove, Get it
 and turning App Link on and off.
 
+## Link all
+
+One question, then every Recon Towers app on this computer that isn't linked is opened in turn and linked, so nobody has to find the
+Link button app by app. Built after 3.15.2, with no version number yet.
+
+**The code is a piece of recon-core, `link-all`, written there for every app to use,** and this app takes in its own copy
+(`src/main/core/link-all`). It holds the rules and the words and has no Electron, screen or sockets in it. This app gives it the
+rows of its Apps panel, how to tell whether an app is running, how to open one, and how to ask it to link. Another app does the same
+with its own panel and its own way to open apps.
+
+**The rules, all tested.**
+
+- **Asked once.** At start-up, if some app of the suite is on this computer (installed, or running) and not linked, and the question has
+  never been answered. The answer, `yes` or `no`, is kept in this computer's settings (`linkAll`), and after either the question is
+  never asked at start-up again. Escape counts as no. It isn't asked where nobody is there to answer: not in a self-test, not over a lock
+  screen or an open window, not when the app was started to open a file.
+- **One button, never a nag.** The Apps panel has *Link all* whenever some app can be linked, whatever was answered. Leaving the question
+  from there changes nothing. Saying yes from there, when it was never answered, counts as yes.
+- **Yes turns App Link on if it was off,** because this app has to be listening to ask another to link, and the question says so.
+- **One app at a time,** because the person answers in each app, one question each. An app that isn't running is opened by
+  `launchInstalled`, which only starts the suite's own apps, with no shell and no arguments. It waits up to 30 seconds for the app to
+  answer, then asks it to link. The other app shows its own *Link* question, and the step on screen says to click *Link* in it.
+- **A no, a silence, an app that won't start, a busy app and an app that needs an update** are each in the done list, and the next app
+  goes ahead. *Stop* stops after the app being asked now, which can't be cancelled half way, and the rest are listed as not linked.
+- **An app whose protocol doesn't fit is named, never opened,** and the done list says it needs an update.
+- **Links are kept by the other app's id.** The version of either app is no part of a link, so an ordinary update leaves it where it
+  was. A link is only treated as broken when `linkability` says the protocols no longer fit, which the panel already shows as *Needs an
+  update to link*. A test links with an app, then updates both (a new version for this app's own start, and for the other app's
+  installed file and its running answer), and checks the link is still there, still listed as linked and still answers. Another
+  test checks an incompatible protocol is shown as needing an update and the link is **not** thrown away.
+
+**Calls made while building it, which are the owner's to overrule:**
+
+- A new app installed after the question was answered doesn't bring the question back. The button is there for it.
+- The question is asked even when App Link is off, since saying yes turns it on. Say if it should only be asked when it's on already.
+- The 30 seconds for an app to come up, and the two minutes for the person to answer in it, are App Link's own.
+
+**Not tested.** Windows and Mac, and opening a real installed app: the real app test opens a stand-in whose start-up the test performs, and
+the unit tests use a stand-in that opens nothing. An app that is already running with App Link turned off in it can't be found by this
+app, so it is opened again (the system decides what that does) and reported as not started, with *App Link may be off in it* in the
+words. Nothing was tried against RT Markdown Reader or any other real app, so whether its Link question shows up in front is
+unverified.
+
 ## Updates and compatibility
 
 The Apps panel also says when an app has a newer version, and when two apps can't link. It follows the plan in `docs/app-suite.md` in

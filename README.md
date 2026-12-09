@@ -117,7 +117,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Bring in records** | From spreadsheets (CSV) or Markdown files, a whole folder, or an unzipped Notion export. You see where each column goes before anything is written, and get a report of what landed |
 | **Timeline** | Your events as a line with a row for each series, or as a table, on your own calendar of eras and months, with warnings where dates contradict each other |
 | **Places** | Places inside places, shown as a tree, each with what happens there |
-| **The other Recon Towers apps** | An Apps panel lists the ones on this computer, installed or running, and links you once. A linked app can send you documents, see a short line about what's open, and ask for a book's word count, never your writing |
+| **The other Recon Towers apps** | An Apps panel lists the ones on this computer, installed or running, and links you once, or links them all in one go: it asks once when it starts, then opens each app in turn for you to click Link, and a button in the panel offers it again. A linked app can send you documents, see a short line about what's open, and ask for a book's word count, never your writing |
 | **Series, books, parts, chapters** | Three columns, as in the old app. A project holds series and books, and a book holds parts and chapters |
 | **Move things around** | Drag a chapter to reorder it, into a part, or to another book. Alt and the arrow keys work too |
 | **Lists that fit how you work** | Resize the two lists, fold series and parts away, and right-click anything in them to rename, move, duplicate, export or trash it. The Menu key and Shift+F10 open the same menu |
@@ -166,11 +166,11 @@ open the app from *System Settings → Privacy & Security*.
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
 **New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
-project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, research sources
+project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, released on 9 December 2026, research sources
 with pictures and PDFs, and web clips filed as sources. In 3.15.3, built and not released yet: citations, from BibTeX, CSL JSON
-or Zotero, in five styles, in every export.
+or Zotero, in five styles, in every export. In 3.15.4, also built and not released yet: search by meaning.
 
-Coming after 3.15.3: search by meaning. See the [roadmap](ROADMAP.md).
+See the [roadmap](ROADMAP.md).
 
 ### What this app does with each kind of document
 

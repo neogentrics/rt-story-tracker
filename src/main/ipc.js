@@ -346,6 +346,10 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('link:get', (id) => linking().getApp(id));
   handle('activity:set', (input) => workspace().setActivity(input ?? {}));
   handle('link:unlink', (id) => linking().unlink(id));
+  handle('link:allOffer', () => linking().linkAllOffer());
+  handle('link:allAnswer', (answer) => linking().answerLinkAll(answer));
+  handle('link:allStart', () => linking().linkAll());
+  handle('link:allStop', () => linking().stopLinkAll());
   handle('link:openInReader', busyWhile(workspace, (input) => linking().openInReader(input)));
   handle('inbox:list', () => inbox().list());
   handle('inbox:add', busyWhile(workspace, (input) => inbox().add(workspace(), input)));
