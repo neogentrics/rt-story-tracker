@@ -150,10 +150,10 @@ Sales & Royalties under Business Ops, which he's kept apart from the stories.
 | Thing | Home | What this app does |
 |---|---|---|
 | Marketing, launches, royalties, accounts | RT Author Desk | Nothing. It's off this roadmap's Later list. |
-| Published editions, formats, dates, store links | RT Author Desk | v3.16's catalog shows them, read over App Link |
+| Published editions, formats, dates, store links | RT Author Desk | The catalog of books (was v3.16, no number yet) shows them, read over App Link |
 | Writing status, word counts, what's left | This app | Keeps them, and Author Desk shows them |
 
-It's what he already set up: stories and business apart. Until Author Desk exists, v3.16's catalog lets him type the
+It's what he already set up: stories and business apart. Until Author Desk exists, the catalog of books lets him type the
 published facts in, and they move across when it arrives.
 
 ### 19. Recovery defaults (before v3.6)

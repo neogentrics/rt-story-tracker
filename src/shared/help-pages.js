@@ -62,7 +62,7 @@ const HELP_TOPICS = [
     body: [
       'Smart search finds a page by what it means, so “who looks after the light on the headland” can find a page about a lighthouse keeper. It’s in Search Everything, under Smart search, and its results are marked smart beside the ones that match your words. It does nothing until you turn it on.',
       'Turning it on downloads a model of about 140 MB, once, and only after you agree. The window shows its licence first. It’s checked against its fingerprint, and it runs on your computer: nothing you write is sent anywhere. Each project you turn it on in then reads its pages in the background. The first time takes minutes for a long book, and word search works throughout. After that, only pages that changed are read again.',
-      'What it works out is kept inside the project, encrypted with it, and goes with a copy or a backup of the project. A locked project has no smart search, and locking ends it. Turn it off in a project to delete what was kept, and remove the model to take back the space. Versions before 3.15.4 ignore it, and nothing stops them opening the project.',
+      'What it works out is kept inside the project, encrypted with it, and goes with a copy or a backup of the project. A locked project has no smart search, and locking ends it. Turn it off in a project to delete what was kept, and remove the model to take back the space. Smart search needs no database step of its own, but 3.15.2 and earlier won’t open a project once 3.16.0 has (because of citations), so update every computer that opens your projects.',
     ],
   },
   {
@@ -82,7 +82,7 @@ const HELP_TOPICS = [
       'A source is a Research record. Besides its title and author it can hold its kind (article, book, thesis and so on), editors, year, where it appeared, volume, issue, pages, publisher, place, edition and DOI. A date can be just a year, such as 2019. In Sources and Citations, under File then This Project, bring sources in from a BibTeX or CSL JSON file, or read Zotero while it is running on this computer. Nothing goes over the internet.',
       'To cite a source, put the cursor in a chapter and choose Insert Citation from the Edit menu. Pick the source, add a page if you like, and the citation goes in as it reads in your style, such as (Marsh & Okoye, 2019, p. 9). It is a hidden mark on those words, so click one and choose Insert Citation to change it. Footnotes aren’t used.',
       'Sources and Citations also chooses the style: APA, MLA, Chicago, IEEE or Harvard. Choosing another writes every citation again, and a chapter that changes keeps its earlier version. If you change a source, choose Update the citations in my chapters.',
-      'Every export format has the citations as words, and adds the list of the sources a book cited at its end. A book that cites nothing has no list. Once a project has used 3.15.3, 3.15.2 and earlier won’t open it, so update every computer that opens your projects.',
+      'Every export format has the citations as words, and adds the list of the sources a book cited at its end. A book that cites nothing has no list. Once a project has used 3.16.0, 3.15.2 and earlier won’t open it, so update every computer that opens your projects.',
     ],
   },
   {

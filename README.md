@@ -166,9 +166,13 @@ open the app from *System Settings → Privacy & Security*.
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.
 
 **New in 3.15:** lore pages, story ideas and a dictionary for each project; then, in 3.15.1, one search for the whole
-project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, released on 9 December 2026, research sources
-with pictures and PDFs, and web clips filed as sources. In 3.15.3, built and not released yet: citations, from BibTeX, CSL JSON
-or Zotero, in five styles, in every export. In 3.15.4, also built and not released yet: search by meaning.
+project, a check for links that lead nowhere, buttons that stand out and a fourth look, Crystal. In 3.15.2, research sources
+with pictures and PDFs, and web clips filed as sources.
+
+**New in 3.16:** citations, from BibTeX, CSL JSON or Zotero, in five styles and in every export; smart search, which finds a
+page by what it means, using a model of about 140 MB that is downloaded once after you agree; and Link all, which links every
+Recon Towers app on your computer in one go. 3.15.2 and earlier won’t open a project once 3.16.0 has, so update every computer
+that opens your projects.
 
 See the [roadmap](ROADMAP.md).
 

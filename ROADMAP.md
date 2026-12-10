@@ -42,8 +42,9 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.12](#v312--read-aloud) | Read aloud | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.0), [3.12.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.1), then [3.12.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.12.2)) |
 | [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial) | Connect Claude, Reading mode and the Tutorial | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.13.0), 2026-12-07) |
 | [v3.14](#v314--timeline-and-places) | Timeline and places | ✅ Released ([3.14.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.14.0), 2026-12-07) |
-| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | 🚧 [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) and [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) released 2026-12-08, [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) released 2026-12-09. 3.15.3 and 3.15.4 built, not released |
-| [v3.16](#v316--where-every-book-stands) | Where every book stands | Planned |
+| [v3.15](#v315--lore-ideas-research-dictionaries) | Lore, ideas, research, dictionaries | ✅ Released ([3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) and [3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1), 2026-12-08, then [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2), 2026-12-09). Citations and smart search, planned as 3.15.3 and 3.15.4, went into 3.16.0 |
+| [v3.16](#v316--citations-smart-search-and-link-all) | Citations, smart search and Link all | 🚧 **3.16.0 is ready to release** (dated 2026-12-09). Built and tested, waiting for the Release workflow to be run |
+| [v3.x](#v3x--where-every-book-stands) | Where every book stands | Planned. It was going to be v3.16, so its number isn't set yet |
 | [v3.17](#v317--claude-and-ai) | Claude and AI | Planned |
 | [v3.18](#v318--leaving-notion) | Leaving Notion | Planned |
 | [v3.19](#v319--two-computers) | Two computers | Planned |
@@ -263,7 +264,7 @@ clips decision 29, in [decisions](docs/decisions.md). Clips are in this release 
 | Canon lock | S | Locked items warn before they change, and change only if the author confirms. |
 | 🙋🛡️ Clips from Recon Browser | S | Web research sent by Recon Browser over App Link, as a document of kind `research` with its source as front matter. It waits in the inbox, and nothing is filed or fetched without your choice. A locked project holds it until unlocked. No new protocol: it uses the key you approve once. |
 | 🙋 Apps status icon | S | A small icon on the toolbar whose dot says at a glance whether other Recon Towers apps are linked, found or off, in words as well as colour. It opens the Apps panel, which lists every app with what you can do about it, including where to get one you don't have yet. The same in every app. |
-| 🙋 Link all | S | **Built, not released yet.** The first time the app starts with other Recon Towers apps installed and not linked, it asks once: *Link all your Recon apps?* Yes opens each app in turn with a step to click *Link* in it, then a list of what happened. No is remembered and never asked again, and the Apps panel has a *Link all* button whenever an app can be linked. Links are kept by the other app's id and never its version, so an update doesn't break one. Its code is a new piece of the [shared code module](#ongoing--polish--distribution) that any app can take in. |
+| 🙋 Link all | S | **In 3.16.0, ready to release.** The first time the app starts with other Recon Towers apps installed and not linked, it asks once: *Link all your Recon apps?* Yes opens each app in turn with a step to click *Link* in it, then a list of what happened. No is remembered and never asked again, and the Apps panel has a *Link all* button whenever an app can be linked. Links are kept by the other app's id and never its version, so an update doesn't break one. Its code is a new piece of the [shared code module](#ongoing--polish--distribution) that any app can take in. |
 | 🙋🛡️ Updates and compatibility in the Apps panel | S | The panel says when another app has a newer version, with both numbers and the right button, and it never stops a link. Two apps link or don't by their App Link version, never by the app's version, so an ordinary release can't break a link. Only an incompatible protocol blocks, and then the older app says *Needs an update to link*. The latest versions come from one small file on the Recon Towers site, with nothing about you in the request. |
 | 🙋 Looks like the same family | S | A Help menu like the Reader's (Help Center, Keyboard Shortcuts, Check for Updates, About with the version), About as a window in the app with its links and *Copy Version Details*, a top bar on the library screen with Preferences and the apps icon, and F3 for Find Next. The Reader's **Tutorial** and **Find a Command** are left for later. |
 | 🙋 Matches the suite's look and feel | S | Menus and words like RT Markdown Reader's, as set out in `docs/app-suite.md` there. File is short, with the project's own commands in a **This Project** submenu and *Export* and *Print* beside it, *Preferences* ends the Edit menu, and zoom is in a View submenu. Help is Help Center, Check for Updates and About with the version (Keyboard Shortcuts is kept, as in the Reader), and **Tutorial is left out of the menu until it exists**. Labels follow the Reader's (*Open…*, *Exit*, *Restart to Update*). One automated test opens every main screen, checks that every control has a name and that the main flows work from the keyboard. |
@@ -395,12 +396,12 @@ its lock file. Underline words, choose each style from the Styles menu, export t
 
 🙋 Everything else a story needs.
 
-**Out in five smaller releases** ([the design](docs/design/lore-and-research.md), [decision 35](docs/decisions.md)):
+**Out in three releases** ([the design](docs/design/lore-and-research.md), [decision 35](docs/decisions.md)):
 3.15.0 with dictionary, lore pages and story ideas, **released as [3.15.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.0) on
 2026-12-08**; 3.15.1 with One search, Check links, the new buttons and the Crystal look, **released as
-[3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) on 2026-12-08**; 3.15.2 with research and web
-clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) on 2026-12-09**; 3.15.3 with citations,
-**built and not released yet**; and 3.15.4 with smart search, **built and not released yet**.
+[3.15.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.1) on 2026-12-08**; and 3.15.2 with research and web
+clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.15.2) on 2026-12-09**. Citations and smart search, which were to be 3.15.3 and 3.15.4, are in
+[3.16.0](#v316--citations-smart-search-and-link-all) instead.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -408,16 +409,29 @@ clips, **released as [3.15.2](https://github.com/neogentrics/rt-story-tracker/re
 | 🙋 Story ideas | S | Jot it, tag it, and turn it into a book when it's ready. |
 | 🙋 Dictionaries | M | Glossary and invented words, with meanings and a pronunciation guide, including words from other languages. Feeds spell check and read aloud in this app, so a name is taught once. If RT Markdown Reader is linked, its voices can use the pronunciations too, over App Link: a bonus, never needed. |
 | 🙋 Research | M | Sources, notes, pictures and PDFs, attached to what they're for. Clips from Recon Browser become Research records, with the source as the citation. |
-| Citations | M | **Built in 3.15.3, not released yet.** Bring in sources from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter as a hidden mark, and every export format adds the list at the end. APA, MLA, Chicago, IEEE and Harvard, with no footnotes. The code that reads sources and writes the styles is now a piece of the [shared code module](#ongoing--polish--distribution), `citations`, and this app has its own copy. RT Markdown Reader still has its own and can switch over later. |
 | One search | M | Across chapters, records, lore and research. |
-| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. **Built for 3.15.4, not released yet:** its code moved from RT Markdown Reader into the shared code module (recon-core, `smart-search`), and this app has its own copy. |
 | Check links | S | Finds mentions and links that lead nowhere, across chapters, records and lore. Built into this app, with no other app needed. Whether its code comes from the shared code module isn't decided. |
 
 **Test:** load the Universe Bible, Races and Research Library, and find a fact by search alone.
 
-## v3.16 — Where every book stands
+## v3.16 — Citations, smart search and Link all
 
-🙋 The Book Catalog and Works in Progress, kept current by the work itself.
+🚧 **3.16.0 is ready to release.** It is built and tested and dated 2026-12-09 in the [changelog](CHANGELOG.md), and it is released when
+the Release workflow is run. Citations and smart search were built as 3.15.3 and 3.15.4 and are released with Link all as 3.16.0.
+**3.15.2 and earlier won't open a project once 3.16.0 has** (citations add database step 13), so update every computer.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Citations | M | **In 3.16.0, ready to release.** Bring in sources from BibTeX, CSL JSON or Zotero on this computer, cite them in a chapter as a hidden mark, and every export format adds the list at the end. APA, MLA, Chicago, IEEE and Harvard, with no footnotes. The code that reads sources and writes the styles is now a piece of the [shared code module](#ongoing--polish--distribution), `citations`, and this app has its own copy. RT Markdown Reader still has its own and can switch over later. |
+| 🙋 Smart search | M | Search by meaning as well as by word, on your own computer, beside One search. Built into this app, with no other app needed. **In 3.16.0, ready to release.** Its code moved from RT Markdown Reader into the shared code module (recon-core, `smart-search`), and this app has its own copy. |
+| 🙋 Link all | S | **In 3.16.0, ready to release.** The first time the app starts with other Recon Towers apps installed and not linked, it asks once: *Link all your Recon apps?* Yes opens each app in turn with a step to click *Link* in it, then a list of what happened. No is remembered and never asked again, and the Apps panel has a *Link all* button whenever an app can be linked. Links are kept by the other app's id and never its version, so an update doesn't break one. Its code is a new piece of the [shared code module](#ongoing--polish--distribution) that any app can take in. |
+
+**Test:** cite a made-up source in a chapter and export the book; turn smart search on for a made-up project and find a page by what it means; link a second app with *Link all*.
+
+## v3.x — Where every book stands
+
+🙋 The Book Catalog and Works in Progress, kept current by the work itself. This was planned as v3.16 and has no number yet,
+because 3.16.0 is the release above.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -589,8 +603,8 @@ these devices sync with it.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds five pieces: the engine for read aloud, which this app took in with 3.12, the update card, citations (3.15.3), smart search (3.15.4) and Link all. Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
-| 🙋 Moving code into the shared module | M | The code RT Markdown Reader already has moves into `recon-core`, one piece at a time, and each app takes in its own copy: citations came in for 3.15.3 and smart search for 3.15.4, both built and not released yet. **Link all is the first piece written in the module,** for every app to use. RT Markdown Reader isn't changed by any of this: how it switches over to its copy is written down for its own session. |
+| 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds five pieces: the engine for read aloud, which this app took in with 3.12, the update card, citations, smart search and Link all (the last three in 3.16.0). Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
+| 🙋 Moving code into the shared module | M | The code RT Markdown Reader already has moves into `recon-core`, one piece at a time, and each app takes in its own copy: citations and smart search came in for 3.16.0, which is ready to release. **Link all is the first piece written in the module,** for every app to use. RT Markdown Reader isn't changed by any of this: how it switches over to its copy is written down for its own session. |
 | Code signing | S | Windows and Mac, as for RT Markdown Reader. |
 | Tutorial & Help Center | M | The Tutorial, with its item in the Help menu, is built in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). The longer Help Center guides are built in [v3.23](#v323--find-your-way-around); until then the Help Center is a short page of topics. |
 | Accessibility | S | Screen readers, contrast and keyboard use, checked in the tests. Started in 3.10: one test opens every main screen and checks every control has a name and the main flows work from the keyboard. |

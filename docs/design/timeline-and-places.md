@@ -185,7 +185,7 @@ a trackpad, and the new screens by hand on Windows and Mac.
 
 ## Not in 3.14
 
-Maps and pictures of places (pictures are 3.21), reading order beside timeline order (3.16), story dates on chapters,
+Maps and pictures of places (pictures are 3.21), reading order beside timeline order (with the catalog of books, once it has a number), story dates on chapters,
 printing the line or the table, and reading Notion directly.
 
 ## How it'll be built and tested
