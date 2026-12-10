@@ -1,15 +1,15 @@
 {
   "now": {
-    "title": "3.16.0, citations, smart search and Link all, is ready to release",
-    "note": "3.15.2, research and web clips, is the latest release, out on 9 December 2026. 3.16.0 is built, tested and dated 9 December 2026, and is released when the Release workflow is run. It holds citations and smart search, which were to be 3.15.3 and 3.15.4, and Link all. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer.",
+    "title": "3.16.0, citations, smart search and Link all, released 10 December 2026",
+    "note": "3.16.0 is the latest release, out on 10 December 2026 (3.15.2, research and web clips, came on 9 December). It holds citations and smart search, which were to be 3.15.3 and 3.15.4, and Link all. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer.",
     "items": [
       {
         "title": "3.15, then 3.16",
-        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, released 8 December 2026. 3.15.2: research sources with pictures and PDFs, and web clips filed as sources, released 9 December 2026. 3.16.0: citations, from BibTeX, CSL JSON or Zotero on this computer, in five styles and every export; smart search, which finds a page by what it means; and Link all. Ready to release. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer."
+        "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, released 8 December 2026. 3.15.2: research sources with pictures and PDFs, and web clips filed as sources, released 9 December 2026. 3.16.0: citations, from BibTeX, CSL JSON or Zotero on this computer, in five styles and every export; smart search, which finds a page by what it means; and Link all, released 10 December 2026. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer."
       },
       {
         "title": "Link all",
-        "text": "When other Recon Towers apps are on your computer and not linked, this app asks once: Link all your Recon apps? Say yes and each one is opened in turn, you click Link in it, and a list at the end says what happened. Say no and it never asks again, but the apps panel has a Link all button. An update to either app never undoes a link. It is part of 3.16.0, which is ready to release."
+        "text": "When other Recon Towers apps are on your computer and not linked, this app asks once: Link all your Recon apps? Say yes and each one is opened in turn, you click Link in it, and a list at the end says what happened. Say no and it never asks again, but the apps panel has a Link all button. An update to either app never undoes a link. It is part of 3.16.0, released 10 December 2026."
       },
       {
         "title": "3.14: Timeline and places",
