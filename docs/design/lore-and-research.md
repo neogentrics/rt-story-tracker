@@ -8,9 +8,10 @@ tags: [design, lore, research, search, dictionary]
 
 # Lore and research
 
-For 3.15. **Four of its five releases are built:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one search, Check
-links), both released on 8 December 2026, 3.15.2 (research and web clips), released on 9 December 2026, and 3.15.3
-(citations), built and not released. The last isn't.
+For 3.15. **Three of its five releases were released as 3.15:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one
+search, Check links), both on 8 December 2026, and 3.15.2 (research and web clips), on 9 December 2026. **The last two, citations
+and smart search, were built as 3.15.3 and 3.15.4 and are released together, with Link all, as 3.16.0** (dated 9 December 2026,
+ready to release). Their sections below keep the numbers they were built under.
 The [choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
@@ -140,7 +141,7 @@ Calls made while building it, which are the owner's to overrule:
 - **A moved chapter's comments, highlighting and letter colours stay with it in the Trash,** because a record's notes have
   none. The window says which chapters that's true of. After 30 days they're gone.
 - **Pictures filed with older clips stay with their book,** since nothing says which clip each came with. *Files* can move them.
-- **Date and Date read took whole dates only.** A year by itself waited for citations, and 3.15.3 has it.
+- **Date and Date read took whole dates only.** A year by itself waited for citations, and 3.16.0 has it.
 
 ## Citations
 
@@ -154,7 +155,7 @@ The Reader already reads these sources and formats these styles. How this app ge
 [choice 8](#the-owners-choices). The size is the risk: every export format has to carry a citation, which is why it could be
 an L.
 
-### As built in 3.15.3
+### As built in 3.15.3 (released in 3.16.0)
 
 - **Where the code lives.** Reading BibTeX, CSL JSON and Zotero, and the five styles, moved from RT Markdown Reader into the
   shared module as a piece called `citations` (recon-core v0.3.1, two files, with the Reader's Markdown syntax left behind).
@@ -282,7 +283,7 @@ The index holds numbers worked out from your words, so it's treated as your word
 database,** encrypted with it, and is never sent anywhere. The Reader keeps its index in files beside the model, and that part
 isn't to be copied. A locked project has no search, and locking ends the process.
 
-### As built in 3.15.4
+### As built in 3.15.4 (released in 3.16.0)
 
 - **Model:** multilingual-e5-small in Xenova's ONNX form, revision `761b726`: `onnx/model_quantized.onnx` (118,308,185 bytes) and
   `tokenizer.json` (17,082,730 bytes), each checked against a SHA-256 built into the app. About 140 MB, once, only after a
@@ -297,7 +298,7 @@ isn't to be copied. A locked project has no search, and locking ends the process
   project is closed or locked. Opening a project starts nothing.
 - **In the project:** two tables, `smart_state` and `smart_index`, made when smart search is first turned on in a project. **No
   database step was added,** since older versions ignore tables they don't know, and a project that has them still opens in
-  3.15.3 and earlier. For each page the index holds its numbers, a short fingerprint of its text, and which line each passage
+  3.15.2 and earlier. For each page the index holds its numbers, a short fingerprint of its text, and which line each passage
   starts on. **No passage of text is stored:** a result's snippet is cut from the page as it is now.
 - **Reading:** passages of about 900 characters, up to 400 for a page, in batches of eight, in the background. A search starts a
   reread of anything that has changed. Results are those close enough to the best one, with the folder's average direction taken
@@ -329,7 +330,7 @@ of reach, as now. Nothing about the access levels changes.
 ## Older versions
 
 A kind of record that says it's lore, an idea, a word or research is something 3.14 doesn't know, and it could drop that the
-next time it saves the kind. So releases 1, 3 and 4 each add a database step (3.15.2 added step 12, and 3.15.3 step 13 for
+next time it saves the kind. So releases 1, 3 and 4 each add a database step (3.15.2 added step 12, and 3.16.0 step 13 for
 the citation fields). Search and smart search only add things that
 older versions ignore.
 

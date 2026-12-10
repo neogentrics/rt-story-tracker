@@ -245,7 +245,7 @@ and turning App Link on and off.
 ## Link all
 
 One question, then every Recon Towers app on this computer that isn't linked is opened in turn and linked, so nobody has to find the
-Link button app by app. Built after 3.15.2, with no version number yet.
+Link button app by app. Released in 3.16.0 with citations and smart search (dated 2026-12-09, ready to release).
 
 **The code is a piece of recon-core, `link-all`, written there for every app to use,** and this app takes in its own copy
 (`src/main/core/link-all`). It holds the rules and the words and has no Electron, screen or sockets in it. This app gives it the

@@ -5,12 +5,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-For **3.15**, the fourth of five smaller releases: citations. This will be 3.15.3.
+## [3.16.0] - 2026-12-09
 
-**3.15.2 and earlier won’t open a project once 3.15.3 has, so update every computer that opens your projects.** A copy of the
-project as it was is kept first. Without this, an older version could open a project and quietly lose the details of its sources.
+Three things: **citations**, **smart search** and **Link all**. (Citations and smart search were built as 3.15.3 and 3.15.4;
+they and Link all are released together as 3.16.0, which finishes the 3.15 work on lore, research and search.)
 
-### Added
+**3.15.2 and earlier won’t open a project once 3.16.0 has, so update every computer that opens your projects.** A copy of the
+project as it was is kept first. Citations add a database step (step 13), and without it an older version could open a project
+and quietly lose the details of its sources and the citations in your chapters. Smart search and Link all need no database
+step of their own.
+
+### Citations
 - **Citations.** A Research record is a source, and now holds its kind (journal article, book, chapter in a book, doctoral or
   master’s thesis, report, web page), authors, editors, year, where it appeared, volume, issue, pages, publisher, place,
   edition and DOI. A Research kind made earlier gets the new fields once, and one you took away isn’t put back.
@@ -27,20 +32,10 @@ project as it was is kept first. Without this, an older version could open a pro
   everything*) has each citation as its words, and adds the list of the sources a book cited at its end.
 - A source’s citations count as mentions, so the source lists the chapters that cite it, and *Check links* finds a citation whose
   source has gone.
-- **Database step 13,** so 3.15.2 and earlier won’t open the project. A copy is kept first.
-
-### Changed
 - **Date boxes on Research and other records take a year by itself,** such as 2019, or a month such as 2019-03, as well as a
   whole date. A date that isn’t one yet isn’t saved, and the box says why.
-- The citation code (reading sources, formatting, the styles) is now a piece of the shared code module, recon-core, in this
-  app’s own copy, so it works with only this app installed.
 
-For **3.15**, the fifth of five smaller releases: smart search. (Not yet given a version number or date.)
-
-**Nothing here stops an older version opening a project.** Smart search adds no database step: what it keeps is in two
-tables made only when you turn it on in a project, and older versions ignore them.
-
-### Added for smart search
+### Smart search
 - **Smart search,** in *Search everything*: find a page by what it means, so *who looks after the light on the headland*
   can find a page about a lighthouse keeper. Its results are marked *smart* and sit under the ones that match your words.
   It’s off until you turn it on.
@@ -50,19 +45,12 @@ tables made only when you turn it on in a project, and older versions ignore the
 - **What it works out stays in the project,** encrypted with it, and is never sent anywhere. A locked project has no smart
   search, and locking ends the process. Turning it off in a project deletes what was kept.
 - **Only changed pages are read again,** in the background. Word search works throughout.
-- The code comes from RT Markdown Reader through the shared module recon-core (`smart-search`), as this app’s own copy.
+- On a 2017 desktop processor (Ryzen 7 1700, 8 threads), on Linux, with the real model and a made-up project of 107,693 words in
+  50 chapters, reading all 999 passages took 90.7 seconds (about 1,200 words a second), a question took 41 ms (the slowest
+  91 ms), and the app’s main process held 194 MB afterwards. **Not measured:** Windows, Mac, a laptop, the process’s own
+  memory, real writing, or invented words.
 
-### Measured
-On a 2017 desktop processor (Ryzen 7 1700, 8 threads), on Linux, with the real model and a made-up project of 107,693 words in
-50 chapters: reading all 999 passages took 90.7 seconds (about 1,200 words a second); a question took 41 ms (the slowest 91 ms);
-the app’s main process held 194 MB afterwards. **Not measured:** Windows, Mac, a laptop, the process’s own memory, real
-writing, or invented words.
-
-For **Link all**, a change to how the app links with other apps. (Not yet given a version number or date.)
-
-**Nothing here stops an older version opening a project.** It changes how the app links with other apps, not what a project holds.
-
-### Added for Link all
+### Link all
 - **Link all.** On start-up, if other Recon Towers apps are on this computer and not linked, the app asks once: *Link all your
   Recon apps?* Say yes and each unlinked app is opened in turn, with a step that says to click *Link* in it, then a list of what
   happened: linked, or not linked and why. *Stop* stops after the app being asked. Saying yes turns on App Link if it was off, and
@@ -70,11 +58,14 @@ For **Link all**, a change to how the app links with other apps. (Not yet given 
 - **Say no and it never asks again,** but the Recon Towers apps panel has a *Link all* button whenever some app on this computer can
   be linked. Nothing else asks.
 - **An app that needs an update to link is named, not offered,** and is never opened.
-- The code is a new piece of the shared module recon-core, `link-all`, which any Recon Towers app can take in. This app’s copy is
-  at `src/main/core/link-all`. The screens and what to open and ask are this app’s own.
 - **Links already made are not touched,** and a test now holds that. A link was always kept by the other app’s id and never its
   version, so after either app is updated it is still there. Only a change to the App Link protocol itself can break one, and the
   panel then says which app needs an update.
+
+### Changed
+- **The code for citations, smart search and Link all is now in the shared code module, recon-core** (`citations`,
+  `smart-search` and `link-all`), as this app’s own copy, so each works with only this app installed. The screens, and what to
+  open and ask, are this app’s own. RT Markdown Reader is not changed.
 
 ## [3.15.2] - 2026-12-09
 
