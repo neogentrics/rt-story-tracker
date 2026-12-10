@@ -11,7 +11,7 @@ tags: [design, lore, research, search, dictionary]
 For 3.15. **Three of its five releases were released as 3.15:** 3.15.0 (dictionary, lore pages, story ideas) and 3.15.1 (one
 search, Check links), both on 8 December 2026, and 3.15.2 (research and web clips), on 9 December 2026. **The last two, citations
 and smart search, were built as 3.15.3 and 3.15.4 and are released together, with Link all, as 3.16.0** (dated 9 December 2026,
-ready to release). Their sections below keep the numbers they were built under.
+released 10 December 2026). Their sections below keep the numbers they were built under.
 The [choices](#the-owners-choices) at the end are made. As with
 records, nothing about any one author's story is in the app or in this page: the examples are made up.
 
