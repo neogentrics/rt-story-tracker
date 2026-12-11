@@ -150,7 +150,7 @@ Sales & Royalties under Business Ops, which he's kept apart from the stories.
 | Thing | Home | What this app does |
 |---|---|---|
 | Marketing, launches, royalties, accounts | RT Author Desk | Nothing. It's off this roadmap's Later list. |
-| Published editions, formats, dates, store links | RT Author Desk | The catalog of books (was v3.16, no number yet) shows them, read over App Link |
+| Published editions, formats, dates, store links | RT Author Desk | The catalog of books (was v3.16, now v3.17) shows them, read over App Link |
 | Writing status, word counts, what's left | This app | Keeps them, and Author Desk shows them |
 
 It's what he already set up: stories and business apart. Until Author Desk exists, the catalog of books lets him type the
@@ -167,7 +167,7 @@ published facts in, and they move across when it arrives.
 ✅ **Built in 3.6 as recommended.** The warning turned out not to be needed: the password and the recovery key can only be
 replaced, never removed, so a locked project always has at least two.
 
-### 20. How Notion ends (before v3.18)
+### 20. How Notion ends (before v3.19)
 
 | Choice | In short |
 |---|---|
@@ -178,7 +178,7 @@ replaced, never removed, so a locked project always has at least two.
 Claude sessions today read and update Notion constantly, and other work depends on that, so the change has to be planned.
 Those habits are written in his Claude memory, and need changing at the switch.
 
-*Recommendation:* **One area at a time,** starting when v3.17 is out.
+*Recommendation:* **One area at a time,** starting when v3.18 is out.
 
 ### 21. Licence (before v3.0)
 
@@ -194,7 +194,7 @@ The repo has no licence. RT Markdown Reader is proprietary, with public source.
 
 Comparing this roadmap with RT Markdown Reader added four releases. The suite became v3.8, because Author Desk, RT Press and
 RT Audio Studio are being planned to it. Records and what follows moved up by one, to v3.9 to v3.20. Pictures and tables,
-read aloud and dictation, and finding your way around are v3.21 to v3.23.
+read aloud and dictation, and finding your way around are v3.22 to v3.24.
 
 ### 25. Which app keeps which export
 
@@ -290,7 +290,7 @@ AI release. It's **v3.13**, after *Files you bring in* (3.11) and *Read aloud* (
 
 - **With the connection:** your choice of access (Off to begin with, Read only, Suggest, or Read and write), and the record of every
   change Claude makes, which can be undone. A locked project is never reachable. It follows RT Markdown Reader's connector.
-- **Still later, together, in Claude and AI (3.17):** AI assist, your choice of AI, and signing in with Claude Code instead of a key.
+- **Still later, together, in Claude and AI (3.18):** AI assist, your choice of AI, and signing in with Claude Code instead of a key.
 - It was first planned as 3.11. It moved to 3.13 when the owner's own test of *Find my files* put sorting brought-in files first, and a
   tester's wish moved *Read aloud* up.
 
@@ -311,7 +311,7 @@ What it means here:
 
 - **Decision 14** (copy to begin with, and share a piece later) no longer applies to these features.
 - **Decision 25** stands: this app keeps its exports.
-- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v3.17), names said right and dictation (v3.22), and the
+- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v3.18), names said right and dictation (v3.23), and the
   Word, PDF and EPUB exports are to come from the module. The exports are this app's own code today.
 - **Not settled by this:** which print PDF engine the shared package uses, and who owns book layouts.
 
@@ -328,7 +328,7 @@ This is the owner's direct answer to the question: does publishing to blogs and 
 shared code module? An earlier version of this entry rested on a yes that may not have been about publishing. It also named Discord and
 left wikis out.
 
-- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v3.25, *Publish from this app*, and
+- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v3.26, *Publish from this app*, and
   nothing is being built yet.
 - **It depends on the shared code module.** The publishing code comes from there. The module now exists
   ([decision 31](#31-apps-stand-alone-and-shared-features-are-one-module)), but no publishing code is in it, and that moves in only when
@@ -339,7 +339,7 @@ left wikis out.
 How it fits [decision 31](#31-apps-stand-alone-and-shared-features-are-one-module): apps stand alone, so publishing can't depend on the
 Reader being installed. A feature two apps have is one shared module, not a second copy, and handing over by App Link is a bonus.
 
-Until v3.25 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
+Until v3.26 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
 
 **To settle before it's built:** the Lock is a password a project may or may not have. What keeps a sign-in safe where there's no
 password, whether sign-ins belong to a project or to the app, and whether a project with a password may publish at all, are still open.
@@ -349,7 +349,7 @@ So is Discord: the Reader sends there too, but it's neither a blog nor a wiki, a
 
 ✅ **Chosen by the owner, December 2026.** **v3.13** is three things: *Connect Claude*
 ([decision 30](#30-connect-claude-gets-its-own-release)), [Reading mode](design/reading-mode.md) and the **Tutorial**, which
-moves up from *Find your way around* (3.23) and brings the Help menu's Tutorial item with it. The other releases keep their
+moves up from *Find your way around* (3.24) and brings the Help menu's Tutorial item with it. The other releases keep their
 numbers.
 
 ### 34. Timeline and places (3.14)

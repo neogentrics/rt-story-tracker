@@ -82,7 +82,7 @@ reach at once. Claude's work doesn't count as you using the app.
 
 ## Not in 3.13
 
-AI assist inside this app, choosing another AI service, and using a Claude sign-in there (all in 3.17). Reaching a project
+AI assist inside this app, choosing another AI service, and using a Claude sign-in there (all in 3.18). Reaching a project
 from another computer or a phone.
 
 ## How it'll be checked

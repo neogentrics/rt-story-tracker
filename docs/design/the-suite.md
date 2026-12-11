@@ -395,18 +395,18 @@ The owner wants one look and feel across every app, and `docs/app-suite.md` in t
 |---|---|
 | Menus short: Reader caps File at 20 items, with the less-used ones in a submenu | **Done.** File has 9 items, laid out like the Reader's: new, open and save, then *This Project* (its *This Document*), then *Export* and *Print*, then *Library* and *Exit*. *This Project* holds Import, Find My Files, Attachments, Book Details, Earlier Versions, Trash, Documents Sent Here, the three for RT Markdown Reader, Password and Lock and Lock Project, with the same keys. *Preferences* ends the Edit menu, as the Reader's does (on a Mac it's in the app menu). View keeps zoom in a submenu, as the Reader keeps text size. A test caps every menu at 20 items, File at 14, and checks what's where. |
 | Help in this order: Help Center (F1), Tutorial, Check for Updates…, About with the version | **Done, except Tutorial.** The order is kept. Keyboard Shortcuts stays as well, as it does in the Reader. **There's no Tutorial item until there is a tutorial,** so there's no dead entry. Both come in 3.13. Once an update is ready the item says *Restart to Update (3.11.0)*, as the Reader's does. |
-| Help Center with guides as Markdown files in a `help` folder, searchable | **Later (v3.20).** Today it's a short page of topics in `src/shared/help-pages.js`. |
+| Help Center with guides as Markdown files in a `help` folder, searchable | **Later (v3.24).** Today it's a short page of topics in `src/shared/help-pages.js`. |
 | A tutorial, offered the first run | **In 3.13**, with its item in the Help menu (issue 78). |
 | About window with four links, an engine line, copyright, license, notices and Copy details | **Done** (see *Looking like the same family* above). |
 | One Preferences window on Ctrl+comma, in sections | **Done** (see *Preferences* below). The library also has a **Preferences** button. |
 | Shared themes with Glass, Follow System, fonts, and a contrast test | **Already so, not touched.** |
-| Colour-safe, and Customize Theme | **Later (v3.20).** |
+| Colour-safe, and Customize Theme | **Later (v3.24).** |
 | Toolbar: icon buttons with names; an adjustable toolbar in the Reader's v3.13 | Buttons have names, and that's now tested. **The adjustable toolbar is copied from the Reader when it exists (its v3.13).** The apps icon is at the right end. |
 | Updates: *Restart to update*, or a link to the download where the system can't update itself | **Already so**, with the Reader's words (below). |
 | Accessibility: every button named, keyboard use, checked automatically | **Started.** One test, `test/e2e/accessibility.e2e.cjs`, opens 20 screens and dialogs, checks 814 controls, and runs the main flows from the keyboard. See below. |
 | Languages: every word in a table, Spanish, French, German, right-to-left | **Later (Ongoing).** |
 | Changeable shortcuts | **Done.** In *Help, Keyboard Shortcuts* (see *Changing shortcuts* above). |
-| Command palette on Ctrl+K | **Later (v3.20).** Ctrl+K is *Look Up a Record* here today. When the palette arrives it takes Ctrl+K, and *Look Up a Record* takes another key. |
+| Command palette on Ctrl+K | **Later (v3.24).** Ctrl+K is *Look Up a Record* here today. When the palette arrives it takes Ctrl+K, and *Look Up a Record* takes another key. |
 | Wording: *Open*, *Save*, *Restart to update*, *Check for Updates…* | **Done where the Reader has a word.** See below. |
 
 **Preferences.** Laid out like the Reader's (`src/renderer/prefs-ui.js` there): a window up to 900 by 640 that follows the app window,

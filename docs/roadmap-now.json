@@ -65,7 +65,7 @@
       },
       {
         "title": "Next",
-        "text": "The catalog of books and what’s left, which was planned as 3.16, has no number yet, because 3.16.0 is the release above. Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.24 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls, the update card, citations and the code for smart search, which 3.16.0 took in, and Link all, which is new there, for every app to use. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.25, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
+        "text": "The catalog of books and what’s left, which was planned as 3.16, is now 3.17, because 3.16.0 went to citations, smart search and Link all (the release above). Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.25 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls, the update card, citations and the code for smart search, which 3.16.0 took in, and Link all, which is new there, for every app to use. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.26, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
       }
     ]
   },
@@ -92,11 +92,11 @@
     },
     {
       "q": "Does it use the same themes as RT Markdown Reader?",
-      "a": "The same set, as copies. It has all of RT Markdown Reader's themes, the old app's Plum, Evergreen, Blue/Orange and Aero, and a new one, Slate, with a Look of Solid, Metallic or Glass. A theme added to one app doesn't reach the other by itself yet. From 3.12 the Metallic and Glass looks come from one shared theme repository. The rest of sharing themes, such as a theme you add once showing up in every app, is planned for later and waits for your go-ahead. From 3.11 it has the same Look choice as RT Markdown Reader. Colour-safe and Customize Theme come later, in v3.23."
+      "a": "The same set, as copies. It has all of RT Markdown Reader's themes, the old app's Plum, Evergreen, Blue/Orange and Aero, and a new one, Slate, with a Look of Solid, Metallic or Glass. A theme added to one app doesn't reach the other by itself yet. From 3.12 the Metallic and Glass looks come from one shared theme repository. The rest of sharing themes, such as a theme you add once showing up in every app, is planned for later and waits for your go-ahead. From 3.11 it has the same Look choice as RT Markdown Reader. Colour-safe and Customize Theme come later, in v3.24."
     },
     {
       "q": "Will it read text aloud?",
-      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v3.22. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
+      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v3.23. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
     },
     {
       "q": "Will the dictionary know how to say words?",
@@ -108,7 +108,7 @@
     },
     {
       "q": "Were these features taken from RT Markdown Reader?",
-      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v3.21 to v3.23, and wider v3.15 and v3.17. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
+      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v3.22 to v3.24, and wider v3.15 and v3.18. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",
