@@ -69,7 +69,7 @@ and not tried, since they change things outside the practice book. Connect Claud
 
 ## Not in 3.13
 
-The longer Help Center guides (3.23). Videos or pictures in the tour. A tour of RT Markdown Reader or the other apps.
+The longer Help Center guides (3.24). Videos or pictures in the tour. A tour of RT Markdown Reader or the other apps.
 
 ## How it's checked
 

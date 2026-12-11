@@ -139,8 +139,8 @@ Not built: comparing two versions side by side. What changed is listed instead.
 
 ## Not here yet
 
-Lore pages, ideas, research and the dictionary (3.15) and a catalog of books (3.16 when this was written; it has no number now, since 3.16.0 is citations, smart search and Link all). Pictures on a record wait for pictures
-on the page (3.21). The timeline and places have [a design of their own](timeline-and-places.md).
+Lore pages, ideas, research and the dictionary (3.15) and a catalog of books (3.16 when this was written; it is 3.17 now, since 3.16.0 went to citations, smart search and Link all). Pictures on a record wait for pictures
+on the page (3.22). The timeline and places have [a design of their own](timeline-and-places.md).
 
 ## Tested
 

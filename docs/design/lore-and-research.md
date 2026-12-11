@@ -87,7 +87,7 @@ A ready-made kind, **Word**.
 Today each project has a [pronunciation list](../../src/renderer/pronunciation-dialog.js) of *as written* and *how to say
 it*. Its rows become dictionary words, and read aloud and audio export take their respellings from the dictionary. The list's
 window stays, as a quick way to add and hear them. This is what the roadmap means by teaching a name once, and it covers most
-of 3.22's *Names said right*.
+of 3.23's *Names said right*.
 
 ### Spell check
 

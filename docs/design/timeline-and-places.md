@@ -126,7 +126,7 @@ The checks look at events, not at chapters: a chapter has no story date yet.
 ## Bringing a timeline and places over from Notion
 
 This is the existing *bring records in*, with the additions below. The whole of Notion, with its pages and their links, stays
-in 3.18.
+in 3.19.
 
 ### The steps
 
@@ -185,7 +185,7 @@ a trackpad, and the new screens by hand on Windows and Mac.
 
 ## Not in 3.14
 
-Maps and pictures of places (pictures are 3.21), reading order beside timeline order (with the catalog of books, once it has a number), story dates on chapters,
+Maps and pictures of places (pictures are 3.22), reading order beside timeline order (with the catalog of books, 3.17), story dates on chapters,
 printing the line or the table, and reading Notion directly.
 
 ## How it'll be built and tested
