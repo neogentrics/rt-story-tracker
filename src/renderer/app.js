@@ -4,6 +4,7 @@ import { el } from './dom.js';
 import { applyLook } from './look.js';
 import { openAbout } from './about-dialog.js';
 import { openHelp } from './help-dialog.js';
+import { askFirstStart, offerBookFolder } from './first-start-dialog.js';
 import { offerLinkAll } from './link-all-dialog.js';
 import { stopShortcutCapture } from './shortcuts-editor.js';
 import { openPreferences, settingsChanged } from './prefs.js';
@@ -54,6 +55,7 @@ async function enterRoom(opened, { practice = false } = {}) {
   await room.start();
   ready();
   if (!practice) await room.showInbox();
+  if (!practice) await offerKeep();
 }
 
 // A document from another app. With a project open it's offered now. If not, the library says so, and it's offered as soon
@@ -78,7 +80,24 @@ function showSecurity() {
     onChanged: (opened) => { lockedOpen = Boolean(opened.locked); },
     onLock: () => lockProject(),
     onError: (text) => room?.showMessage(text),
-  }).catch((error) => room?.showMessage(error.message));
+  }).then(
+    // When its window is closed, not while it is open.
+    () => document.getElementById('security')?.addEventListener('close', () => { offerKeep(); }, { once: true }),
+    (error) => room?.showMessage(error.message),
+  );
+}
+
+// Once, after the first book has a password and the person said they hadn't used the app before or skipped the question: the offer of
+// a book folder. A window that is open now keeps it for later, because asking uses it up.
+async function offerKeep() {
+  if (!room || document.querySelector('dialog[open], #lock-screen')) return;
+  let said;
+  try {
+    said = await api.firstStartOffer();
+  } catch {
+    return;
+  }
+  if (said?.show) await offerBookFolder({ onOpen: () => room?.showBookFolder() });
 }
 
 let locking = null;
@@ -266,9 +285,32 @@ async function showHome() {
 // The library, where the Tutorial is offered if it hasn't been yet in this run.
 async function showLibrary() {
   await showHome();
-  // Link all is asked first, once, and the Tutorial waits for the answer.
+  await askFirstStartQuestion();
+  // Link all is asked next, once, and the Tutorial waits for the answer.
   await offerLinkAll(api);
   tour.offer();
+}
+
+// "Have you used RT Story Tracker before?", before anything else on a new computer. Gives true if it was asked. A yes can bring a copy of
+// the book in from the book folder, the way File, Open does.
+async function askFirstStartQuestion({ again = false } = {}) {
+  let state;
+  try {
+    state = again ? await api.firstStartAgain() : await api.firstStartStatus();
+  } catch {
+    return false;
+  }
+  if (!state?.ask || document.querySelector('#lock-screen, dialog[open]')) return false;
+  const { brought } = await askFirstStart({ api, state });
+  if (brought) await openProjectFile(null, () => api.firstStartBring(brought));
+  return true;
+}
+
+// Help, Start over with the first-start question. Whatever was answered before, it is asked again.
+async function startOver() {
+  for (const id of ['preferences', 'help-dialog', 'about-dialog', 'tour-welcome']) document.getElementById(id)?.remove();
+  if (document.querySelector('dialog[open]')) return;
+  if (await askFirstStartQuestion({ again: true })) tour.offer();
 }
 
 // Failures on the home screen are shown there, and never leave the author at an empty window.
@@ -295,12 +337,12 @@ function showProjectTrash() {
 }
 
 // A project file from the menu, a double-click, or a backup. If it replaces the open project, that closes first.
-async function openProjectFile(file) {
+async function openProjectFile(file, bring = () => api.importProject(file)) {
   const held = room;
   try {
     await held?.flush();
     if (room !== held) return;
-    const id = await api.importProject(file);
+    const id = await bring();
     if (!id) return;
     if (id.locked) {
       room?.leave();
@@ -475,6 +517,7 @@ function onMenu(command) {
   if (command === 'dictionary-changed') room?.wordsChanged().catch((error) => room?.showMessage(error.message));
   if (command === 'about') openAbout(api);
   if (command === 'tutorial') startTutorial();
+  if (command === 'first-start') startOver();
   if (command === 'help-center') openHelp({ page: 'center', api });
   if (command === 'shortcuts') openHelp({ page: 'shortcuts', api });
   if (command === 'focus') room?.toggleFocus();
@@ -560,7 +603,8 @@ async function start() {
   });
   // Not when the app was opened to show a file.
   if (!openedWithFile && document.body.dataset.state === 'ready') {
-    // Link all is asked first, once, and the Tutorial waits for the answer.
+    await askFirstStartQuestion();
+    // Link all is asked next, once, and the Tutorial waits for the answer.
     await offerLinkAll(api);
     tour.offer();
   }
