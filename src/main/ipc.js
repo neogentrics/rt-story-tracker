@@ -19,6 +19,7 @@ const { IMPORT_EXTENSIONS, Importer } = require('./import');
 const { RecordImporter } = require('./records-import');
 const { Files } = require('./files');
 const { registerBookFolder } = require('./book-folder-ipc');
+const { registerFirstStart } = require('./first-start-ipc');
 const { WORDS } = require('../shared/book-folder-words');
 const { registerReadAloud } = require('./read-aloud/ipc');
 
@@ -391,7 +392,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, security, linking, inbox, claude, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, firstStart, security, linking, inbox, claude, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -526,6 +527,15 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('export:rtbook', busy((input) => runRtbook(workspace, window, input)));
   handle('export:rtbook-check', (input) => checkRtbook(workspace(), input?.id));
   registerBookFolder({ handle, bookFolder, workspace, window, dialog });
+  registerFirstStart({
+    handle,
+    firstStart,
+    window,
+    dialog,
+    // A copy from the book folder comes in the way File, Open does: it asks for a password if it has one, and asks by name before
+    // anything it would replace.
+    bring: (file) => importProject(workspace, window, file).then(arrived),
+  });
   handle('export:preview', busy(unlocked((input) => preview(workspace, input))));
   handle('export:reveal', (file) => shell.showItemInFolder(String(file)));
   registerReadAloud({ handle, unlocked, readAloud, audioFiles, workspace, dialog, shell, window, safeName });

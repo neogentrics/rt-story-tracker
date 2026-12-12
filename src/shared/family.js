@@ -40,6 +40,8 @@ const ABOUT = {
 const HELP_MENU = {
   center: { label: 'Help Center', accelerator: 'F1' },
   tutorial: { label: 'Tutorial' },
+  // This app's own, after the Tutorial: asks "Have you used this app before?" again.
+  firstStart: { label: 'Start over with the first-start question' },
   shortcuts: { label: 'Keyboard Shortcuts' },
   update: { label: 'Check for Updates…' },
   restart: (version) => `Restart to Update (${version})`,

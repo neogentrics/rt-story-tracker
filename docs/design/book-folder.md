@@ -112,10 +112,60 @@ compare the whole tree before and after.
 - Never writes outside `story/` except the marker once, when it makes the folder.
 - Never reads another app's sub-folder.
 
+## First start
+
+Built, not released, with the book folder. The first time the app starts on a computer it asks, **before the Tutorial and before
+anything else** (before *Link all* too): **Have you used RT Story Tracker before?** The wording and the rules are recon-core's
+`book-folder` piece: `firstStartQuestion`, `afterYes`, `findBookFolder`, `looseFiles`, `sortPlan` and `applySortPlan`. This app
+shows them and does not rewrite them. The question is asked once on a computer: the answer is kept in the app's settings
+(`firstStart`), and so is whether the later offer below has been made (`bookFolderOffer`).
+
+Who is asked: a new computer only. Someone who already has a project, or whose Tutorial has been offered, finished or turned down,
+is already using the app and is **not** asked (their answer is kept as `existing`, so it stays that way if they delete every
+project). A test with a profile of its own is not asked unless it says so (`RTST_FIRSTSTART=1`), the same as the Tutorial and Link
+all, so the earlier tests did not change.
+
+**Yes.** The person is asked *Where is the book folder you were working in?* and chooses it in the computer's own folder window.
+This app only looks at it. A folder inside this app's own storage is refused, as in the book folder window.
+
+- It says what was found and what is missing, in `afterYes`'s words: *Found the book "…". Saved here so far: … Nothing here yet from:
+  …*
+- A folder with no marker says *That folder is not a book folder yet: it has no recon-book.json.* A marker from a newer app says
+  *Update this app to open this book folder*. A folder that is not there says *That folder is not there.* Nothing is made, moved or
+  changed in any of them. (Making a plain folder a book folder needs a password, so it is left to *File, This Project, Book Folder*.)
+- **Copies of the book.** If the folder's `story/` has this app's closed copies from another computer, each is listed. *Bring this
+  copy in* hands it to the same import as *File, Open*, so a copy with a password asks for it on the app's own lock screen, and a
+  book this computer already has is asked about by name (*Replace it* / *Cancel*, the old one going to the Trash for 30 days). The
+  window never names a path: it sends the id of the copy, and the app finds the file again and checks it is not still syncing. A copy
+  that is still syncing is said to be, and is not offered.
+- **Loose files** at the top of the folder that belong to no app: first the question (`SORT_QUESTION`) with *Yes, sort them* and
+  *No, leave them*. Only on yes does the window show what each file is, as a guess from its name that the person can change, and a
+  plain list of what would go where (`sortPlan`). A picture or a file the app cannot place is left where it is, and says so.
+  Nothing moves until *Move these files*, which is the only thing that sends `confirmed: true`. Then `applySortPlan` moves by rename and
+  never over a file that is already there; the window says how many moved and why any did not. *No*, *Don't move anything*, closing the
+  window and doing nothing all leave the folder exactly as it was (tested by comparing the folder before and after).
+- A person who says yes is not walked through the Tutorial: it is marked as offered, and *Help, Tutorial* is still there.
+
+**No, Skip, or closing the question** all count as No, and are remembered, so it is not asked again. The Tutorial goes ahead as it
+always has. **No book folder is made**, because turning one on needs the book to have a password and there is no book yet. Instead:
+
+**The one later offer.** Once the person's first book of their own has a password (after *Password and Lock* closes, or when a book
+that already has one opens), a small window asks **Keep this book in a book folder?** with *Open Book Folder…*, which opens the
+Book folder window above, and *Not now*. It is made once and then never again, whichever button is pressed, and not while another
+window is open (it waits for the next time). It is not made for the Tutorial's practice book or the sample, for someone who was
+already using the app when this was added, or when a book folder is already on. People who answered yes get it too. This offer is a
+decision made here and not in the owner's list.
+
+**Help, Start over with the first-start question** asks again, whatever was answered, and whoever is asking, including people who
+were never asked because they were already using the app. A No there goes on to the Tutorial only if it has not been done.
+
+No password is asked or kept by any of this. The Book folder window still asks for the password itself, when the person turns the
+folder on.
+
 ## Tests
 
 `test/book-folder.test.cjs` covers every part above with a made-up book and temporary folders, an injected timer and an injected
-file system for crashes. `test/e2e/book-folder.e2e.cjs` drives the real app: the refusal without a password, setting one, turning
+file system for crashes. `test/first-start.test.cjs` and `test/e2e/first-start.e2e.cjs` cover the first start in the same way. `test/e2e/book-folder.e2e.cjs` drives the real app: the refusal without a password, setting one, turning
 on, a copy on demand, the sealed file, and turning off. Not tried: a real synced folder (OneDrive, Dropbox, Syncthing), a real
 second computer, and Windows.
 

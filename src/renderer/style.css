@@ -2232,6 +2232,11 @@ mark,
   margin-top: 0.9rem;
 }
 
+/* The Book folder window has three wide buttons in a row, and its Close was pushed out of sight in a narrow window. */
+#book-folder .dialog-actions {
+  flex-wrap: wrap;
+}
+
 /* Export and book details */
 
 .checks {
@@ -5801,6 +5806,36 @@ button.tree-fold {
 
 .link-all .link-all-state {
   color: var(--sheet-ink-soft);
+}
+
+/* The first-start question, and the one offer of a book folder. */
+.dialog.first-start {
+  width: min(640px, calc(100vw - 3rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.3rem 1.8rem;
+  font-size: 1rem;
+}
+
+.first-start .first-start-list {
+  margin: 0.6rem 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.first-start .first-start-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.first-start .first-start-file {
+  font-weight: 600;
+}
+
+.first-start select {
+  max-width: 100%;
 }
 
 #apps-link-all {

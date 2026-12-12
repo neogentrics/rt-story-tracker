@@ -670,7 +670,7 @@ test('the menu, the window, the channels and the help page say it, in the same w
   assert.match(read('main', 'book-folder-ipc.js'), /bookFolder:makeNew/);
   assert.match(read('main', 'preload.js'), /bookFolderChoose: \(input\) => call\('bookFolder:choose', input\)/);
   assert.match(read('main', 'ipc.js'), /registerBookFolder\(\{ handle, bookFolder, workspace, window, dialog \}\)/);
-  const help = HELP_TOPICS.find((topic) => topic.body.some((paragraph) => paragraph.includes('Book Folder')));
+  const help = HELP_TOPICS.find((topic) => topic.body.some((paragraph) => paragraph.includes('casual protection')));
   const page = help.body.join(' ');
   for (const part of [/File, then This Project, then Book Folder/, /needs a password/, /casual protection/, /story folder/, /Use theirs, Keep mine or Keep both/, /If you keep it outside this folder, these apps won't be able to track it/, /never changes another app's folder/, /Turning it off/]) assert.match(page, part);
   assert.equal(/\b(sync|merge|sha|hash|atomic|rename)\b/i.test(page.replace(/syncing|synced/gi, '')), false, 'no jargon');

@@ -133,7 +133,7 @@ test('the file has the magic, and holds none of the text, the title, the author 
   assert.equal(bytes[0], 0x52);
   // The plain file gives away its entry names; the sealed one gives away nothing.
   assert.ok(has(plain, 'book.json'), 'the check can see what it looks for');
-  const everything = [TITLE, 'Marmalade', 'Zephyrine', ...LINES, 'Odalys Fenwick', 'Harbour', 'The Wick Room', 'The Tide Table', 'book.json', 'format', 'sections', 'PK'];
+  const everything = [TITLE, 'Marmalade', 'Zephyrine', ...LINES, 'Odalys Fenwick', 'Harbour', 'The Wick Room', 'The Tide Table', 'book.json', 'format', 'sections', 'PK\u0003\u0004']; // the zip’s own four-byte start: two letters alone turn up by chance in random bytes
   for (const word of everything) assert.equal(has(bytes, word), false, `“${word}” is not in the sealed file`);
   // And the words really are inside it, so the check above isn't looking at an empty book.
   const inside = strFromU8(unzipSync(new Uint8Array(await open(PASSWORD, bytes)))['book.json']);
