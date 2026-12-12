@@ -15,6 +15,22 @@ The file holds the book unencrypted, so it's written to a private folder of this
 RT Press says it has read it, or when this app next starts, whichever comes first. Chapters marked in-story arrive as documents;
 the rest arrive as quotes (RT Press asked for the mark, before its v1.2).
 
+### A file with a password
+
+*File → This Project → Export for RT Press…* asks first, in plain words: *Protect this file with a password?*
+
+- **Yes:** the person types a password twice in the app's own window (never on a command line, in a setting, in a log, in a file
+  name or in an error). The same zip is sealed with `createSealer` from the shared `book-file` piece and written whole, to a
+  temporary name beside the chosen one and then renamed over it, so a failed save never leaves half a book. The window says that RT
+  Press will ask for this password, that it can be the book's password or a different one, and that a forgotten password can't be
+  recovered. An empty password is refused, in the piece's own words, and so is one over 256 characters.
+- **No:** the plain file, as before, with the warning *Anyone who has this file can read the book. Keep it out of synced folders
+  and delete it when you are done.*
+
+The password is read once, to make the key, and the piece zeroes what it owns. The password string the window and the app hold
+until the call returns can't be zeroed from JavaScript, so it is kept as short a time as it can be. A project with a password is
+refused in both cases, before anything is asked or built.
+
 ## How RT Press is found and opened
 
 The same way the Apps panel finds every app: `installed/rt-press.json`, read by `src/main/installed.js`. `rt-press` is already in the
@@ -43,8 +59,9 @@ suite list. Four cases:
 | Needed | Whose | State |
 |---|---|---|
 | A finished status on a book | This app, 3.17 Book catalog | Planned |
-| The `.rtbook` writer, with a test book that round-trips | This app, *File → This Project → Export for RT Press…* | Open as a pull request (#98), not released |
-| A way to mark in-story documents | This app: *In-story document*, a `blockquote` with `attrs.kind: "document"`; a plain `blockquote` stays a quote | Open as a pull request (#97), not released |
+| The `.rtbook` writer, with a test book that round-trips | This app, *File → This Project → Export for RT Press…* | Merged (#98), not released |
+| A password for the saved file: the zip sealed in the format of RT Press's `docs/design/rtbook.md`, using the shared `book-file` piece (recon-core v0.6.0) | This app, the same command, which now asks *Protect this file with a password?* | Open as a pull request, not released |
+| A way to mark in-story documents | This app: *In-story document*, a `blockquote` with `attrs.kind: "document"`; a plain `blockquote` stays a quote | Merged (#97), not released |
 | RT Press reading `rtbook` over App Link, `attrs.kind`, a path as its only launch argument and `--link-all=<app id>` | RT Press, its v1.7 | Planned; asked of RT Press |
 | Starting an app with `--link-all=rt-story-tracker` | This app, Link all | Open as a pull request (#96), not released |
 | Optional `kind` and `placed` on App Link | App Link, small additions | Planned |
