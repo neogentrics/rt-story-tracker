@@ -14,6 +14,7 @@
 // written to a file, a setting or a message. The plain, unprotected .rtbook is never written into a book folder.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { createSealer } = require('./core/book-file/book-file');
 const { WORDS: DEVICE_WORDS, fileNameFor, listOtherDevices } = require('./core/book-folder/device-files');
@@ -21,6 +22,7 @@ const { OUTSIDE_WARNING, afterNo, afterYes } = require('./core/book-folder/first
 const { MARKER_NAME, WORDS: MARKER_WORDS, readMarker } = require('./core/book-folder/marker');
 const { SafeWriteError, ensureFolder, writeMarkerLast, writeWhole } = require('./core/book-folder/safe-write');
 const { WORDS: SYNC_WORDS, checkSettled, readSettled } = require('./core/book-folder/settled-read');
+const { findByBookId } = require('./book-folder-search');
 const { toRtbook } = require('./export/rtbook');
 const { WORDS } = require('../shared/book-folder-words');
 const { WrongKeyError } = require('./storage/database');
@@ -63,7 +65,7 @@ function booksIn(node, found = []) {
 const plain = (error) => (error instanceof SafeWriteError ? error.message : String(error?.message ?? error));
 
 class BookFolder {
-  constructor({ workspace, verifyPassword, quietMs = QUIET_MS, timers = { set: setTimeout, clear: clearTimeout }, now = () => new Date(), io = null, syncOptions = {} }) {
+  constructor({ workspace, verifyPassword, quietMs = QUIET_MS, timers = { set: setTimeout, clear: clearTimeout }, now = () => new Date(), io = null, syncOptions = {}, home = os.homedir(), searchLimits = {}, clock = Date.now, tick }) {
     this.workspace = workspace;
     this.verifyPassword = verifyPassword;
     this.quietMs = quietMs;
@@ -71,6 +73,13 @@ class BookFolder {
     this.now = now;
     this.io = io ? { fs: io } : {};
     this.read = { ...this.io, ...syncOptions };
+    // Where a moved book folder is looked for, and how long and how far: parameters, so a test gives its own.
+    this.home = home;
+    this.searchLimits = searchLimits;
+    this.clock = clock;
+    this.tick = tick;
+    // Book folders that aren't where they were, by project: { reason, finding, picked }. In memory only: it is found out again each time.
+    this.lost = new Map();
     this.file = path.join(workspace.library.root, STATE_FILE);
     this.state = this.load();
     this.timer = null;
@@ -118,6 +127,7 @@ class BookFolder {
     this.workspace.onChange = () => this.noteChange();
     this.workspace.willClose = () => this.closing();
     this.workspace.whenClosed(() => this.forget());
+    this.workspace.whenClosed(() => this.stopSearches());
     return this;
   }
 
@@ -191,6 +201,7 @@ class BookFolder {
       labels: { useTheirs: DEVICE_WORDS.useTheirs, keepMine: DEVICE_WORDS.keepMine, keepBoth: DEVICE_WORDS.keepBoth },
     };
     if (!cur) return out;
+    out.lost = this.lostInfo(cur);
     const bookTitle = books.find((book) => book.id === cur.rtbookId)?.title ?? '';
     return {
       ...out,
@@ -200,6 +211,22 @@ class BookFolder {
       lastCopy: cur.lastCopy?.at ?? null,
       bookFile: this.bookFileState(cur),
       passwordInMemory: Boolean(this.secret),
+    };
+  }
+
+  // What the window says about a folder that isn't where it was, or null.
+  lostInfo(cur) {
+    const entry = this.lost.get(cur.id);
+    if (!entry) return null;
+    const finding = entry.finding;
+    return {
+      state: finding?.state ?? 'lost',
+      reason: entry.reason,
+      matches: (finding?.matches ?? []).map(({ folder, title, modified }) => ({ folder, title, modified })),
+      syncing: finding?.syncing ?? 0,
+      stopped: finding?.stopped === 'folders' || finding?.stopped === 'time',
+      looked: finding?.looked ?? 0,
+      paused: WORDS.paused,
     };
   }
 
@@ -277,12 +304,129 @@ class BookFolder {
     return this.turnOn(project, { folder, rtbookId, password });
   }
 
+  // The marker in a folder, against the book it should be for: 'same', 'other' (another book's), 'missing' (no folder, no marker or one
+  // that can't be read), 'newer' (from a newer app), or 'syncing' (still syncing or changing, so not read).
+  async markerState({ folder, bookId }) {
+    let read;
+    try {
+      read = await readSettled(path.join(folder, MARKER_NAME), { ...this.read, encoding: 'utf8' });
+    } catch {
+      return { state: 'missing' }; // a folder that can't be opened is not where it was
+    }
+    if (read.state === 'missing') return { state: 'missing' };
+    if (read.state !== 'ready') return { state: 'syncing', words: read.state === 'changing' ? SYNC_WORDS.changing('The book folder’s marker') : SYNC_WORDS.syncing('The book folder’s marker') };
+    const marker = readMarker(read.data);
+    if (!marker.ok) return { state: marker.reason === 'too_new' ? 'newer' : 'missing' };
+    return { state: marker.marker.bookId === bookId ? 'same' : 'other', title: marker.marker.title };
+  }
+
+  markLost(id, reason) {
+    if (this.lost.has(id)) return;
+    this.lost.set(id, { reason, finding: null, picked: null });
+    this.stopTimer();
+  }
+
+  // Is the saved folder still there, with this book's marker? If not it is not dropped and not swapped for another: it is found to
+  // be missing, copies pause, and the window offers to look for it. One that is only still syncing is left alone.
+  async checkFolder() {
+    const cur = this.current();
+    if (!cur) return { lost: false };
+    const looked = await this.markerState(cur);
+    if (looked.state === 'same') this.lost.delete(cur.id);
+    else if (looked.state === 'missing' || looked.state === 'other') this.markLost(cur.id, looked.state);
+    return { lost: this.lost.has(cur.id) };
+  }
+
+  // Looks for the folder by the book's id, in the background: this returns at once, and the window asks how it is going. Nothing is
+  // moved, copied, written or deleted while it looks.
+  startSearch() {
+    const cur = this.current();
+    const entry = cur && this.lost.get(cur.id);
+    if (!entry) throw new Error('The book folder is where it was.');
+    if (entry.finding?.state === 'looking') return this.describe();
+    const finding = { state: 'looking', matches: [], syncing: 0, stopped: '', looked: 0, cancel: false };
+    entry.finding = finding;
+    entry.picked = null;
+    finding.done = findByBookId({
+      bookId: cur.bookId,
+      oldFolder: cur.folder,
+      home: this.home,
+      avoid: (dir) => Boolean(this.keepsAway(dir)),
+      limits: this.searchLimits,
+      now: this.clock,
+      tick: this.tick,
+      cancelled: () => finding.cancel,
+      io: this.io.fs ?? null,
+      read: this.read,
+    }).then((found) => {
+      if (finding.cancel) return;
+      Object.assign(finding, { matches: found.matches, syncing: found.syncing, stopped: found.stopped, looked: found.looked });
+      finding.state = found.matches.length === 0 ? 'none' : found.matches.length === 1 ? 'one' : 'many';
+    }).catch(() => {
+      finding.state = 'none';
+    });
+    return this.describe();
+  }
+
+  stopSearch(id) {
+    const entry = this.lost.get(id);
+    if (entry?.finding) entry.finding.cancel = true;
+  }
+
+  // The project has closed: a search that is still going stops, and is started again when the window next asks.
+  stopSearches() {
+    for (const entry of this.lost.values()) {
+      if (entry.finding) entry.finding.cancel = true;
+      entry.finding = null;
+    }
+  }
+
+  // A folder the person chose themselves, in the system's dialog. It is only ever this book's: another book's folder, or one with no
+  // marker, is refused in plain words and nothing about it is adopted.
+  async chooseMoved({ folder }) {
+    const cur = this.current();
+    const entry = cur && this.lost.get(cur.id);
+    if (!entry) throw new Error('The book folder is where it was.');
+    const away = this.keepsAway(folder);
+    if (away) return { ok: false, words: away };
+    const looked = await this.markerState({ folder, bookId: cur.bookId });
+    if (looked.state === 'syncing') return { ok: false, words: looked.words };
+    if (looked.state === 'newer') return { ok: false, words: MARKER_WORDS.tooNew };
+    if (looked.state === 'missing') return { ok: false, words: WORDS.movedNoMarker };
+    if (looked.state === 'other') return { ok: false, words: WORDS.movedOther(looked.title) };
+    entry.picked = folder;
+    return { ok: true, folder, words: WORDS.useThisFolder(folder) };
+  }
+
+  // The person said yes. Only a folder this search found, or one they chose that was checked, and checked again now. Only then is the
+  // saved path changed, and copies start again.
+  async useFound({ folder }) {
+    const cur = this.current();
+    const entry = cur && this.lost.get(cur.id);
+    if (!entry) throw new Error('The book folder is where it was.');
+    const offered = entry.picked === folder || entry.finding?.matches.some((match) => match.folder === folder);
+    if (!offered) throw new Error('Choose one of the folders that was found, or choose the folder yourself.');
+    const looked = await this.markerState({ folder, bookId: cur.bookId });
+    if (looked.state === 'syncing') throw new Error(looked.words);
+    if (looked.state === 'other') throw new Error(WORDS.movedOther(looked.title));
+    if (looked.state !== 'same') throw new Error(WORDS.movedNoMarker);
+    this.state.projects[cur.id].folder = folder;
+    this.save();
+    this.stopSearch(cur.id);
+    this.lost.delete(cur.id);
+    this.problem = '';
+    await this.copyNow({ reason: 'found', force: true });
+    return { ...this.describe(), words: WORDS.usingNow(folder) };
+  }
+
   // Stops the copies. Nothing in the folder is deleted or changed.
   turnOff() {
     const project = this.workspace.project;
     if (project && this.state.projects[project.id]) {
       delete this.state.projects[project.id];
       this.save();
+      this.stopSearch(project.id);
+      this.lost.delete(project.id);
     }
     this.forget();
     return { words: WORDS.off, warning: OUTSIDE_WARNING };
@@ -298,17 +442,19 @@ class BookFolder {
   // The folder for this app's files, from the marker, which also proves the folder is still this book's.
   async storyFolder(cur) {
     const read = await readSettled(path.join(cur.folder, MARKER_NAME), { ...this.read, encoding: 'utf8' });
-    if (read.state === 'missing') throw new Error(WORDS.folderGone);
+    const because = (words, code) => Object.assign(new Error(words), { code });
+    if (read.state === 'missing') throw because(WORDS.folderGone, 'gone');
     if (read.state !== 'ready') throw new Error(SYNC_WORDS.syncing('The book folder’s marker'));
     const marker = readMarker(read.data);
-    if (!marker.ok) throw new Error(marker.reason === 'too_new' ? MARKER_WORDS.tooNew : WORDS.folderGone);
-    if (marker.marker.bookId !== cur.bookId) throw new Error(WORDS.folderOther);
+    if (!marker.ok) throw marker.reason === 'too_new' ? new Error(MARKER_WORDS.tooNew) : because(WORDS.folderGone, 'gone');
+    if (marker.marker.bookId !== cur.bookId) throw because(WORDS.folderOther, 'other');
     return marker.marker.folders.story;
   }
 
   // Anything in the writing changed: the copy waits until it has been quiet for a while.
   noteChange() {
-    if (!this.current()) return;
+    const cur = this.current();
+    if (!cur || this.lost.has(cur.id)) return;
     this.stopTimer();
     this.timer = this.timers.set(() => {
       this.timer = null;
@@ -379,7 +525,9 @@ class BookFolder {
       this.problem = '';
     } catch (error) {
       result.ok = false;
-      result.problem = plain(error);
+      // A folder that isn't where it was is looked for again by its id. Until it is found, nothing more is written.
+      if (error.code === 'gone' || error.code === 'other') this.markLost(job.id, error.code);
+      result.problem = this.lost.has(job.id) ? `${WORDS.lostTitle}. ${WORDS.paused}` : plain(error);
       this.problem = result.problem;
     } finally {
       if (job.staged) fs.rmSync(job.staged, { force: true });
@@ -401,6 +549,8 @@ class BookFolder {
     const cur = this.current();
     if (!cur) throw new Error('The book folder is not on for this book.');
     this.stopTimer();
+    // While the folder is missing nothing is written anywhere, and it is said in plain words.
+    if (this.lost.has(cur.id)) return { ok: true, copy: false, bookFile: false, problem: WORDS.paused, paused: true };
     const job = this.stage(cur, { force: force || reason === 'asked' });
     if (!job) return { ok: true, copy: false, bookFile: false, problem: '', unchanged: true };
     return this.enqueue(job);
@@ -409,7 +559,7 @@ class BookFolder {
   // The last copy before the project closes. The files are written after it has closed, so this only stages them.
   closing() {
     const cur = this.current();
-    if (!cur) return;
+    if (!cur || this.lost.has(cur.id)) return;
     this.stopTimer();
     const job = this.stage(cur);
     if (job) this.enqueue(job).catch(() => {});
@@ -427,7 +577,7 @@ class BookFolder {
   // The other computers' copies, whether each is safe to read and whether it is newer than what is here.
   async others() {
     const cur = this.current();
-    if (!cur) return [];
+    if (!cur || this.lost.has(cur.id)) return [];
     const story = await this.storyFolder(cur);
     const dir = path.join(cur.folder, story);
     const listed = await listOtherDevices(dir, BASE, EXTENSION, this.deviceId, this.io);

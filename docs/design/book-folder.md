@@ -112,16 +112,55 @@ compare the whole tree before and after.
 - Never writes outside `story/` except the marker once, when it makes the folder.
 - Never reads another app's sub-folder.
 
+## When the folder has moved
+
+The folder's place is a path, and a path goes stale: the folder is moved, renamed, or its drive comes and goes. The marker's book id does
+not. So a book folder is found again **by its book id**, and the old path is only where to look first. recon-core's `book-folder`
+piece reads one folder it is pointed at and has no search, so this app has its own, small, in `src/main/book-folder-search.js`.
+
+**Noticing.** Each time the window asks for the status (and as a book opens) the app reads the saved folder's marker through the
+shared still-syncing guard. A marker that is still syncing or changing is not "missing": it is left alone. A folder that is not
+there, has no marker, or has another book's id is *not where it was*. The saved path is **not dropped and not swapped**: the window
+says *The book folder isn't where it was. Looking for it...*, and when a book opens, the room says so quietly with a *Look for it*
+button. A copy that was already planned finds the folder gone, which says the same.
+
+**Copies pause.** While the folder is missing no copy is planned or written anywhere (not on the quiet-time timer, not on closing,
+not on *Save a copy now*), the old place is not made again, and the window says *Copies are paused until the book folder is found
+again. Nothing has been changed or deleted.* They start again, with a copy straight away, once a folder is confirmed.
+
+**Looking.** In the background: the window asks for the search and then asks how it is going every moment, so it never waits on it.
+It looks, in this order, in: the folder it was in, and the folders inside that (two deep); the old folder's name inside the folders
+beside it and beside the folder above; Documents, Desktop and Downloads (two deep); and the cloud folders that exist, by their usual
+names in the home folder: `OneDrive` (and `OneDrive - …`), `Dropbox`, `Google Drive`, `iCloud Drive`, `Syncthing` (and on a Mac
+iCloud's own folder), two deep. In each folder it reads **only** `recon-book.json`, through `readSettled`: a marker that is still
+syncing or changing is skipped and counted (*N folders were still syncing…*). It lists the folders in between and the files in a match's
+`story` folder by name and time only (to say when it was last written), and reads nothing else. It never follows a link (a link to a
+folder is not looked into, a marker that is a link is not read, and a place that is itself a link is skipped, and these are counted),
+never leaves the folders named, never offers a folder inside the app's own storage, and never moves, copies, writes or deletes.
+It stops at its limits, parameters with a clock of their own for tests: 3000 folders, 10 seconds, 400 entries to a folder. If it
+stopped for that, it says so.
+
+**Offering.** Only a folder whose marker has the **same** book id is ever offered.
+- **One:** *Found it here: <path>. Use this folder?* with *Use it*, *Choose another…* and *Not now*.
+- **More than one:** all of them, newest first, each with when it was last written; the person chooses. Nothing is automatic.
+- **None:** it says so, and offers *Choose the folder myself…* (the system's dialog, checked against the book's id), *Look again* and
+  *Turn off the book folder*. A folder with another book's id is refused in plain words and never adopted, and so is a folder with no
+  marker, a folder from a newer app and a folder inside the app's own storage.
+
+**Yes.** Only after *Use it* (or *Use this one*, or a folder the person chose that was checked) is the saved path changed, in
+`book-folder.json` in app storage, which is per computer. The folder is checked once more at that moment, and one that is no longer
+this book's is refused. *Not now* and a refusal leave the old path exactly as it was.
+
 ## Tests
 
 `test/book-folder.test.cjs` covers every part above with a made-up book and temporary folders, an injected timer and an injected
-file system for crashes. `test/e2e/book-folder.e2e.cjs` drives the real app: the refusal without a password, setting one, turning
+file system for crashes. `test/book-folder-find.test.cjs` and `test/e2e/book-folder-moved.e2e.cjs` cover finding it again. `test/e2e/book-folder.e2e.cjs` drives the real app: the refusal without a password, setting one, turning
 on, a copy on demand, the sealed file, and turning off. Not tried: a real synced folder (OneDrive, Dropbox, Syncthing), a real
 second computer, and Windows.
 
 ## Left open
 
-- If the folder is moved or renamed, the person chooses it again; the book id in the marker could find it, but nothing looks yet.
+- Cloud folders are found by their usual names in the home folder. A Windows virtual drive such as Google Drive's `G:` can't be listed from here, and a folder on another disk is only found if the person chooses it.
 - Copies include attachments up to the 1 GiB limit; leaving the large ones out is a later choice.
 - The password for `book.rtbook` is the one typed to turn the folder on. A separate book password, kept by the suite, is the
   owner's to decide.
