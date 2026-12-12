@@ -119,6 +119,11 @@ test('only the suite’s own apps are started, only real programs, with no argum
   assert.deepEqual(started[0].args, []);
   assert.equal(started[0].command, real);
   assert.equal(started[0].options.shell, false);
+  // Link all adds one argument, the id of the app asking. Nothing else is ever added.
+  launchInstalled({ id: 'rt-press', name: 'RT Press', launch: real, known: true }, { start, linkAll: 'rt-story-tracker' });
+  assert.deepEqual(started[1].args, ['--link-all=rt-story-tracker']);
+  assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: real, known: true }, { start, linkAll: 'x --evil' }), /isn’t known/);
+  assert.equal(started.length, 2, 'a bad id starts nothing');
   assert.throws(() => launchInstalled({ id: 'other', name: 'Other', launch: real, known: false }, { start }), /only starts the Recon Towers apps/);
   assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: path.join(dir, 'gone'), known: true }, { start }), /can’t be found/);
   assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: dir, known: true }, { start }), /can’t be found/, 'a folder is not a program');
