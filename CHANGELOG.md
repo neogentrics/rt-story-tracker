@@ -5,6 +5,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+- **Export for RT Press can protect the file with a password.** *File, This Project, Export for RT Press…* now asks first: *Protect this file with a password?* Say yes and you type a password twice; the file is sealed, so nothing in it, not even the book’s title, can be read without that password, and RT Press will ask you for it. It can be the same as the book’s password or a different one, and a forgotten password can’t be recovered. Say no and the file is saved as before, and anyone who has it can read the book, so keep it out of synced folders and delete it when you are done. A project with a password is still never exported. The sealing is the shared `book-file` piece from recon-core v0.6.0.
 - **In-story document** (Styles menu, next to Block quote): marks a letter, notice, log or sign inside a chapter, so RT Press can set it as a document and not as a quote. Your earlier chapters are unchanged, and this app’s own exports (print PDF, EPUB, Word and text) still set it as a quote.
 
 ## [3.16.0] - 2026-12-09

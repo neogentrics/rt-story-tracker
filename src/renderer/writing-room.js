@@ -4,6 +4,8 @@ import { el, formatCount, shortCount, words } from './dom.js';
 import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
 import { openExport } from './export-dialog.js';
+import { openRtbookExport } from './rtbook-dialog.js';
+import { WORDS as RTBOOK_WORDS } from '../shared/rtbook-words.js';
 import { AudioExport } from './audio-export.js';
 import { ReadAloud } from './read-aloud.js';
 import { ReadingMode } from './reading-mode.js';
@@ -967,8 +969,10 @@ export class WritingRoom {
         this.showMessage('Open the book you want to send, then try again.');
         return;
       }
-      const done = await this.api.exportRtbook({ id: book.id });
-      if (done) this.showInfo(`Saved “${book.title}” for RT Press to ${done.file}. RT Press deletes the file once it has the book, because the file isn’t protected.`);
+      // Refused before anything is asked: a project with a password, or a book with no chapters.
+      await this.api.checkRtbook({ id: book.id });
+      const done = await openRtbookExport({ api: this.api, book });
+      if (done) this.showInfo((done.protected ? RTBOOK_WORDS.savedProtected : RTBOOK_WORDS.savedPlain)(book.title, done.file));
     });
   }
 

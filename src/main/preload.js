@@ -123,6 +123,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   runExport: (input) => call('export:run', input),
   exportEverything: () => call('export:everything'),
   exportRtbook: (input) => call('export:rtbook', input),
+  checkRtbook: (input) => call('export:rtbook-check', input),
   previewExport: (input) => call('export:preview', input),
   revealFile: (file) => call('export:reveal', file),
   chooseFolder: () => call('folder:choose'),

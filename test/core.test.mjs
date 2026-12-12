@@ -18,6 +18,12 @@ test('core: the shared code here is exactly what core.lock says, taken in at a t
   assert.deepEqual(Object.keys(lock.pieces['read-aloud'].files), ['supertonic.js', 'voice-text.js', 'voice-tone.js', 'voice-worker.js', 'voices.js']);
   assert.deepEqual(Object.keys(lock.pieces['update-notice'].files), ['update-notice.css', 'update-notice.js']);
   assert.deepEqual(Object.keys(lock.pieces['link-all'].files), ['link-all.js']);
+  // The encrypted .rtbook, and only it: the folder piece from the same tag is not taken in here.
+  assert.deepEqual(Object.keys(lock.pieces['book-file'].files), ['book-file.js']);
+  assert.deepEqual(Object.keys(lock.pieces['book-file'].dependencies), []);
+  assert.equal(lock.pieces['book-folder'], undefined);
+  assert.equal(fs.existsSync(path.join(root, INTO, 'book-folder')), false);
+  assert.equal(lock.tag, 'v0.6.0');
 });
 
 test('core: an edited, missing or added file is caught, and so is a package that doesn’t match', () => {
@@ -64,11 +70,12 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
 
   fs.mkdirSync(repo, { recursive: true });
   git('init', '-q', '-b', 'main');
-  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] }, 'link-all': { files: ['l.js'] } }));
+  put('modules.json', JSON.stringify({ 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] }, 'link-all': { files: ['l.js'] }, 'book-file': { files: ['b.js'] } }));
   put('update-notice/n.js', 'card\n');
   put('citations/c.js', 'cite\n');
   put('smart-search/s.js', 'smart\n');
   put('link-all/l.js', 'link\n');
+  put('book-file/b.js', 'book\n');
   put('read-aloud/a.js', 'one\n');
   put('read-aloud/not-listed.js', 'stays behind\n');
   commit('first');

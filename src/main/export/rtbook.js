@@ -8,9 +8,12 @@
 // cites any gets, which the other exports give the same fixed id.
 //
 // The zip is made with fflate, as the e-book is: it is one of the app's own dependencies, and so is in the program people install.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const path = require('node:path');
 const { strToU8, zipSync } = require('fflate');
 const { findNode } = require('../../shared/outline');
+const { BookFileError, createSealer } = require('../core/book-file/book-file');
 const { LOCKED_WORDS } = require('../locked-words');
 const { buildModel } = require('./model');
 
@@ -81,4 +84,63 @@ function exportRtbook(workspace, { id, file }) {
   return { file, size: data.length };
 }
 
-module.exports = { DETAILS, exportRtbook, refuseLocked, rtbookFile, rtbookOf, toRtbook };
+// Whether this book can be sent at all, asked before the author is asked anything else. Nothing is built into a file.
+function checkRtbook(workspace, id) {
+  refuseLocked(workspace);
+  rtbookOf(workspace.open(), id);
+  return true;
+}
+
+// The password for a protected file. What it can't be is said in book-file's own words. It's only ever read, never kept, and never
+// in an error: the errors here are fixed sentences.
+const MAX_PASSWORD = 256;
+const TOO_LONG = `A password for the file can be at most ${MAX_PASSWORD} characters.`;
+function checkFilePassword(password) {
+  if (typeof password !== 'string' || password.normalize('NFKC') === '') throw new BookFileError('empty_password');
+  if ([...password].length > MAX_PASSWORD) throw new Error(TOO_LONG);
+}
+
+// The zip sealed with the password, in the format RT Press defines (the shared book-file piece). Making the key takes a moment and
+// is done off the main thread by the piece, so the window doesn't freeze. The key is zeroed as soon as the file is made.
+async function sealRtbook(zip, password) {
+  checkFilePassword(password);
+  const sealer = await createSealer(password);
+  try {
+    return sealer.seal(zip);
+  } finally {
+    sealer.close();
+  }
+}
+
+// The whole file or nothing: written next to the chosen name, then renamed over it, so a failure half way never leaves a broken
+// book there, and one that is already there is replaced only by a complete file. The temporary name has nothing in it but the
+// chosen name and random letters.
+function writeWhole(file, bytes) {
+  const temp = path.join(path.dirname(file), `.${path.basename(file)}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+  try {
+    const handle = fs.openSync(temp, 'wx', 0o600);
+    try {
+      fs.writeSync(handle, bytes, 0, bytes.length);
+      fs.fsyncSync(handle);
+    } finally {
+      fs.closeSync(handle);
+    }
+    fs.renameSync(temp, file);
+  } catch (error) {
+    fs.rmSync(temp, { force: true });
+    throw error;
+  }
+}
+
+// The file for a person with a password: the same zip the plain file is, sealed. Everything that can be refused is, before the file.
+async function exportProtectedRtbook(workspace, { id, file, password }) {
+  checkFilePassword(password);
+  const { data } = rtbookFile(workspace, id);
+  const sealed = await sealRtbook(data, password);
+  writeWhole(file, sealed);
+  return { file, size: sealed.length, protected: true };
+}
+
+module.exports = {
+  DETAILS, MAX_PASSWORD, checkFilePassword, checkRtbook, exportProtectedRtbook, exportRtbook, refuseLocked, rtbookFile, rtbookOf, sealRtbook, toRtbook, writeWhole,
+};

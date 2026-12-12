@@ -12,7 +12,7 @@ const { filedClips, moveClips, sourceFiles } = require('./research');
 const { MAX_FILE_BYTES } = require('./citations');
 const { ZOTERO_URL } = require('./core/citations/bibliography');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
-const { rtbookFile } = require('./export/rtbook');
+const { checkFilePassword, checkRtbook, rtbookFile, sealRtbook, writeWhole } = require('./export/rtbook');
 const { FolderImport } = require('./folder');
 const { FolderCheck } = require('./folder/recheck');
 const { IMPORT_EXTENSIONS, Importer } = require('./import');
@@ -208,10 +208,13 @@ async function runExport(workspace, window, input) {
   return exportFile(project, { ...input, file: filePath });
 }
 
-// One book as a .rtbook file for RT Press. A project with a password is refused first, and so is a book that can't be sent, before
-// any file is chosen. The file is written only after that.
+// One book as a .rtbook file for RT Press, plain or sealed with a password the author typed for the file. A project with a password is
+// refused first, and so is a book that can't be sent and a password that can't be used, before any file is chosen. The file is
+// written only after that. The password is read here and nowhere else: not logged, not saved, not in a name or an error.
 async function runRtbook(workspace, window, input) {
   const space = workspace();
+  const protect = input?.protect === true;
+  if (protect) checkFilePassword(input.password);
   const { data, title } = rtbookFile(space, input?.id);
   const { canceled, filePath } = await whileChoosing(space, () => dialog.showSaveDialog(window(), {
     title: 'Export for RT Press',
@@ -219,8 +222,13 @@ async function runRtbook(workspace, window, input) {
     filters: [{ name: 'RT Press book (.rtbook)', extensions: ['rtbook'] }],
   }));
   if (canceled || !filePath) return null;
-  fs.writeFileSync(filePath, data);
-  return { file: filePath, size: data.length };
+  if (!protect) {
+    fs.writeFileSync(filePath, data);
+    return { file: filePath, size: data.length, protected: false };
+  }
+  const sealed = await sealRtbook(data, input.password);
+  writeWhole(filePath, sealed);
+  return { file: filePath, size: sealed.length, protected: true };
 }
 
 async function everything(workspace, window) {
@@ -505,6 +513,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('export:everything', busy(unlocked(() => everything(workspace, window))));
   // Not `unlocked`: a project with a password is refused outright, not asked for its password.
   handle('export:rtbook', busy((input) => runRtbook(workspace, window, input)));
+  handle('export:rtbook-check', (input) => checkRtbook(workspace(), input?.id));
   handle('export:preview', busy(unlocked((input) => preview(workspace, input))));
   handle('export:reveal', (file) => shell.showItemInFolder(String(file)));
   registerReadAloud({ handle, unlocked, readAloud, audioFiles, workspace, dialog, shell, window, safeName });

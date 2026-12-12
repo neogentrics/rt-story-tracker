@@ -8,6 +8,7 @@ const path = require('node:path');
 const { strFromU8, unzipSync } = require('fflate');
 const { PDFDocument } = require('pdf-lib');
 const tool = require('./tool.cjs');
+const { WORDS } = require('../../src/shared/rtbook-words');
 
 const root = path.join(__dirname, '..', '..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-export-'));
@@ -98,20 +99,86 @@ const answer = (app, file) => app.evaluate(({ dialog }, value) => {
   const windows = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((item) => !item.isDestroyed()).length);
   assert.equal(windows, 2);
 
-  // Export for RT Press, from the menu: the open book as one .rtbook file, with the cover as its own entry.
+  // Export for RT Press, from the menu: it asks first, then the open book is one .rtbook file, with the cover as its own entry.
   await window.keyboard.press('Escape');
   await window.waitForFunction(() => !document.querySelector('#export[open]'));
   const rtbook = out('The Salt Road.rtbook');
+  const sendMenu = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((item) => item.webContents.getURL().endsWith('index.html')).webContents.send('menu:command', 'export-rtbook'));
+  const done = (words) => window.waitForFunction((wanted) => document.querySelector('.room-message.info')?.textContent.includes(wanted), words, { timeout: 30000 });
   await answer(app, rtbook);
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((item) => item.webContents.getURL().endsWith('index.html')).webContents.send('menu:command', 'export-rtbook'));
-  await window.waitForFunction(() => document.querySelector('.room-message.info')?.textContent.includes('for RT Press'), null, { timeout: 30000 });
+
+  // Cancel at the question writes nothing.
+  await sendMenu();
+  await window.waitForSelector('#rtbook-protect[open]');
+  assert.equal(await window.textContent('#rtbook-protect h2'), WORDS.ask);
+  assert.match(await window.textContent('#rtbook-protect'), /Anyone who has this file can read the book\. Keep it out of synced folders and delete it when you are done\./);
+  await window.click('#rtbook-cancel');
+  await window.waitForFunction(() => !document.querySelector('#rtbook-protect'));
+  assert.equal(fs.existsSync(rtbook), false);
+
+  // Not protected: the plain zip, as before, and the plain warning.
+  await sendMenu();
+  await window.waitForSelector('#rtbook-no');
+  await window.click('#rtbook-no');
+  await done('Anyone who has this file can read the book');
   const sent = unzipSync(new Uint8Array(fs.readFileSync(rtbook)));
   assert.deepEqual(Object.keys(sent).sort(), ['book.json', 'cover.png']);
   const rtjson = JSON.parse(strFromU8(sent['book.json']));
   assert.deepEqual([rtjson.format, rtjson.title, rtjson.details.author, rtjson.cover], [1, 'The Salt Road', 'Marit Vale', { type: 'image/png', file: 'cover.png', width: 512, height: 512 }]);
   assert.ok(rtjson.sections.some((section) => section.type === 'chapter' && section.document.content.length));
   assert.equal(Object.hasOwn(rtjson.details, 'description'), false, 'only what RT Press reads');
+  const plainBytes = fs.readFileSync(rtbook);
+  fs.rmSync(rtbook);
+
+  // Protected: the password is typed twice, and the window stays open on a mistake.
+  const PASSWORD = 'quillon-ferrule-7413-mauve';
+  await sendMenu();
+  await window.waitForSelector('#rtbook-yes');
+  await window.click('#rtbook-yes');
+  await window.waitForSelector('#rtbook-password');
+  const notes = await window.textContent('#rtbook-protect');
+  assert.match(notes, /RT Press will ask for this password/);
+  assert.match(notes, /forgotten password can’t be recovered/);
+  assert.match(notes, /same as the book’s password, but it doesn’t have to be/);
+  assert.equal(await window.getAttribute('#rtbook-password', 'type'), 'password');
+  assert.equal(await window.getAttribute('#rtbook-password-again', 'type'), 'password');
+  await window.fill('#rtbook-password', PASSWORD);
+  await window.fill('#rtbook-password-again', `${PASSWORD}x`);
+  await window.click('#rtbook-save');
+  await window.waitForFunction(() => !document.querySelector('#rtbook-error').hidden);
+  assert.equal(await window.textContent('#rtbook-error'), WORDS.mismatch);
+  assert.equal(fs.existsSync(rtbook), false);
+  await window.fill('#rtbook-password', '');
+  await window.fill('#rtbook-password-again', '');
+  await window.click('#rtbook-save');
+  await window.waitForFunction(() => document.querySelector('#rtbook-error').textContent.includes('can’t be empty'));
+  assert.equal(await window.textContent('#rtbook-error'), 'The password can’t be empty');
+  assert.equal(fs.existsSync(rtbook), false);
+  await window.fill('#rtbook-password', PASSWORD);
+  await window.fill('#rtbook-password-again', PASSWORD);
+  await window.click('#rtbook-save');
+  await done('protected with a password');
+  await window.waitForFunction(() => !document.querySelector('#rtbook-protect'));
+  const message = await window.textContent('.room-message.info');
+  assert.match(message, /RT Press will ask for this password/);
+  assert.equal(message.includes(PASSWORD), false);
+  const sealed = fs.readFileSync(rtbook);
+  assert.equal(sealed.subarray(0, 4).toString('latin1'), 'RTBK');
+  assert.equal(sealed.includes(Buffer.from('The Salt Road')) || sealed.includes(Buffer.from('Marit Vale')), false);
+  assert.deepEqual(fs.readdirSync(work).filter((name) => name.endsWith('.tmp') || name.startsWith('.')), []);
+  const { open } = require('../../src/main/core/book-file/book-file');
+  const opened = await open(PASSWORD, sealed);
+  assert.deepEqual(Object.keys(unzipSync(new Uint8Array(opened))).sort(), ['book.json', 'cover.png']);
+  assert.equal(Buffer.compare(Buffer.from(unzipSync(new Uint8Array(opened))['cover.png']), Buffer.from(sent['cover.png'])), 0);
+  assert.equal(strFromU8(unzipSync(new Uint8Array(opened))['book.json']), strFromU8(sent['book.json']));
+  await assert.rejects(open('another made-up password', sealed), /The password is wrong, or the file was changed/);
+  assert.ok(plainBytes.length > 0);
+  // The fields were emptied, and the password is in no file the app or this test wrote, including its settings and its logs.
+  const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(path.join(dir, entry.name)) : [path.join(dir, entry.name)]));
   await app.close();
+  const written = filesIn(work);
+  assert.ok(written.length > 5);
+  for (const file of written) assert.equal(fs.readFileSync(file).includes(Buffer.from(PASSWORD)), false, path.relative(work, file));
 
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });
   console.log('export e2e passed');
