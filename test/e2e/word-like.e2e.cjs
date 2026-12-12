@@ -16,7 +16,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-word-'));
 const profile = path.join(work, 'profile');
 const SMALL = [{ width: 640, height: 480 }, { width: 800, height: 600 }];
 const LETTERS = [['Bold', 'strong', 'bold'], ['Italic', 'em', 'italic'], ['Underline', 'u', 'underline'], ['Strikethrough', 's', 'strike'], ['Subscript', 'sub', 'subscript'], ['Superscript', 'sup', 'superscript']];
-const STYLES = ['Normal text', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4', 'Heading 5', 'Heading 6', 'Block quote'];
+const STYLES = ['Normal text', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4', 'Heading 5', 'Heading 6', 'Block quote', 'In-story document'];
 const BAR = ['Undo', 'Redo', 'Styles: Normal text', ...LETTERS.map(([name]) => name), 'Highlight colour', 'Text colour', 'Bulleted list', 'Numbered list', 'Align left', 'Align center', 'Align right', 'Justify', 'Read aloud'];
 
 // What stands in for the sound card and the computer's own voice. `window.heard` is each thing the voice was given.
@@ -230,12 +230,13 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
   }));
   assert.equal(new Set(looks).size, 7, looks.join(' | '));
 
-  // By keyboard alone: open the menu, walk down to Block quote, and choose it.
+  // By keyboard alone: open the menu, walk to Block quote (the last but one), and choose it.
   await select(window, 'A line to quote');
   await window.focus('.format-bar .style-tool');
   await window.keyboard.press('Enter');
   await window.waitForSelector('.popup-menu');
   await window.keyboard.press('End');
+  await window.keyboard.press('ArrowUp');
   await window.keyboard.press('Enter');
   await window.waitForFunction(() => document.querySelector('.ProseMirror blockquote'));
   await backOnThePage(window);
@@ -249,6 +250,16 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
   assert.equal((await blocks(window))[7], 'p:A line to quote.');
   await window.click(bar('Redo'));
   assert.equal((await blocks(window))[7], 'blockquote[p:A line to quote.]');
+
+  // An in-story document is the same block with a kind, shown in a box. It changes to a quote and back without moving.
+  await choose(window, 'In-story document');
+  assert.equal((await blocks(window))[7], 'blockquote[p:A line to quote.]');
+  assert.equal(await styleName(window), 'In-story document');
+  assert.equal(await window.getAttribute('.ProseMirror blockquote', 'data-kind'), 'document');
+  assert.equal(await window.$eval('.ProseMirror blockquote', (node) => getComputedStyle(node).borderTopWidth), '1px');
+  await choose(window, 'Block quote');
+  assert.equal(await styleName(window), 'Block quote');
+  assert.equal(await window.getAttribute('.ProseMirror blockquote', 'data-kind'), null);
 
   // A list line made a heading leaves the list.
   await select(window, 'The last line');
@@ -348,7 +359,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
       assert.ok(menu, `${size.width}x${size.height}, ${look}: the Styles menu is inside the window`);
       // The last choice is reached by keyboard even where the menu has to scroll.
       await window.keyboard.press('End');
-      assert.equal(await window.evaluate(() => document.activeElement.textContent), 'Block quote');
+      assert.equal(await window.evaluate(() => document.activeElement.textContent), 'In-story document');
       await window.keyboard.press('Escape');
     }
 

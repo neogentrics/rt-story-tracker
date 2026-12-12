@@ -7,16 +7,17 @@ import TextAlign from '@tiptap/extension-text-align';
 import { HighlightMark, TextColourMark } from './colour-marks.js';
 import { CitationMark } from './citation-mark.js';
 import { CommentMark } from './comments.js';
+import { DocumentQuote } from './document-quote.js';
 import { MentionMark } from './mentions.js';
 import { Subscript, Superscript } from './script-marks.js';
 import { HEADING_LEVELS } from './text-styles.js';
 
-const kit = (levels) => StarterKit.configure({ code: false, codeBlock: false, link: false, heading: { levels } });
+const kit = (levels) => [StarterKit.configure({ blockquote: false, code: false, codeBlock: false, link: false, heading: { levels } }), DocumentQuote];
 const aligned = () => TextAlign.configure({ types: ['heading', 'paragraph'] });
 
 // A chapter. The colours come after the comment and the record link, so their spans go around these.
 export const chapterContent = ({ onOpenRecord } = {}) => [
-  kit(HEADING_LEVELS),
+  ...kit(HEADING_LEVELS),
   aligned(),
   Superscript,
   Subscript,
@@ -30,7 +31,7 @@ export const chapterContent = ({ onOpenRecord } = {}) => [
 // A record's notes. They can be imported or pasted with raised and lowered words and aligned lines in them, so the editor has to
 // know those, or the next save would lose them. Record pages have no alignment buttons, but the editor's own keys work. (Alignment
 // needed no new step: 3.12.0, which doesn't hold it in notes, shows such notes and drops only the alignment.)
-export const notesContent = ({ onOpenRecord } = {}) => [kit([2, 3]), aligned(), Superscript, Subscript, MentionMark.configure({ onOpen: onOpenRecord })];
+export const notesContent = ({ onOpenRecord } = {}) => [...kit([2, 3]), aligned(), Superscript, Subscript, MentionMark.configure({ onOpen: onOpenRecord })];
 
 // A record's notes for print, which link to nothing.
-export const printNotesContent = () => [kit([2, 3]), aligned(), Superscript, Subscript];
+export const printNotesContent = () => [...kit([2, 3]), aligned(), Superscript, Subscript];

@@ -5,6 +5,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+- **In-story document** (Styles menu, next to Block quote): marks a letter, notice, log or sign inside a chapter, so RT Press can set it as a document and not as a quote. Your earlier chapters are unchanged, and this app’s own exports (print PDF, EPUB, Word and text) still set it as a quote.
+
 ## [3.16.0] - 2026-12-09
 
 Three things: **citations**, **smart search** and **Link all**. (Citations and smart search were built as 3.15.3 and 3.15.4;
