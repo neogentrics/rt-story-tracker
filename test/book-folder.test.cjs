@@ -508,9 +508,9 @@ test('another computer’s copy that is still changing or still syncing is not r
   assert.equal(log.seen.slice(reads).some((item) => item.name === 'readFile' && item.args.includes(theirs)), false, 'its bytes were never read');
   assert.equal(Object.hasOwn(changing, 'file'), false);
 
-  // An online-only placeholder (a size, and no blocks on disk) is the same.
-  const placeholder = recorder({ rewrite: { stat: (stat, [file]) => (file === theirs ? Object.create(stat, { blocks: { value: 0 } }) : stat) } });
-  const lazy = new BookFolder({ workspace: w.space, verifyPassword: async () => true, timers: w.timers, io: placeholder.io, syncOptions: { waitMs: 0, sleep: async () => {} } });
+  // An online-only placeholder (a size, and no blocks on disk) is the same. Windows reports 0 blocks for every file, so the block sign is not used there; this case models a Linux or Mac disk.
+  const placeholder = recorder({ rewrite: { stat: (stat, [file]) => Object.create(stat, { blocks: { value: file === theirs ? 0 : 8 } }) } });
+  const lazy = new BookFolder({ workspace: w.space, verifyPassword: async () => true, timers: w.timers, io: placeholder.io, syncOptions: { waitMs: 0, sleep: async () => {}, platform: 'linux' } });
   const [held] = await lazy.others();
   assert.deepEqual([held.state, held.ask], ['syncing', false]);
   assert.match(held.words, /^book-other-pc\.rtstory is still syncing\. Try again when it has finished\.$/);
