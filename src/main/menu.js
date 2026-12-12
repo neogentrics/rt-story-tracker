@@ -64,6 +64,7 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
           submenu: [
             { label: 'Import…', accelerator: key('import'), click: () => send('import') },
             { label: 'Export as Audio…', accelerator: key('exportAudio'), click: () => send('export-audio') },
+            { label: 'Export for RT Press…', accelerator: key('exportRtbook'), click: () => send('export-rtbook') },
             { type: 'separator' },
             { label: 'Find My Files…', accelerator: key('findFiles'), click: () => send('find-files') },
             { label: 'Check Folder for Changes…', accelerator: key('folderChanges'), click: () => send('folder-changes') },

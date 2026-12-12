@@ -483,6 +483,7 @@ function onMenu(command) {
   if (command === 'export') exportProject();
   if (command === 'export-book') room?.showExport();
   if (command === 'export-audio') room?.showAudioExport();
+  if (command === 'export-rtbook') room?.showRtbookExport();
   if (command === 'read-aloud') room?.readAloud();
   if (command === 'import') room?.showImport();
   if (command === 'find-files') room?.findFiles();
