@@ -1,0 +1,65 @@
+# Send to RT Press
+
+A plan, not built. The owner asked for it on 11 December 2026: when a book is finished, a button here opens it in RT Press, where
+the person sets it up for KDP, Lulu or another printer. It's a row in [v3.17](../../ROADMAP.md#v317--where-every-book-stands),
+because the button needs a book that can be marked finished. RT Press's side is in its own
+`docs/design/working-with-the-suite.md`; this page is this app's side, and the two agree.
+
+## What gets sent
+
+The whole book, as one `.rtbook` file: a zip holding `book.json` (the structure and text, in the shape this app's print PDF and
+EPUB exports already build), the cover, and the pictures. Not sent: records, notes, research, versions, and anything marked as
+not part of the story. A **locked project is never sent**, the same rule as App Link.
+
+The file holds the book unencrypted, so it's written to a private folder of this app's, never a shared one, and removed as soon as
+RT Press says it has read it, or when this app next starts, whichever comes first. Chapters marked in-story arrive as documents;
+the rest arrive as quotes (RT Press asked for the mark, before its v1.2).
+
+## How RT Press is found and opened
+
+The same way the Apps panel finds every app: `installed/rt-press.json`, read by `src/main/installed.js`. `rt-press` is already in the
+suite list. Four cases:
+
+| RT Press is | What the button does |
+|---|---|
+| **Linked** (App Link on and paired) | Writes the file and sends its path with `open_document`. RT Press lists `rtbook` in what it `accepts`, so the protocol needs no change. RT Press opens and shows the book. |
+| **Installed, not linked** | Starts it (`launchInstalled`), then hands it the file through the system's *Open With*, as *Open in RT Markdown Reader* does with no pairing. A person chose it, so no key is needed. |
+| **Installed, linked, not running** | Starts it, waits for it to answer, then sends as for *Linked*. Gives up after a short wait and says so. |
+| **Not installed** | The button says *Get RT Press*, which opens its page. *Save as .rtbook* still works, for opening it on another computer. |
+
+## What the person sees
+
+- **On a finished book,** in the Book Catalog from v3.17: a button, *Send to RT Press*. A book is finished when the person marks
+  it so. Nothing is sent by itself.
+- **On any book,** in the File menu under Export, the same command, so it never waits on the status.
+- **Before sending,** one line to confirm: the book's name, chapters, words, cover and pictures, and where it's going. *Send*
+  or *Cancel*.
+- **After,** *Opened in RT Press*. If RT Press can say where it landed, *Where this was sent* records it with the date.
+- **Sending again** is a refresh: RT Press keeps its layout choices and shows which pages moved. The book there is read-only;
+  *Fix in RT Story Tracker* in RT Press opens the chapter back here.
+
+## What has to exist first
+
+| Needed | Whose | State |
+|---|---|---|
+| A finished status on a book | This app, 3.17 Book catalog | Planned |
+| The `.rtbook` writer, with a test book that round-trips | This app, with the shared code module (`recon-core`) as RT Press asked | Planned |
+| RT Press reading `rtbook` and listing it in `accepts` | RT Press, its v1.7 | Planned |
+| A way to mark in-story documents | This app | Planned |
+| Optional `kind` and `placed` on App Link | App Link, small additions | Planned |
+
+## Order
+
+This can't be tested end to end until RT Press accepts books. Building the finished status and the `.rtbook` writer first costs
+nothing, since *Save as .rtbook* works alone. The button itself ships with the first release after RT Press can open a book.
+
+## Tests
+
+Made-up book only. The `.rtbook` round-trips: write it, read it back, same chapters and words. A locked project refuses. The four
+cases above each have a stand-in RT Press, as the other App Link tests do. The file is gone after a send, after a cancel, and
+after a crash and restart.
+
+## Open questions for the owner
+
+1. Is the button *only* on finished books, or also under Export on any book? Planned as both.
+2. Should *Send to RT Press* be its own release, or a row in 3.17? Planned as a row, because 3.17 makes the finished status.
