@@ -958,6 +958,20 @@ export class WritingRoom {
     });
   }
 
+  // The book that's open, as a file for RT Press. A project with a password is refused by the app, in words that say why.
+  async showRtbookExport() {
+    await this.attempt(async () => {
+      await this.flush();
+      const book = this.bookId && findNode(this.outline, this.bookId);
+      if (!book || book.kind !== 'book') {
+        this.showMessage('Open the book you want to send, then try again.');
+        return;
+      }
+      const done = await this.api.exportRtbook({ id: book.id });
+      if (done) this.showInfo(`Saved “${book.title}” for RT Press to ${done.file}. RT Press deletes the file once it has the book, because the file isn’t protected.`);
+    });
+  }
+
   bookOf(id) {
     const index = indexTree(this.outline);
     for (let entry = index.get(id); entry; entry = entry.parent && index.get(entry.parent.id)) {

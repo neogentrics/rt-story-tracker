@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { strFromU8, unzipSync } = require('fflate');
 const { PDFDocument } = require('pdf-lib');
 const tool = require('./tool.cjs');
 
@@ -96,6 +97,20 @@ const answer = (app, file) => app.evaluate(({ dialog }, value) => {
   await window.waitForFunction(() => document.querySelector('#export-result').textContent.includes('preview is open'), null, { timeout: 60000 });
   const windows = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((item) => !item.isDestroyed()).length);
   assert.equal(windows, 2);
+
+  // Export for RT Press, from the menu: the open book as one .rtbook file, with the cover as its own entry.
+  await window.keyboard.press('Escape');
+  await window.waitForFunction(() => !document.querySelector('#export[open]'));
+  const rtbook = out('The Salt Road.rtbook');
+  await answer(app, rtbook);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((item) => item.webContents.getURL().endsWith('index.html')).webContents.send('menu:command', 'export-rtbook'));
+  await window.waitForFunction(() => document.querySelector('.room-message.info')?.textContent.includes('for RT Press'), null, { timeout: 30000 });
+  const sent = unzipSync(new Uint8Array(fs.readFileSync(rtbook)));
+  assert.deepEqual(Object.keys(sent).sort(), ['book.json', 'cover.png']);
+  const rtjson = JSON.parse(strFromU8(sent['book.json']));
+  assert.deepEqual([rtjson.format, rtjson.title, rtjson.details.author, rtjson.cover], [1, 'The Salt Road', 'Marit Vale', { type: 'image/png', file: 'cover.png', width: 512, height: 512 }]);
+  assert.ok(rtjson.sections.some((section) => section.type === 'chapter' && section.document.content.length));
+  assert.equal(Object.hasOwn(rtjson.details, 'description'), false, 'only what RT Press reads');
   await app.close();
 
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });

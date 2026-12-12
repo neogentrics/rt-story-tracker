@@ -9,6 +9,7 @@ const path = require('node:path');
 const { APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFolder, validId } = require('./app-link');
 const { exportFile, safeName } = require('./export');
 const { buildModel, coloursIn } = require('./export/model');
+const { LOCKED_WORDS } = require('./locked-words');
 const { fromInstaller, launchInstalled, readInstalled, writeInstalled } = require('./installed');
 const { LinkAll, cleanAnswer, needUpdate, shouldAsk, toLink } = require('./core/link-all/link-all');
 const { writeFileSafely } = require('./storage/keys');
@@ -19,7 +20,6 @@ const READER_ID = 'rt-markdown-reader';
 const LINKS_FILE = 'app-links.bin';
 const OLD_LINKS_FILE = 'links.bin';
 const SENT_FOLDER = /^rtst-send-[0-9a-f]{16}$/;
-const LOCKED_WORDS = 'A locked project is never sent to another app. Take the password off first if you want to.';
 const NOT_FOUND_WORDS = 'RT Markdown Reader isn’t on this computer, or it’s somewhere this app can’t find. If it’s running, link the two in Preferences.';
 
 // Where the installers put it. There's no other way to ask for an app by name on Windows or Linux.

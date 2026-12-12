@@ -127,6 +127,7 @@ const HELP_TOPICS = [
     title: 'Getting your writing out',
     body: [
       'Export makes Word files, a print-ready PDF, a store-ready EPUB and more, with the layout choices in the window. Import brings in documents from Word, Scrivener, Markdown and other places, and shows what it found before anything is added.',
+      'Export for RT Press, under File then This Project, saves the open book as a .rtbook file, which RT Press opens to set the book for print. The file has the book’s words, its details and its cover, and each chapter keeps its identity, so a later file of the same book is a refresh and not a new book. Comments and anything in the Trash are left out. The file isn’t protected, so a project with a password is never exported: take the password off first. RT Press deletes the file once it has the book.',
     ],
   },
   {
