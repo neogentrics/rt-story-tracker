@@ -5,7 +5,9 @@ import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
 import { openExport } from './export-dialog.js';
 import { openRtbookExport } from './rtbook-dialog.js';
+import { openBookFolder } from './book-folder-dialog.js';
 import { WORDS as RTBOOK_WORDS } from '../shared/rtbook-words.js';
+import { WORDS as WORDS_BOOK_FOLDER } from '../shared/book-folder-words.js';
 import { AudioExport } from './audio-export.js';
 import { ReadAloud } from './read-aloud.js';
 import { ReadingMode } from './reading-mode.js';
@@ -64,9 +66,11 @@ function booksOf(node) {
 }
 
 export class WritingRoom {
-  constructor(root, opened, { api, onLibrary, onPreferences, onSecurity, remember, onUsed }) {
+  constructor(root, opened, { api, onLibrary, onPreferences, onSecurity, onReopen, remember, onUsed }) {
     this.api = api;
     this.onLibrary = onLibrary;
+    this.onSecurity = onSecurity;
+    this.onReopen = onReopen;
     this.remember = remember;
     this.projectId = opened.id;
     this.outline = opened.outline;
@@ -628,6 +632,7 @@ export class WritingRoom {
     if (first) await this.openChapter(first.id);
     else this.selectBook(booksOf(this.outline)[0]?.id ?? null);
     this.noticeFolderChanges();
+    this.noticeOtherComputers();
     this.claude.start().catch((error) => this.showMessage(error.message));
   }
 
@@ -641,6 +646,34 @@ export class WritingRoom {
     } catch {
       // Nothing to say.
     }
+  }
+
+  // As the project opens: if a book folder is on and another computer has saved a newer copy, say so quietly. Nothing is changed,
+  // and a copy that is still syncing is not read. If it can't look, it says nothing: Book Folder in the menu can.
+  async noticeOtherComputers() {
+    try {
+      const status = await this.api.bookFolderStatus();
+      if (!status.on) return;
+      const found = await this.api.bookFolderOthers();
+      if (!this.left && found.some((other) => other.ask)) {
+        this.showInfo(`${WORDS_BOOK_FOLDER.otherTitle}. Nothing has been changed here.`, { label: 'See it', run: () => this.showBookFolder() });
+      }
+    } catch {
+      // Nothing to say.
+    }
+  }
+
+  // Turning the book folder on or off, saving a copy now, and what another computer has saved.
+  showBookFolder() {
+    return this.attempt(async () => {
+      await this.flush();
+      await openBookFolder({
+        api: this.api,
+        onSecurity: () => this.onSecurity?.(),
+        onReopen: (opened) => this.onReopen?.(opened),
+        onError: (text) => this.showMessage(text),
+      });
+    });
   }
 
   checkFolder() {

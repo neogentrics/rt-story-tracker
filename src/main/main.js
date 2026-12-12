@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Backups } = require('./backups');
+const { BookFolder } = require('./book-folder');
 const { Claude } = require('./claude');
 const { SAY } = require('./claude/tools');
 const { desktopFiles, findClaudeCode, installable } = require('./claude/setup');
@@ -53,6 +54,7 @@ let smart = null;
 let audioFiles = null;
 let backups = null;
 let security = null;
+let bookFolder = null;
 let linking = null;
 let claude = null;
 let tutorial = null;
@@ -61,6 +63,7 @@ let libraryError = null;
 let mainWindow = null;
 let flushCount = 0;
 let quitting = false;
+let finishedCopies = false;
 
 // Once an update is ready the Help menu says so, as RT Markdown Reader's does, so the menu is built again.
 const updater = new Updater((status) => {
@@ -198,9 +201,13 @@ function openLibrary() {
       audioFiles.abandonAll();
     });
     backups = new Backups(workspace, settings);
+    // Closed copies of the book in the person's book folder. It hears of a password only to keep it in memory while the project is open.
+    bookFolder = new BookFolder({ workspace, verifyPassword: (secret) => security.verifyPassword(secret) }).attach();
     security = new Security({
       workspace,
       backups,
+      onPassword: (id, secret) => bookFolder.remember(id, secret),
+      onPasswordChanged: () => bookFolder.forget(),
       trusted: new TrustedComputer(root, systemVault),
       onProgress: (progress) => mainWindow?.webContents.send('security:progress', progress),
       onLocked: () => linking?.clearSent(),
@@ -643,6 +650,7 @@ if (!app.requestSingleInstanceLock()) {
       smart: () => smart,
       audioFiles: () => audioFiles,
       backups: () => backups,
+      bookFolder: () => bookFolder,
       security: () => security,
       linking: () => linking,
       inbox: () => inbox,
@@ -692,9 +700,15 @@ if (!app.requestSingleInstanceLock()) {
     quitting = true;
   });
 
-  app.on('will-quit', () => {
+  app.on('will-quit', (event) => {
     claude?.close();
     security?.close();
     linking?.close();
+    // The last closed copy of an open book is written after the book has closed, so the app waits for it, for a little while at most.
+    if (bookFolder?.pending() && !finishedCopies) {
+      event.preventDefault();
+      finishedCopies = true;
+      Promise.race([bookFolder.settle(), new Promise((resolve) => setTimeout(resolve, 30000))]).finally(() => app.quit());
+    }
   });
 }

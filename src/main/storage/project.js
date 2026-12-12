@@ -65,6 +65,8 @@ class Project {
     this.db
       .prepare('INSERT INTO changes (item_id, op, fields, device_id, at) VALUES (?, ?, ?, ?, ?)')
       .run(itemId, op, JSON.stringify(fields), this.deviceId, at);
+    // Whatever wants to know that the writing changed (the book folder's quiet-time copy) is told here, and told nothing else.
+    this.onChange?.();
   }
 
   putItem(input) {

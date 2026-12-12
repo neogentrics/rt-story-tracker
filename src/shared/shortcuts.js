@@ -48,6 +48,7 @@ const GROUPS = [
       { id: 'exportBook', command: 'export-book', does: 'Export', keys: 'CmdOrCtrl+E' },
       { id: 'exportAudio', command: 'export-audio', does: 'Export as audio', keys: '' },
       { id: 'exportRtbook', command: 'export-rtbook', does: 'Export for RT Press', keys: '' },
+      { id: 'bookFolder', command: 'book-folder', does: 'Book folder', keys: '' },
       { id: 'print', command: 'print', does: 'Print', keys: 'CmdOrCtrl+P' },
       { id: 'lock', command: 'lock', does: 'Lock the project', keys: 'CmdOrCtrl+L' },
       { id: 'security', command: 'security', does: 'Password and lock', keys: '' },

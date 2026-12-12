@@ -48,7 +48,7 @@ async function enterRoom(opened, { practice = false } = {}) {
   if (!practice) remember.set(LAST_PROJECT, opened.id);
   lockedOpen = Boolean(opened.locked);
   idle.used();
-  room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}), onSecurity: showSecurity, remember, onUsed: () => idle.used() });
+  room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}), onSecurity: showSecurity, onReopen: reopenWith, remember, onUsed: () => idle.used() });
   // The dot for a waiting update moves to this screen's Preferences button.
   notice?.refresh();
   await room.start();
@@ -61,6 +61,13 @@ async function enterRoom(opened, { practice = false } = {}) {
 async function documentsChanged() {
   if (room) await room.showInbox();
   else if (document.querySelector('.project-list, .start-form') && !document.querySelector('#lock-screen')) await showHome();
+}
+
+// Another computer's copy has replaced the open book: leave this screen and show the book that is open now.
+async function reopenWith(opened) {
+  room?.leave();
+  room = null;
+  await enterRoom(opened);
 }
 
 function showSecurity() {
@@ -484,6 +491,7 @@ function onMenu(command) {
   if (command === 'export-book') room?.showExport();
   if (command === 'export-audio') room?.showAudioExport();
   if (command === 'export-rtbook') room?.showRtbookExport();
+  if (command === 'book-folder') room?.showBookFolder();
   if (command === 'read-aloud') room?.readAloud();
   if (command === 'import') room?.showImport();
   if (command === 'find-files') room?.findFiles();

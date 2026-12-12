@@ -51,7 +51,18 @@
       "files": {
         "book-file.js": "ed231e4be451f0717428633c11d776c48dda18b6660a85214e8aa1a413fc68b7"
       }
+    },
+    "book-folder": {
+      "dependencies": {},
+      "files": {
+        "device-files.js": "7beea42a88b32a1a2b4e23637642f57c7f2cda129666483f695b8fd25bcb823c",
+        "finder.js": "5db9d4c7c482c5b151aa1d0ce37b82a51aab00a480c6c6fe89388367a465802b",
+        "first-start.js": "e827b481bd6ac5a62c281ceccaa1d758c7d48663b8fa7bdc64016cb53289add2",
+        "marker.js": "35b563a482d6ba3cc3a9dd52fe91aec1ecdc62acd67b20d8376966817d585840",
+        "safe-write.js": "e1c8d439f336eda68192582dd85481baf48544c2914995c716435335c35e59fa",
+        "settled-read.js": "5af06bbd9e3a677cd6586a5a6cd3f99a684a1946710263574a19ba09c455ab3f"
+      }
     }
   },
-  "hash": "5d81ee147e7bdcf607c7251f2c813232525f1387e47abfc252453c9adbc1a105"
+  "hash": "38f8fd8faab5d0fe3f3b37e5631431dcb9865f51c2428c12180c31d8744f3c14"
 }

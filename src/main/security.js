@@ -19,8 +19,10 @@ function checkPassword(password) {
 }
 
 class Security {
-  constructor({ workspace, trusted, backups, onProgress = () => {}, onLocked = () => {}, now = () => Date.now() }) {
-    Object.assign(this, { workspace, trusted, backups, onProgress, onLocked, now });
+  // `onPassword(id, secret)` is told of a password that opened a project, and `onPasswordChanged()` when it is changed, for the one
+  // thing that keeps it in memory for a while (the book folder). Neither is given anything to store.
+  constructor({ workspace, trusted, backups, onProgress = () => {}, onLocked = () => {}, onPassword = () => {}, onPasswordChanged = () => {}, now = () => Date.now() }) {
+    Object.assign(this, { workspace, trusted, backups, onProgress, onLocked, onPassword, onPasswordChanged, now });
     this.pendingRecovery = null;
     this.pendingSecret = null;
     this.earlier = null;
@@ -73,6 +75,16 @@ class Security {
     this.givePass();
   }
 
+  // Whether this is the open project's password. A recovery key doesn't count: it isn't the password.
+  async verifyPassword(secret) {
+    const id = this.needLocked();
+    if (typeof secret !== 'string' || !secret) throw new Error(WRONG.password);
+    const key = await openWithPassword(this.library.keysOf(id), secret);
+    if (!key || !this.workspace.key?.equals(key)) throw new Error(WRONG.password);
+    key.fill(0);
+    return true;
+  }
+
   status() {
     const id = this.openId();
     const keys = this.library.keysOf(id);
@@ -112,6 +124,7 @@ class Security {
     }
     this.workspace.mustReset = how === 'recovery' || forgot;
     if (this.workspace.mustReset) this.givePass();
+    if (how === 'password' && !forgot) this.onPassword(id, secret);
     return { ...opened, mustReset: this.workspace.mustReset };
   }
 
@@ -198,6 +211,7 @@ class Security {
       key.fill(0);
     }
     this.workspace.mustReset = false;
+    this.onPasswordChanged();
   }
 
   replaceRecovery() {
