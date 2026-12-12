@@ -38,6 +38,7 @@ const EVERYTHING = doc(
   ] },
   ...[1, 2, 3, 4, 5, 6].map((level) => ({ type: 'heading', attrs: { level, textAlign: null }, content: [text('h')] })),
   { type: 'blockquote', content: [para(text('q'))] },
+  { type: 'blockquote', attrs: { kind: 'document' }, content: [para(text('Dear Tam,'))] },
   { type: 'bulletList', content: [{ type: 'listItem', content: [para(text('one'))] }] },
   { type: 'orderedList', attrs: { start: 3, type: null }, content: [{ type: 'listItem', content: [para(text('three'))] }] },
   { type: 'horizontalRule' },

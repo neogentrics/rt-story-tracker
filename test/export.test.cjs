@@ -133,6 +133,40 @@ test('Markdown carries the structure', async () => {
   assert.match(output, /# Part One\n\n## The Mule/);
 });
 
+// An in-story document is a quote with a kind, and this app's own files treat it as a quote: the same file, byte for byte, as when
+// the same words are in a plain quote. (RT Press is the one that sets it as a document.)
+test('an in-story document comes out of every export just as a quote does', async () => {
+  const letter = (attrs) => doc(
+    para(text('Before the letter.')),
+    { type: 'blockquote', ...(attrs ? { attrs } : {}), content: [para(text('Dear Tam,')), para(text('The door is open. '), text('Come at dusk.', 'italic'))] },
+    para(text('After the letter.')),
+  );
+  const space = new Workspace(new Library(path.join(tempDir(), 'library')));
+  workspaces.push(space);
+  const { outline } = space.createProject('Letters');
+  const [bookId, chapterId] = [outline.children[0].id, outline.children[0].children[0].id];
+  // The same book each time, so its ids and dates are the same, and only the quote's kind differs.
+  const made = async (attrs, format) => {
+    space.saveChapter({ id: chapterId, title: 'The Letter', body: letter(attrs) });
+    const file = path.join(tempDir(), `out.${format}`);
+    await exportFile(space.project, { scope: 'book', id: bookId, format, file });
+    return file;
+  };
+  const inside = { docx: ['word/document.xml'], odt: ['content.xml'], epub: ['OEBPS/chapter-1.xhtml'] };
+  for (const format of ['md', 'txt', 'html', 'xml', 'rtf', 'docx', 'odt', 'epub']) {
+    const [plain, kind] = [await made(undefined, format), await made({ kind: 'document' }, format)];
+    if (inside[format]) {
+      for (const name of inside[format]) assert.equal(strFromU8(unzip(kind)[name]), strFromU8(unzip(plain)[name]), `${format}: ${name}`);
+    } else {
+      assert.equal(read(kind), read(plain), format);
+    }
+  }
+  const html = read(await made({ kind: 'document' }, 'html'));
+  assert.ok(html.includes('<blockquote><p>Dear Tam,</p>'), 'a quote in a web page');
+  assert.ok(!html.includes('data-kind') && !/kind/i.test(html.slice(html.indexOf('<body'))), 'the kind is not written out');
+  assert.match(read(await made({ kind: 'document' }, 'md')), /> Dear Tam,\n> \n> The door is open\. \*Come at dusk\.\*/);
+});
+
 test('Markdown symbols in the writing stay as words', async () => {
   const space = new Workspace(new Library(path.join(tempDir(), 'library')));
   workspaces.push(space);

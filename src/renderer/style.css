@@ -1469,6 +1469,13 @@ textarea {
   color: var(--sheet-ink-soft);
 }
 
+.page-text blockquote[data-kind='document'] {
+  padding: 0.5em 1em;
+  border: 1px solid var(--panel-edge);
+  border-left-width: 3px;
+  border-radius: 4px;
+}
+
 .page-text hr {
   margin: 1.5em auto;
   width: 30%;
