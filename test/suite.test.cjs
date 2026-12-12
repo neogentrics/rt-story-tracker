@@ -132,11 +132,13 @@ test('only the suite’s own apps are started, only real programs, with no argum
     fs.writeFileSync(plain, '');
     assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: plain, known: true }, { start }), /can’t be found/, 'a file that can’t run');
   }
-  assert.equal(started.length, 1);
+  assert.equal(started.length, 2, 'the two real starts, and none from a refusal');
   const bundle = path.join(dir, 'RT Press.app');
   fs.mkdirSync(bundle);
   launchInstalled({ id: 'rt-press', name: 'RT Press', launch: bundle, known: true }, { start, platform: 'darwin' });
-  assert.deepEqual([started[1].command, started[1].args], ['open', ['-a', bundle]], 'a Mac app is opened as an app');
+  assert.deepEqual([started[2].command, started[2].args], ['open', ['-a', bundle]], 'a Mac app is opened as an app');
+  launchInstalled({ id: 'rt-press', name: 'RT Press', launch: bundle, known: true }, { start, platform: 'darwin', linkAll: 'rt-story-tracker' });
+  assert.deepEqual(started[3].args, ['-a', bundle, '--args', '--link-all=rt-story-tracker'], 'on a Mac the argument follows --args');
 });
 
 test('the start path is the .app on a Mac and the AppImage when there is one', () => {

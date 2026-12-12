@@ -137,6 +137,7 @@ test('yes opens each app that isn’t running, in turn, asks it, and links them 
 test('Link all starts each app with --link-all and this app’s id, so an app with App Link off can ask to link', async (t) => {
   const given = [];
   const space = setUp(t, { startApp: (entry, self, options) => { given.push([entry.id, options]); return self.start[entry.id](); } });
+  await space.linking.apply();
   await space.install('rt-press', { running: false });
   await space.linking.linkAll();
   assert.deepEqual(given, [['rt-press', { linkAll: 'rt-story-tracker' }]]);
