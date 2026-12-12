@@ -2232,6 +2232,11 @@ mark,
   margin-top: 0.9rem;
 }
 
+/* The Book folder window has three wide buttons in a row, and its Close was pushed out of sight in a narrow window. */
+#book-folder .dialog-actions {
+  flex-wrap: wrap;
+}
+
 /* Export and book details */
 
 .checks {
@@ -5807,4 +5812,18 @@ button.tree-fold {
   min-height: 2.35rem;
   padding: 0.4rem 1rem;
   border: 1px solid var(--panel-edge);
+}
+
+/* Book folder, when it has moved: the folders that were found, with a button for each. */
+.book-folder-matches {
+  margin: 0.6rem 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.book-folder-matches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
 }
