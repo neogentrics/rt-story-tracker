@@ -255,7 +255,8 @@ class Linking {
         open: async (id) => {
           const entry = readInstalled(this.sharedFolder()).find((item) => item.id === id);
           if (!entry) throw new Error('That app isn’t installed here.');
-          this.startApp(entry);
+          // Told who is asking, so an app with App Link off can ask the person to turn it on and link with this app.
+          this.startApp(entry, { linkAll: APP_ID });
         },
         pair: (id) => this.server.pairWith(id),
         show: (step) => this.onLinkAll(step),

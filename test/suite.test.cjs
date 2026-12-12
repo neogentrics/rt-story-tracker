@@ -119,6 +119,11 @@ test('only the suite’s own apps are started, only real programs, with no argum
   assert.deepEqual(started[0].args, []);
   assert.equal(started[0].command, real);
   assert.equal(started[0].options.shell, false);
+  // Link all adds one argument, the id of the app asking. Nothing else is ever added.
+  launchInstalled({ id: 'rt-press', name: 'RT Press', launch: real, known: true }, { start, linkAll: 'rt-story-tracker' });
+  assert.deepEqual(started[1].args, ['--link-all=rt-story-tracker']);
+  assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: real, known: true }, { start, linkAll: 'x --evil' }), /isn’t known/);
+  assert.equal(started.length, 2, 'a bad id starts nothing');
   assert.throws(() => launchInstalled({ id: 'other', name: 'Other', launch: real, known: false }, { start }), /only starts the Recon Towers apps/);
   assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: path.join(dir, 'gone'), known: true }, { start }), /can’t be found/);
   assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: dir, known: true }, { start }), /can’t be found/, 'a folder is not a program');
@@ -127,11 +132,13 @@ test('only the suite’s own apps are started, only real programs, with no argum
     fs.writeFileSync(plain, '');
     assert.throws(() => launchInstalled({ id: 'rt-press', name: 'RT Press', launch: plain, known: true }, { start }), /can’t be found/, 'a file that can’t run');
   }
-  assert.equal(started.length, 1);
+  assert.equal(started.length, 2, 'the two real starts, and none from a refusal');
   const bundle = path.join(dir, 'RT Press.app');
   fs.mkdirSync(bundle);
   launchInstalled({ id: 'rt-press', name: 'RT Press', launch: bundle, known: true }, { start, platform: 'darwin' });
-  assert.deepEqual([started[1].command, started[1].args], ['open', ['-a', bundle]], 'a Mac app is opened as an app');
+  assert.deepEqual([started[2].command, started[2].args], ['open', ['-a', bundle]], 'a Mac app is opened as an app');
+  launchInstalled({ id: 'rt-press', name: 'RT Press', launch: bundle, known: true }, { start, platform: 'darwin', linkAll: 'rt-story-tracker' });
+  assert.deepEqual(started[3].args, ['-a', bundle, '--args', '--link-all=rt-story-tracker'], 'on a Mac the argument follows --args');
 });
 
 test('the start path is the .app on a Mac and the AppImage when there is one', () => {

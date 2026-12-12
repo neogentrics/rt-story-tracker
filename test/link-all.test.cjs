@@ -38,7 +38,7 @@ function setUp(t, { on = true, mayOffer = true, version = '3.15.5', dir = fs.mkd
   const steps = [];
   const linking = new Linking({
     workspace, settings, vault: fakeVault(), inbox: new Inbox({ onChange: () => {} }), root, tempDir, home: dir, dataDir: dir, version,
-    mayOfferLinkAll: mayOffer, onLinkAll: (step) => steps.push(step), ...(linkAllWait ? { linkAllWait } : {}), ...(startApp ? { startApp: (entry) => startApp(entry, space) } : {}),
+    mayOfferLinkAll: mayOffer, onLinkAll: (step) => steps.push(step), ...(linkAllWait ? { linkAllWait } : {}), ...(startApp ? { startApp: (entry, options) => startApp(entry, space, options) } : {}),
   });
   const peers = new Map();
   const space = { dir, folder, root, settings, linking, steps, peers };
@@ -132,6 +132,15 @@ test('yes opens each app that isn’t running, in turn, asks it, and links them 
   assert.deepEqual(order, ['opening rt-markdown-reader', 'asking rt-markdown-reader', 'opening rt-press', 'asking rt-press']);
   assert.match(space.steps.find((step) => step.step === 'asking').text, /Click Link in RT Markdown Reader/);
   assert.equal((await space.linking.status()).linkAll.list.length, 0);
+});
+
+test('Link all starts each app with --link-all and this app’s id, so an app with App Link off can ask to link', async (t) => {
+  const given = [];
+  const space = setUp(t, { startApp: (entry, self, options) => { given.push([entry.id, options]); return self.start[entry.id](); } });
+  await space.linking.apply();
+  await space.install('rt-press', { running: false });
+  await space.linking.linkAll();
+  assert.deepEqual(given, [['rt-press', { linkAll: 'rt-story-tracker' }]]);
 });
 
 test('a no in one app is in the done list and the next app is still asked', async (t) => {
