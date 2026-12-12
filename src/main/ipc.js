@@ -18,6 +18,8 @@ const { FolderCheck } = require('./folder/recheck');
 const { IMPORT_EXTENSIONS, Importer } = require('./import');
 const { RecordImporter } = require('./records-import');
 const { Files } = require('./files');
+const { registerBookFolder } = require('./book-folder-ipc');
+const { WORDS } = require('../shared/book-folder-words');
 const { registerReadAloud } = require('./read-aloud/ipc');
 
 const MAX_COVER = 50 * 1024 * 1024;
@@ -129,7 +131,7 @@ function handle(channel, work) {
 }
 
 // Asking comes first and the file is only touched after that. A cancelled dialog is a plain "no", not an error.
-async function exportProject(workspace, window) {
+async function exportProject(workspace, window, bookFolder) {
   const space = workspace();
   const { id } = space.open();
   const suggested = `${(space.locked ? space.library.describe(id).title : space.open().title()).replace(/[<>:"/\\|?*]/g, ' ').trim() || 'Project'}.rtstory`;
@@ -139,6 +141,15 @@ async function exportProject(workspace, window) {
     filters: [{ name: 'RT Story Tracker project', extensions: ['rtstory'] }],
   }));
   if (canceled || !filePath) return null;
+  // A copy kept outside this book's folder can't be tracked by the apps that share it, so that is said first, in the owner's words.
+  const outside = bookFolder?.outside(filePath);
+  if (outside) {
+    const { response } = await whileChoosing(space, async () => ({
+      ...(await dialog.showMessageBox(window(), { type: 'warning', buttons: [WORDS.outsideSave, 'Cancel'], defaultId: 1, cancelId: 1, title: WORDS.outsideTitle, message: outside })),
+      filePaths: [],
+    }));
+    if (response !== 0) return null;
+  }
   await space.packProjectLater(id, filePath);
   return filePath;
 }
@@ -380,7 +391,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, security, linking, inbox, claude, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, security, linking, inbox, claude, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -429,7 +440,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('version:list', (id) => workspace().listVersions(id));
   handle('version:get', (input) => workspace().getVersion(input));
   handle('version:restore', (input) => workspace().restoreVersion(input));
-  handle('project:export', busy(() => exportProject(workspace, window)));
+  handle('project:export', busy(() => exportProject(workspace, window, bookFolder?.())));
   handle('project:import', (file) => importProject(workspace, window, file).then(arrived));
   handle('project:importLocked', async (input) => {
     const key = await security().keyFromFile(input);
@@ -514,6 +525,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   // Not `unlocked`: a project with a password is refused outright, not asked for its password.
   handle('export:rtbook', busy((input) => runRtbook(workspace, window, input)));
   handle('export:rtbook-check', (input) => checkRtbook(workspace(), input?.id));
+  registerBookFolder({ handle, bookFolder, workspace, window, dialog });
   handle('export:preview', busy(unlocked((input) => preview(workspace, input))));
   handle('export:reveal', (file) => shell.showItemInFolder(String(file)));
   registerReadAloud({ handle, unlocked, readAloud, audioFiles, workspace, dialog, shell, window, safeName });

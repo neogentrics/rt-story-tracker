@@ -82,7 +82,7 @@ test('File stays short, as the Reader’s does: the project’s own commands are
   const file = menuFor().template.find((menu) => menu.label === 'File').submenu;
   const project = file.find((item) => item.label === 'This Project').submenu;
   assert.deepEqual(REAL(project).map((item) => item.label), [
-    'Import…', 'Export as Audio…', 'Export for RT Press…', 'Find My Files…', 'Check Folder for Changes…', 'Files…', 'Book Details…', 'Earlier Versions of This Chapter…', 'Check Links…', 'Sources and Citations…', 'Trash',
+    'Import…', 'Export as Audio…', 'Export for RT Press…', 'Book Folder…', 'Find My Files…', 'Check Folder for Changes…', 'Files…', 'Book Details…', 'Earlier Versions of This Chapter…', 'Check Links…', 'Sources and Citations…', 'Trash',
     'Documents Sent Here…', 'Claude…', 'Open Chapter in RT Markdown Reader', 'Open Book in RT Markdown Reader', 'Publish Chapter with RT Markdown Reader…',
     'Password and Lock…', 'Lock Project',
   ]);

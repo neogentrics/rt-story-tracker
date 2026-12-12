@@ -90,6 +90,7 @@ class Workspace {
     this.closeProject();
     const key = Buffer.from(projectKey ?? this.library.appKey(needId(id)));
     this.project = this.library.openProject(needId(id), key);
+    this.project.onChange = () => this.onChange?.();
     this.key = key;
     this.locked = this.library.isLocked(id);
     this.lastReplace = null;
@@ -108,6 +109,14 @@ class Workspace {
   }
 
   closeProject() {
+    // While the project is still open: the book folder takes its last closed copy. Closing always goes on, whatever happens here.
+    if (this.project) {
+      try {
+        this.willClose?.();
+      } catch {
+        // The copy is tried again the next time the project is open.
+      }
+    }
     // Anything else holding words from the project lets go of them.
     this.onClose?.();
     for (const letGo of this.closers ?? []) letGo();
