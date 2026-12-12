@@ -439,6 +439,7 @@ so it is v3.17.
 | 🙋 To-dos | S | Per book or project, and in the text. |
 | Reading order | S | Publication order and timeline order, side by side. |
 | Where this was sent | S | A list per book of what went where, and when. Needs App Link to say where a document landed. |
+| 🙋 Send to RT Press | M | When a book is marked finished, a button sends the whole book to RT Press, to be set up for KDP, Lulu or another printer. It works with RT Press linked, installed or running, and saves a .rtbook file when it isn't there. The button waits for RT Press to open books. [Plan](docs/design/send-to-rt-press.md). |
 
 **Test:** Works in Progress can be retired, because this view says the same thing on its own.
 
