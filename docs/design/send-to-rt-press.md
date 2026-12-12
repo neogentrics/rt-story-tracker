@@ -23,7 +23,7 @@ suite list. Four cases:
 | RT Press is | What the button does |
 |---|---|
 | **Linked** (App Link on and paired) | Writes the file and sends its path with `open_document`. RT Press lists `rtbook` in what it `accepts`, so the protocol needs no change. RT Press opens and shows the book. |
-| **Installed, not linked** | Starts it (`launchInstalled`), then hands it the file through the system's *Open With*, as *Open in RT Markdown Reader* does with no pairing. A person chose it, so no key is needed. |
+| **Installed, not linked** | Starts it (`launchInstalled`) with the `.rtbook` path as its only argument, which RT Press opens like *File → Open a Book File…*. A person chose it, so no key is needed. |
 | **Installed, linked, not running** | Starts it, waits for it to answer, then sends as for *Linked*. Gives up after a short wait and says so. |
 | **Not installed** | The button says *Get RT Press*, which opens its page. *Save as .rtbook* still works, for opening it on another computer. |
 
@@ -43,12 +43,17 @@ suite list. Four cases:
 | Needed | Whose | State |
 |---|---|---|
 | A finished status on a book | This app, 3.17 Book catalog | Planned |
-| The `.rtbook` writer, with a test book that round-trips | This app, with the shared code module (`recon-core`) as RT Press asked | Planned |
-| RT Press reading `rtbook` and listing it in `accepts` | RT Press, its v1.7 | Planned |
-| A way to mark in-story documents | This app | Planned |
+| The `.rtbook` writer, with a test book that round-trips | This app, *File → This Project → Export for RT Press…* | Open as a pull request (#98), not released |
+| A way to mark in-story documents | This app: *In-story document*, a `blockquote` with `attrs.kind: "document"`; a plain `blockquote` stays a quote | Open as a pull request (#97), not released |
+| RT Press reading `rtbook` over App Link, `attrs.kind`, a path as its only launch argument and `--link-all=<app id>` | RT Press, its v1.7 | Planned; asked of RT Press |
+| Starting an app with `--link-all=rt-story-tracker` | This app, Link all | Open as a pull request (#96), not released |
 | Optional `kind` and `placed` on App Link | App Link, small additions | Planned |
 
 ## Order
+
+Chosen 12 December 2026: the in-story document style, then the `.rtbook` export, then *Send to RT Press*, then the button on a
+finished book once the catalog has a finished status. The first two are in 3.17 and need no RT Press. *Send to RT Press* itself
+waits until RT Press opens `.rtbook` files over App Link.
 
 This can't be tested end to end until RT Press accepts books. Building the finished status and the `.rtbook` writer first costs
 nothing, since *Save as .rtbook* works alone. The button itself ships with the first release after RT Press can open a book.
