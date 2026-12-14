@@ -654,6 +654,11 @@ export class WritingRoom {
     try {
       const status = await this.api.bookFolderStatus();
       if (!status.on) return;
+      // The folder has moved, been renamed or gone: said at once, with the way to look for it. Nothing is changed.
+      if (status.lost) {
+        if (!this.left) this.showInfo(`${WORDS_BOOK_FOLDER.lostTitle}. ${WORDS_BOOK_FOLDER.paused}`, { label: 'Look for it', run: () => this.showBookFolder() });
+        return;
+      }
       const found = await this.api.bookFolderOthers();
       if (!this.left && found.some((other) => other.ask)) {
         this.showInfo(`${WORDS_BOOK_FOLDER.otherTitle}. Nothing has been changed here.`, { label: 'See it', run: () => this.showBookFolder() });

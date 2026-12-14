@@ -39,6 +39,7 @@ export async function openBookFolder({ api, onSecurity, onReopen, onError }) {
   async function show() {
     const status = await api.bookFolderStatus();
     if (!status.hasPassword) return showNeedPassword();
+    if (status.on && status.lost) return showLost(status);
     return status.on ? showOn(status) : showOff(status);
   }
 
@@ -103,6 +104,105 @@ export async function openBookFolder({ api, onSecurity, onReopen, onError }) {
       problem,
       el('div', { class: 'dialog-actions' }, el('button', { id: 'book-folder-back', type: 'button', onclick: () => show().catch((error) => say(error.message)) }, 'Back'), usable ? use : close),
     );
+  }
+
+  // The folder isn't where it was: it is looked for by the book's id, in the background, and only offered. Nothing changes until yes.
+  async function showLost(status) {
+    password = null;
+    const lost = status.lost;
+    if (lost.state === 'lost') {
+      await api.bookFolderFind();
+      fill(dialog, heading(WORDS.lostTitle), note(WORDS.looking, 'book-folder-looking'), note(WORDS.paused), problem, el('div', { class: 'dialog-actions' }, close));
+      return wait();
+    }
+    if (lost.state === 'looking') {
+      fill(dialog, heading(WORDS.lostTitle), note(WORDS.looking, 'book-folder-looking'), note(WORDS.paused), problem, el('div', { class: 'dialog-actions' }, close));
+      return wait();
+    }
+    const button = (id, label, work, primary = false) => {
+      const item = el('button', { id, type: 'button', ...(primary ? { class: 'primary' } : {}) }, label);
+      item.addEventListener('click', act(item, work));
+      return item;
+    };
+    const use = (folder) => async () => {
+      const done = await api.bookFolderFoundUse(folder);
+      await show();
+      dialog.querySelector('h2')?.after(note(done.words, 'book-folder-resumed'));
+    };
+    // The person's own choice, checked by the app: another book's folder is refused in plain words.
+    const choose = async () => {
+      const chosen = await api.bookFolderFoundChoose();
+      if (!chosen) return;
+      if (!chosen.ok) {
+        say(chosen.words);
+        return;
+      }
+      fill(
+        dialog,
+        heading(WORDS.lostTitle),
+        note(chosen.words, 'book-folder-chosen'),
+        problem,
+        el('div', { class: 'dialog-actions' }, button('book-folder-chosen-back', 'Back', () => show()), button('book-folder-chosen-use', WORDS.useIt, use(chosen.folder), true)),
+      );
+    };
+    const off = button('book-folder-off', WORDS.turnOff, async () => {
+      const done = await api.bookFolderOff();
+      fill(dialog, heading(WORDS.title), note(done.words, 'book-folder-off-done'), note(done.warning, 'book-folder-warning'), el('div', { class: 'dialog-actions' }, close));
+    });
+    const notNow = el('button', { id: 'book-folder-not-now', type: 'button', onclick: () => dialog.close() }, WORDS.notNowLost);
+    const again = button('book-folder-look-again', WORDS.lookAgain, async () => { await api.bookFolderFind(); await show(); });
+    const notes = [
+      lost.syncing ? note(WORDS.syncingSkipped(lost.syncing), 'book-folder-skipped') : null,
+      lost.stopped ? note(WORDS.searchStopped, 'book-folder-stopped') : null,
+      note(WORDS.lookedWhere),
+      note(WORDS.paused, 'book-folder-paused'),
+    ];
+    if (lost.state === 'one') {
+      const [match] = lost.matches;
+      fill(
+        dialog,
+        heading(WORDS.lostTitle),
+        note(WORDS.foundOne(match.folder), 'book-folder-found'),
+        note(WORDS.lastWritten(when(match.modified))),
+        notes,
+        problem,
+        el('div', { class: 'dialog-actions' }, notNow, button('book-folder-found-other', WORDS.chooseAnother, choose), button('book-folder-found-use', WORDS.useIt, use(match.folder), true)),
+      );
+    } else if (lost.state === 'many') {
+      fill(
+        dialog,
+        heading(WORDS.lostTitle),
+        note(WORDS.foundMany, 'book-folder-found-many'),
+        el('ul', { id: 'book-folder-matches', class: 'book-folder-matches' }, lost.matches.map((match) => el('li', {},
+          el('span', {}, `${match.folder} · ${WORDS.lastWritten(when(match.modified))}`),
+          button(`book-folder-use-${lost.matches.indexOf(match)}`, WORDS.useThisOne, use(match.folder))))),
+        notes,
+        problem,
+        el('div', { class: 'dialog-actions' }, notNow, button('book-folder-found-other', WORDS.chooseAnother, choose)),
+      );
+    } else {
+      fill(
+        dialog,
+        heading(WORDS.lostTitle),
+        note(WORDS.foundNone, 'book-folder-none'),
+        notes,
+        problem,
+        el('div', { class: 'dialog-actions' }, notNow, off, again, button('book-folder-find-choose', WORDS.chooseMyself, choose, true)),
+      );
+    }
+  }
+
+  // While it looks, the window asks how it is going. It stops when the window closes.
+  function wait() {
+    const timer = setTimeout(async () => {
+      if (!dialog.isConnected) return;
+      try {
+        await show();
+      } catch (error) {
+        if (dialog.isConnected) say(error.message);
+      }
+    }, 400);
+    dialog.addEventListener('close', () => clearTimeout(timer), { once: true });
   }
 
   function showOn(status) {

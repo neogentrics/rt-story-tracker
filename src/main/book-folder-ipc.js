@@ -18,7 +18,21 @@ function registerBookFolder({ handle, bookFolder, workspace, window, dialog }) {
 
   const secret = (input) => (typeof input?.password === 'string' ? input.password : '');
 
-  handle('bookFolder:status', () => bookFolder().describe());
+  // Whether the folder is still where it was is looked at each time, and a folder that isn't is not dropped or swapped.
+  handle('bookFolder:status', async () => {
+    const book = bookFolder();
+    await book.checkFolder();
+    return book.describe();
+  });
+
+  // A folder that has moved or been renamed is looked for by its book id, in the background, and only offered. Nothing changes until
+  // the person says yes to one folder, which is checked again.
+  handle('bookFolder:find', () => bookFolder().startSearch());
+  handle('bookFolder:foundChoose', busy(async () => {
+    const folder = await choose('Choose the book folder', ['openDirectory']);
+    return folder ? bookFolder().chooseMoved({ folder }) : null;
+  }));
+  handle('bookFolder:foundUse', busy((input) => bookFolder().useFound({ folder: String(input?.folder ?? '') })));
 
   handle('bookFolder:makeNew', busy(async (input) => {
     const book = bookFolder();
