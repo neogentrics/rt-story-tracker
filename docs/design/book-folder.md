@@ -1,6 +1,6 @@
 # Book folder
 
-Built, not released. It is a row in [v3.17](../../ROADMAP.md#v317--where-every-book-stands), planned as its own release after 3.17;
+Released in 3.16.1. It is a row in [v3.17](../../ROADMAP.md#v317--where-every-book-stands);
 the number is the owner's call. This page is this app's side. The shared rules (the marker, the safe write, the device file names,
 the still-syncing check, the first-start questions) are the `book-folder` piece of recon-core, taken in at v0.6.0, and are not
 repeated here. The wording the owner decided is in recon-core's `ROADMAP.md`, in *Book folder: what the owner decided*.
@@ -153,7 +153,7 @@ this book's is refused. *Not now* and a refusal leave the old path exactly as it
 
 ## First start
 
-Built, not released, with the book folder. The first time the app starts on a computer it asks, **before the Tutorial and before
+Released in 3.16.1, with the book folder. The first time the app starts on a computer it asks, **before the Tutorial and before
 anything else** (before *Link all* too): **Have you used RT Story Tracker before?** The wording and the rules are recon-core's
 `book-folder` piece: `firstStartQuestion`, `afterYes`, `findBookFolder`, `looseFiles`, `sortPlan` and `applySortPlan`. This app
 shows them and does not rewrite them. The question is asked once on a computer: the answer is kept in the app's settings
