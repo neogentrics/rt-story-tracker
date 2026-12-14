@@ -29,7 +29,8 @@ const choose = (app, folder) => app.evaluate(({ dialog }, target) => { dialog.sh
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
-    env: { ...process.env, RTST_USER_DATA: profile, HOME: home, USERPROFILE: home },
+    // A made-up home, so the search looks only at made-up folders. Not on a Mac: Electron there does not start properly with another HOME.
+    env: { ...process.env, RTST_USER_DATA: profile, USERPROFILE: home, ...(process.platform === 'linux' ? { HOME: home } : {}) },
   });
   const window = await app.firstWindow();
   const errors = [];
