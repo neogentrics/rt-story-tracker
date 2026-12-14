@@ -32,6 +32,7 @@ const { SmartSearch, workerIn: smartWorkerIn } = require('./smart');
 const { runSelfTest, writeInWindow } = require('./self-test');
 const { Settings } = require('./settings');
 const { Tutorial } = require('./tutorial');
+const { FirstStart } = require('./first-start');
 const { Library } = require('./storage/library');
 const { TrustedComputer } = require('./storage/trusted');
 const { Updater } = require('./updater');
@@ -58,6 +59,7 @@ let bookFolder = null;
 let linking = null;
 let claude = null;
 let tutorial = null;
+let firstStart = null;
 let pendingFile = process.argv.slice(1).find((arg) => arg.toLowerCase().endsWith('.rtstory')) ?? null;
 let libraryError = null;
 let mainWindow = null;
@@ -241,6 +243,15 @@ function openLibrary() {
       workspace: () => workspace,
       // Nobody is there to be asked in a self-test, and a test with a profile of its own says when it's testing the tour.
       mayOffer: !selfTestFile && (app.isPackaged || !process.env.RTST_USER_DATA || process.env.RTST_TOUR === '1'),
+    });
+    // Asked on a new computer before the Tutorial and before anything else. Not where nobody is there to be asked: a self-test, or a
+    // test with a profile of its own unless it is the one about this question.
+    firstStart = new FirstStart({
+      settings: () => settings,
+      workspace: () => workspace,
+      bookFolder: () => bookFolder,
+      tutorial: () => tutorial,
+      mayAsk: !selfTestFile && (app.isPackaged || !process.env.RTST_USER_DATA || process.env.RTST_FIRSTSTART === '1'),
     });
     session.defaultSession.setSpellCheckerEnabled(settings.values.spellcheck);
   } catch (error) {
@@ -651,6 +662,10 @@ if (!app.requestSingleInstanceLock()) {
       audioFiles: () => audioFiles,
       backups: () => backups,
       bookFolder: () => bookFolder,
+      firstStart: () => {
+        if (!firstStart) throw new Error(libraryError ?? 'The library has not opened.');
+        return firstStart;
+      },
       security: () => security,
       linking: () => linking,
       inbox: () => inbox,

@@ -36,7 +36,7 @@ const labels = (items) => items.map((item) => (item.type === 'separator' ? '-' :
 test('the Help menu has the Reader’s items in its order, with the version in About, and not the one that isn’t here yet', () => {
   const { template } = menuFor();
   const help = template.find((menu) => menu.label === 'Help').submenu;
-  assert.deepEqual(labels(help), ['Help Center', 'Tutorial', 'Keyboard Shortcuts', '-', 'Check for Updates…', '-', 'About RT Story Tracker 3.10.0']);
+  assert.deepEqual(labels(help), ['Help Center', 'Tutorial', 'Start over with the first-start question', 'Keyboard Shortcuts', '-', 'Check for Updates…', '-', 'About RT Story Tracker 3.10.0']);
   assert.equal(help[0].accelerator, 'F1');
   assert.equal(labels(help).some((label) => /find a command/i.test(label)), false);
   assert.equal(HELP_MENU.about('3.7.1'), 'About RT Story Tracker 3.7.1');
@@ -58,7 +58,7 @@ test('each Help item asks the window for its page, and About is in the window, n
   const { template, sent } = menuFor();
   const help = template.find((menu) => menu.label === 'Help').submenu.filter((item) => item.click);
   for (const item of help) item.click();
-  assert.deepEqual(sent, ['help-center', 'tutorial', 'shortcuts', 'check', 'about-box'], 'About’s click is the app’s, which sends the window its command');
+  assert.deepEqual(sent, ['help-center', 'tutorial', 'first-start', 'shortcuts', 'check', 'about-box'], 'About’s click is the app’s, which sends the window its command');
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.js'), 'utf8');
   assert.match(main, /webContents\.send\('menu:command', 'about'\)/, 'About is shown by the page');
   assert.equal(/title: 'About RT Story Tracker'[\s\S]{0,80}Built by/.test(main), false, 'the old native box with its own text is gone');
@@ -68,7 +68,7 @@ test('on a Mac, About is in the app menu with the version, and the Help menu doe
   const { template } = menuFor({ platform: 'darwin' });
   assert.equal(template[0].label, 'RT Story Tracker');
   assert.equal(template[0].submenu[0].label, 'About RT Story Tracker 3.10.0');
-  assert.deepEqual(labels(template.find((menu) => menu.label === 'Help').submenu), ['Help Center', 'Tutorial', 'Keyboard Shortcuts', '-', 'Check for Updates…']);
+  assert.deepEqual(labels(template.find((menu) => menu.label === 'Help').submenu), ['Help Center', 'Tutorial', 'Start over with the first-start question', 'Keyboard Shortcuts', '-', 'Check for Updates…']);
 });
 
 test('File stays short, as the Reader’s does: the project’s own commands are in a This Project submenu', () => {

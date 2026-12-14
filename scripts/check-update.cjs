@@ -89,7 +89,9 @@ async function waitForVersion(version) {
   let app = await launch(feed);
   let window = await app.firstWindow();
   await window.waitForSelector('body[data-state="ready"]');
-  // A new install is offered the tour, which waits for an answer.
+  // A new install is first asked whether it has been used before, then offered the tour. Both wait for an answer.
+  await window.click('#first-start-no');
+  await window.waitForSelector('#first-start', { state: 'detached' });
   await window.click('#tour-not-now');
   await window.waitForSelector('#tour-welcome', { state: 'detached' });
   await window.fill('#new-title', 'Update test');

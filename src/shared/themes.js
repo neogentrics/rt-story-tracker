@@ -92,6 +92,8 @@ const DEFAULT_SETTINGS = {
   lockAfter: 15,
   appLink: false,
   linkAll: '',
+  firstStart: '',
+  bookFolderOffer: '',
   shortcuts: {},
   reopenLast: true,
   readAloud: DEFAULT_READ_ALOUD,
@@ -139,6 +141,10 @@ function cleanSettings(input) {
     appLink: source.appLink === true,
     // Whether Link all was answered, and how: 'yes', 'no', or '' for never. It's only asked at start-up while this is ''.
     linkAll: source.linkAll === 'yes' || source.linkAll === 'no' ? source.linkAll : '',
+    // The first-start question, asked once on a new computer: '' for never asked, else the answer ('yes', 'no', 'skip', or 'existing' for
+    // someone who was already using the app). And whether the one-time offer of a book folder is 'waiting' to be shown, or 'done'.
+    firstStart: ['yes', 'no', 'skip', 'existing'].includes(source.firstStart) ? source.firstStart : '',
+    bookFolderOffer: source.bookFolderOffer === 'waiting' || source.bookFolderOffer === 'done' ? source.bookFolderOffer : '',
     shortcuts: cleanShortcuts(source.shortcuts),
     reopenLast: source.reopenLast !== false,
     readAloud: cleanReadAloud(source.readAloud),

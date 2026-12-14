@@ -24,6 +24,7 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
   const help = [
     { label: HELP_MENU.center.label, accelerator: key('helpCenter'), click: () => send('help-center') },
     { label: HELP_MENU.tutorial.label, accelerator: key('tutorial'), click: () => send('tutorial') },
+    { label: HELP_MENU.firstStart.label, accelerator: key('firstStart'), click: () => send('first-start') },
     { label: HELP_MENU.shortcuts.label, accelerator: key('shortcuts'), click: () => send('shortcuts') },
     { type: 'separator' },
     updateReady
