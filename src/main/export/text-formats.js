@@ -370,4 +370,4 @@ function toRtf(model) {
   return `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\froman Georgia;}}${colourTable(palette)}\\uc1\\f0\\fs24\n${body.join('\n')}\n}\n`;
 }
 
-module.exports = { SMALL_HEADINGS, blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };
+module.exports = { blockMarkdown, SMALL_HEADINGS, blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };

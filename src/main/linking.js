@@ -14,6 +14,7 @@ const { fromInstaller, launchInstalled, readInstalled, writeInstalled } = requir
 const { LinkAll, cleanAnswer, needUpdate, shouldAsk, toLink } = require('./core/link-all/link-all');
 const { writeFileSafely } = require('./storage/keys');
 const { colouredWords } = require('../shared/colour');
+const { ChapterTrips } = require('./chapter-trips');
 const { SUITE_APPS, UPDATE, appById, isNewer, linkability, stateOf, updateButton, updateLine } = require('../shared/suite-apps');
 
 const READER_ID = 'rt-markdown-reader';
@@ -39,18 +40,24 @@ function launchReader(app, file, { platform = process.platform, start = spawn } 
   start(command, args, { detached: true, stdio: 'ignore' }).unref();
 }
 
+const LINK_FIRST = 'Link RT Markdown Reader first, in Preferences. A chapter can only come back through the link.';
+const READER_TOO_OLD = 'Editing a chapter needs RT Markdown Reader 3.17.2 or later. Update it, then try again.';
+const START_WAIT = 500;
+
 const nodesOf = (node, kind) => (node.kind === kind ? [node] : node.children.flatMap((child) => nodesOf(child, kind)));
 
 class Linking {
   // launchPath is where this app starts from, for the installed list, and is null when it isn't an installed copy.
   // startApp starts another installed app, and openPage opens a web page for the person.
-  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir(), mayOfferLinkAll = false, onLinkAll = () => {}, linkAllWait = {} }) {
+  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir(), mayOfferLinkAll = false, onLinkAll = () => {}, linkAllWait = {}, onTrip = () => {} }) {
     // mayOfferLinkAll is false where nobody is there to be asked: a self-test, or a test that isn't about Link all. onLinkAll is told each
     // step while Link all is going.
     Object.assign(this, { workspace, settings, vault, inbox, root, home, dataDir, version, ask, places, launch, launchPath, startApp, openPage, platform, tempDir, mayOfferLinkAll, onLinkAll, linkAllWait });
     // Where the latest versions come from (a Versions, made by the app). Without one nothing is asked and no nudge is shown.
     this.versions = versions ?? { answer: null, check: async () => ({ state: 'unavailable', apps: {} }) };
     this.file = path.join(root, LINKS_FILE);
+    this.trips = new ChapterTrips(workspace);
+    this.onTrip = onTrip;
     // Links made under this app's old App Link id can't work, so they go, and the app offers to link again.
     fs.rmSync(path.join(root, OLD_LINKS_FILE), { force: true });
     this.memory = null;
@@ -95,6 +102,7 @@ class Linking {
       save: (links) => this.save(links),
       ask: this.ask,
       open: (document) => this.inbox.take(document),
+      returned: (back) => this.takeBack(back),
       status: () => this.describe(),
       facts: this.factProvider(),
     });
@@ -344,6 +352,45 @@ class Linking {
     } finally {
       fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
     }
+  }
+
+  // Edit a chapter there and send it back. Only over the link: nothing is written to a file, so a password-protected
+  // project's chapter may go too (the Reader holds it in memory and can't save it).
+  async editInReader(id) {
+    if (!this.server || !Object.hasOwn(this.load(), READER_ID)) throw new Error(LINK_FIRST);
+    const source = this.trips.source(id);
+    const reader = await this.runningReader();
+    if (!reader.features.includes('trip')) throw new Error(READER_TOO_OLD);
+    const { already } = await this.server.send(READER_ID, { name: `${safeName(source.title)}.md`, text: source.text, trip: source.trip });
+    // One that's still open there keeps what it was given first, so that's still what to measure from.
+    if (!already) this.trips.sent(id, source.text);
+    return { already: Boolean(already) };
+  }
+
+  async runningReader() {
+    const find = async () => (await this.server.found()).find((item) => item.id === READER_ID);
+    let reader = await find();
+    if (reader) return reader;
+    const entry = readInstalled(this.sharedFolder()).find((item) => item.id === READER_ID);
+    if (!entry) throw new Error('Open RT Markdown Reader, then try again.');
+    this.startApp(entry);
+    for (let tries = 0; tries < 40 && !reader; tries += 1) {
+      await new Promise((resolve) => { setTimeout(resolve, START_WAIT); });
+      reader = await find();
+    }
+    if (!reader) throw new Error('RT Markdown Reader didn’t start in time. Open it, then try again.');
+    return reader;
+  }
+
+  takeBack({ fromId, trip, text }) {
+    if (fromId !== READER_ID) throw new LinkError('not_allowed', 'Only RT Markdown Reader can send a chapter back.');
+    let id;
+    try {
+      id = this.trips.returned({ trip, text });
+    } catch (error) {
+      throw new LinkError('failed', error.message);
+    }
+    this.onTrip(id);
   }
 
   // Through the link if there is one and the app's running. If not, the same way as Open With, so no link is needed and it

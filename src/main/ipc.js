@@ -387,6 +387,10 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('link:allStart', () => linking().linkAll());
   handle('link:allStop', () => linking().stopLinkAll());
   handle('link:openInReader', busyWhile(workspace, (input) => linking().openInReader(input)));
+  handle('trip:edit', busyWhile(workspace, (id) => linking().editInReader(id)));
+  handle('trip:waiting', () => linking().trips.waiting());
+  handle('trip:review', (id) => linking().trips.review(id));
+  handle('trip:finish', (input) => linking().trips.finish(input ?? {}));
   handle('inbox:list', () => inbox().list());
   handle('inbox:add', busyWhile(workspace, (input) => inbox().add(workspace(), input)));
   handle('inbox:drop', (id) => inbox().drop(id));

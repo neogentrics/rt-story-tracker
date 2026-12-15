@@ -14,6 +14,7 @@ const REASONS = {
   unused: 'From the folder, not used',
   claude: 'Before a change by Claude',
   citations: 'Before citations were updated',
+  reader: 'Before changes from RT Markdown Reader',
 };
 
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

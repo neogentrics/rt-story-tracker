@@ -544,6 +544,7 @@ function onMenu(command) {
   if (command === 'details') room?.showDetails();
   if (command === 'open-file') openProjectFile();
   if (command === 'security') showSecurity();
+  if (command === 'reader-edit') room?.editInReader();
   if (command === 'reader-chapter') room?.openInReader('chapter');
   if (command === 'reader-book') room?.openInReader('book');
   if (command === 'reader-publish') room?.openInReader('chapter', { publish: true });
@@ -571,6 +572,7 @@ async function start() {
   api.onMenu(onMenu);
   api.onOpenFile((file) => openProjectFile(file));
   api.onInbox(() => documentsChanged());
+  api.onTripReturned((chapterId) => room?.reviewTrip(chapterId));
   listenForVoiceDownload(api);
   watchForIdle();
   let openedWithFile = false;

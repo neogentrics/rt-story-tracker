@@ -126,6 +126,7 @@ function describeHello(hello, fallback = {}) {
     minProtocol: wanted(hello?.minProtocol, 1),
     accepts: words(hello?.accepts),
     kinds: words(hello?.kinds),
+    features: words(hello?.features),
   };
 }
 
@@ -133,8 +134,8 @@ class AppLink {
   // load and save keep { id: { name, key } }. ask({ id, name }) resolves true or false. open({ from, name, text, path,
   // attachments, kind, intent }) takes a document. status() says what the app is doing, as { state, line }, and facts is
   // { list(), get(name, params) } for what the app can tell a linked app. All three are optional.
-  constructor({ folder, dataDir, version, load, save, ask, open, status = null, facts = null, platform = process.platform, id = APP_ID, name = APP_NAME }) {
-    Object.assign(this, { folder, dataDir, version, load, save, ask, open, status, facts, platform, id, name });
+  constructor({ folder, dataDir, version, load, save, ask, open, returned = null, status = null, facts = null, platform = process.platform, id = APP_ID, name = APP_NAME }) {
+    Object.assign(this, { folder, dataDir, version, load, save, ask, open, returned, status, facts, platform, id, name });
     this.server = null;
     this.asking = false;
     this.declined = new Map();
@@ -210,6 +211,7 @@ class AppLink {
     if (method === 'hello') return { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, app: this.id, name: this.name, version: this.version, accepts: ACCEPTS, kinds: KINDS };
     if (method === 'pair') return this.pairRequest(params);
     if (method === 'open_document') return this.openRequest(params);
+    if (method === 'return_document') return this.returnRequest(params);
     if (method === 'unlink') return this.unlinkRequest(params);
     if (method === 'status') return this.statusRequest(params);
     if (method === 'facts') return this.factsRequest(params);
@@ -263,6 +265,16 @@ class AppLink {
     else if (typeof text === 'string') await this.open({ from: from.name, name: documentName(name), text, attachments, kind, intent });
     else throw new LinkError('bad_request', 'Give the document’s text or its path.');
     return { opened: true };
+  }
+
+  // A chapter coming back (3.16.2): only ever from a linked app, and only held for the author to look at.
+  async returnRequest(params) {
+    const from = this.caller(params);
+    const { trip, text } = params;
+    if (!this.returned) throw new LinkError('unknown_method', `${this.name} doesn’t have that method.`);
+    if (typeof trip !== 'string' || typeof text !== 'string') throw new LinkError('bad_request', 'Give the trip and the text.');
+    await this.returned({ fromId: from.id, trip, text });
+    return { received: true };
   }
 
   // What this app is doing, for a linked app. Always a short line and never any writing. An app that can't say answers idle.
@@ -345,12 +357,12 @@ class AppLink {
 
   // `dropped` says what the text had to leave behind, as [{ what, count }]: this app's highlighting and letter colours, which Markdown
   // can't carry. An app that doesn't know the field ignores it.
-  async send(id, { name, text, intent, kind, dropped }) {
+  async send(id, { name, text, intent, kind, dropped, trip }) {
     const link = this.load()[id];
     if (!link) throw new LinkError('not_linked', 'That app isn’t linked.');
     const other = await this.reach(id);
-    await call(other.endpoint, 'open_document', { app: this.id, key: link.key, name: documentName(name), text, ...(intent === 'publish' ? { intent } : {}), ...(kind === 'research' ? { kind } : {}), ...(dropped?.length ? { dropped } : {}) }, SEND_MS);
-    return { name: link.name };
+    const reply = await call(other.endpoint, 'open_document', { app: this.id, key: link.key, name: documentName(name), text, ...(trip ? { trip } : {}), ...(intent === 'publish' ? { intent } : {}), ...(kind === 'research' ? { kind } : {}), ...(dropped?.length ? { dropped } : {}) }, SEND_MS);
+    return { name: link.name, ...(reply?.already ? { already: true } : {}) };
   }
 
   // What a linked app that's running says it's doing, or nothing if it can't say.
