@@ -1,4 +1,4 @@
-// What came back from RT Markdown Reader, one change at a time (3.17). Nothing is changed until Apply, and every change
+// What came back from RT Markdown Reader, one change at a time (3.16.2). Nothing is changed until Apply, and every change
 // needs an answer. A change that would cost something (both sides edited it, or formatting would go) is left unanswered.
 import { el } from './dom.js';
 import { differences } from './history.js';

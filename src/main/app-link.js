@@ -267,7 +267,7 @@ class AppLink {
     return { opened: true };
   }
 
-  // A chapter coming back (3.17): only ever from a linked app, and only held for the author to look at.
+  // A chapter coming back (3.16.2): only ever from a linked app, and only held for the author to look at.
   async returnRequest(params) {
     const from = this.caller(params);
     const { trip, text } = params;

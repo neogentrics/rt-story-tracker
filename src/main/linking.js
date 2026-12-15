@@ -41,7 +41,7 @@ function launchReader(app, file, { platform = process.platform, start = spawn } 
 }
 
 const LINK_FIRST = 'Link RT Markdown Reader first, in Preferences. A chapter can only come back through the link.';
-const READER_TOO_OLD = 'Editing a chapter needs RT Markdown Reader 3.18 or later. Update it, then try again.';
+const READER_TOO_OLD = 'Editing a chapter needs RT Markdown Reader 3.17.2 or later. Update it, then try again.';
 const START_WAIT = 500;
 
 const nodesOf = (node, kind) => (node.kind === kind ? [node] : node.children.flatMap((child) => nodesOf(child, kind)));

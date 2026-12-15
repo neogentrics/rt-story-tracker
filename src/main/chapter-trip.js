@@ -1,5 +1,5 @@
 'use strict';
-// A chapter edited in RT Markdown Reader and brought back (3.17). This is the part that decides: what changed on each side
+// A chapter edited in RT Markdown Reader and brought back (3.16.2). This is the part that decides: what changed on each side
 // since it was sent, and what the chapter is once the author has kept or rejected each change. It only compares and builds;
 // nothing here reads or saves anything.
 //

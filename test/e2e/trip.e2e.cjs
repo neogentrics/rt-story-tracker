@@ -38,7 +38,7 @@ function filesWith(words, dir, found = []) {
   const reader = new AppLink({
     folder: shared,
     dataDir: path.join(work, 'reader'),
-    version: '3.18.0',
+    version: '3.17.2',
     id: 'rt-markdown-reader',
     name: 'RT Markdown Reader',
     load: () => ({ ...links }),
@@ -46,7 +46,7 @@ function filesWith(words, dir, found = []) {
     ask: async () => true,
     open: async () => {},
   });
-  // As the Reader answers from 3.18: it says it can take a trip, and it keeps what it's sent.
+  // As the Reader answers from 3.17.2: it says it can take a trip, and it keeps what it's sent.
   const handle = reader.handle.bind(reader);
   reader.handle = (method, params) => {
     if (method === 'hello') return { ...handle(method, params), features: ['trip'] };

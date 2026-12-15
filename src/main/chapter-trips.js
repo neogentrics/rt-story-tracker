@@ -1,5 +1,5 @@
 'use strict';
-// What went to RT Markdown Reader and what has come back, for each chapter (3.17). Both are kept inside the project, so a
+// What went to RT Markdown Reader and what has come back, for each chapter (3.16.2). Both are kept inside the project, so a
 // password-protected book's are protected exactly as its chapters are, and neither is ever written anywhere else.
 const crypto = require('node:crypto');
 const { apply, plan, toText } = require('./chapter-trip');
