@@ -28,7 +28,7 @@ const COLUMNS = {
 const SMALLEST_GAP = 1e-6;
 // Why an earlier version is never thinned out: it came from the author's files, was kept when the folder was checked, or is how a chapter
 // was before Claude changed it, which has to stay so the change can be undone.
-const KEPT_REASONS = ['imported', 'folder', 'unused', 'claude'];
+const KEPT_REASONS = ['imported', 'folder', 'unused', 'claude', 'reader'];
 
 const wordsIn = (body) => countWords(plainText(body));
 

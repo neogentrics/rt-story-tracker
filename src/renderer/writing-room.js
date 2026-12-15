@@ -1,4 +1,5 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
+import { openTripDialog } from './trip-dialog.js';
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
 import { ClaudeInRoom } from './claude-room.js';
@@ -44,7 +45,7 @@ const KIND_ICONS = { series: 'series', book: 'book', part: 'part', chapter: 'cha
 
 // The order the top bar's buttons move into the More menu as it narrows, the least used first. The last few stay until the word counts
 // have gone.
-const LEAVE_ORDER = ['goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'search-all-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
+const LEAVE_ORDER = ['reader-edit-button', 'goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'search-all-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
 const STAY_LONGEST = 3;
 
 function iconButton(id, name, label, onclick) {
@@ -130,6 +131,7 @@ export class WritingRoom {
       iconButton('export-button', 'export', 'Export', () => this.showExport()),
       iconButton('attachments-button', 'attach', 'Files', () => this.showAttachments()),
       iconButton('history-button write-only', 'history', 'Earlier versions of this chapter', () => this.showHistory()),
+      iconButton('reader-edit-button write-only', 'open', 'Edit this chapter in RT Markdown Reader', () => this.editInReader()),
       iconButton('goals-button write-only', 'goal', 'Goals', () => this.openGoals(this.activePage.chapterId)),
       iconButton('reading-button', 'reading', 'Reading mode', () => this.readingMode.toggle()),
       iconButton('focus-button write-only', 'focus', 'Focus mode', () => this.toggleFocus()),
@@ -631,6 +633,7 @@ export class WritingRoom {
     const first = node ?? chaptersOf(this.outline)[0];
     if (first) await this.openChapter(first.id);
     else this.selectBook(booksOf(this.outline)[0]?.id ?? null);
+    this.noticeReturns();
     this.noticeFolderChanges();
     this.noticeOtherComputers();
     this.claude.start().catch((error) => this.showMessage(error.message));
@@ -838,6 +841,39 @@ export class WritingRoom {
         },
       });
     });
+  }
+
+  // One chapter goes over to be edited, and what comes back is shown change by change before any of it is made.
+  editInReader() {
+    return this.attempt(async () => {
+      await this.flush();
+      const id = this.activePage.chapterId;
+      if (!id) {
+        this.showMessage('Open a chapter first.');
+        return;
+      }
+      if ((await this.api.tripWaiting()).includes(id)) {
+        await this.reviewTrip(id);
+        return;
+      }
+      const { already } = await this.api.editChapterInReader(id);
+      this.showInfo(already
+        ? 'It’s already open in RT Markdown Reader. Make your changes there and choose Send Back.'
+        : 'Opened in RT Markdown Reader. Choose Send Back there, and you’ll see each change before it’s made.');
+    });
+  }
+
+  reviewTrip(chapterId) {
+    return this.attempt(async () => {
+      await this.flush();
+      await openTripDialog({ api: this.api, chapterId, onApplied: (outline) => this.afterReplace(outline), onError: (text) => this.showMessage(text) });
+    });
+  }
+
+  // Something sent back and not looked at yet, from before the project was last closed.
+  async noticeReturns() {
+    const [first] = await this.api.tripWaiting().catch(() => []);
+    if (first) await this.reviewTrip(first);
   }
 
   // A copy goes over, so nothing there comes back. A password-locked project refuses, and says why.

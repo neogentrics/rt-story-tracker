@@ -228,6 +228,12 @@ function openLibrary() {
       // its own unless it's the one about Link all.
       mayOfferLinkAll: !selfTestFile && (app.isPackaged || !process.env.RTST_USER_DATA || process.env.RTST_LINKALL === '1'),
       onLinkAll: (step) => mainWindow?.webContents.send('link:allStep', step),
+      onTrip: (chapterId) => {
+        if (!mainWindow) return;
+        mainWindow.webContents.send('trip:returned', chapterId);
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus();
+      },
       openPage: (page) => shell.openExternal(page),
       // Only what the site's one small file says, kept for a day in this file.
       // A test can point it at a server on this computer, and nothing else can: the address is the site's.

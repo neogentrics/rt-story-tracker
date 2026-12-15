@@ -5,6 +5,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.16.2] - 2026-12-14
+
+### Added
+- **Edit a chapter in RT Markdown Reader and send it back** (*File, This Project, Edit Chapter in RT Markdown Reader*, or the button above the page). The chapter opens there on its own, and **Send Back** brings it home. Each change is shown first and you take it or keep what is here; a paragraph you changed in both places waits for your choice. Paragraphs nobody changed keep their comments and colours, and the chapter as it was is kept in Earlier Versions. Projects with a password can use it: the Reader holds the chapter in memory and cannot save it. It needs the two apps linked and RT Markdown Reader 3.18 or later. ([#106](https://github.com/neogentrics/rt-story-tracker/issues/106))
+
 ## [3.16.1] - 2026-12-13
 
 A book folder, a first-start question, a password for the RT Press export and a way to mark in-story documents.

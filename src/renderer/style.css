@@ -5857,3 +5857,14 @@ button.tree-fold {
   align-items: center;
   gap: 0.4rem 0.8rem;
 }
+
+/* What came back from RT Markdown Reader: one block for each change. */
+.trip-dialog { width: min(760px, 92vw); }
+.trip-changes { max-height: 56vh; overflow: auto; }
+.trip-change { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid currentColor; }
+.trip-change h3 { font-size: 13px; margin: 0 0 6px; }
+.trip-diff { white-space: pre-wrap; margin-bottom: 6px; }
+.trip-diff ins { text-decoration: underline; }
+.trip-diff del { text-decoration: line-through; opacity: .65; }
+.trip-warning { font-weight: 600; margin: 4px 0; }
+.trip-pick { display: flex; gap: 18px; }
