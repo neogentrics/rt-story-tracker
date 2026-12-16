@@ -23,7 +23,7 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.equal(lock.source, 'neogentrics/recon-theme');
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'buttons.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'glass.css', 'metallic.css', 'theme.css', 'themes.json']);
+  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'glass.css', 'holographic.css', 'matte.css', 'metallic.css', 'neon.css', 'retro.css', 'theme.css', 'themes.json']);
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -44,7 +44,7 @@ test('theme: an edited, missing or added file is caught', () => {
 
 test('theme: the app loads the shared looks after its own styles, and has no other copy beside them', () => {
   const loaded = [...read('src/renderer/page-styles.css').matchAll(/@import '([^']+)';/g)].map((m) => m[1]);
-  assert.deepEqual(loaded, ['./style.css', './shared/theme/glass.css', './shared/theme/metallic.css', './shared/theme/crystal.css', './looks-fit.css', '../main/core/update-notice/update-notice.css', './shared/theme/buttons.css'], 'the app’s own styles, the looks, what its themes need on top, and the shared buttons last');
+  assert.deepEqual(loaded, ['./style.css', './shared/theme/glass.css', './shared/theme/metallic.css', './shared/theme/crystal.css', './shared/theme/neon.css', './shared/theme/matte.css', './shared/theme/retro.css', './shared/theme/holographic.css', './shared/theme/carbon.css', './looks-fit.css', '../main/core/update-notice/update-notice.css', './shared/theme/buttons.css'], 'the app’s own styles, the looks, what its themes need on top, and the shared buttons last');
   assert.match(read('scripts/build-renderer.mjs'), /style: join\(root, 'src\/renderer\/page-styles\.css'\)/, 'and that is what the window is built with');
   // Without this on the root, the looks leave every part of this app unstyled.
   assert.match(read('src/renderer/index.html'), /<html lang="en" data-app="story-tracker">/);
@@ -54,7 +54,7 @@ test('theme: the app loads the shared looks after its own styles, and has no oth
     .filter((f) => !f.startsWith(`${THEME.into}/`));
   for (const file of sources.filter((f) => /\.(js|css|html)$/.test(f))) assert.doesNotMatch(read(file), /(?:from|import|href=|require\()\s*['"(][^'")]*shared\/theme\/(theme\.css|brand\.js)/, file);
   // A new file under an old name would be loaded by nobody the lock checks.
-  assert.deepEqual(sources.filter((f) => /\/(theme\.css|glass\.css|metallic\.css|crystal\.css|buttons\.css|brand\.js)$/.test(f)), []);
+  assert.deepEqual(sources.filter((f) => /\/(theme\.css|glass\.css|metallic\.css|crystal\.css|neon\.css|matte\.css|retro\.css|holographic\.css|carbon\.css|buttons\.css|brand\.js)$/.test(f)), []);
 });
 
 test('theme: the app’s table of themes is what the shared files make, and has every theme on the shared list', () => {

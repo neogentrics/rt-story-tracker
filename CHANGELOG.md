@@ -5,6 +5,14 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.16.3] - 2026-12-15
+
+### Added
+- **Five more looks:** Neon Glow, Matte, Retro CRT, Holographic and Carbon, beside Solid, Metallic, Glass and Crystal. Pick one under Preferences, Appearance, or View, then Look. The page you write on stays flat under all of them, and High Contrast keeps its flat look.
+
+### Changed
+- **Takes in the shared theme `v0.6.0`** (it was `v0.5.0`): the five looks. The themes' colours, Metallic, Glass and Crystal are the same bytes.
+
 ## [3.16.2] - 2026-12-14
 
 ### Added

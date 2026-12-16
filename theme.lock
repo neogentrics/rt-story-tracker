@@ -1,23 +1,28 @@
 {
   "source": "neogentrics/recon-theme",
-  "tag": "v0.5.0",
-  "commit": "ad57c8345bba7be4ec5cbf0946d15f3332a29aec",
+  "tag": "v0.6.0",
+  "commit": "d343715ae4045fe76255c58120c0003af083761e",
   "into": "src/renderer/shared",
   "pieces": {
     "theme": {
       "dependencies": {},
       "files": {
         "brand.js": "897975c50b9098217d2a48950a17b68c1eb83c5b061209e1c14c3e9792ce0750",
-        "buttons.css": "c4dc2c0411556bd743c15f313e93157d1c466e8363ba38852380657da4930533",
+        "buttons.css": "af4ed2bf65d9241d7ee21e8e83fe27ac6b16f1d09910b9bf81b63ede1b72ca5b",
+        "carbon.css": "f48b39a84636242d398fca5b9af54f51792ff483134bb7de0cd0daad63fb6794",
         "crystal-colors.json": "dec6cd37311748b49b8aae88b455343d2dc1e8fe3e7daa842c94fb765e142e09",
         "crystal.css": "a389aaa33eed3e12ad49f3bff2fb85d04615357ecf889b031fd622e3c8309328",
         "crystal.json": "b6a3e0ba8487594fc576dbc8c32c8e6dcce2e8cb867bf732d7ca22c99e4588aa",
         "glass.css": "1e7bc2abe9094cf44666482558110fd4ace8fdaa907e9bfbbae736c338f212d1",
+        "holographic.css": "f5472d0b3b479402fdcb57c6fc35ca72f135f24758ee47b38ae03ca5fa9477ec",
+        "matte.css": "50cb24f73211d6972a22b09567a8a0bc43edfbd8303d01092a83b4d1de9cc3fa",
         "metallic.css": "5ef548dda65fca39c99768c675a1db045ff111e534fc96d904307be98e158f02",
+        "neon.css": "7eeceb9b26758176d2259d48997ae765808d3462fdaa914adc6d3551b0404e49",
+        "retro.css": "089c6b97cdec95550c71b01f3c83b081486db9d1ad67c5ab88d3e7c7c3e4771c",
         "theme.css": "d7fa0046e75833279f17d71687d9cea620ad99527d1a6e41ecf5c2121498f661",
         "themes.json": "46b80aa14e10a27752c83af77f8ccd51db18e1519f4e57719366977f732be9e0"
       }
     }
   },
-  "hash": "52405c0997c1f067655fec98a6834e6a949d7a90b7f81b7d2a28552a795a37c6"
+  "hash": "6347ac94ed26a4fb3cda9160a13e2f5379e6ac63c0a20d08dfdbc187c3102ada"
 }

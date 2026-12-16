@@ -80,7 +80,7 @@ const INBOX = { 'inbox words': '#inbox .quiet-note, #inbox-source, #inbox .field
   };
   const only = process.env.RTST_LOOKS?.split(',');
   const combos = Object.entries(THEMES)
-    .flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal']]))
+    .flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal'], [id, 'neon'], [id, 'matte'], [id, 'retro'], [id, 'holographic'], [id, 'carbon']]))
     .filter(([id, look]) => !only || only.includes(`${id}:${look}`) || only.includes(look) || only.includes(id));
   const bad = [];
   const everywhere = async (where, groups) => {

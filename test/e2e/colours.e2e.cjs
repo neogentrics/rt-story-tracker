@@ -293,8 +293,8 @@ const marksIn = (document) => {
     await window.waitForFunction((wanted) => document.documentElement.dataset.theme === wanted.theme && document.documentElement.dataset.surface === wanted.surface, changes);
     await frames(window);
   };
-  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal']]));
-  assert.deepEqual([...new Set(combos.map(([, look]) => look))].sort(), ['crystal', 'glass', 'metallic', 'solid']);
+  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal'], [id, 'neon'], [id, 'matte'], [id, 'retro'], [id, 'holographic'], [id, 'carbon']]));
+  assert.deepEqual([...new Set(combos.map(([, look]) => look))].sort(), ['carbon', 'crystal', 'glass', 'holographic', 'matte', 'metallic', 'neon', 'retro', 'solid']);
   const all = await window.evaluate(() => document.querySelectorAll('.ProseMirror [data-highlight], .ProseMirror [data-color]').length);
   const bad = [];
   for (const size of SMALL) {
