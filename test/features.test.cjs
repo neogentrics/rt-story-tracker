@@ -129,7 +129,7 @@ test('settings survive anything in the file', () => {
 });
 
 test('the old Glass tick box becomes the Look it meant, and the choice is kept', () => {
-  assert.deepEqual(Object.keys(LOOKS), ['solid', 'metallic', 'glass', 'crystal']);
+  assert.deepEqual(Object.keys(LOOKS), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
   assert.equal(cleanSettings({ glass: true }).surface, 'glass');
   assert.equal(cleanSettings({ glass: false }).surface, 'solid');
   assert.equal(cleanSettings({}).surface, 'solid');

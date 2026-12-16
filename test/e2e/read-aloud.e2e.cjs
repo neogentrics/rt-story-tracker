@@ -341,7 +341,7 @@ async function typeChapter(window, lines) {
     await window.waitForFunction((wanted) => document.documentElement.dataset.theme === wanted.theme && document.documentElement.dataset.surface === wanted.surface, changes);
     await frames(window);
   };
-  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal']]));
+  const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal'], [id, 'neon'], [id, 'matte'], [id, 'retro'], [id, 'holographic'], [id, 'carbon']]));
   const bad = [];
   for (const size of SMALL) {
     await window.setViewportSize(size);

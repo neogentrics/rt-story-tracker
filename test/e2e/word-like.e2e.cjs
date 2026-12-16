@@ -329,7 +329,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     }).map((button) => button.getAttribute('aria-label'));
     return { out, wider: one.scrollWidth > one.clientWidth + 1, height: Math.round(frame.height), width: Math.round(frame.width) };
   }));
-  const LOOKS = ['solid', 'metallic', 'glass', 'crystal'];
+  const LOOKS = ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon'];
   const wear = async (look) => {
     await window.evaluate((surface) => Object.assign(document.documentElement.dataset, { theme: 'light', surface }), look);
     await frames(window);
@@ -368,7 +368,7 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
     assert.equal(await pressed(window, 'Underline'), 'true');
     let measured = 0;
     for (const theme of Object.keys(THEMES)) {
-      for (const look of ['solid', 'metallic', 'glass', 'crystal']) {
+      for (const look of ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']) {
         await window.evaluate(([name, surface]) => {
           Object.assign(document.documentElement.dataset, { theme: name, surface });
         }, [theme, look]);

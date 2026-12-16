@@ -123,3 +123,9 @@
 :root[data-theme='yellow'][data-surface='metallic'] .reading-header {
   --btn-deep: 0.41;
 }
+
+/* Retro CRT's buttons drop a hard shadow. When the formatting bar wraps, the rows need room for it, or the shadow of the row
+   above runs up against the buttons below and they stop standing out. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-surface='retro']:not([data-theme='contrast']) .format-bar { row-gap: 0.55rem; }
+}

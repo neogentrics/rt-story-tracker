@@ -150,14 +150,14 @@ test('View, Look has the three looks, ticks the one that’s drawn, and only off
     const looks = (settings) => buildMenu({ send: () => {}, checkForUpdates: () => {}, about: () => {}, version: '1.0.0', settings, setLook: (id) => chosen.push(id) })
       .find((menu) => menu.label === 'View').submenu.find((item) => item.label === 'Look').submenu;
     const state = (settings) => looks(settings).map((item) => `${item.label}:${item.checked ? 'ticked' : '-'}:${item.enabled ? 'on' : 'off'}`);
-    assert.deepEqual(state({ theme: 'sepia', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on', 'Crystal:-:on']);
-    assert.deepEqual(state({ theme: 'system', surface: 'glass' }), ['Solid:-:on', 'Metallic:-:on', 'Glass:ticked:on', 'Crystal:-:on']);
-    assert.deepEqual(state({ theme: 'aero', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on', 'Crystal:-:on']);
-    assert.deepEqual(state({ theme: 'contrast', surface: 'glass' }), ['Solid:ticked:on', 'Metallic:-:off', 'Glass:-:off', 'Crystal:-:off']);
-    assert.deepEqual(state(undefined), ['Solid:ticked:on', 'Metallic:-:on', 'Glass:-:on', 'Crystal:-:on'], 'before the settings have been read');
-    assert.deepEqual(looks({}).map((item) => item.type), ['radio', 'radio', 'radio', 'radio']);
+    assert.deepEqual(state({ theme: 'sepia', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on', 'Crystal:-:on', 'Neon Glow:-:on', 'Matte:-:on', 'Retro CRT:-:on', 'Holographic:-:on', 'Carbon:-:on']);
+    assert.deepEqual(state({ theme: 'system', surface: 'glass' }), ['Solid:-:on', 'Metallic:-:on', 'Glass:ticked:on', 'Crystal:-:on', 'Neon Glow:-:on', 'Matte:-:on', 'Retro CRT:-:on', 'Holographic:-:on', 'Carbon:-:on']);
+    assert.deepEqual(state({ theme: 'aero', surface: 'metallic' }), ['Solid:-:on', 'Metallic:ticked:on', 'Glass:-:on', 'Crystal:-:on', 'Neon Glow:-:on', 'Matte:-:on', 'Retro CRT:-:on', 'Holographic:-:on', 'Carbon:-:on']);
+    assert.deepEqual(state({ theme: 'contrast', surface: 'glass' }), ['Solid:ticked:on', 'Metallic:-:off', 'Glass:-:off', 'Crystal:-:off', 'Neon Glow:-:off', 'Matte:-:off', 'Retro CRT:-:off', 'Holographic:-:off', 'Carbon:-:off']);
+    assert.deepEqual(state(undefined), ['Solid:ticked:on', 'Metallic:-:on', 'Glass:-:on', 'Crystal:-:on', 'Neon Glow:-:on', 'Matte:-:on', 'Retro CRT:-:on', 'Holographic:-:on', 'Carbon:-:on'], 'before the settings have been read');
+    assert.deepEqual(looks({}).map((item) => item.type), ['radio', 'radio', 'radio', 'radio', 'radio', 'radio', 'radio', 'radio', 'radio']);
     looks({}).forEach((item) => item.click());
-    assert.deepEqual(chosen, ['solid', 'metallic', 'glass', 'crystal']);
+    assert.deepEqual(chosen, ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
   } finally {
     Module._load = real;
     delete require.cache[require.resolve('../src/main/menu')];
