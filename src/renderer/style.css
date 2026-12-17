@@ -5868,3 +5868,74 @@ button.tree-fold {
 .trip-diff del { text-decoration: line-through; opacity: .65; }
 .trip-warning { font-weight: 600; margin: 4px 0; }
 .trip-pick { display: flex; gap: 18px; }
+
+/* Book catalog */
+.dialog.catalog-window {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.catalog-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#catalog-closed li {
+  padding: 4px 0;
+}
+
+.catalog-book {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.catalog-number {
+  min-width: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.catalog-status {
+  white-space: nowrap;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85em;
+}
+
+.catalog-status.none {
+  border-style: dashed;
+}
+
+.catalog-editions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 4px;
+  font-size: 0.9em;
+}
+
+.catalog-plain-link {
+  overflow-wrap: anywhere;
+}
+
+.catalog-edition {
+  margin: 0 0 12px;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
