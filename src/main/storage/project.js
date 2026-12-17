@@ -14,7 +14,7 @@ const TRASH_DAYS = 30;
 const VERSION_GAP_MS = 10 * 60 * 1000;
 const EVERY_VERSION_DAYS = 2;
 const DAY_MS = 86400000;
-const FIELDS = ['kind', 'parentId', 'position', 'title', 'body', 'goal', 'trashedAt', 'details'];
+const FIELDS = ['kind', 'parentId', 'position', 'title', 'body', 'goal', 'trashedAt', 'details', 'catalog'];
 const COLUMNS = {
   kind: 'kind',
   parentId: 'parent_id',
@@ -24,6 +24,7 @@ const COLUMNS = {
   goal: 'goal',
   trashedAt: 'trashed_at',
   details: 'details',
+  catalog: 'catalog',
 };
 const SMALLEST_GAP = 1e-6;
 // Why an earlier version is never thinned out: it came from the author's files, was kept when the folder was checked, or is how a chapter
@@ -45,6 +46,7 @@ function toItem(row) {
     goal: row.goal,
     trashedAt: row.trashed_at,
     details: row.details,
+    catalog: row.catalog,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deviceId: row.device_id,

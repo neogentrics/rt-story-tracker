@@ -214,6 +214,15 @@ const STEPS = [
     version: 13,
     up() {},
   },
+  {
+    // 3.17 adds the Book catalog: a book's writing status and its published editions, in a column of their own so that saving
+    // Book Details can't touch them. Empty for everything that isn't a book with something in the catalog.
+    version: 14,
+    up(db) {
+      if (db.pragma('table_info(items)').some((column) => column.name === 'catalog')) return;
+      db.exec("ALTER TABLE items ADD COLUMN catalog TEXT NOT NULL DEFAULT ''");
+    },
+  },
 ];
 
 module.exports = { STEPS };
