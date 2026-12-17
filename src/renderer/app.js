@@ -3,6 +3,7 @@ import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
 import { applyLook } from './look.js';
 import { openAbout } from './about-dialog.js';
+import { openCatalog } from './catalog-dialog.js';
 import { openHelp } from './help-dialog.js';
 import { askFirstStart, offerBookFolder } from './first-start-dialog.js';
 import { offerLinkAll } from './link-all-dialog.js';
@@ -262,6 +263,7 @@ async function showHome() {
       }
     },
     onShowTrash: () => showProjectTrash(),
+    onCatalog: () => showCatalog(),
     onRemoveSample: (id) => {
       const sure = window.confirm('Remove the sample? Anything you wrote in it goes with it.');
       if (sure) run(async () => {
@@ -320,6 +322,20 @@ async function run(work) {
   } catch (error) {
     renderFailure(root, error.message);
     document.body.dataset.state = 'failed';
+  }
+}
+
+// View, Book Catalog, or the link in the Library. What's being written is saved first, so the word counts are today's. Not over the
+// lock screen, and not on top of another window.
+async function showCatalog() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  try {
+    await held?.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openCatalog({ api, onError: fail });
+  } catch (error) {
+    if (!held?.stopped) fail(error.message);
   }
 }
 
@@ -494,6 +510,7 @@ function onMenu(command) {
   }
   if (command === 'reading-mode') room?.readingMode.toggle();
   if (command === 'library') leaveRoom();
+  if (command === 'catalog') showCatalog();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
   if (command === 'preferences') openPreferences(api);
