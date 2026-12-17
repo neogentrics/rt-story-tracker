@@ -20,7 +20,7 @@ const { buildModel } = require('./model');
 const FORMAT = 1;
 // The details RT Press reads. Anything else the app keeps about a book stays here.
 const DETAILS = [
-  'subtitle', 'author', 'language', 'publisher', 'edition', 'isbnPrint', 'copyrightYear', 'copyrightHolder',
+  'subtitle', 'seriesName', 'seriesNumber', 'author', 'language', 'publisher', 'edition', 'isbnPrint', 'copyrightYear', 'copyrightHolder',
   'notice', 'dedication', 'acknowledgements', 'aboutAuthor', 'alsoBy', 'connect',
 ];
 
