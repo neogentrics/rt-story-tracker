@@ -635,4 +635,4 @@ async function readFormat(file, data = null) {
 
 const IMPORT_EXTENSIONS = ['docx', 'md', 'markdown', 'txt', 'rtf', 'html', 'htm', 'epub', 'odt', 'pdf', 'pages', 'scrivx'];
 
-module.exports = { IMPORT_EXTENSIONS, imageSize, iwaBytes, markdownToBlocks, readFormat, sentencesIn, splitFrontMatter, textToBlocks };
+module.exports = { IMPORT_EXTENSIONS, imageSize, iwaBytes, markdownToBlocks, readFormat, sentencesIn, splitFrontMatter, textToBlocks, titleFromFile };

@@ -16,6 +16,7 @@ const path = require('node:path');
 const { plainText } = require('../../shared/text');
 const { sectionLabel } = require('../../shared/sections');
 const { IMPORT_EXTENSIONS, imageSize, readSource, sectionsOf } = require('../import');
+const { titleFromFile } = require('../import/formats');
 const { documentOf, wordsIn } = require('../import/split');
 const { cleanTitle, toImported } = require('../workspace');
 const { sectionOf } = require('./filing');
@@ -247,13 +248,22 @@ class FolderCheck {
     } else this.newEntry({ project, record, ref, found, rows: project.folderFiles(record.id), note: 'It was left out before, and has changed.' });
   }
 
-  async chaptersIn(root, rel, whole, title) {
+  // `made` are the titles of the chapters the file became before, where there are any. A file brought in by 3.16.3 or earlier was split
+  // without parts from headings or title pages, so it's read whichever way gives those chapters: otherwise one chapter's new text
+  // could be offered in place of another's.
+  async chaptersIn(root, rel, whole, title, { made = [], legacy = false } = {}) {
     const full = fullPath(root, rel);
     const { size } = await fs.promises.stat(full);
     if (size > MAX_WRITING_BYTES) throw new Error('It’s too big to read as writing.');
     const data = await fs.promises.readFile(full);
     const source = await readSource(full, data);
-    const sections = sectionsOf(source, whole ? null : 'none', title).filter((section) => section.type !== 'part');
+    const read = (legacy) => sectionsOf(source, whole ? null : 'none', title, { legacy }).filter((section) => section.type !== 'part');
+    const fits = (list) => list.filter((section, at) => made[at] === cleanTitle(section.title, 'Untitled chapter')).length + Number(list.length === made.length) / 2;
+    let sections = read(legacy);
+    if (whole && made.length) {
+      const before = read(true);
+      if (fits(before) > fits(sections)) sections = before;
+    }
     return { sha256: hashData(data), sections: sections.map((section) => ({ ...section, blocks: section.blocks ?? [] })), words: sections.reduce((sum, section) => sum + wordsIn(section.blocks ?? []), 0) };
   }
 
@@ -261,7 +271,8 @@ class FolderCheck {
     const first = this.alive(project, row.itemId, 'chapter');
     let sections;
     try {
-      ({ sections } = await this.chaptersIn(record.root, ref.rel, row.whole, row.given || first?.title || signs.tidy(stemOf(row.rel))));
+      const made = (row.pieces ?? []).map((one) => one.title);
+      ({ sections } = await this.chaptersIn(record.root, ref.rel, row.whole, row.given || first?.title || signs.tidy(stemOf(row.rel)), { made }));
     } catch (error) {
       this.add(found, { ...ref, type: 'unreadable' }, { group: 'folder', title: nameOf(row.rel), what: 'Writing', choices: ['app'], note: `The new version can’t be read as writing: ${error.message}` });
       return;
@@ -647,8 +658,12 @@ class FolderCheck {
     if (choice !== 'add') return;
     const chapter = this.alive(project, ref.row.itemId, 'chapter');
     if (!chapter) throw new Error('Its chapter is in the Trash or gone.');
-    const { sections } = await this.chaptersIn(ref.root, ref.rel, ref.row.whole, ref.row.given || chapter.title);
-    const match = sections.length === 1 ? sections[0] : sections.find((section) => cleanTitle(section.title, '').toLowerCase() === chapter.title.toLowerCase());
+    const matchIn = async (legacy) => {
+      const { sections } = await this.chaptersIn(ref.root, ref.rel, ref.row.whole, ref.row.given || chapter.title, { legacy });
+      return sections.length === 1 ? sections[0] : sections.find((section) => cleanTitle(section.title, '').toLowerCase() === chapter.title.toLowerCase());
+    };
+    // The second way is how 3.16.3 and earlier split the file, which is where a chapter from then gets its title.
+    const match = (await matchIn(false)) ?? (await matchIn(true));
     if (!match) throw new Error('No part of that file matches the chapter.');
     project.addOlderVersion(chapter.id, { title: match.title, body: JSON.stringify(documentOf(match.blocks)), at: new Date(ref.entry.mtime).toISOString() });
   }
@@ -666,7 +681,7 @@ class FolderCheck {
     }
     const book = this.bookFor(project, bookId);
     // A file with headings becomes a chapter for each. Without them, the whole of it is one chapter, named for the file.
-    let given = nameOf(ref.rel);
+    let given = titleFromFile(ref.rel);
     let read = await this.chaptersIn(ref.root, ref.rel, true, given);
     const whole = read.sections.length > 1;
     if (!whole) {

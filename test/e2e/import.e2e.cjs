@@ -81,6 +81,35 @@ const row = (window, title) => window.locator('#chapter-list .row', { hasText: t
   assert.equal(await window.$('#import[open]'), null, 'the italics shortcut does not open Import');
   await window.waitForSelector('.save-state[data-state="saved"]', { timeout: 15000 });
 
+  // Acts over chapters, with a label line above each chapter's title (issue 115): the dialog shows parts and the real titles, and
+  // says what isn't coming in.
+  const paragraph = (text, heading) => new docx.Paragraph({ heading, children: [new docx.TextRun(text)] });
+  const chapterOf = (number, title) => [paragraph(`Chapter ${number}`), paragraph(title, docx.HeadingLevel.HEADING_2), paragraph(`The text of ${title}.`)];
+  const actsFile = path.join(work, 'acts.docx');
+  fs.writeFileSync(actsFile, await docx.Packer.toBuffer(new docx.Document({
+    sections: [{
+      children: [
+        paragraph('Act One', docx.HeadingLevel.HEADING_1), ...chapterOf('One', 'Low Water'), ...chapterOf('Two', 'The Bell'),
+        paragraph('Act Two', docx.HeadingLevel.HEADING_1), ...chapterOf('Three', 'Salt'),
+      ],
+    }],
+  })));
+  await answer(app, actsFile);
+  await tool(window, '.import-button');
+  await window.waitForSelector('#import[open]');
+  assert.equal(await window.locator('#import-split option:checked').textContent(), 'At parts and their chapters (2 parts, 3 chapters)');
+  assert.deepEqual(await window.locator('#import-sections .import-part').allTextContents(), ['Act One', 'Act Two']);
+  assert.deepEqual(await window.locator('#import-sections li:not(.import-part) > span:first-child').allTextContents(), ['Low Water', 'The Bell', 'Salt']);
+  assert.match(await window.textContent('#import-check'), /The other 6 are listed below\. Nothing is missing\./);
+  assert.match(await window.textContent('#import-notes'), /3 chapter labels, such as “Chapter One”, aren’t brought in/);
+  if (process.env.RTST_SHOT) await window.screenshot({ path: process.env.RTST_SHOT });
+  await window.selectOption('#import-target', 'new');
+  await window.fill('#import-title', 'Two Acts');
+  await window.click('#import-go');
+  await window.waitForFunction(() => document.querySelector('#book-heading').textContent === 'Two Acts');
+  await row(window, 'Harbour').waitFor({ state: 'detached' });
+  await row(window, 'Low Water').waitFor();
+
   // A file the app can't read gets an answer, and nothing changes.
   fs.writeFileSync(path.join(work, 'old.doc'), 'x');
   await answer(app, path.join(work, 'old.doc'));

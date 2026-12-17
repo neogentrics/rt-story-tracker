@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { countWords } = require('../../shared/text');
 const { applyCleanups, findCleanups } = require('./cleanup');
 const { IMPORT_EXTENSIONS, imageSize, markdownToBlocks, readFormat, splitFrontMatter, textToBlocks } = require('./formats');
-const { splitBlocks, splitOptions, wordsIn } = require('./split');
+const { splitBlocks, splitOptions, withoutExtension, wordsIn } = require('./split');
 
 function resolve(source, accepted) {
   if (source.text === undefined) return source;
@@ -13,17 +13,27 @@ function resolve(source, accepted) {
   return { ...source, ...(source.plain ? textToBlocks(text) : markdownToBlocks(text)), title: source.title };
 }
 
-function sectionsFor(resolved, mode) {
+const startsWithItsTitle = ([top, next]) => top?.type === 'chapter' && top.blocks.length === 0 && Boolean(next);
+
+function sectionsFor(resolved, mode, options = {}) {
   if (resolved.sections) return resolved.sections;
-  const sections = splitBlocks(resolved.blocks, mode, resolved.title);
-  const [top, next] = sections;
-  return top?.type === 'chapter' && top.blocks.length === 0 && next ? sections.slice(1) : sections;
+  const sections = splitBlocks(resolved.blocks, mode, resolved.title, options);
+  return startsWithItsTitle(sections) ? Object.assign(sections.slice(1), { leftOut: sections.leftOut }) : sections;
 }
 
 function bookTitle(resolved, mode) {
   if (resolved.sections) return resolved.title;
-  const [top, next] = splitBlocks(resolved.blocks, mode, resolved.title);
-  return top?.type === 'chapter' && top.blocks.length === 0 && next ? top.title : resolved.title;
+  const sections = splitBlocks(resolved.blocks, mode, resolved.title);
+  return withoutExtension(sections.pageTitle ?? (startsWithItsTitle(sections) ? sections[0].title : resolved.title));
+}
+
+// What the file had that isn't in any chapter, in words for the author.
+function leftOutNotes(sections) {
+  const { titlePage = [], labels = [] } = sections.leftOut ?? {};
+  const notes = [];
+  if (titlePage.length) notes.push(`The title page isn’t made into a chapter: ${titlePage.map((line) => `“${line}”`).join(', ')}.`);
+  if (labels.length) notes.push(labels.length === 1 ? `“${labels[0]}” isn’t brought in: the title under it names the chapter.` : `${labels.length} chapter labels, such as “${labels[0]}”, aren’t brought in: the titles under them name the chapters.`);
+  return notes;
 }
 
 const summary = (section) => ({ type: section.type, title: section.title, words: section.blocks ? wordsIn(section.blocks) : 0 });
@@ -59,9 +69,9 @@ function sourceFromText(text, { plain = false, title }) {
   return { ...markdownToBlocks(body), title: named ?? title, details };
 }
 
-function sectionsOf(source, mode, title) {
+function sectionsOf(source, mode, title, options = {}) {
   if (source.sections) return source.sections;
-  return sectionsFor({ ...source, title }, mode ?? splitOptions(source.blocks)[0].mode);
+  return sectionsFor({ ...source, title }, mode ?? splitOptions(source.blocks, { ...options, name: title })[0].mode, options);
 }
 
 class Importer {
@@ -87,12 +97,13 @@ class Importer {
   preview({ token, accepted = [], mode = null }) {
     const source = this.need(token);
     const resolved = resolve(source, accepted);
-    const options = resolved.sections ? [] : splitOptions(resolved.blocks);
+    const options = resolved.sections ? [] : splitOptions(resolved.blocks, { name: resolved.title });
     const chosen = mode && options.some((option) => option.mode === mode) ? mode : options[0]?.mode ?? 'none';
     const sections = sectionsFor(resolved, chosen);
     const kept = resolved.pictures?.length ?? 0;
     const lost = kept ? 0 : resolved.context?.pictures ?? 0;
-    const notes = [...(resolved.notes ?? [])];
+    const notes = [...(resolved.notes ?? []), ...leftOutNotes(sections)];
+    const { titlePage = [], labels = [] } = sections.leftOut ?? {};
     if (kept) notes.push(`${kept} ${kept === 1 ? 'picture' : 'pictures'} will be kept with the book as attachments.`);
     if (lost) notes.push(`${lost} ${lost === 1 ? 'picture stays' : 'pictures stay'} in the original file. Add them under Files if you want them here.`);
     const importedWords = sections.reduce((sum, section) => sum + (section.blocks ? wordsIn(section.blocks) : 0), 0);
@@ -106,6 +117,7 @@ class Importer {
       sections: sections.map(summary),
       importedWords,
       titleWords,
+      leftOutWords: [...titlePage, ...labels].reduce((sum, line) => sum + countWords(line), 0),
       originalWords: resolved.originalWords ?? null,
       comments: Object.keys(resolved.comments ?? {}).length,
       notes,
@@ -127,4 +139,4 @@ class Importer {
   }
 }
 
-module.exports = { IMPORT_EXTENSIONS, Importer, imageSize, readSource, sectionsOf, sourceFromText };
+module.exports = { IMPORT_EXTENSIONS, Importer, imageSize, leftOutNotes, readSource, sectionsOf, sourceFromText };

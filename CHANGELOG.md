@@ -5,6 +5,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.16.4] - 2026-12-16
+
+Fixes to importing, in both Import and Find my files. A book that has already come in wrong stays as it is: delete it and import the file again.
+
+### Fixed
+- **Parts keep their chapters.** A file with *Part 1*, *Part 2* as headings and its chapters as headings a level below came in with one *Untitled chapter* in each part and the real chapters buried inside it. Each part now holds its chapters. ([#114](https://github.com/neogentrics/rt-story-tracker/issues/114))
+- **Chapters take their real titles.** A file with a line such as *Chapter One* above each chapter's title came in with chapters named *Chapter One*, *Chapter Two* and no parts for its Acts. The chapters now take the titles under those lines, the Acts become parts, and the Import window says that the label lines aren't brought in. ([#115](https://github.com/neogentrics/rt-story-tracker/issues/115))
+- **A title page isn't a chapter.** Lines before the writing starts, such as *Book 1* and *by* a name, came in as tiny chapters and went on to RT Press as chapters. They're left out, and listed in the Import window and in the Find my files report. A chapter named for its file no longer has *.docx* on the end. ([#116](https://github.com/neogentrics/rt-story-tracker/issues/116))
+
 ## [3.16.3] - 2026-12-15
 
 ### Added
