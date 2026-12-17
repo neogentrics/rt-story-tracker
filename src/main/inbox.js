@@ -81,7 +81,7 @@ class Inbox {
         words: wordsIn(source.blocks),
         pictures: document.pictures.length,
         clip: document.clip ? { line: sourceLine(document.clip.source), category: document.clip.source.category ?? '' } : null,
-        options: document.clip ? [] : splitOptions(source.blocks),
+        options: document.clip ? [] : splitOptions(source.blocks, { name: titleOf(document.name) }),
       };
     });
   }
@@ -91,7 +91,7 @@ class Inbox {
     const document = this.need(id);
     if (document.clip) return this.addClip(workspace, document, bookId);
     const source = this.source(document);
-    const known = splitOptions(source.blocks).some((option) => option.mode === mode);
+    const known = splitOptions(source.blocks, { name: titleOf(document.name) }).some((option) => option.mode === mode);
     const sections = sectionsOf(source, known ? mode : null, titleOf(document.name));
     const target = bookId ? { kind: 'book', id: bookId } : { title: titleOf(document.name) };
     const made = workspace.importSections({ target, title: titleOf(document.name), sections });

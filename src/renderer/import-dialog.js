@@ -3,9 +3,10 @@ import { icon } from './icons.js';
 
 function wordCheck(preview) {
   if (preview.originalWords === null) return `${words(preview.importedWords)} in these chapters.`;
-  const total = preview.importedWords + preview.titleWords;
+  const total = preview.importedWords + preview.titleWords + preview.leftOutWords;
   const gap = total - preview.originalWords;
-  const compared = `The file has ${formatCount(preview.originalWords)} words. These chapters have ${formatCount(preview.importedWords)}, plus ${formatCount(preview.titleWords)} in their titles.`;
+  const left = preview.leftOutWords ? ` The other ${formatCount(preview.leftOutWords)} are listed below.` : '';
+  const compared = `The file has ${formatCount(preview.originalWords)} words. These chapters have ${formatCount(preview.importedWords)}, plus ${formatCount(preview.titleWords)} in their titles.${left}`;
   return gap === 0 ? `${compared} Nothing is missing.` : `${compared} That’s a difference of ${words(Math.abs(gap))}.`;
 }
 

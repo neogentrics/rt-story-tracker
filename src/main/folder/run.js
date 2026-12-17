@@ -6,10 +6,11 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { imageSize, readSource, sectionsOf } = require('../import');
+const { imageSize, leftOutNotes, readSource, sectionsOf } = require('../import');
 const { documentOf, wordsIn } = require('../import/split');
 const { sectionLabel } = require('../../shared/sections');
 const { piecesOf } = require('./pieces');
+const { titleFromFile } = require('../import/formats');
 const { walkFolder } = require('./scan');
 
 const MAX_WRITING_BYTES = 200 * 1024 * 1024;
@@ -120,7 +121,7 @@ class FolderRun {
         return;
       }
       const whole = node.kind === 'whole' || node.split;
-      const given = node.kind === 'whole' ? file.name : node.title;
+      const given = node.kind === 'whole' ? titleFromFile(file.name) : node.title;
       const sections = sectionsOf(source, whole ? null : 'none', given);
       if (sections.length === 0 || sections.every((section) => section.type === 'part' || wordsIn(section.blocks) === 0)) {
         await this.keep(file, bookItem, 'There were no words in it.');
@@ -134,7 +135,7 @@ class FolderRun {
           comments: source.comments,
           marks: source.context?.commentMarks,
         });
-        this.record(file.id, 'chapters', made.first, made.chapters === 1 ? '' : `${made.chapters} chapters.`);
+        this.record(file.id, 'chapters', made.first, [...(made.chapters === 1 ? [] : [`${made.chapters} chapters.`]), ...leftOutNotes(sections)].join(' '));
         this.track(read, 'chapters', { sha256, itemId: made.first, bookId: bookItem, whole, given, chapters: made.chapters, pieces: piecesOf(this.project, made.made, sections) });
         this.madeChapters.set(node.id, made.made);
       })();
@@ -152,7 +153,7 @@ class FolderRun {
       try {
         const source = await readSource(full);
         const whole = node.kind === 'whole' || node.split;
-        const sections = sectionsOf(source, whole ? null : 'none', node.title).filter((section) => section.type === 'chapter');
+        const sections = sectionsOf(source, whole ? null : 'none', node.kind === 'whole' ? titleFromFile(node.title) : node.title).filter((section) => section.type === 'chapter');
         const at = new Date(file.mtime || Date.now()).toISOString();
         this.project.db.transaction(() => {
           for (const section of sections) {
