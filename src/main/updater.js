@@ -4,6 +4,7 @@
 //  - Mac (the app isn't signed yet) and the Linux .deb can't replace themselves, so they're told a new version exists
 //    and given the download page.
 const { app, net } = require('electron');
+const { safeLogger } = require('./safe-logger');
 
 const OWNER = 'neogentrics';
 const REPO = 'rt-story-tracker';
@@ -46,15 +47,33 @@ class Updater {
     this.running = true;
     if (canSelfUpdate()) {
       ({ autoUpdater: this.autoUpdater } = require('electron-updater'));
+      // The library's own logger writes to the console, which may be a closed pipe.
+      this.autoUpdater.logger = safeLogger();
       this.autoUpdater.autoDownload = true;
       this.autoUpdater.autoInstallOnAppQuit = true;
       if (testFeed()) this.autoUpdater.setFeedURL({ provider: 'generic', url: testFeed() });
-      this.autoUpdater.on('update-available', (info) => this.emit({ state: 'downloading', version: info.version }));
-      this.autoUpdater.on('update-downloaded', (info) => this.emit({ state: 'ready', version: info.version }));
-      this.autoUpdater.on('error', () => {});
+      this.watch(this.autoUpdater);
     }
     setTimeout(() => this.check(), FIRST_CHECK_MS);
     setInterval(() => this.check(), CHECK_EVERY_MS).unref();
+  }
+
+  // What the update library says as it goes. A failure is kept, so "Check for Updates" can say what went wrong later, and a failure
+  // while an update was downloading is remembered as that, because the status card would otherwise go on saying it is downloading.
+  watch(library) {
+    library.on('update-available', (info) => this.emit({ state: 'downloading', version: info.version }));
+    library.on('update-downloaded', (info) => {
+      this.failedDownload = null;
+      this.emit({ state: 'ready', version: info.version });
+    });
+    library.on('error', (error) => {
+      this.lastError = error;
+      if (this.status.state === 'downloading') this.failedDownload = { version: this.status.version, message: String(error?.message ?? error) };
+    });
+  }
+
+  currentVersion() {
+    return app.getVersion();
   }
 
   emit(status) {
@@ -78,10 +97,17 @@ class Updater {
   async look() {
     try {
       if (this.autoUpdater) {
+        // Read before asking again: asking starts the download over, which is the retry, and the failure it is a retry of is told once.
+        const failed = this.failedDownload;
         const result = await this.autoUpdater.checkForUpdates();
         const latest = result?.updateInfo?.version;
-        if (latest && isNewer(latest, app.getVersion())) {
-          return this.status.state === 'ready' ? this.status : { state: 'downloading', version: latest };
+        if (latest && isNewer(latest, this.currentVersion())) {
+          if (this.status.state === 'ready') return this.status;
+          if (failed) {
+            this.failedDownload = null;
+            return { state: 'error', message: `Version ${failed.version} couldn’t be downloaded: ${failed.message}\n\nThe app is trying again in the background.` };
+          }
+          return { state: 'downloading', version: latest };
         }
         return { state: 'current' };
       }

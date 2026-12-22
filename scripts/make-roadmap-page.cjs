@@ -273,6 +273,7 @@ const html = `<!DOCTYPE html>
     ${railGroup('Old', versions.filter((release) => release.id.startsWith('v1')))}
     ${railGroup('3.x', versions.filter((release) => release.id === 'Step zero' || release.id.startsWith('v3')))}
     ${railGroup('4.x', versions.filter((release) => release.id.startsWith('v4')))}
+    ${railGroup('5.x', versions.filter((release) => release.id.startsWith('v5')))}
     <div class="key"><span><i class="k-done"></i>Released</span><span><i class="k-now"></i>Working on now</span><span><i class="k-plan"></i>Planned</span></div>
   </div>
 </section>

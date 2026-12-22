@@ -5,6 +5,24 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-22
+
+### Added
+- **The Book catalog.** *View, Book Catalog…*, or *Book catalog* on the Library screen, lists the books in all your projects, grouped by series, with a filter by status. *Edit* sets a book's writing status (Planning, Drafting, Revising, Finished or On hold), its series and number, and its published editions: format, edition, date and store links. The series is the same one as in Book Details. A project with a password shows its books only while it is open.
+
+- **Reading mode as an open book.** *View, Reading Mode, Book Layout* or the book button at the top shows the chapter as two pages side by side, or one when the window is narrow, and *Single page* goes back to the big page. Turn pages with the page edges, the arrow keys, Page Up and Page Down, Home and End, or a swipe of a finger; the pages are turned with a page-turn that can be switched off, and that stays off when the computer asks for less motion. A book whose language is Arabic, Hebrew, Persian, Urdu or another written from right to left turns the other way, with the first page on the right, and *Direction* chooses by hand. Reading aloud reads the left page, then the right (the right one first in a right-to-left book), turns the page and goes on. The window can be any size: the pages are cut again to fit, at the words you were on. Nothing is saved by reading.
+- **Paper for the book layout.** *Paper* offers the looks printers do: black ink on white, cream or groundwood paper, and standard or premium colour, each with the paper's grain, the edge of the pile of pages and the shadow at the fold, or your theme's own page. Black ink on paper reads at least 7 to 1. Highlights and coloured letters are shaded for the paper. High Contrast and the system's own colours always show the plain page.
+
+- **Your own fonts.** *Preferences, Appearance, Typeface* has six typefaces that come with the app (the three easier to read ones included) and *Add a font…* for your own: a woff2, woff, ttf or otf file. It is copied into this app's data folder, never sent anywhere, and used for the page you write on. You are responsible for the licence of a font you add. Crystal also has its Sapphire option there.
+
+### Fixed
+- **Export for RT Press sends the series.** The series name and the book's number in the series, from Book Details, were left out of the `.rtbook` file, so RT Press had nothing to put on the title page.
+
+### Changed
+- **Takes in the shared theme `v0.7.0`** (it was `v0.6.0`): the choice of colours, look and typeface is the shared one, so it looks and works the same as in the other Recon Towers apps. Each look now also lies behind the Library and the lock screen, and quietly under the page; High Contrast stays flat. The Glass page is a little more solid (93%).
+- **Updates match RT Markdown Reader.** The update library can no longer crash the app if the console it writes to has closed, and *Check for Updates* now says why a download failed, then tries again in the background.
+- **A project opened by 4.0 can’t be opened by 3.16.4 or earlier.** The Book catalog adds a column for the status and editions, so a copy of each project from before is kept the first time 4.0 opens it.
+
 ## [3.16.4] - 2026-12-16
 
 Fixes to importing, in both Import and Find my files. A book that has already come in wrong stays as it is: delete it and import the file again.

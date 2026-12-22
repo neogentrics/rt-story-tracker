@@ -72,6 +72,15 @@ export class ReadingSheet {
     return Math.max(first, 0);
   }
 
+  // Where the reader is, to come back to after the words are read in again.
+  place() {
+    return this.scroller.scrollTop;
+  }
+
+  restore(top) {
+    this.scroller.scrollTop = top;
+  }
+
   destroy() {
     this.editor?.destroy();
     this.editor = null;

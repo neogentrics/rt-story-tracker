@@ -371,6 +371,11 @@ export class ReadAloud {
     this.page.titleInput.classList.toggle('reading-sentence', item.from === null);
     this.page.titleInput.classList.toggle('reading-paragraph', paragraph && item.from === null);
     markReading(this.editor, item.from === null ? null : { from: item.from, to: item.to, paragraph });
+    // A book page shows the spread the sentence is on, turning the page if it has to, where the big page scrolls.
+    if (this.page.reveal) {
+      this.page.reveal(item);
+      return;
+    }
     const scroller = this.page.scroller;
     const room = scroller.getBoundingClientRect();
     let top;

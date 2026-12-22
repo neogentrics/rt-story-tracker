@@ -1,8 +1,32 @@
 {
   "now": {
-    "title": "3.16.1, the book folder, released 13 December 2026",
-    "note": "3.16.1 is the latest release, out on 13 December 2026: the book folder, the first-start question, a password for the RT Press export and in-story documents. 3.16.0 came out on 10 December 2026 (3.15.2, research and web clips, came on 9 December). It holds citations and smart search, which were to be 3.15.3 and 3.15.4, and Link all. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer.",
+    "title": "4.0, the big update, is being built now",
+    "note": "3.16.4 is the latest release, out on 17 December 2026. The next release is 4.0, and it is in a pull request now: a Book catalog, Reading mode as an open book with page turns and a choice of paper, and the new shared look. What the plan used to call 3.17, Where every book stands, is now 4.0, all of it, and everything after it moved up one step. 4.0.0 goes out as soon as that first set is done and every check is green, and the rest of 4.0 (what’s left, to-dos, reading order, where a book was sent, Send to RT Press) follows as 4.0.1, 4.0.2 and so on. The companion app becomes 5.0. Older versions may not open a project once 4.0 has, so update every computer.",
     "items": [
+      {
+        "title": "4.0: Reading mode as a book",
+        "text": "Reading mode, already here since 3.13, gets a Book layout: two pages side by side, or one in a narrow window, that turn like a real book. Left to right by default, right to left for a book whose language reads that way, chosen by the book’s language and changeable by hand. With read aloud on, it reads one page and then the other, marks what it is saying and turns the page when the reading reaches its end. The page-turn can be switched off, and is off when your computer asks for less motion. Nothing you read is saved or changed."
+      },
+      {
+        "title": "4.0: paper for the book",
+        "text": "Choose how the book looks printed, as the print services offer it: black ink on white, cream or groundwood paper, or standard or premium colour, or your own theme’s page. Each has a paper grain, the edge of the pile of pages and a soft shadow in the fold, and the words read at least 7 to 1 on every paper. It is remembered for each computer, and High Contrast always shows the plain page."
+      },
+      {
+        "title": "4.0: Book catalog",
+        "text": "One window for every book: its writing status (including Finished) and its series, with published editions, formats, dates and store links typed in until RT Author Desk can supply them. The series name and number now also reach the file for RT Press. Because it adds to how a project is stored, older versions may not open a project once 4.0 has, so update every computer."
+      },
+      {
+        "title": "4.0: new look and sturdier updates",
+        "text": "The suite’s shared theme v0.7.0: six built-in typefaces, a font you can add yourself, one shared picker for colour, look and typeface, and a paper texture behind the page. Updates also keep the last error and show it when a download fails, like RT Markdown Reader."
+      },
+      {
+        "title": "3.16.4: imports done properly",
+        "text": "Released 17 December 2026. A Word or Markdown file with Parts, Acts, chapter labels or a title page now comes in with the right chapters and the right titles, instead of Untitled chapter and a file name for a title. The Windows installer also no longer fails when the app is still running."
+      },
+      {
+        "title": "3.16.3 and 3.16.2",
+        "text": "3.16.3 added five more looks from the suite’s shared theme. 3.16.2 lets you edit a chapter in RT Markdown Reader and send it back, with your changes kept."
+      },
       {
         "title": "3.15, then 3.16",
         "text": "3.15.0: dictionary, lore pages and story ideas, released 8 December 2026. 3.15.1: one search and checking links, with buttons that stand out and a fourth look, Crystal, released 8 December 2026. 3.15.2: research sources with pictures and PDFs, and web clips filed as sources, released 9 December 2026. 3.16.0: citations, from BibTeX, CSL JSON or Zotero on this computer, in five styles and every export; smart search, which finds a page by what it means; and Link all, released 10 December 2026. Once 3.16.0 has opened a project, 3.15.2 and earlier won’t open it, so update every computer."
@@ -69,11 +93,11 @@
       },
       {
         "title": "Released before this",
-        "text": "3.15.2 is the latest release. Before it came 3.15.1, 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "3.16.4 is the latest release. Before it came 3.16.3, 3.16.2, 3.16.1, 3.16.0, 3.15.2, 3.15.1, 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
         "title": "Next",
-        "text": "The catalog of books and what’s left, which was planned as 3.16, is now 3.17, because 3.16.0 went to citations, smart search and Link all (the release above). Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 3.25 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls, the update card, citations and the code for smart search, which 3.16.0 took in, and Link all, which is new there, for every app to use. The encrypted book file, for Export for RT Press, and the book folder are built here and not released. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 3.26, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
+        "text": "The catalog of books and what’s left, which was planned as 3.16, is now 4.0, because 3.16.0 went to citations, smart search and Link all (the release above). Writing patterns, a check across a book or series for repeated words, stock phrases AI overuses and your own banned phrases, is on the roadmap as 4.8 and waits for your go. When you give it, it moves up the list. Features more than one app needs come from one shared code module, recon-core. So far it holds the engine for read aloud, which 3.12 took in, with this app’s own controls, the update card, citations and the code for smart search, which 3.16.0 took in, and Link all, which is new there, for every app to use. The encrypted book file, for Export for RT Press, and the book folder are in this app, released in 3.16.1. Anything else, such as your own AI service, moves in only on your go. Publishing to blogs and wikis from inside this app is on the roadmap as 4.9, as you decided. It comes from the shared code module, so it depends on the publishing code moving in there, which waits for your go. Your sign-ins are to be kept inside the Lock, and RT Markdown Reader can still publish over App Link."
       }
     ]
   },
@@ -100,11 +124,11 @@
     },
     {
       "q": "Does it use the same themes as RT Markdown Reader?",
-      "a": "The same set, as copies. It has all of RT Markdown Reader's themes, the old app's Plum, Evergreen, Blue/Orange and Aero, and a new one, Slate, with a Look of Solid, Metallic or Glass. A theme added to one app doesn't reach the other by itself yet. From 3.12 the Metallic and Glass looks come from one shared theme repository. The rest of sharing themes, such as a theme you add once showing up in every app, is planned for later and waits for your go-ahead. From 3.11 it has the same Look choice as RT Markdown Reader. Colour-safe and Customize Theme come later, in v3.24."
+      "a": "The same set, as copies. It has all of RT Markdown Reader's themes, the old app's Plum, Evergreen, Blue/Orange and Aero, and a new one, Slate, with a Look of Solid, Metallic or Glass. A theme added to one app doesn't reach the other by itself yet. From 3.12 the Metallic and Glass looks come from one shared theme repository. The rest of sharing themes, such as a theme you add once showing up in every app, is planned for later and waits for your go-ahead. From 3.11 it has the same Look choice as RT Markdown Reader. Colour-safe and Customize Theme come later, in v4.7."
     },
     {
       "q": "Will it read text aloud?",
-      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v3.23. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
+      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v4.6. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
     },
     {
       "q": "Will the dictionary know how to say words?",
@@ -116,7 +140,7 @@
     },
     {
       "q": "Were these features taken from RT Markdown Reader?",
-      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v3.22 to v3.24, and wider v3.15 and v3.18. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
+      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.5 to v4.7, and wider v3.15 and v4.1. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",

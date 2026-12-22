@@ -41,7 +41,7 @@ const launch = () =>
   const box = await window.locator('#preferences').boundingBox();
   assert.ok(box.width >= 600, `Preferences is wide enough to read, not ${box.width}px`);
   await window.click('#prefs-tab-appearance');
-  assert.ok(await window.isVisible('#pref-theme'), 'the theme choice is there');
+  assert.ok(await window.isVisible('#pref-picker [data-sec="colours"]'), 'the theme choice is there');
   assert.equal(await window.getByRole('button', { name: 'Preferences', exact: true }).count(), 1, 'one Preferences button on the library screen');
   await app.close();
 

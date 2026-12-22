@@ -41,6 +41,8 @@
 :root {
   --chrome: var(--panel);
   --font-sans: var(--ui-font);
+  --font-serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
   --chrome-border: var(--panel-edge);
   --page: var(--sheet);
   --page-shadow: var(--soft-shadow);
@@ -5868,3 +5870,593 @@ button.tree-fold {
 .trip-diff del { text-decoration: line-through; opacity: .65; }
 .trip-warning { font-weight: 600; margin: 4px 0; }
 .trip-pick { display: flex; gap: 18px; }
+
+/* Book catalog */
+.dialog.catalog-window {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.catalog-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#catalog-closed li {
+  padding: 4px 0;
+}
+
+.catalog-book {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.catalog-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.catalog-number {
+  min-width: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.catalog-status {
+  white-space: nowrap;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85em;
+}
+
+.catalog-status.none {
+  border-style: dashed;
+}
+
+.catalog-editions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 4px;
+  font-size: 0.9em;
+}
+
+.catalog-plain-link {
+  overflow-wrap: anywhere;
+}
+
+.catalog-edition {
+  margin: 0 0 12px;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+/* ---- The book layout (book-sheet.js, docs/design/reading-mode.md, "Book layout") ------------------------------------------------- */
+
+.reading-book-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.reading-book-tools[hidden] {
+  display: none;
+}
+
+/* The layout button's words come from an attribute, so when the window is narrow and only its picture is left, nothing but the picture is
+   in the button for a reader or a test to take for words. The button's name is in aria-label. */
+.reading-layout .reading-words::after {
+  content: attr(data-words);
+}
+
+.reading-select {
+  min-height: 2.5rem;
+  max-width: 15rem;
+  font-size: 0.95rem;
+}
+
+.reading-effect {
+  gap: 0.4rem;
+}
+
+.reading-effect[aria-pressed='true'] .reading-effect-state {
+  font-weight: 700;
+}
+
+.book-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.book-stage:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.book-stage.given-focus:focus-visible {
+  outline: none;
+}
+
+.book-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.3rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+/* The two pages. Everything is sized by the numbers book-sheet.js sets on this (--page-w and the rest), in whole pixels. */
+.book-spread {
+  --paper-edge: var(--sheet);
+  --edge-a: color-mix(in srgb, var(--sheet) 60%, #fff);
+  --edge-b: color-mix(in srgb, var(--sheet) 82%, var(--sheet-ink));
+  --away: #fff;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E");
+  position: absolute;
+  left: var(--spread-x);
+  top: var(--spread-y);
+  width: var(--spread-w);
+  height: var(--page-h);
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  color: var(--sheet-ink);
+  font-size: var(--book-size);
+}
+
+:root[data-tone='dark'] .book-spread {
+  --away: #000;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 0 0 0 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E");
+}
+
+/* The desk's shadow under the open book. */
+.book-spread::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  box-shadow: var(--soft-shadow);
+}
+
+/* Black ink: the paper is paper, whatever the theme, and what is drawn on it is grey. The edge lines follow the paper. */
+.book-spread[data-mode='grey'] {
+  --sheet: var(--paper);
+  --sheet-ink: var(--paper-ink);
+  --edge-a: #fff;
+  --edge-b: color-mix(in srgb, var(--paper) 78%, #000);
+  --away: #fff;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E");
+}
+
+.book-spread[data-mode='grey'][data-coarse='yes'] {
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35 0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.9 0 0 0 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E");
+}
+
+.book-spread[data-mode='colour'] {
+  --edge-b: color-mix(in srgb, var(--sheet) 80%, var(--sheet-ink));
+}
+
+/* A page: the theme's own, with the look's texture quietly under the words (the shared rule for .sheet), or paper. */
+.book-leaf.sheet {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  box-sizing: border-box;
+  border-radius: 2px;
+  backface-visibility: hidden;
+}
+
+/* Paper is not the look's texture: it has its own grain, so the look's is taken off it. */
+.book-spread:is([data-mode='grey'], [data-mode='colour']) .book-leaf.sheet {
+  background: var(--sheet) !important;
+}
+
+.book-leaf-left {
+  left: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.book-leaf-right {
+  left: var(--page-w);
+  border-radius: 0 3px 3px 0;
+}
+
+.book-spread[data-pages='1'] .book-leaf-left {
+  display: none;
+}
+
+.book-spread[data-pages='1'] .book-leaf-right {
+  left: 0;
+  border-radius: 3px;
+}
+
+/* Grain: a fine speckle that only moves away from the ink (lighter under dark words), so it never makes a word harder to read than the
+   paper's own colour does. */
+.book-spread:is([data-mode='grey'], [data-mode='colour']) .book-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--grain-image);
+  opacity: var(--grain, 0.4);
+}
+
+/* The sheen of premium colour, also away from the ink. */
+.book-spread[data-mode='colour'] .book-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--away) calc(var(--sheen, 0) * 100%), transparent), transparent 45%);
+}
+
+/* The fold: a soft shadow into the crease, kept inside the margins where there are no words, so it can't make a word harder to read. */
+.book-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--page-w) - var(--pad-x) * 0.85);
+  width: calc(var(--pad-x) * 1.7);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #000 11%, transparent) 38%, color-mix(in srgb, #000 24%, transparent) 50%, color-mix(in srgb, #000 11%, transparent) 62%, transparent);
+}
+
+.book-spread[data-pages='1'] .book-fold {
+  width: calc(var(--pad-x) * 0.85);
+}
+
+.book-spread[data-pages='1'][data-dir='ltr'] .book-fold {
+  left: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, #000 20%, transparent), transparent);
+}
+
+.book-spread[data-pages='1'][data-dir='rtl'] .book-fold {
+  left: auto;
+  right: 0;
+  background: linear-gradient(270deg, color-mix(in srgb, #000 20%, transparent), transparent);
+}
+
+.book-folio {
+  position: absolute;
+  bottom: calc(var(--pad-y) * 0.3);
+  font-size: 0.72em;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  z-index: 3;
+}
+
+.book-leaf-left .book-folio,
+.book-copy-left .book-folio {
+  left: var(--pad-x);
+}
+
+.book-leaf-right .book-folio,
+.book-copy-right .book-folio {
+  right: var(--pad-x);
+}
+
+/* The words: one strip of columns, a column to a page, moved sideways by whole pages. */
+.book-view {
+  position: absolute;
+  left: var(--pad-x);
+  top: var(--pad-y);
+  width: var(--view-w);
+  height: var(--text-h);
+  overflow: hidden;
+  z-index: 2;
+  color: var(--sheet-ink);
+}
+
+.book-view.book-clip {
+  width: var(--text-w);
+}
+
+.book-spread[data-dir='rtl'] .book-view {
+  direction: rtl;
+}
+
+.book-strip {
+  position: absolute;
+  top: 0;
+  width: var(--text-w);
+  height: var(--text-h);
+  column-width: var(--text-w);
+  column-gap: calc(var(--pad-x) * 2);
+  column-fill: auto;
+  font-size: var(--book-size);
+  line-height: var(--book-line);
+  will-change: transform;
+}
+
+.book-spread[data-dir='ltr'] .book-strip {
+  left: 0;
+}
+
+.book-spread[data-dir='rtl'] .book-strip {
+  right: 0;
+  direction: rtl;
+}
+
+.book-strip .editor-host {
+  display: block;
+}
+
+.book-view.reading-page .page-text {
+  display: block;
+  font-size: var(--book-size);
+  line-height: var(--book-line);
+  padding-inline: 0.5em;
+  overflow-wrap: break-word;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+/* Each paragraph has its own direction, from its first strong letter, so an Arabic paragraph in a book turned the other way is not
+   reversed. The room the mark needs at each side is made inside every block, so marking one changes nothing about where lines break. */
+.book-view.reading-page .page-text > * {
+  margin: 0 -0.5em;
+  padding-inline: 0.5em;
+  unicode-bidi: plaintext;
+}
+
+.book-view.reading-page .page-text > p {
+  text-indent: 1.3em;
+}
+
+.book-view.reading-page .page-text > :is(h1, h2, h3, h4) {
+  margin: var(--book-line) -0.5em calc(var(--book-line) * 0.5);
+  font-size: 1.2em;
+  line-height: calc(var(--book-line) * 1.2);
+  break-after: avoid;
+}
+
+.book-view.reading-page .page-text > :is(h1, h2, h3, h4):first-child {
+  margin-top: 0;
+}
+
+.book-view.reading-page .page-text img {
+  max-width: 100%;
+  max-height: var(--text-h);
+  object-fit: contain;
+  break-inside: avoid;
+}
+
+.book-view.reading-page .reading-title {
+  margin: 0 0 var(--book-line);
+  padding-inline: 0.5em;
+  font-size: calc(var(--book-size) * 1.5);
+  line-height: calc(var(--book-line) * 1.3);
+  unicode-bidi: plaintext;
+  break-after: avoid;
+}
+
+.book-view.reading-page .unread-note {
+  margin: 0 0 var(--book-line);
+  padding-inline: 0.5em;
+  font-size: 0.8em;
+  line-height: calc(var(--book-line) * 0.85);
+}
+
+/* The paragraph being read. The line is inside the paragraph's own margin, because the page clips what is outside the column. */
+.book-view.reading-page .reading-paragraph {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: inset 0.22em 0 0 var(--accent);
+}
+
+.book-view.reading-page .reading-paragraph:dir(rtl) {
+  box-shadow: inset -0.22em 0 0 var(--accent);
+}
+
+.book-view.reading-page .reading-paragraph::before {
+  display: none;
+}
+
+.book-spread[data-mode='grey'] .book-view.reading-page .reading-paragraph {
+  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
+  box-shadow: inset 0.22em 0 0 var(--paper-ink);
+}
+
+.book-spread[data-mode='grey'] .book-view.reading-page .reading-paragraph:dir(rtl) {
+  box-shadow: inset -0.22em 0 0 var(--paper-ink);
+}
+
+:root[data-theme='contrast'] .book-view.reading-page .reading-paragraph {
+  background: none;
+  box-shadow: inset 0.3em 0 0 var(--accent);
+}
+
+:root[data-theme='contrast'] .book-view.reading-page .reading-paragraph:dir(rtl) {
+  box-shadow: inset -0.3em 0 0 var(--accent);
+}
+
+/* Black ink is grey, all of it, as a black and white print shows it. Colour ink is a little less or more rich than the theme's. */
+.book-spread[data-mode='grey'] .book-view {
+  filter: grayscale(1);
+}
+
+.book-spread[data-mode='colour'] .book-view {
+  filter: saturate(var(--sat, 1));
+}
+
+/* The button down each outer edge of the pages. */
+.book-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: var(--edge-w);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.book-edge-left {
+  right: 100%;
+}
+
+.book-edge-right {
+  left: 100%;
+}
+
+.book-edge-chevron {
+  display: inline-flex;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.book-edge-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.book-edge-left .book-edge-chevron {
+  transform: rotate(180deg);
+}
+
+.book-edge:hover,
+.book-edge:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.book-edge:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.book-edge[aria-disabled='true'] {
+  opacity: 0.25;
+  cursor: default;
+  background: transparent;
+}
+
+/* The turn: copies of the pages, made for it. */
+.book-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  perspective: 3600px;
+  perspective-origin: 50% 40%;
+}
+
+.book-copy.sheet {
+  will-change: transform;
+}
+
+.book-copy .book-curl {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.book-copy[data-pivot='left'] .book-curl {
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, #000 40%, transparent) 100%);
+}
+
+.book-copy[data-pivot='right'] .book-curl {
+  background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, #000 40%, transparent) 100%);
+}
+
+.book-cast {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.book-cast-right {
+  left: var(--page-w);
+  background: linear-gradient(90deg, color-mix(in srgb, #000 34%, transparent), transparent 55%);
+}
+
+.book-cast-left {
+  left: 0;
+  background: linear-gradient(270deg, color-mix(in srgb, #000 34%, transparent), transparent 55%);
+}
+
+/* The computer asks for less see-through: no grain, no sheen and no soft shadows. A plain line is the fold, and the page's edge is hard. */
+@media (prefers-reduced-transparency: reduce) {
+  .book-spread .book-leaf::before,
+  .book-spread .book-leaf::after,
+  .book-spread::before,
+  .book-cast,
+  .book-copy .book-curl {
+    display: none;
+  }
+
+  .book-fold {
+    background: none;
+    border-left: 1px solid var(--edge-b);
+    left: var(--page-w);
+    width: 0;
+  }
+
+  .book-spread[data-pages='1'] .book-fold {
+    display: none;
+  }
+}
+
+/* Where the system uses its own colours, the pages are drawn with lines. */
+@media (forced-colors: active) {
+  .book-leaf.sheet {
+    border: 1px solid CanvasText;
+  }
+
+  .book-fold {
+    background: none;
+    border-left: 1px solid CanvasText;
+    left: var(--page-w);
+    width: 0;
+  }
+
+  .book-view.reading-page .reading-paragraph {
+    outline: 3px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-layer {
+    display: none;
+  }
+}

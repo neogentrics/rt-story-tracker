@@ -126,7 +126,7 @@ The checks look at events, not at chapters: a chapter has no story date yet.
 ## Bringing a timeline and places over from Notion
 
 This is the existing *bring records in*, with the additions below. The whole of Notion, with its pages and their links, stays
-in 3.19.
+in 4.2.
 
 ### The steps
 
@@ -185,7 +185,7 @@ a trackpad, and the new screens by hand on Windows and Mac.
 
 ## Not in 3.14
 
-Maps and pictures of places (pictures are 3.22), reading order beside timeline order (with the catalog of books, 3.17), story dates on chapters,
+Maps and pictures of places (pictures are 4.5), reading order beside timeline order (with the catalog of books, 4.0), story dates on chapters,
 printing the line or the table, and reading Notion directly.
 
 ## How it'll be built and tested
@@ -239,6 +239,6 @@ Answered on 7 December 2026: **1c, 2a, 3a, 4c, 5a, 6a**, each marked *(chosen)* 
    - a. Export from Notion, bring the folder in, check the report **(chosen)**
    - b. You tidy them into spreadsheets first, and bring those in
    - c. Claude copies them across through Connect Claude, and you check them (Claude reads them)
-   - d. The app signs in to Notion and reads them itself (work moved up from 3.18)
+   - d. The app signs in to Notion and reads them itself (work moved up from 4.1)
    - e. Something else
    - f. None: don't bring them over yet

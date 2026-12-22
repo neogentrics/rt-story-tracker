@@ -15,5 +15,10 @@
 @import './looks-fit.css';
 /* The update card, from the shared code module (core.lock). */
 @import '../main/core/update-notice/update-notice.css';
+/* The look behind the window and behind a .screen, and the shared picker's own styles. Buttons stay last. */
+@import './shared/theme/backdrop.css';
+/* The typefaces that come with the theme: after the looks and the backdrop, as the theme asks. theme.css isn't loaded, so style.css gives their fallbacks. */
+@import './shared/theme/fonts.css';
+@import './shared/theme/picker.css';
 /* Last, so it wins over everything above (recon-theme's docs/adopting.md). */
 @import './shared/theme/buttons.css';

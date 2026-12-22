@@ -2,7 +2,8 @@
 // The shade the window draws it in depends on the theme, and comes from rules made here (../shared/colour.js says how). The page's
 // security policy refuses a <style> element added later, so the rules live in a stylesheet made in code.
 import { Mark } from '@tiptap/core';
-import { HIGHLIGHT_MARK, TEXT_MARK, cleanColour, screenColours } from '../shared/colour.js';
+import { HIGHLIGHT_MARK, TEXT_MARK, cleanColour, paperHighlight, paperText, screenColours } from '../shared/colour.js';
+import { PAPERS } from '../shared/book-layout.js';
 
 export const ATTRIBUTES = { [HIGHLIGHT_MARK]: 'data-highlight', [TEXT_MARK]: 'data-color' };
 const used = { [HIGHLIGHT_MARK]: new Set(), [TEXT_MARK]: new Set() };
@@ -11,6 +12,8 @@ let sheet = null;
 
 const highlightedAs = (colour) => `[data-highlight='${colour}']`;
 const lettersIn = (colour) => `[data-color='${colour}']`;
+// The darkest paper there is, so letters shaded for it read on every lighter one too.
+const DARKEST_PAPER = Object.values(PAPERS).filter((paper) => paper.paper).map((paper) => paper.paper).sort().at(0) ?? '#d6caad';
 
 function draw() {
   if (!sheet) {
@@ -30,6 +33,12 @@ function draw() {
     for (const behind of used[HIGHLIGHT_MARK]) {
       rules.push(`.page-text ${highlightedAs(behind)} ${lettersIn(letters)} { color: ${shades.textOnHighlight(letters, behind)}; }`);
     }
+  }
+  // On the book layout's paper the page is light whatever the theme is, so a mark is shaded as it is for a printed page.
+  for (const behind of used[HIGHLIGHT_MARK]) rules.push(`.on-paper .page-text ${highlightedAs(behind)} { background-color: ${paperHighlight(behind)}; color: #000000; }`);
+  for (const letters of used[TEXT_MARK]) {
+    rules.push(`.on-paper .page-text ${lettersIn(letters)} { color: ${paperText(letters, DARKEST_PAPER)}; }`);
+    for (const behind of used[HIGHLIGHT_MARK]) rules.push(`.on-paper .page-text ${highlightedAs(behind)} ${lettersIn(letters)} { color: ${paperText(letters, paperHighlight(behind))}; }`);
   }
   // Where the system uses its own colours, style.css marks highlights with the system's.
   sheet.replaceSync(`@media screen and (forced-colors: none) {\n${rules.join('\n')}\n}`);

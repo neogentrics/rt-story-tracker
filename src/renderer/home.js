@@ -36,7 +36,7 @@ function removal(project, { ready, onRemoveSample, onRemovePractice, onTrashProj
   );
 }
 
-export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onRemovePractice, onOpenFile, onFindFiles, onTrashProject, onShowTrash }) {
+export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onRemovePractice, onOpenFile, onFindFiles, onTrashProject, onShowTrash, onCatalog }) {
   const first = projects.length === 0;
   const hasSample = projects.some((project) => project.sample);
   const title = el('input', {
@@ -80,7 +80,7 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
       bar,
     el(
       'main',
-      { class: 'home' },
+      { class: 'home screen' },
       el(
         'section',
         { class: 'home-card' },
@@ -100,6 +100,7 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
           hasSample ? null : el('button', { id: 'try-sample', class: 'link' }, icon('sample'), 'Try a sample'),
           el('button', { id: 'find-files', class: 'link', onclick: onFindFiles }, icon('folder'), 'Find my files'),
           el('button', { id: 'open-file', class: 'link', onclick: onOpenFile }, icon('open'), 'Open a project file'),
+          first ? null : el('button', { id: 'open-catalog', class: 'link', onclick: onCatalog }, icon('book'), 'Book catalog'),
           el('button', { id: 'open-trash', class: 'link', onclick: onShowTrash }, icon('trash'), 'Trash'),
         ),
       ),
@@ -114,7 +115,7 @@ export function renderFailure(root, message) {
   root.replaceChildren(
     el(
       'main',
-      { class: 'home' },
+      { class: 'home screen' },
       el(
         'section',
         { class: 'home-card' },

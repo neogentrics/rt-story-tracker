@@ -1,6 +1,6 @@
 # Book folder
 
-Released in 3.16.1. It is a row in [v3.17](../../ROADMAP.md#v317--where-every-book-stands);
+Released in 3.16.1. It is a row in [v4.0](../../ROADMAP.md#v40--where-every-book-stands);
 the number is the owner's call. This page is this app's side. The shared rules (the marker, the safe write, the device file names,
 the still-syncing check, the first-start questions) are the `book-folder` piece of recon-core, taken in at v0.6.0, and are not
 repeated here. The wording the owner decided is in recon-core's `ROADMAP.md`, in *Book folder: what the owner decided*.

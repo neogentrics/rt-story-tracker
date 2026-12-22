@@ -1,7 +1,7 @@
 # Send to RT Press
 
 A plan, not built. The owner asked for it on 11 December 2026: when a book is finished, a button here opens it in RT Press, where
-the person sets it up for KDP, Lulu or another printer. It's a row in [v3.17](../../ROADMAP.md#v317--where-every-book-stands),
+the person sets it up for KDP, Lulu or another printer. It's a row in [v4.0](../../ROADMAP.md#v40--where-every-book-stands),
 because the button needs a book that can be marked finished. RT Press's side is in its own
 `docs/design/working-with-the-suite.md`; this page is this app's side, and the two agree.
 
@@ -45,7 +45,7 @@ suite list. Four cases:
 
 ## What the person sees
 
-- **On a finished book,** in the Book Catalog from v3.17: a button, *Send to RT Press*. A book is finished when the person marks
+- **On a finished book,** in the Book Catalog from v4.0: a button, *Send to RT Press*. A book is finished when the person marks
   it so. Nothing is sent by itself.
 - **On any book,** in the File menu under Export, the same command, so it never waits on the status.
 - **Before sending,** one line to confirm: the book's name, chapters, words, cover and pictures, and where it's going. *Send*
@@ -58,7 +58,7 @@ suite list. Four cases:
 
 | Needed | Whose | State |
 |---|---|---|
-| A finished status on a book | This app, 3.17 Book catalog | Planned |
+| A finished status on a book | This app, 4.0 Book catalog | Planned |
 | The `.rtbook` writer, with a test book that round-trips | This app, *File → This Project → Export for RT Press…* | Merged (#98), not released |
 | A password for the saved file: the zip sealed in the format of RT Press's `docs/design/rtbook.md`, using the shared `book-file` piece (recon-core v0.6.0) | This app, the same command, which now asks *Protect this file with a password?* | Open as a pull request, not released |
 | A way to mark in-story documents | This app: *In-story document*, a `blockquote` with `attrs.kind: "document"`; a plain `blockquote` stays a quote | Merged (#97), not released |
@@ -69,7 +69,7 @@ suite list. Four cases:
 ## Order
 
 Chosen 12 December 2026: the in-story document style, then the `.rtbook` export, then *Send to RT Press*, then the button on a
-finished book once the catalog has a finished status. The first two are in 3.17 and need no RT Press. *Send to RT Press* itself
+finished book once the catalog has a finished status. The first two are in 4.0 and need no RT Press. *Send to RT Press* itself
 waits until RT Press opens `.rtbook` files over App Link.
 
 This can't be tested end to end until RT Press accepts books. Building the finished status and the `.rtbook` writer first costs
@@ -84,4 +84,4 @@ after a crash and restart.
 ## Open questions for the owner
 
 1. Is the button *only* on finished books, or also under Export on any book? Planned as both.
-2. Should *Send to RT Press* be its own release, or a row in 3.17? Planned as a row, because 3.17 makes the finished status.
+2. Should *Send to RT Press* be its own release, or a row in 4.0? Planned as a row, because 4.0 makes the finished status.

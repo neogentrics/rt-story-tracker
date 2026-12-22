@@ -1,8 +1,13 @@
 import { PAGE_FONTS, THEMES, UI_FONTS, surfaceFor } from '../shared/themes.js';
+import { applyChoice } from './shared/theme/picker.js';
+import { lists, pageStack } from './appearance.js';
 import { shadeFor } from './colour-marks.js';
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)');
 let current = null;
+// The fonts the person added, once the window has them (app.js sets it before the first screen).
+let added = null;
+export const useAddedFonts = (fonts) => { added = fonts; };
 
 function setColors(theme) {
   const style = document.documentElement.style;
@@ -36,12 +41,13 @@ function setColors(theme) {
 export function applyLook(settings) {
   current = settings;
   const name = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme;
-  document.documentElement.dataset.theme = name;
+  // The shared theme puts on the page what it styles by (data-theme, data-tone, data-surface, data-crystal, data-font); the colours the
+  // app's own styles use come from setColors.
+  applyChoice(document.documentElement, { theme: name, look: surfaceFor(name, settings.surface), crystal: settings.crystal, font: settings.font }, lists, added);
   setColors(THEMES[name]);
   shadeFor(name);
-  document.documentElement.dataset.surface = surfaceFor(name, settings.surface);
   const style = document.documentElement.style;
-  style.setProperty('--page-font', PAGE_FONTS[settings.pageFont].stack);
+  style.setProperty('--page-font', pageStack(settings.font, PAGE_FONTS[settings.pageFont].stack));
   style.setProperty('--ui-font', UI_FONTS[settings.uiFont].stack);
   style.setProperty('--text-size', `${settings.textSize}px`);
   style.setProperty('--page-width', `${settings.pageWidth}rem`);

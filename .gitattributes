@@ -72,3 +72,5 @@ core.lock text eol=lf
 # The shared theme, the same way, against theme.lock.
 src/renderer/shared/** text eol=lf
 theme.lock text eol=lf
+# Fonts are binary: no line-ending change, or the bytes no longer match theme.lock.
+src/renderer/shared/**/*.woff2 binary

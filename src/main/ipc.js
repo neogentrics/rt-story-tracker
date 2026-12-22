@@ -1,10 +1,11 @@
 'use strict';
-const { BrowserWindow, dialog, ipcMain, nativeImage, net, session, shell } = require('electron');
+const { BrowserWindow, app, dialog, ipcMain, nativeImage, net, session, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
+const { listCatalog, saveCatalogEntry } = require('./catalog');
 const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
@@ -20,6 +21,7 @@ const { RecordImporter } = require('./records-import');
 const { Files } = require('./files');
 const { registerBookFolder } = require('./book-folder-ipc');
 const { registerFirstStart } = require('./first-start-ipc');
+const { registerFonts } = require('./font-storage');
 const { WORDS } = require('../shared/book-folder-words');
 const { registerReadAloud } = require('./read-aloud/ipc');
 
@@ -522,6 +524,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('dictionary:remove', (word) => session.defaultSession.removeWordFromSpellCheckerDictionary(String(word)));
   handle('details:get', (id) => workspace().getDetails(id));
   handle('details:save', (input) => workspace().saveDetails(input));
+  handle('catalog:list', () => listCatalog(workspace()));
+  handle('catalog:save', busy((input) => saveCatalogEntry(workspace(), input ?? {})));
   handle('cover:choose', (id) => chooseCover(workspace, window, id));
   handle('cover:remove', (id) => workspace().removeCover(id));
   handle('export:check', (input) => checkExport(workspace().open(), input));
@@ -531,6 +535,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('export:rtbook', busy((input) => runRtbook(workspace, window, input)));
   handle('export:rtbook-check', (input) => checkRtbook(workspace(), input?.id));
   registerBookFolder({ handle, bookFolder, workspace, window, dialog });
+  registerFonts({ handle, dir: path.join(app.getPath('userData'), 'fonts'), appPath: app.getAppPath() });
   registerFirstStart({
     handle,
     firstStart,

@@ -138,7 +138,7 @@ const over = (top, amount, bottom) => {
 // colours through. The tint behind a comment or a link to a record gives way to a line under coloured letters (style.css), so it
 // doesn't have to be allowed for.
 // How solid the shared Glass draws the page (src/renderer/shared/theme/glass.css). test/theme.test.mjs checks the two agree.
-const GLASS_PAGE = 0.86;
+const GLASS_PAGE = 0.93;
 
 function pageBackgrounds(themeName) {
   const theme = THEMES[themeName] ?? THEMES.light;
