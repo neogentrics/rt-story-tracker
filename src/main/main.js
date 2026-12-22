@@ -35,6 +35,7 @@ const { Tutorial } = require('./tutorial');
 const { FirstStart } = require('./first-start');
 const { Library } = require('./storage/library');
 const { TrustedComputer } = require('./storage/trusted');
+const { sendToFrom } = require('./launch-args');
 const { Updater } = require('./updater');
 const { Workspace } = require('./workspace');
 
@@ -60,6 +61,8 @@ let linking = null;
 let claude = null;
 let tutorial = null;
 let firstStart = null;
+// RT Press started this app to ask for a book. It is told to the window once, when the window has loaded.
+let pendingSendTo = sendToFrom(process.argv);
 let pendingFile = process.argv.slice(1).find((arg) => arg.toLowerCase().endsWith('.rtstory')) ?? null;
 let libraryError = null;
 let mainWindow = null;
@@ -613,6 +616,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', (_event, argv) => {
     const file = argv.slice(1).find((arg) => arg.toLowerCase().endsWith('.rtstory') || isWritingFile(arg));
     if (file) openFile(file);
+    if (sendToFrom(argv)) mainWindow?.webContents.send('menu:command', 'press-import');
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -695,6 +699,10 @@ if (!app.requestSingleInstanceLock()) {
     };
     rebuildMenu();
     mainWindow = createWindow({ show: !selfTestFile });
+    if (pendingSendTo && !selfTestFile) {
+      mainWindow.webContents.once('did-finish-load', () => mainWindow?.webContents.send('menu:command', 'press-import'));
+      pendingSendTo = null;
+    }
     // A locked project shouldn't stay open behind a locked screen or a sleeping laptop.
     for (const event of ['lock-screen', 'suspend']) powerMonitor.on(event, () => mainWindow?.webContents.send('menu:command', 'auto-lock'));
     if (selfTestFile) {

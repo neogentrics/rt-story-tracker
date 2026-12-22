@@ -105,6 +105,12 @@ const shots = process.env.RTST_SHOTS;
     assert.equal(await window.textContent('#send-press-title'), 'Is this the order of the book?');
     await window.click('#send-press-cancel');
     await window.waitForSelector('#send-press', { state: 'detached' });
+    // RT Press asking for a book, of a running app: the questions are the ones always asked.
+    await send('press-import');
+    await window.waitForSelector('#send-press[open]');
+    assert.equal(await window.textContent('#send-press-title'), 'Is this the order of the book?');
+    await window.click('#send-press-cancel');
+    await window.waitForSelector('#send-press', { state: 'detached' });
     assert.deepEqual(errors, []);
     console.log('Send to RT Press: ok');
   } finally {

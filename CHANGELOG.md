@@ -5,6 +5,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.5] - 2026-12-22
+
+### Added
+- **RT Press can ask for a book.** When RT Press starts this app with its *Import from RT Story Tracker*, the app says *RT Press wants to import a book* and, if a book is open, goes straight to the questions of Send to RT Press, ending in the same *Is this ready to send to RT Press?* If no project is open it says what to open and where to choose Send to RT Press. Nothing is sent by being asked: the last Yes is still yours. This app reads only that one exact request, from RT Press.
+
 ## [4.0.4] - 2026-12-22
 
 ### Added

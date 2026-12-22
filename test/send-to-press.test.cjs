@@ -10,6 +10,7 @@ const { strFromU8, unzipSync } = require('fflate');
 const { listCatalog } = require('../src/main/catalog');
 const { pressQuestions, rtbookFile } = require('../src/main/export/rtbook');
 const { launchInstalled } = require('../src/main/installed');
+const { sendToFrom } = require('../src/main/launch-args');
 const { LOCKED_WORDS } = require('../src/main/locked-words');
 const { sendToPress, today } = require('../src/main/send-to-press');
 const { Security } = require('../src/main/security');
@@ -231,4 +232,14 @@ test('a book started in RT Press is started with its path as the only argument, 
 test('step 16 is there, and 4.0.2 won’t open a project once it has run', () => {
   assert.ok(STEPS.at(-1).version >= 16);
   assert.equal(STEPS.at(-1).up.length, 0);
+});
+
+test('RT Press can ask for a book with one exact argument, and nothing else is read', () => {
+  assert.equal(sendToFrom(['app', '--send-to=rt-press']), 'rt-press');
+  assert.equal(sendToFrom(['app', 'x.rtstory', '--send-to=rt-press']), 'rt-press');
+  for (const bad of ['--send-to=rt-markdown-reader', '--send-to=', '--send-to=rt-press ', '--send-to=RT-PRESS', '--send-to=rt-press;calc', '--send-to', 'rt-press']) {
+    assert.equal(sendToFrom(['app', bad]), null, bad);
+  }
+  assert.equal(sendToFrom(undefined), null);
+  assert.equal(sendToFrom([42, null]), null);
 });

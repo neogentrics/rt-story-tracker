@@ -534,6 +534,20 @@ const KEEPS_READING = new Set([
   'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update', 'dictionary-changed',
 ]);
 
+// RT Press started this app to ask for a book ("Import from RT Story Tracker"). Nothing is sent by this: the questions and the last Yes
+// are the ones Send to RT Press always asks. It waits for the app to be ready, since it may have been started just for this.
+async function pressImport() {
+  for (let waited = 0; document.body.dataset.state !== 'ready' && waited < 300; waited += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+  if (room?.bookId) {
+    room.showInfo('RT Press wants to import a book. Answer the questions to send the book that’s open.');
+    await room.showSendToPress();
+    return;
+  }
+  const words = 'RT Press wants to import a book. Open the project that has it, open the book, then choose File, This Project, Send to RT Press.';
+  if (room) room.showMessage(words);
+  else window.alert(words);
+}
+
 function onMenu(command) {
   stopShortcutCapture();
   if (room?.readingMode.open && !KEEPS_READING.has(command)) {
@@ -545,6 +559,7 @@ function onMenu(command) {
   if (command === 'library') leaveRoom();
   if (command === 'catalog') showCatalog();
   if (command === 'whats-left') showWhatsLeft();
+  if (command === 'press-import') pressImport();
   if (command === 'reading-order') showReadingOrder();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
