@@ -5,10 +5,16 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-## [3.16.5] - 2026-12-17
+## [3.17.0] - 2026-12-22
+
+### Added
+- **The Book catalog.** *View, Book Catalog…*, or *Book catalog* on the Library screen, lists the books in all your projects, grouped by series, with a filter by status. *Edit* sets a book's writing status (Planning, Drafting, Revising, Finished or On hold), its series and number, and its published editions: format, edition, date and store links. The series is the same one as in Book Details. A project with a password shows its books only while it is open.
 
 ### Fixed
 - **Export for RT Press sends the series.** The series name and the book's number in the series, from Book Details, were left out of the `.rtbook` file, so RT Press had nothing to put on the title page.
+
+### Changed
+- **A project opened by 3.17 can't be opened by 3.16.4 or earlier.** The Book catalog adds a column for the status and editions, so a copy of each project from before is kept the first time 3.17 opens it.
 
 ## [3.16.4] - 2026-12-16
 
