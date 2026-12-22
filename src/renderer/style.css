@@ -6460,3 +6460,60 @@ button.tree-fold {
     display: none;
   }
 }
+
+/* What's left */
+.whats-left-book > summary,
+.whats-left-project > summary {
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+
+.whats-left-book progress {
+  width: 100%;
+  height: 8px;
+}
+
+.whats-left-state {
+  color: var(--ink-soft);
+}
+
+.whats-left-chapters,
+.todo-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.whats-left-chapters li,
+.todo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.whats-left-chapters li.done label span,
+.todo.done label span {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+
+.whats-left-chapters label,
+.todo label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.todo-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.todo-form .todo-add {
+  flex: 1;
+}

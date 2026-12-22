@@ -36,7 +36,7 @@ function removal(project, { ready, onRemoveSample, onRemovePractice, onTrashProj
   );
 }
 
-export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onRemovePractice, onOpenFile, onFindFiles, onTrashProject, onShowTrash, onCatalog }) {
+export function renderHome(root, { api, onPreferences, projects, waiting = [], onOpen, onUnlock, onCreate, onSample, onRemoveSample, onRemovePractice, onOpenFile, onFindFiles, onTrashProject, onShowTrash, onCatalog, onWhatsLeft }) {
   const first = projects.length === 0;
   const hasSample = projects.some((project) => project.sample);
   const title = el('input', {
@@ -101,6 +101,7 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
           el('button', { id: 'find-files', class: 'link', onclick: onFindFiles }, icon('folder'), 'Find my files'),
           el('button', { id: 'open-file', class: 'link', onclick: onOpenFile }, icon('open'), 'Open a project file'),
           first ? null : el('button', { id: 'open-catalog', class: 'link', onclick: onCatalog }, icon('book'), 'Book catalog'),
+          first ? null : el('button', { id: 'open-whats-left', class: 'link', onclick: onWhatsLeft }, icon('book'), 'What’s left'),
           el('button', { id: 'open-trash', class: 'link', onclick: onShowTrash }, icon('trash'), 'Trash'),
         ),
       ),

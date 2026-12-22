@@ -5,6 +5,7 @@ import { applyLook, useAddedFonts } from './look.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
+import { openWhatsLeft } from './whats-left-dialog.js';
 import { openHelp } from './help-dialog.js';
 import { askFirstStart, offerBookFolder } from './first-start-dialog.js';
 import { offerLinkAll } from './link-all-dialog.js';
@@ -266,6 +267,7 @@ async function showHome() {
     },
     onShowTrash: () => showProjectTrash(),
     onCatalog: () => showCatalog(),
+    onWhatsLeft: () => showWhatsLeft(),
     onRemoveSample: (id) => {
       const sure = window.confirm('Remove the sample? Anything you wrote in it goes with it.');
       if (sure) run(async () => {
@@ -336,6 +338,19 @@ async function showCatalog() {
     await held?.flush();
     if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
     await openCatalog({ api, onError: fail });
+  } catch (error) {
+    if (!held?.stopped) fail(error.message);
+  }
+}
+
+// View, What's Left, or the link in the Library. The same care as the catalog: what's being written is saved first.
+async function showWhatsLeft() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  try {
+    await held?.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openWhatsLeft({ api, onError: fail });
   } catch (error) {
     if (!held?.stopped) fail(error.message);
   }
@@ -514,6 +529,7 @@ function onMenu(command) {
   if (command === 'reading-book') room?.readingMode.toggleBook();
   if (command === 'library') leaveRoom();
   if (command === 'catalog') showCatalog();
+  if (command === 'whats-left') showWhatsLeft();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
   if (command === 'preferences') openPreferences(api, {}, addedFonts);

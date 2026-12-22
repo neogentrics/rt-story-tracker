@@ -5,6 +5,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-22
+
+### Added
+- **What’s left.** *View, What’s Left…*, or *What’s left* on the Library screen, shows every book in every project with how far its chapters have come (*3 of 12 chapters done*), its words, which chapter is next and how many to-dos are open, grouped by series like the Book catalog. It is built from the real books each time, so it can’t go stale. Open a book to see its chapters and tick each one as it’s done. Ticking changes nothing in the chapter itself. The books in a project with a password are listed only while that project is open.
+- **To-dos.** Each book has a list, and so has the whole project: type one and press Enter, tick it off, remove it. A list holds up to 200. A copy of a book starts with none.
+
+### Changed
+- **A project opened by 4.0.1 can’t be opened by 4.0.0.** The to-dos and the done marks are kept with the book’s catalog, and 4.0.0 would lose them the next time it saved the catalog. A copy of each project from before is kept the first time 4.0.1 opens it.
+
 ## [4.0.0] - 2026-12-22
 
 ### Added
