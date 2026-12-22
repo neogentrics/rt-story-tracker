@@ -131,18 +131,28 @@ function storedEntry({ status, editions, todos, done, sent } = {}) {
 
 // What's left of one book: its chapters as the project lists them, each with whether it's marked done, and its to-dos.
 // Words are counted as they are now, so a chapter that is done and then written in again is still done but its words move on.
+// A note on a chapter that begins with "To-do", "Todo" or "TODO" (a colon or dash after it is fine) is a to-do in the text. This gives
+// what it says without the flag, or '' for any other note, so nothing is stored and no note is changed.
+function todoNote(text) {
+  const match = /^\s*to[\s-]?do\b[\s:.\-–—]*(.*)$/is.exec(typeof text === 'string' ? text : '');
+  return match ? match[1].trim().replace(/\s+/g, ' ').slice(0, MAX_TODO_TEXT) || 'To-do' : '';
+}
+
 function whatsLeft(book) {
   const chapters = book.chapters ?? [];
   const finished = chapters.filter((chapter) => chapter.done);
   const open = chapters.filter((chapter) => !chapter.done);
+  // To-dos written into the chapters' notes. They stay open until the note is taken away or no longer starts with the word.
+  const noted = chapters.reduce((sum, chapter) => sum + (chapter.notes?.length ?? 0), 0);
   return {
     chapters: chapters.length,
     done: finished.length,
     left: open.length,
     words: book.words ?? 0,
     next: open[0]?.title ?? '',
-    openTodos: (book.todos ?? []).filter((todo) => !todo.done).length,
-    todos: (book.todos ?? []).length,
+    openTodos: (book.todos ?? []).filter((todo) => !todo.done).length + noted,
+    todos: (book.todos ?? []).length + noted,
+    noted,
     complete: chapters.length > 0 && open.length === 0,
   };
 }
@@ -191,6 +201,7 @@ module.exports = {
   parseTodos,
   statusLabel,
   storedCatalog,
+  todoNote,
   storedEntry,
   whatsLeft,
 };

@@ -6581,3 +6581,19 @@ button.tree-fold {
 .catalog-sent {
   margin: 2px 0 0;
 }
+
+.whats-left-chapters li {
+  flex-wrap: wrap;
+}
+
+.whats-left-notes {
+  flex-basis: 100%;
+  list-style: disc;
+  margin: 0 0 4px 26px;
+  padding: 0;
+  display: block;
+}
+
+.whats-left-notes li {
+  display: list-item;
+}

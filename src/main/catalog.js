@@ -3,15 +3,24 @@
 // password is in it only while the author has it open. Any other is opened for the moment it takes. A locked one that isn't open
 // is named as the lock screen names it, and nothing in it is read.
 const { readingOrder } = require('../shared/reading-order');
-const { cleanSent, cleanTodos, parseCatalog, parseDone, parseSent, parseTodos, storedEntry } = require('../shared/catalog');
+const { cleanSent, todoNote, cleanTodos, parseCatalog, parseDone, parseSent, parseTodos, storedEntry } = require('../shared/catalog');
 const { cleanDetails, parseDetails } = require('../shared/details');
+
+// The to-dos written into a chapter's notes, oldest first: the notes that begin with "To-do". A note in the Trash isn't one.
+function notesOf(project, chapterId) {
+  return project
+    .listChildren(chapterId)
+    .filter((item) => item.kind === 'comment' && !project.isHidden(item.id))
+    .map((item) => ({ id: item.id, text: todoNote(item.title) }))
+    .filter((note) => note.text);
+}
 
 // The chapters of a book in the order they are read, parts or not. Each says whether the author marked it done.
 function chaptersOf(project, bookNode) {
   const chapters = [];
   const walk = (node) => {
     for (const child of node.children) {
-      if (child.kind === 'chapter') chapters.push({ id: child.id, title: child.title, words: child.words, done: parseDone(project.getItem(child.id).catalog) });
+      if (child.kind === 'chapter') chapters.push({ id: child.id, title: child.title, words: child.words, done: parseDone(project.getItem(child.id).catalog), notes: notesOf(project, child.id) });
       else if (child.kind === 'part') walk(child);
     }
   };

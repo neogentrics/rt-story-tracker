@@ -5,6 +5,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-12-22
+
+### Added
+- **To-dos in the text.** A note on a chapter that begins with *To-do* (or *Todo*, or *TODO*, with a colon or a dash after it if you like) is a to-do in the text. It is listed under its chapter in What’s left and counts among the open to-dos. Nothing new is kept: take the note away, or change how it begins, and it is gone from the list.
+
 ## [4.0.3] - 2026-12-22
 
 ### Added

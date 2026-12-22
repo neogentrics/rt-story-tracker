@@ -10,7 +10,7 @@ const { migrate } = require('../src/main/storage/database');
 const { Library } = require('../src/main/storage/library');
 const { STEPS } = require('../src/main/storage/schema');
 const { Workspace } = require('../src/main/workspace');
-const { MAX_TODOS, cleanTodos, parseDone, parseTodos, storedEntry, whatsLeft } = require('../src/shared/catalog');
+const { MAX_TODOS, cleanTodos, parseDone, parseTodos, storedEntry, todoNote, whatsLeft } = require('../src/shared/catalog');
 
 const tempDirs = [];
 const workspaces = [];
@@ -81,7 +81,7 @@ test('what is left of a book is worked out from its chapters and to-dos', () => 
     { id: 'c3', title: 'The Light', words: 0, done: false },
   ];
   assert.deepEqual(whatsLeft({ words: 2100, chapters, todos: [todo('a', 'One'), todo('b', 'Two', { done: true })] }), {
-    chapters: 3, done: 1, left: 2, words: 2100, next: 'The Storm', openTodos: 1, todos: 2, complete: false,
+    chapters: 3, done: 1, left: 2, words: 2100, next: 'The Storm', openTodos: 1, todos: 2, noted: 0, complete: false,
   });
   const all = chapters.map((chapter) => ({ ...chapter, done: true }));
   assert.equal(whatsLeft({ words: 2100, chapters: all, todos: [] }).complete, true);
@@ -195,4 +195,30 @@ test('step 15 is there, and 4.0.0 won’t open a project once it has run', () =>
   assert.ok(STEPS.at(-1).version >= 15);
   const as400 = STEPS.filter((step) => step.version <= 14);
   assert.throws(() => migrate(space.project.db, space.project.file, { steps: as400 }), /saved by a newer version/);
+});
+
+test('a note that begins with To-do is a to-do in the text, and no other note is', () => {
+  assert.equal(todoNote('To-do: check the tide times'), 'check the tide times');
+  assert.equal(todoNote('  TODO - the keeper’s name    again '), 'the keeper’s name again');
+  assert.equal(todoNote('to do the lamp'), 'the lamp');
+  assert.equal(todoNote('Todo'), 'To-do');
+  for (const other of ['Today I will fix this', 'Todos for later', 'Remember to do this', 'to dolphins', '', undefined, 42]) assert.equal(todoNote(other), '');
+});
+
+test('the to-dos in a chapter’s notes are listed with the chapter, count as open, and go when the note does', () => {
+  const space = workspace();
+  const { id, bookId, chapterId } = start(space, 'The Tin Lighthouse');
+  space.addComment({ chapterId, text: 'To-do: check the tide times' });
+  space.addComment({ chapterId, text: 'A plain note about the lamp' });
+  const gone = space.addComment({ chapterId, text: 'TODO the second ending' });
+  let [book] = listed(space, id).books;
+  assert.deepEqual(book.chapters[0].notes.map((note) => note.text), ['check the tide times', 'the second ending']);
+  assert.deepEqual(whatsLeft(book).noted, 2);
+  assert.equal(whatsLeft(book).openTodos, 2);
+  saveTodos(space, { projectId: id, bookId, todos: [todo('b1', 'Check the proof')] });
+  [book] = listed(space, id).books;
+  assert.equal(whatsLeft(book).openTodos, 3);
+  space.removeComment(gone.id ?? gone);
+  [book] = listed(space, id).books;
+  assert.deepEqual(book.chapters[0].notes.map((note) => note.text), ['check the tide times']);
 });
