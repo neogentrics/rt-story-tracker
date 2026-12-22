@@ -128,6 +128,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   fontsRemove: (id) => call('fonts:remove', id),
   listCatalog: () => call('catalog:list'),
   saveCatalog: (input) => call('catalog:save', input),
+  saveTodos: (input) => call('catalog:todos', input),
+  setChapterDone: (input) => call('catalog:chapter-done', input),
   chooseCover: (id) => call('cover:choose', id),
   removeCover: (id) => call('cover:remove', id),
   checkExport: (input) => call('export:check', input),

@@ -223,6 +223,13 @@ const STEPS = [
       db.exec("ALTER TABLE items ADD COLUMN catalog TEXT NOT NULL DEFAULT ''");
     },
   },
+  {
+    // No tables change. 4.0.1 keeps more in that column: a book's and the project's to-dos, and a chapter's done mark. 4.0.0 cleans
+    // the column down to a status and editions each time it saves a book's catalog, so it would drop the to-dos. So it mustn't
+    // open a project once 4.0.1 has.
+    version: 15,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };
