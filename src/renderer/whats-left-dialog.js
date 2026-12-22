@@ -130,6 +130,9 @@ export async function openWhatsLeft({ api, onError }) {
           )),
         )
         : null,
+      book.sent?.length
+        ? el('div', { class: 'whats-left-sent' }, el('h4', {}, 'Where this was sent'), el('ul', {}, book.sent.map((entry) => el('li', {}, `${entry.to}, ${entry.day}`))))
+        : null,
       el('h4', {}, 'To-dos for this book'),
       todoBlock(`book-${book.id}`, book.todos, (todos) => api.saveTodos({ projectId: book.projectId, bookId: book.id, todos })),
     );

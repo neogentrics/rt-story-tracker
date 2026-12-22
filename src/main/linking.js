@@ -18,6 +18,7 @@ const { ChapterTrips } = require('./chapter-trips');
 const { SUITE_APPS, UPDATE, appById, isNewer, linkability, stateOf, updateButton, updateLine } = require('../shared/suite-apps');
 
 const READER_ID = 'rt-markdown-reader';
+const PRESS_ID = 'rt-press';
 const LINKS_FILE = 'app-links.bin';
 const OLD_LINKS_FILE = 'links.bin';
 const SENT_FOLDER = /^rtst-send-[0-9a-f]{16}$/;
@@ -418,17 +419,54 @@ class Linking {
     return { ...this.openThroughSystem(name, text), ...told };
   }
 
+  // A file in this app's own private folder for what is being sent. Nobody else's folder, and swept when this app next starts.
+  writeSent(name, data) {
+    if (!this.sentFolder) {
+      this.sentFolder = path.join(this.tempDir, `rtst-send-${crypto.randomBytes(8).toString('hex')}`);
+      fs.mkdirSync(this.sentFolder, { mode: 0o700 });
+    }
+    const file = path.join(this.sentFolder, name);
+    fs.writeFileSync(file, data, { mode: 0o600 });
+    return file;
+  }
+
   openThroughSystem(name, text) {
     const app = this.places().find((place) => fs.existsSync(place));
     if (!app) throw new Error(NOT_FOUND_WORDS);
-    if (!this.sentFolder) {
-      this.sentFolder = path.join(this.tempDir, `rtst-send-${crypto.randomBytes(8).toString('hex')}`);
-      fs.mkdirSync(this.sentFolder);
-    }
-    const file = path.join(this.sentFolder, name);
-    fs.writeFileSync(file, text);
+    const file = this.writeSent(name, text);
     this.launch(app, file);
     return { how: 'system' };
+  }
+
+  // Send to RT Press. `data` is the whole book as a plain .rtbook, built by the caller, which has already refused a project with a
+  // password. It is written to this app's private folder and handed over by the way that fits: over App Link if RT Press is running and
+  // linked and says it takes `rtbook`, or by starting RT Press with the path as its only argument (a second start hands the path to
+  // the one that is open). RT Press asks the person before it opens anything. `opened` is false when they said "Not now" over the link.
+  // An app that isn't here is a plain error the window can offer to fix, and the file is gone again before this returns.
+  async sendToPress({ data, title }) {
+    const rows = await this.apps();
+    const press = rows.find((row) => row.id === PRESS_ID);
+    const entry = readInstalled(this.sharedFolder()).find((item) => item.id === PRESS_ID);
+    if (!press?.installed && !press?.running) {
+      throw Object.assign(new Error('RT Press isn’t on this computer.'), { code: 'not_installed' });
+    }
+    const file = this.writeSent(`${safeName(title)}.rtbook`, data);
+    try {
+      if (this.server && press.running && press.linked && press.accepts?.includes('rtbook')) {
+        const { opened } = await this.server.sendPath(PRESS_ID, { name: title, path: file });
+        // RT Press has answered, so it is finished with the file, whatever the person said.
+        this.clearSent();
+        return { how: 'link', opened };
+      }
+      if (!entry) throw Object.assign(new Error('RT Press is open, but this app can’t link with it. Link the two in the Apps panel, or save the file instead.'), { code: 'not_linked' });
+      this.startApp(entry, { openFile: file });
+      // The file has to stay until RT Press has read it, which it does when the person says yes, so it is swept when this app closes
+      // or starts again, as everything sent from here is.
+      return { how: 'start', opened: null };
+    } catch (error) {
+      this.clearSent();
+      throw error;
+    }
   }
 
   // The app that opened a file may still be reading it, so these wait for the app to close, and for the next start if it

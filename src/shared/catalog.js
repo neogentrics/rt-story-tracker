@@ -98,8 +98,25 @@ function parseStored(stored) {
 const parseTodos = (stored) => cleanTodos(parseStored(stored).todos);
 const parseDone = (stored) => parseStored(stored).done === true;
 
+// Where a book was sent: to which app, on which day, and how it got there. It is a record of what happened, so the newest are kept
+// and the app's own words are all there are. Nothing in it can be a link or a path.
+const MAX_SENT = 50;
+const SENT_TO = ['RT Press'];
+const SENT_HOW = ['link', 'start', 'file'];
+function cleanSent(value) {
+  if (!Array.isArray(value)) return [];
+  const kept = [];
+  for (const one of value) {
+    const day = cleanDay(one?.day);
+    if (!day || !SENT_TO.includes(one?.to) || !SENT_HOW.includes(one?.how)) continue;
+    kept.push({ to: one.to, day, how: one.how, opened: one.opened === true ? true : one.opened === false ? false : null });
+  }
+  return kept.slice(-MAX_SENT);
+}
+const parseSent = (stored) => cleanSent(parseStored(stored).sent);
+
 // Everything the column keeps. A book with nothing in it keeps nothing, so it costs nothing until it's used.
-function storedEntry({ status, editions, todos, done } = {}) {
+function storedEntry({ status, editions, todos, done, sent } = {}) {
   const clean = cleanCatalog({ status, editions });
   const entry = {};
   if (clean.status) entry.status = clean.status;
@@ -107,6 +124,8 @@ function storedEntry({ status, editions, todos, done } = {}) {
   const list = cleanTodos(todos);
   if (list.length) entry.todos = list;
   if (done === true) entry.done = true;
+  const trail = cleanSent(sent);
+  if (trail.length) entry.sent = trail;
   return Object.keys(entry).length ? JSON.stringify(entry) : '';
 }
 
@@ -165,7 +184,10 @@ module.exports = {
   cleanTodos,
   groupBooks,
   parseCatalog,
+  MAX_SENT,
+  cleanSent,
   parseDone,
+  parseSent,
   parseTodos,
   statusLabel,
   storedCatalog,

@@ -6,6 +6,7 @@ import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
 import { openExport } from './export-dialog.js';
 import { openRtbookExport } from './rtbook-dialog.js';
+import { WAYS, openSendToPress } from './send-to-press-dialog.js';
 import { openBookFolder } from './book-folder-dialog.js';
 import { WORDS as RTBOOK_WORDS } from '../shared/rtbook-words.js';
 import { WORDS as WORDS_BOOK_FOLDER } from '../shared/book-folder-words.js';
@@ -1032,6 +1033,22 @@ export class WritingRoom {
       if (chapter) scopes.push({ label: `This chapter: ${chapter.title}`, title: chapter.title, chapters: [chapter.id], bookId: this.bookOf(chapter.id).id });
       if (book && chaptersOf(book).length) scopes.push({ label: `This book: ${book.title}`, title: book.title, chapters: chaptersOf(book).map((node) => node.id), bookId: book.id });
       await this.audio.open(scopes);
+    });
+  }
+
+  // Send to RT Press. The book is the one that's open, or the one named (from the Book catalog, for a book in this project). A project
+  // with a password is refused by the app before anything is asked, in words that say why.
+  async showSendToPress(bookId = null) {
+    await this.attempt(async () => {
+      await this.flush();
+      const book = findNode(this.outline, bookId ?? this.bookId);
+      if (!book || book.kind !== 'book') {
+        this.showMessage('Open the book you want to send, then try again.');
+        return;
+      }
+      await this.api.checkRtbook({ id: book.id });
+      const done = await openSendToPress({ api: this.api, book, onSaveFile: () => this.showRtbookExport() });
+      if (done?.sent) this.showInfo(`“${book.title}” was sent. ${WAYS[done.how] ?? ''}`.trim());
     });
   }
 

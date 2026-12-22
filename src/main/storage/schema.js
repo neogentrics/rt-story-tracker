@@ -230,6 +230,12 @@ const STEPS = [
     version: 15,
     up() {},
   },
+  {
+    // No tables change. 4.0.3 keeps where a book was sent, in the same column. 4.0.2 and 4.0.1 clean the column down to what they know
+    // each time they save a book's catalog, so they would drop that record. So they mustn't open a project once 4.0.3 has.
+    version: 16,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

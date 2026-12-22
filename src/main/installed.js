@@ -112,12 +112,17 @@ function readInstalled(shared, { platform = process.platform, exists = fs.exists
 // Starts an installed app: one of the suite's own, and a real program. No shell reads the path. It's given no arguments, except
 // when Link all starts it: then `--link-all=<this app's id>`, so an app whose App Link switch is off can ask the person to turn it
 // on and link, instead of Link all reporting that it didn't start. Only an app id of the suite's own shape is ever passed.
-function launchInstalled(entry, { platform = process.platform, start = spawn, linkAll = null } = {}) {
+function launchInstalled(entry, { platform = process.platform, start = spawn, linkAll = null, openFile = null } = {}) {
   if (!entry?.known) throw new Error('This app only starts the Recon Towers apps.');
   if (!startable(entry.launch, platform)) throw new Error(`${entry.name} can’t be found where it was installed.`);
   if (linkAll !== null && !validId(linkAll)) throw new Error('That app isn’t known.');
-  const extra = linkAll ? [`--link-all=${linkAll}`] : [];
-  const [command, args] = platform === 'darwin' && isMacBundle(entry.launch) ? ['open', ['-a', entry.launch, ...(extra.length ? ['--args', ...extra] : [])]] : [entry.launch, extra];
+  // A book file to open is the only argument: a full path on this computer, to a file that is there, and nothing a shell could read.
+  if (openFile !== null && (linkAll !== null || typeof openFile !== 'string' || !path.isAbsolute(openFile) || !/\.rtbook$/i.test(openFile) || openFile.startsWith('\\\\') || !fs.existsSync(openFile))) {
+    throw new Error('That book file can’t be opened.');
+  }
+  const extra = linkAll ? [`--link-all=${linkAll}`] : openFile ? [openFile] : [];
+  const mac = platform === 'darwin' && isMacBundle(entry.launch);
+  const [command, args] = mac ? ['open', openFile ? ['-a', entry.launch, openFile] : ['-a', entry.launch, ...(extra.length ? ['--args', ...extra] : [])]] : [entry.launch, extra];
   start(command, args, { detached: true, stdio: 'ignore', shell: false }).unref();
 }
 

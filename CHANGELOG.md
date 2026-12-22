@@ -5,6 +5,16 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.3] - 2026-12-22
+
+### Added
+- **Send to RT Press.** *File, This Project, Send to RT Press…*, or *Send to RT Press* on a finished book in the Book catalog (for a book in the project that is open), sends the whole book to RT Press to be set up for KDP, Lulu or another printer. It asks first, with every answer already filled in: is this the order of the book (untick what stays behind, mark a prologue or an epilogue, move chapters up and down), should each part have a title page, which pages go before the story and which after, and the size and paper, which RT Press decides unless you choose them here. Then one line names the book, its chapters and words and whether it has a cover, and asks *Is this ready to send to RT Press?* Nothing is sent without that Yes.
+- **How it gets there.** If RT Press is open and linked, the book goes over App Link and RT Press asks you before it opens it. Otherwise RT Press is started with the book as its only argument, and asks you then. If RT Press isn’t on this computer the window says so and offers *Get RT Press* or *Save as a .rtbook file instead*. The file is made in a private folder of this app’s and is removed when this app closes or next starts. A project with a password is never sent.
+- **Where this was sent.** A book that reached RT Press has the day written down: a line under it in the Book catalog, and a list in What’s left. A send you answered *Not now* to is not written down.
+
+### Changed
+- **A project opened by 4.0.3 can’t be opened by 4.0.2 or 4.0.1.** Where a book was sent is kept with the book’s catalog, and the older versions would drop it the next time they saved the catalog. A copy of each project from before is kept the first time 4.0.3 opens it.
+
 ## [4.0.2] - 2026-12-22
 
 ### Added

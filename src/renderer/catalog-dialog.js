@@ -32,7 +32,11 @@ function hostOf(link) {
   }
 }
 
-function bookRow(book, edit) {
+function sentLine(entry) {
+  return `Sent to ${entry.to} on ${entry.day}`;
+}
+
+function bookRow(book, edit, send = null) {
   return el(
     'li',
     { class: 'catalog-book', 'data-book': book.id },
@@ -43,9 +47,11 @@ function bookRow(book, edit) {
       el('span', { class: 'catalog-title' }, book.title),
       el('span', { class: `catalog-status${book.status ? '' : ' none'}` }, statusLabel(book.status)),
       el('button', { type: 'button', class: 'catalog-edit', 'aria-label': `Edit ${book.title}`, onclick: () => edit(book) }, 'Edit'),
+      send && book.status === 'finished' ? el('button', { type: 'button', class: 'catalog-send', 'aria-label': `Send ${book.title} to RT Press`, onclick: () => send(book) }, 'Send to RT Press') : null,
     ),
     el('small', {}, [book.project !== book.title ? book.project : null, words(book.words)].filter(Boolean).join(' · ')),
     book.editions.length ? el('ul', { class: 'catalog-editions' }, book.editions.map(editionLine)) : null,
+    book.sent?.length ? el('p', { class: 'catalog-sent quiet-note' }, sentLine(book.sent.at(-1))) : null,
   );
 }
 
@@ -76,7 +82,8 @@ function editionFields(edition, onRemove) {
   return box;
 }
 
-export async function openCatalog({ api, onError }) {
+// `canSend` says whether a book can be sent from here (it is in the project that's open), and `onSend` sends it.
+export async function openCatalog({ api, onError, canSend = () => false, onSend = null }) {
   if (document.getElementById('catalog')) return;
   let projects = await api.listCatalog();
   if (document.getElementById('catalog')) return;
@@ -105,7 +112,7 @@ export async function openCatalog({ api, onError }) {
         'section',
         { class: 'catalog-group' },
         el('h3', {}, group.name || 'Not in a series'),
-        el('ul', { class: 'catalog-books' }, group.books.map((book) => bookRow(book, showBook))),
+        el('ul', { class: 'catalog-books' }, group.books.map((book) => bookRow(book, showBook, onSend && canSend(book) ? (one) => { dialog.close(); onSend(one); } : null))),
       )),
       groups.length ? null : el('p', { id: 'catalog-empty', class: 'quiet-note' }, any ? 'No books with that status.' : 'Books appear here once you’ve started a project.'),
       closed.length

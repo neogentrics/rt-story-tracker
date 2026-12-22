@@ -365,6 +365,16 @@ class AppLink {
     return { name: link.name, ...(reply?.already ? { already: true } : {}) };
   }
 
+  // A book file on this computer for another app to open: the path, not the words. The other app asks its own person first, so this
+  // waits as long as that person takes, up to two minutes. `opened` is whether they said yes.
+  async sendPath(id, { name, path: file }) {
+    const link = this.load()[id];
+    if (!link) throw new LinkError('not_linked', 'That app isn’t linked.');
+    const other = await this.reach(id);
+    const reply = await call(other.endpoint, 'open_document', { app: this.id, key: link.key, name: documentName(name), path: file }, ASK_MS);
+    return { name: link.name, opened: reply?.opened === true };
+  }
+
   // What a linked app that's running says it's doing, or nothing if it can't say.
   async statusOf(id) {
     const link = this.load()[id];
