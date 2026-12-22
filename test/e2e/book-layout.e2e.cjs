@@ -537,7 +537,10 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
   await window.selectOption('#reading-paper', 'black-cream');
   assert.notEqual(await window.evaluate(() => getComputedStyle(document.querySelector('.book-leaf-left'), '::before').backgroundImage), 'none', 'paper has grain');
   assert.notEqual(await window.evaluate(() => document.querySelector('.book-leaf-right').style.boxShadow), 'none', 'and a pile of pages at its edge');
-  assert.notEqual(await window.evaluate(() => getComputedStyle(document.querySelector('.book-fold')).backgroundImage), 'none', 'and a fold');
+  // A computer that asks for less see-through (some CI machines do) gets a plain line for the fold instead of a soft shadow.
+  const flat = await window.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches);
+  if (flat) assert.notEqual(await window.evaluate(() => getComputedStyle(document.querySelector('.book-fold')).borderLeftStyle), 'none', 'and a plain line for a fold when the computer asks for less see-through');
+  else assert.notEqual(await window.evaluate(() => getComputedStyle(document.querySelector('.book-fold')).backgroundImage), 'none', 'and a fold');
   await window.selectOption('#reading-paper', 'screen');
   assert.equal(await window.evaluate(() => getComputedStyle(document.querySelector('.book-leaf-left'), '::before').content), 'none', 'the theme’s page has no grain of its own');
   assert.equal((await saved()).bookPaper, 'screen');
