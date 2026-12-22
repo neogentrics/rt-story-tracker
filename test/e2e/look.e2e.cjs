@@ -77,9 +77,10 @@ const ROOM = {
 };
 const FIND = { 'find fields': '.page-find input:not([type="checkbox"]), .page-find select', 'find buttons': '.page-find button', 'find words': '.page-find label, .find-count', 'comment heading': '.comments h2', 'comment parts': '.comment-quote, .comment-text, .comment-remove' };
 const MENU = { 'menu items': '.popup-menu [role="menuitem"] span:first-child' };
-const PREFS = { 'preferences title': '#prefs-title', 'preferences sections': '.prefs-nav button', 'preferences labels': '.prefs-pane:not([hidden]) .field > span', 'preferences notes': '.prefs-pane:not([hidden]) .quiet-note', 'preferences boxes': '.prefs-pane:not([hidden]) select', 'preferences foot': '.prefs-foot button' };
+const PREFS = { 'preferences title': '#prefs-title', 'preferences sections': '.prefs-nav button', 'preferences labels': '.prefs-pane:not([hidden]) .field > span', 'preferences boxes': '.prefs-pane:not([hidden]) select', 'preferences foot': '.prefs-foot button' };
 const MORE = { 'more items': '.more-menu [role="menuitem"] .bar-label' };
 // The quiet notes sit where the finish is brightest. On Windows and Mac one of the shared theme's fell short in Forest with Glass.
+// The quiet notes of Preferences are measured here, in every section that has one, as the shared picker fills Appearance and has none.
 const NOTES = { 'notes in preferences': '.prefs-pane:not([hidden]) .quiet-note' };
 const LOCKED = { 'lock title': '.home-card h1, .home-card .brand', 'lock words': '.home-card .lead, .home-card .quiet-note, .home-card p', 'lock boxes': '.home-card input', 'lock buttons': '.home-card button' };
 // Windows with words of their own kind in them: the Help window's tabs, and buttons that read as links.
@@ -340,7 +341,11 @@ const PASSWORD = 'nine quiet lanterns';
     await window.waitForSelector('#preferences[open]');
     await window.click('#prefs-tab-appearance');
     await window.mouse.move(5, 5);
-    await check(`in Preferences, ${at}`, PREFS, ['preferences labels', 'preferences boxes', 'preferences notes']);
+    await check(`in Preferences, ${at}`, PREFS, ['preferences labels', 'preferences boxes']);
+    // The shared picker fills the top of Appearance, so the labels of the boxes under it are measured after the pane is scrolled to its end.
+    await window.evaluate(() => { const panes = document.querySelector('.prefs-panes'); if (panes) panes.scrollTop = panes.scrollHeight; });
+    await window.mouse.move(5, 5);
+    await check(`in Preferences, scrolled down, ${at}`, { 'preferences labels': PREFS['preferences labels'], 'preferences boxes': PREFS['preferences boxes'] }, ['preferences labels', 'preferences boxes']);
     if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `prefs-${theme}-${look}.png`) });
     await window.keyboard.press('Escape');
     await window.waitForSelector('#preferences', { state: 'detached' });
@@ -520,7 +525,7 @@ const PASSWORD = 'nine quiet lanterns';
 
   took('the lock screen');
 
-  if (!only) for (const [name, count] of Object.entries(seen)) assert.ok(count > 0, `“${name}” was never measured`);
+  if (!only) assert.deepEqual(Object.entries(seen).filter(([, count]) => count === 0).map(([name]) => name), [], 'every kind of control was measured somewhere');
   const report = bad.map((one) => `${one.where}: ${one.name} ${one.who} ${one.worst} of ${one.need} (text ${one.colour} on ${one.behind})`);
   assert.deepEqual(report, [], `text that can't be read well:\n  ${report.join('\n  ')}`);
   assert.deepEqual(errors, []);
