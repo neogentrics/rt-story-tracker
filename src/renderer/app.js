@@ -5,6 +5,7 @@ import { applyLook, useAddedFonts } from './look.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
+import { openReadingOrder } from './reading-order-dialog.js';
 import { openWhatsLeft } from './whats-left-dialog.js';
 import { openHelp } from './help-dialog.js';
 import { askFirstStart, offerBookFolder } from './first-start-dialog.js';
@@ -356,6 +357,19 @@ async function showWhatsLeft() {
   }
 }
 
+// View, Reading Order: the open project's books in publication order and in story order.
+async function showReadingOrder() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  try {
+    await held?.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openReadingOrder({ api, onError: fail });
+  } catch (error) {
+    if (!held?.stopped) fail(error.message);
+  }
+}
+
 function showProjectTrash() {
   return run(() =>
     openTrash({
@@ -530,6 +544,7 @@ function onMenu(command) {
   if (command === 'library') leaveRoom();
   if (command === 'catalog') showCatalog();
   if (command === 'whats-left') showWhatsLeft();
+  if (command === 'reading-order') showReadingOrder();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
   if (command === 'preferences') openPreferences(api, {}, addedFonts);

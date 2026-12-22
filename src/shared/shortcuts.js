@@ -37,6 +37,7 @@ const GROUPS = [
       { id: 'library', command: 'library', does: 'Library', keys: 'CmdOrCtrl+Shift+L' },
       { id: 'catalog', command: 'catalog', does: 'Book catalog', keys: '' },
       { id: 'whatsLeft', command: 'whats-left', does: 'What’s left', keys: '' },
+  { id: 'readingOrder', command: 'reading-order', does: 'Reading order', keys: '' },
       { id: 'trash', command: 'trash', does: 'Trash', keys: '' },
       { id: 'checkLinks', command: 'check-links', does: 'Check links', keys: '' },
       { id: 'sources', command: 'sources', does: 'Sources and citations', keys: '' },

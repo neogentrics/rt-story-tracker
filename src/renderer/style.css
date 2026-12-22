@@ -6517,3 +6517,31 @@ button.tree-fold {
 .todo-form .todo-add {
   flex: 1;
 }
+
+/* Reading order */
+.reading-order-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 24px;
+}
+
+.reading-order-list {
+  margin: 8px 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+}
+
+.reading-order-list li {
+  display: grid;
+  gap: 2px;
+}
+
+.reading-order-rest h4 {
+  margin: 12px 0 4px;
+}
+
+.reading-order-rest ul {
+  margin: 0;
+  padding-left: 1.4em;
+}
