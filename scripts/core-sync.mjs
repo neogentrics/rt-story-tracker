@@ -89,7 +89,7 @@ function git(args) {
 }
 
 /** The tag's files, read from a fresh clone: { commit, pieces: { name: { dependencies, files: { name: bytes } } } }. */
-function fetchTag(tag, source, { repository: REPOSITORY, pieces: PIECES }) {
+function fetchTag(tag, source, { repository: REPOSITORY, pieces: PIECES, merge }) {
   if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error(`“${tag}” isn’t a tag like v1.2.3. Shared code is only taken in at a tag.`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'core-sync-'));
   try {
@@ -102,16 +102,24 @@ function fetchTag(tag, source, { repository: REPOSITORY, pieces: PIECES }) {
     const modules = JSON.parse(fs.readFileSync(path.join(dir, 'modules.json'), 'utf8'));
     const pieces = {};
     for (const piece of PIECES) {
-      const entry = modules[piece];
-      if (!entry?.files?.length) throw new Error(`${tag} has no ${piece}`);
+      // A piece is one group in modules.json, or, where the module says so, several groups that sit in one folder (recon-theme's
+      // `theme` folder holds the looks, the fonts and each family of font as groups of their own).
+      const groups = merge?.[piece] ?? [piece];
       const files = {};
-      for (const name of [...entry.files].sort()) {
-        if (!/^[A-Za-z0-9][\w.-]*$/.test(name)) throw new Error(`${piece}: “${name}” isn’t a plain file name`);
-        const file = path.join(dir, piece, name);
-        if (!fs.lstatSync(file).isFile()) throw new Error(`${piece}/${name} isn’t an ordinary file`);
-        files[name] = fs.readFileSync(file);
+      let dependencies = {};
+      for (const group of groups) {
+        const entry = modules[group];
+        if (!entry?.files?.length) throw new Error(`${tag} has no ${group}`);
+        dependencies = { ...dependencies, ...(entry.dependencies || {}) };
+        for (const name of [...entry.files].sort()) {
+          // A name may sit in folders (a font in its family's folder), but every part of it is a plain name: no .., no empty part.
+          if (!name.split('/').every((part) => /^[A-Za-z0-9][\w.-]*$/.test(part))) throw new Error(`${piece}: “${name}” isn’t a plain file name`);
+          const file = path.join(dir, piece, name);
+          if (!fs.lstatSync(file).isFile()) throw new Error(`${piece}/${name} isn’t an ordinary file`);
+          files[name] = fs.readFileSync(file);
+        }
       }
-      pieces[piece] = { dependencies: entry.dependencies || {}, files };
+      pieces[piece] = { dependencies, files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))) };
     }
     return { commit, pieces };
   } finally {
@@ -149,7 +157,10 @@ export function sync({ root, tag, source, check = false, module = CORE }) {
     const to = path.join(root, INTO, piece);
     fs.rmSync(to, { recursive: true, force: true });
     fs.mkdirSync(to, { recursive: true });
-    for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(to, name), bytes);
+    for (const [name, bytes] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(to, name)), { recursive: true });
+      fs.writeFileSync(path.join(to, name), bytes);
+    }
   }
   fs.writeFileSync(path.join(root, LOCK), `${JSON.stringify(lock, null, 2)}\n`);
   return { lock, problems: verify(root, module) };

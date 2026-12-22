@@ -108,3 +108,38 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
   git('tag', 'v3.0.0');
   assert.throws(() => sync({ root: app, tag: 'v3.0.0', source: repo }), /isn’t a plain file name/);
 });
+
+// recon-theme keeps its looks, its fonts and each family of font as groups of one folder, and a font sits in its family's folder.
+test('core: groups of one folder can be taken as one piece, with files in folders, and a name that climbs out is still refused', () => {
+  const run = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'core-merge-repo-'));
+  const app = fs.mkdtempSync(path.join(os.tmpdir(), 'core-merge-app-'));
+  const put = (name, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
+    fs.writeFileSync(path.join(repo, name), text);
+  };
+  run('init', '--quiet');
+  run('config', 'user.name', 'test');
+  run('config', 'user.email', 'test@example.com');
+  put('modules.json', JSON.stringify({ main: { files: ['a.css'] }, fonts: { files: ['fonts.json'] }, 'font-x': { files: ['fonts/x/font.css', 'fonts/x/LICENSE.txt'] } }));
+  for (const name of ['a.css', 'fonts.json', 'fonts/x/font.css', 'fonts/x/LICENSE.txt']) put(`main/${name}`, `${name}\n`);
+  run('add', '-A');
+  run('commit', '--quiet', '-m', 'one');
+  run('tag', 'v1.0.0');
+  const module = { repository: 'example/shared', pieces: ['main'], merge: { main: ['main', 'fonts', 'font-x'] }, into: 'shared', lock: 'shared.lock', script: 'x.mjs' };
+  fs.writeFileSync(path.join(app, 'package.json'), '{}');
+  const { lock: made, problems } = sync({ root: app, tag: 'v1.0.0', source: repo, module });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(Object.keys(made.pieces.main.files), ['LICENSE.txt'].length ? ['a.css', 'fonts.json', 'fonts/x/LICENSE.txt', 'fonts/x/font.css'] : []);
+  assert.equal(fs.readFileSync(path.join(app, 'shared', 'main', 'fonts', 'x', 'font.css'), 'utf8'), 'fonts/x/font.css\n');
+  fs.writeFileSync(path.join(app, 'shared', 'main', 'fonts', 'x', 'font.css'), 'edited');
+  assert.ok(verify(app, module).some((p) => /fonts\/x\/font\.css was changed here/.test(p)));
+
+  for (const bad of ['fonts/../../modules.json', 'fonts//x.css', '/etc/passwd', 'fonts/.hidden/x.css']) {
+    put('modules.json', JSON.stringify({ main: { files: [bad] }, fonts: { files: ['fonts.json'] } }));
+    run('add', '-A');
+    run('commit', '--quiet', '-m', bad);
+    run('tag', `v${2 + ['fonts/../../modules.json', 'fonts//x.css', '/etc/passwd', 'fonts/.hidden/x.css'].indexOf(bad)}.0.0`);
+  }
+  for (let major = 2; major <= 5; major += 1) assert.throws(() => sync({ root: app, tag: `v${major}.0.0`, source: repo, module }), /isn’t a plain file name/, `v${major}`);
+});

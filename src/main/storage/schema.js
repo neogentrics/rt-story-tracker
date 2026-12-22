@@ -215,7 +215,7 @@ const STEPS = [
     up() {},
   },
   {
-    // 3.17 adds the Book catalog: a book's writing status and its published editions, in a column of their own so that saving
+    // 4.0 adds the Book catalog: a book's writing status and its published editions, in a column of their own so that saving
     // Book Details can't touch them. Empty for everything that isn't a book with something in the catalog.
     version: 14,
     up(db) {

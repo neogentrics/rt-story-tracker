@@ -18,6 +18,11 @@ import { DATA, write } from './theme-data.mjs';
 export const THEME = {
   repository: 'neogentrics/recon-theme',
   pieces: ['theme'],
+  // Everything in recon-theme's theme/ folder, taken in as one piece: the looks, the picker, the fonts and each family of font. A
+  // family left out of this list is a family this app doesn't carry.
+  merge: {
+    theme: ['theme', 'fonts', 'font-atkinson-hyperlegible-next', 'font-lexend', 'font-opendyslexic', 'font-inter', 'font-literata', 'font-jetbrains-mono'],
+  },
   into: 'src/renderer/shared',    // the page's bundle takes these in; the stylesheets load them from here
   lock: 'theme.lock',
   script: 'scripts/theme-sync.mjs',
