@@ -129,6 +129,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   listCatalog: () => call('catalog:list'),
   saveCatalog: (input) => call('catalog:save', input),
   saveTodos: (input) => call('catalog:todos', input),
+  readingOrder: () => call('catalog:reading-order'),
   setChapterDone: (input) => call('catalog:chapter-done', input),
   chooseCover: (id) => call('cover:choose', id),
   removeCover: (id) => call('cover:remove', id),

@@ -2,6 +2,7 @@
 // The Book catalog, across the library. The open project is read and written through its own handle, so a project with a
 // password is in it only while the author has it open. Any other is opened for the moment it takes. A locked one that isn't open
 // is named as the lock screen names it, and nothing in it is read.
+const { readingOrder } = require('../shared/reading-order');
 const { cleanTodos, parseCatalog, parseDone, parseTodos, storedEntry } = require('../shared/catalog');
 const { cleanDetails, parseDetails } = require('../shared/details');
 
@@ -125,4 +126,18 @@ const saveCatalogEntry = (workspace, input) => withProject(workspace, input, wri
 const saveTodos = (workspace, input) => withProject(workspace, input, writeTodos);
 const setChapterDone = (workspace, input) => withProject(workspace, input, writeDone);
 
-module.exports = { listCatalog, saveCatalogEntry, saveTodos, setChapterDone };
+// The open project's books in publication order and in story order. The timeline is one project's, so it is the open one.
+function readingOrderOf(workspace) {
+  const project = workspace.project;
+  if (!project) throw new Error('Open a project first. Reading order is worked out from one project’s books and its timeline.');
+  const { books } = describe(project);
+  let timeline = null;
+  try {
+    timeline = workspace.records.timeline();
+  } catch {
+    timeline = null;
+  }
+  return { projectId: project.id, ...readingOrder({ books, timeline }), books: books.length };
+}
+
+module.exports = { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone };

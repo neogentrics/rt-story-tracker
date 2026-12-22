@@ -5,6 +5,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.2] - 2026-12-22
+
+### Added
+- **Reading order.** *View, Reading Order…* shows the open project’s books twice, side by side: in the order they were published (by the first day among each book’s editions in the Book catalog) and in the order their stories happen (by the earliest dated event on the Timeline that names the book). It says in a line whether the two orders differ. A book with no date on one side is listed under *No date yet* and takes no place in that order. It is worked out each time it opens, so there is nothing to keep up to date, and nothing in your project changes.
+
 ## [4.0.1] - 2026-12-22
 
 ### Added

@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
-const { listCatalog, saveCatalogEntry, saveTodos, setChapterDone } = require('./catalog');
+const { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone } = require('./catalog');
 const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
@@ -526,6 +526,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('details:save', (input) => workspace().saveDetails(input));
   handle('catalog:list', () => listCatalog(workspace()));
   handle('catalog:save', busy((input) => saveCatalogEntry(workspace(), input ?? {})));
+  handle('catalog:reading-order', () => readingOrderOf(workspace()));
   handle('catalog:todos', busy((input) => saveTodos(workspace(), input ?? {})));
   handle('catalog:chapter-done', busy((input) => setChapterDone(workspace(), input ?? {})));
   handle('cover:choose', (id) => chooseCover(workspace, window, id));
