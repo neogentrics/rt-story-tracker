@@ -5,6 +5,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [3.16.5] - 2026-12-17
+
+### Fixed
+- **Export for RT Press sends the series.** The series name and the book's number in the series, from Book Details, were left out of the `.rtbook` file, so RT Press had nothing to put on the title page.
+
 ## [3.16.4] - 2026-12-16
 
 Fixes to importing, in both Import and Find my files. A book that has already come in wrong stays as it is: delete it and import the file again.

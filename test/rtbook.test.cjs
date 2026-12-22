@@ -66,11 +66,11 @@ function book() {
       aboutAuthor: 'Ines walks the coast.',
       alsoBy: 'The Salt Door',
       connect: 'www.example.com',
+      seriesName: 'The Coast Books',
+      seriesNumber: '2',
       // Kept by the app, and not for RT Press.
       description: 'A lamp and a tin tower.',
       keywords: 'coast, lamp',
-      seriesName: 'The Coast Books',
-      seriesNumber: '2',
       isbnEbook: '978-0-00-000000-9',
     },
   });
@@ -144,6 +144,8 @@ test('only the details RT Press reads are written, and only those that are set',
   const { json } = made(space, bookId);
   assert.deepEqual(json.details, {
     subtitle: 'A Coast Story',
+    seriesName: 'The Coast Books',
+    seriesNumber: '2',
     author: 'Ines Marsh',
     publisher: 'Gull Press',
     edition: 'First edition',
@@ -157,7 +159,7 @@ test('only the details RT Press reads are written, and only those that are set',
     alsoBy: 'The Salt Door',
     connect: 'www.example.com',
   });
-  for (const outside of ['description', 'keywords', 'seriesName', 'seriesNumber', 'isbnEbook']) assert.equal(Object.hasOwn(json.details, outside), false, outside);
+  for (const outside of ['description', 'keywords', 'isbnEbook']) assert.equal(Object.hasOwn(json.details, outside), false, outside);
   assert.ok(!JSON.stringify(json).includes('A lamp and a tin tower.'));
   // A book with nothing set has an empty list, and the language it was given is the book's.
   const bare = new Workspace(new Library(path.join(tempDir(), 'library')));
