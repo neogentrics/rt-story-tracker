@@ -5955,6 +5955,12 @@ button.tree-fold {
   display: none;
 }
 
+/* The layout button's words come from an attribute, so when the window is narrow and only its picture is left, nothing but the picture is
+   in the button for a reader or a test to take for words. The button's name is in aria-label. */
+.reading-layout .reading-words::after {
+  content: attr(data-words);
+}
+
 .reading-select {
   min-height: 2.5rem;
   max-width: 15rem;

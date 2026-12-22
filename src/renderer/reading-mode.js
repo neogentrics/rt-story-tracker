@@ -49,7 +49,7 @@ export class ReadingMode {
     this.next = button('next', 'Next chapter', () => this.step(1), el('span', { class: 'reading-words' }, 'Next'), icon('chevron'));
     this.exit = button('leave', 'Leave reading mode', () => this.leave(), icon('close'), el('span', {}, 'Leave reading mode'));
     // Which layout, and in the book layout: the direction the pages turn, the paper and ink, and the page-turn effect.
-    this.layoutButton = button('layout', 'Book layout', () => this.setLayout(this.book ? 'page' : 'book'), icon('book'), el('span', { class: 'reading-words' }, 'Book layout'));
+    this.layoutButton = button('layout', 'Book layout', () => this.setLayout(this.book ? 'page' : 'book'), icon('book'), el('span', { class: 'reading-words', dataset: { words: 'Book layout' } }));
     this.direction = el('select', { id: 'reading-direction', class: 'reading-select', 'aria-label': 'Page direction', onchange: () => this.chooseDirection(this.direction.value) },
       DIRECTIONS.map((value) => el('option', { value }, DIRECTION_LABELS[value])));
     this.paper = el('select', { id: 'reading-paper', class: 'reading-select', 'aria-label': 'Paper and ink', onchange: () => this.choosePaper(this.paper.value) },
@@ -275,7 +275,7 @@ export class ReadingMode {
     const label = this.book ? 'Single page' : 'Book layout';
     this.layoutButton.setAttribute('aria-label', this.book ? 'Back to the single page' : 'Book layout, two pages');
     this.layoutButton.title = this.layoutButton.getAttribute('aria-label');
-    this.layoutButton.querySelector('.reading-words').textContent = label;
+    this.layoutButton.querySelector('.reading-words').dataset.words = label;
     this.setSize(this.book ? settings.bookSize : settings.readingSize);
   }
 

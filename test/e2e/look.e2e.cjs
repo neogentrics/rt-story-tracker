@@ -228,7 +228,9 @@ const PASSWORD = 'nine quiet lanterns';
     await window.click(lookOpt('metallic'));
     await window.click(colour(theme));
     await window.waitForFunction((wanted) => document.documentElement.dataset.surface === wanted, shown);
-    assert.equal(await window.getAttribute(lookOpt(shown), 'aria-checked'), 'true');
+    // The page and the View menu are flat; the picker keeps the look that was chosen, so it comes back with another theme.
+    assert.equal(await window.getAttribute(lookOpt('metallic'), 'aria-checked'), 'true');
+    assert.equal(await window.evaluate(() => document.documentElement.dataset.surface), shown);
     assert.match(await window.textContent('#pref-picker .rt-flat'), /always flat/);
     assert.deepEqual((await viewLook(app)).map((item) => [item[2], item[3]]), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon'].map((id) => [id === shown, id === shown]), `${theme} in the View menu`);
     await window.click(colour('light'));
@@ -283,12 +285,13 @@ const PASSWORD = 'nine quiet lanterns';
     await set({ theme: 'contrast', surface: look });
     assert.deepEqual(await drawn(), flat, `${look} is off for High Contrast`);
   }
-  // The page being written stays flat under Metallic.
+  // The page being written is the only thing that takes the look's quiet texture (recon-theme v0.7.0, backdrop.css, at under half the strength, and
+  // only ever away from the ink). Its shadow, its title and its words are drawn as in Solid.
   await set({ theme: 'light', surface: 'metallic' });
-  const flatOnPage = () => window.$$eval('.sheet, .sheet *', (nodes) => nodes.map((node) => `${node.className || node.tagName}: ${getComputedStyle(node).backgroundImage} | ${getComputedStyle(node).boxShadow} | ${getComputedStyle(node).borderTopColor}`));
+  const flatOnPage = () => window.$$eval('.sheet, .sheet *', (nodes) => nodes.map((node) => `${node.className || node.tagName}: ${node.matches('.sheet') ? 'the page' : getComputedStyle(node).backgroundImage} | ${getComputedStyle(node).boxShadow} | ${getComputedStyle(node).borderTopColor}`));
   const metal = await flatOnPage();
   await set({ theme: 'light', surface: 'solid' });
-  assert.deepEqual(metal, await flatOnPage(), 'the page, its title and its words are drawn as in Solid');
+  assert.deepEqual(metal, await flatOnPage(), 'the page keeps its shadow, and its title and words are drawn as in Solid');
 
   // The measuring has to catch what it's for: a highlight far too bright for a dark theme, and frosting that lets too much through.
   await set({ theme: 'dark', surface: 'metallic' });
@@ -337,7 +340,7 @@ const PASSWORD = 'nine quiet lanterns';
     await window.waitForSelector('#preferences[open]');
     await window.click('#prefs-tab-appearance');
     await window.mouse.move(5, 5);
-    await check(`in Preferences, ${at}`, PREFS, ['preferences boxes', 'preferences notes']);
+    await check(`in Preferences, ${at}`, PREFS, ['preferences labels', 'preferences boxes', 'preferences notes']);
     if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, `prefs-${theme}-${look}.png`) });
     await window.keyboard.press('Escape');
     await window.waitForSelector('#preferences', { state: 'detached' });
