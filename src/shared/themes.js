@@ -7,6 +7,7 @@
 const DATA = require('./theme-data.json');
 const { cleanReadAloud, DEFAULT_READ_ALOUD } = require('./reading');
 const { cleanShortcuts } = require('./shortcuts');
+const { BOOK_SIZE, DEFAULT_BOOK, cleanDirection, cleanLayout, cleanPaper } = require('./book-layout');
 
 // Warnings are the app's own colours: the shared themes have none for a warning's ground.
 const LIGHT_ALERT = { danger: '#b3261e', dangerBg: '#fbe9e7' };
@@ -83,6 +84,13 @@ const DEFAULT_SETTINGS = {
   textSize: 18,
   // Reading mode's own, apart from the writing page's.
   readingSize: 24,
+  // The book layout in Reading mode (docs/design/reading-mode.md): which layout, the direction the pages turn ('auto' follows the book's
+  // language), the page-turn effect, the paper look, and the layout's own text size.
+  readingLayout: DEFAULT_BOOK.layout,
+  bookDirection: DEFAULT_BOOK.direction,
+  bookFlip: DEFAULT_BOOK.flip,
+  bookPaper: DEFAULT_BOOK.paper,
+  bookSize: DEFAULT_BOOK.size,
   pageWidth: 46,
   spellcheck: true,
   surface: 'solid',
@@ -116,7 +124,7 @@ function surfaceFor(themeName, chosen) {
 // A typeface choice: the theme's own, one of the shared families by id, or a font the author added, by its file name (fonts-folder.mjs).
 const FONT_CHOICE = /^(?:[a-z][a-z0-9-]{0,40}|user:[\p{L}\p{N}][\p{L}\p{N} .]{0,78}\.(?:woff2|woff|ttf|otf))$/u;
 
-const LIMITS = { textSize: [14, 28], readingSize: [18, 40], pageWidth: [32, 64], backupKeep: [1, 100] };
+const LIMITS = { textSize: [14, 28], readingSize: [18, 40], bookSize: BOOK_SIZE, pageWidth: [32, 64], backupKeep: [1, 100] };
 const LOCK_AFTER = { 0: { label: 'Never' }, 5: { label: 'After 5 minutes' }, 15: { label: 'After 15 minutes' }, 30: { label: 'After 30 minutes' }, 60: { label: 'After an hour' } };
 const BACKUP_EVERY = { off: { label: 'Off' }, hour: { label: 'Every hour' }, day: { label: 'Every day' }, week: { label: 'Every week' } };
 
@@ -136,6 +144,11 @@ function cleanSettings(input) {
     uiFont: known(source.uiFont, UI_FONTS, 'uiFont'),
     textSize: within('textSize'),
     readingSize: within('readingSize'),
+    readingLayout: cleanLayout(source.readingLayout),
+    bookDirection: cleanDirection(source.bookDirection),
+    bookFlip: source.bookFlip !== false,
+    bookPaper: cleanPaper(source.bookPaper),
+    bookSize: Math.round(within('bookSize')),
     pageWidth: within('pageWidth'),
     spellcheck: source.spellcheck !== false,
     // Up to 3.10 there was only a Glass tick box, kept as `glass`. Ticked is now the Glass look, and anything else Solid.

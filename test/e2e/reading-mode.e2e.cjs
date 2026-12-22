@@ -257,6 +257,7 @@ const paragraph = (text, marks) => ({ type: 'paragraph', content: [{ type: 'text
     const page = document.querySelector('.reading-scroll');
     if (page.scrollWidth > page.clientWidth + 1) problems.push('the page scrolls sideways');
     for (const control of document.querySelectorAll('.reading-header button:not([hidden]), .reading-room .speak-bar button, .reading-room .speak-bar select')) {
+      if (control.closest('[hidden]')) continue; // the book layout's own controls, when the big page is shown
       const at = control.getBoundingClientRect();
       const name = control.getAttribute('aria-label') || control.textContent;
       if (at.width < 20 || at.left < -0.5 || at.right > window.innerWidth + 0.5 || at.top < -0.5 || at.bottom > window.innerHeight + 0.5) problems.push(`off screen: ${name}`);

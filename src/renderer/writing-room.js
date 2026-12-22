@@ -45,7 +45,7 @@ const KIND_ICONS = { series: 'series', book: 'book', part: 'part', chapter: 'cha
 
 // The order the top bar's buttons move into the More menu as it narrows, the least used first. The last few stay until the word counts
 // have gone.
-const LEAVE_ORDER = ['reader-edit-button', 'goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'search-all-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
+const LEAVE_ORDER = ['reader-edit-button', 'goals-button', 'trash-button', 'security-button', 'focus-button', 'history-button', 'import-button', 'export-button', 'attachments-button', 'lookup-button', 'search-all-button', 'book-layout-button', 'reading-button', 'claude-button', 'find-button', 'prefs-button', 'apps-button'];
 const STAY_LONGEST = 3;
 
 function iconButton(id, name, label, onclick) {
@@ -133,6 +133,7 @@ export class WritingRoom {
       iconButton('history-button write-only', 'history', 'Earlier versions of this chapter', () => this.showHistory()),
       iconButton('reader-edit-button write-only', 'open', 'Edit this chapter in RT Markdown Reader', () => this.editInReader()),
       iconButton('goals-button write-only', 'goal', 'Goals', () => this.openGoals(this.activePage.chapterId)),
+      iconButton('book-layout-button', 'book', 'Reading mode, book layout', () => this.readingMode.toggleBook()),
       iconButton('reading-button', 'reading', 'Reading mode', () => this.readingMode.toggle()),
       iconButton('focus-button write-only', 'focus', 'Focus mode', () => this.toggleFocus()),
       iconButton('trash-button', 'trash', 'Trash', () => this.showTrash()),

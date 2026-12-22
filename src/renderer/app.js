@@ -500,7 +500,7 @@ let updateReady = false;
 
 // What can be done without leaving Reading mode. Anything else needs the rest of the app, so Reading mode is left for it first.
 const KEEPS_READING = new Set([
-  'reading-mode', 'read-aloud', 'print', 'export-book', 'export', 'open-file', 'library', 'preferences', 'settings-changed',
+  'reading-mode', 'reading-book', 'read-aloud', 'print', 'export-book', 'export', 'open-file', 'library', 'preferences', 'settings-changed',
   'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update', 'dictionary-changed',
 ]);
 
@@ -511,6 +511,7 @@ function onMenu(command) {
     return;
   }
   if (command === 'reading-mode') room?.readingMode.toggle();
+  if (command === 'reading-book') room?.readingMode.toggleBook();
   if (command === 'library') leaveRoom();
   if (command === 'catalog') showCatalog();
   if (command === 'new-chapter') room?.newChapterFromMenu();

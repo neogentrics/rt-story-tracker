@@ -22,6 +22,7 @@ const GROUPS = [
       { id: 'findNext', command: 'find-next', does: 'Find the next match', keys: 'F3' },
       { id: 'findPrevious', command: 'find-previous', does: 'Find the previous match', keys: 'Shift+F3' },
       { id: 'readingMode', command: 'reading-mode', does: 'Reading mode', keys: 'F9' },
+      { id: 'readingBook', command: 'reading-book', does: 'Reading mode, book layout', keys: '' },
       { id: 'focus', command: 'focus', does: 'Focus mode', keys: 'CmdOrCtrl+Shift+F' },
       { id: 'readAloud', command: 'read-aloud', does: 'Read aloud, or pause', keys: 'CmdOrCtrl+Shift+U' },
     ],
