@@ -14,6 +14,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - **Export for RT Press sends the series.** The series name and the book's number in the series, from Book Details, were left out of the `.rtbook` file, so RT Press had nothing to put on the title page.
 
 ### Changed
+- **Updates match RT Markdown Reader.** The update library can no longer crash the app if the console it writes to has closed, and *Check for Updates* now says why a download failed, then tries again in the background.
 - **A project opened by 3.17 can't be opened by 3.16.4 or earlier.** The Book catalog adds a column for the status and editions, so a copy of each project from before is kept the first time 3.17 opens it.
 
 ## [3.16.4] - 2026-12-16
