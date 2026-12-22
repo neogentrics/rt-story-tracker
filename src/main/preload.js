@@ -122,6 +122,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   removeWord: (word) => call('dictionary:remove', word),
   getDetails: (id) => call('details:get', id),
   saveDetails: (input) => call('details:save', input),
+  listCatalog: () => call('catalog:list'),
+  saveCatalog: (input) => call('catalog:save', input),
   chooseCover: (id) => call('cover:choose', id),
   removeCover: (id) => call('cover:remove', id),
   checkExport: (input) => call('export:check', input),
