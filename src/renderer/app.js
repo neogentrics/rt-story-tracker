@@ -338,7 +338,8 @@ async function showCatalog() {
   try {
     await held?.flush();
     if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
-    await openCatalog({ api, onError: fail });
+    const open = held?.projectId;
+    await openCatalog({ api, onError: fail, canSend: (book) => Boolean(open) && book.projectId === open, onSend: (book) => held.showSendToPress(book.id) });
   } catch (error) {
     if (!held?.stopped) fail(error.message);
   }
@@ -585,6 +586,7 @@ function onMenu(command) {
   if (command === 'export-book') room?.showExport();
   if (command === 'export-audio') room?.showAudioExport();
   if (command === 'export-rtbook') room?.showRtbookExport();
+  if (command === 'send-to-press') room?.showSendToPress();
   if (command === 'book-folder') room?.showBookFolder();
   if (command === 'read-aloud') room?.readAloud();
   if (command === 'import') room?.showImport();

@@ -12,6 +12,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { strToU8, zipSync } = require('fflate');
+const { applySend, bundleOf, cleanSend, defaultSend, pagesWithWords } = require('../../shared/bundle');
 const { findNode } = require('../../shared/outline');
 const { BookFileError, createSealer } = require('../core/book-file/book-file');
 const { LOCKED_WORDS } = require('../locked-words');
@@ -35,14 +36,18 @@ function detailsOf(details) {
 
 function sectionOf(section) {
   if (section.type === 'part') return { type: 'part', id: section.id, title: section.title };
-  return { type: 'chapter', id: section.id, title: section.title, document: section.document };
+  return { type: 'chapter', id: section.id, title: section.title, ...(section.role ? { role: section.role } : {}), document: section.document };
 }
 
-// The book as `book.json` says it, and its cover's bytes if it has one.
-function rtbookOf(project, id) {
+// The book as `book.json` says it, and its cover's bytes if it has one. `send`, when it is there, is what the author chose when
+// sending to RT Press (see ../../shared/bundle.js): the order and the chapters that go, and the `bundle` that says the rest. Without it
+// the file is the one *Export for RT Press* has always written.
+function rtbookOf(project, id, { send = null } = {}) {
   if (findNode(project.outline(), id)?.kind !== 'book') throw new Error('Choose a book to send.');
   const [book] = buildModel(project, { scope: 'book', id }).books;
-  if (!book.sections.some((section) => section.type === 'chapter')) throw new Error('This book has no chapters yet. Add one first.');
+  const chosen = send ? cleanSend(send) : null;
+  const sections = chosen ? applySend(book.sections, chosen) : book.sections;
+  if (!sections.some((section) => section.type === 'chapter')) throw new Error('This book has no chapters yet. Add one first.');
   const cover = book.cover ? { name: `cover.${book.cover.extension}`, data: book.cover.data } : null;
   const json = {
     format: FORMAT,
@@ -51,14 +56,15 @@ function rtbookOf(project, id) {
     language: book.language,
     details: detailsOf(book.details),
     ...(cover ? { cover: { type: book.cover.type, file: cover.name, width: book.cover.width, height: book.cover.height } } : {}),
-    sections: book.sections.map(sectionOf),
+    sections: sections.map(sectionOf),
+    ...(chosen ? { bundle: bundleOf(chosen) } : {}),
   };
-  return { json, cover, generated: project.now() };
+  return { json, cover, generated: project.now(), details: book.details, sections: book.sections };
 }
 
 // The file's bytes. A picture is already squeezed, so it's stored as it is.
-function toRtbook(project, id) {
-  const { json, cover, generated } = rtbookOf(project, id);
+function toRtbook(project, id, options = {}) {
+  const { json, cover, generated } = rtbookOf(project, id, options);
   const files = { 'book.json': [strToU8(JSON.stringify(json)), { level: 6 }] };
   if (cover) files[cover.name] = [new Uint8Array(cover.data), { level: 0 }];
   return Buffer.from(zipSync(files, { mtime: generated }));
@@ -71,10 +77,34 @@ function refuseLocked(workspace) {
 }
 
 // The file's bytes and the book's title, for a book that can be sent, or the reason it can't. Nothing is written.
-function rtbookFile(workspace, id) {
+function rtbookFile(workspace, id, options = {}) {
   refuseLocked(workspace);
   const project = workspace.open();
-  return { data: toRtbook(project, id), title: project.getItem(id).title };
+  return { data: toRtbook(project, id, options), title: project.getItem(id).title };
+}
+
+// What the questions before sending to RT Press show: the book's parts and chapters in the order they will go, with their words,
+// which pages have words to be made, the answers already filled in, and the things the summary line says. Nothing is written, and a
+// project with a password is refused first, as it is everywhere here.
+function pressQuestions(workspace, id) {
+  refuseLocked(workspace);
+  const project = workspace.open();
+  const { json, sections, details } = rtbookOf(project, id);
+  const outline = project.outline();
+  const words = (sectionId) => findNode(outline, sectionId)?.words ?? 0;
+  const list = sections.map((section) => ({ id: section.id, type: section.type, title: section.title, words: section.type === 'chapter' ? words(section.id) : 0 }));
+  return {
+    id,
+    title: json.title,
+    author: json.details.author ?? '',
+    hasCover: Boolean(json.cover),
+    hasParts: list.some((section) => section.type === 'part'),
+    sections: list,
+    words: list.reduce((sum, section) => sum + section.words, 0),
+    chapters: list.filter((section) => section.type === 'chapter').length,
+    pages: pagesWithWords(details),
+    answers: defaultSend(list, details),
+  };
 }
 
 // Builds the whole file before touching the disk, so a book that can't be sent leaves nothing behind.
@@ -142,5 +172,5 @@ async function exportProtectedRtbook(workspace, { id, file, password }) {
 }
 
 module.exports = {
-  DETAILS, MAX_PASSWORD, checkFilePassword, checkRtbook, exportProtectedRtbook, exportRtbook, refuseLocked, rtbookFile, rtbookOf, sealRtbook, toRtbook, writeWhole,
+  DETAILS, MAX_PASSWORD, checkFilePassword, checkRtbook, exportProtectedRtbook, exportRtbook, pressQuestions, refuseLocked, rtbookFile, rtbookOf, sealRtbook, toRtbook, writeWhole,
 };

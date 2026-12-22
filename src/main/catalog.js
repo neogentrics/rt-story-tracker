@@ -3,7 +3,7 @@
 // password is in it only while the author has it open. Any other is opened for the moment it takes. A locked one that isn't open
 // is named as the lock screen names it, and nothing in it is read.
 const { readingOrder } = require('../shared/reading-order');
-const { cleanTodos, parseCatalog, parseDone, parseTodos, storedEntry } = require('../shared/catalog');
+const { cleanSent, cleanTodos, parseCatalog, parseDone, parseSent, parseTodos, storedEntry } = require('../shared/catalog');
 const { cleanDetails, parseDetails } = require('../shared/details');
 
 // The chapters of a book in the order they are read, parts or not. Each says whether the author marked it done.
@@ -34,6 +34,7 @@ function booksOf(project) {
         seriesNumber,
         ...parseCatalog(item.catalog),
         todos: parseTodos(item.catalog),
+        sent: parseSent(item.catalog),
         chapters: chaptersOf(project, node),
       });
       return;
@@ -81,7 +82,7 @@ function liveItem(project, id, kinds) {
 }
 
 // What is already kept on an item, so that saving one part never loses another.
-const kept = (item) => ({ ...parseCatalog(item.catalog), todos: parseTodos(item.catalog), done: parseDone(item.catalog) });
+const kept = (item) => ({ ...parseCatalog(item.catalog), todos: parseTodos(item.catalog), done: parseDone(item.catalog), sent: parseSent(item.catalog) });
 
 function writeEntry(project, { bookId, status, editions, seriesName, seriesNumber }) {
   const item = project.getItem(String(bookId));
@@ -98,6 +99,14 @@ function writeEntry(project, { bookId, status, editions, seriesName, seriesNumbe
 function writeTodos(project, { bookId, todos }) {
   const item = bookId ? liveItem(project, bookId, ['book']) : liveItem(project, project.id, ['project']);
   project.putItem({ id: item.id, catalog: storedEntry({ ...kept(item), todos: cleanTodos(todos) }) });
+}
+
+// A book was sent somewhere. Only what happened is kept: where, which day, and how it got there.
+function writeSent(project, { bookId, to, day, how, opened }) {
+  const item = liveItem(project, bookId, ['book']);
+  const before = parseSent(item.catalog);
+  const next = cleanSent([...before, { to, day, how, opened }]);
+  project.putItem({ id: item.id, catalog: storedEntry({ ...kept(item), sent: next }) });
 }
 
 // A chapter is done or it isn't. Only that mark changes, and the chapter's words never do.
@@ -140,4 +149,7 @@ function readingOrderOf(workspace) {
   return { projectId: project.id, ...readingOrder({ books, timeline }), books: books.length };
 }
 
-module.exports = { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone };
+// Called by the app itself after a send, never from the window, so what it says is the app's own.
+const recordSent = (workspace, input) => withProject(workspace, input, writeSent);
+
+module.exports = { listCatalog, readingOrderOf, recordSent, saveCatalogEntry, saveTodos, setChapterDone };
