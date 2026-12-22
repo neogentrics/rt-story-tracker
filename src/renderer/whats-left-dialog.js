@@ -127,6 +127,7 @@ export async function openWhatsLeft({ api, onError }) {
               el('span', {}, chapter.title || 'Untitled chapter'),
             ),
             el('small', {}, words(chapter.words)),
+            chapter.notes?.length ? el('ul', { class: 'whats-left-notes', 'aria-label': `To-dos in the notes on ${chapter.title || 'this chapter'}` }, chapter.notes.map((note) => el('li', { 'data-note': note.id }, note.text))) : null,
           )),
         )
         : null,
