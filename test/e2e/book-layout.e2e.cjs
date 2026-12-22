@@ -41,6 +41,9 @@ function standIn() {
 
 const paragraph = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
 const LONG = Array.from({ length: 60 }, (_, n) => paragraph(`This is long paragraph number ${n}. The lamp swung in the wind and the water slapped at the stones below. Nobody came.`));
+// Words with a colour of their own: a highlight, letters in a colour, and both together. Made up, like the rest.
+const marked = (marks, text) => ({ type: 'text', text, marks: marks.map(([type, color]) => ({ type, attrs: { color } })) });
+const COLOURED = { type: 'paragraph', content: [marked([['highlight', '#ffff00']], 'The signal lamp'), { type: 'text', text: ' was ' }, marked([['textColor', '#c00000']], 'red as a coal'), { type: 'text', text: ' and ' }, marked([['highlight', '#00ffff'], ['textColor', '#2e7d32']], 'green on blue'), { type: 'text', text: '.' }] };
 const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج.';
 
 (async () => {
@@ -83,7 +86,7 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
     await api.saveChapter({ id: chapter, title: 'The Harbour', body: JSON.stringify({ type: 'doc', content: body }) });
     await api.saveSettings({ readAloud: { carryOn: false, voice: 'Desk Voice' }, theme: 'light' });
     return { chapter, bookId };
-  }, { body: [...LONG.slice(0, 3), paragraph(ARABIC), ...LONG.slice(3)] });
+  }, { body: [...LONG.slice(0, 1), COLOURED, ...LONG.slice(1, 3), paragraph(ARABIC), ...LONG.slice(3)] });
   await window.reload();
   await window.waitForSelector('body[data-state="ready"]');
   await window.locator('.project-open').first().click().catch(() => {});
@@ -512,6 +515,19 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
     }
   }
   assert.equal(seen.length, themes.length * book.PAPER_ORDER.length);
+  // Words with a colour of their own are shaded for the paper, whichever theme is chosen, so they read there as they do in print.
+  await chooseTheme('dark');
+  await window.selectOption('#reading-paper', 'black-cream');
+  await window.waitForFunction(() => document.querySelector('.book-spread').dataset.paper === 'black-cream');
+  const marks = await window.evaluate(() => {
+    const colour = (css) => { const node = document.querySelector(css); const style = getComputedStyle(node); return { fill: style.backgroundColor, ink: style.color }; };
+    return { highlight: colour('.book-view .page-text [data-highlight="#ffff00"]'), letters: colour('.book-view .page-text [data-color="#c00000"]'), both: colour('.book-view .page-text [data-highlight="#00ffff"] [data-color="#2e7d32"]'), behind: colour('.book-view .page-text [data-highlight="#00ffff"]') };
+  });
+  const rgbHex = (colour) => hex(colour);
+  assert.ok(contrast(rgbHex(marks.highlight.ink), rgbHex(marks.highlight.fill)) >= 7, `a highlight on paper in the dark theme: ${JSON.stringify(marks.highlight)}`);
+  assert.ok(contrast(rgbHex(marks.letters.ink), '#d6caad') >= 4.5, `coloured letters on paper in the dark theme: ${JSON.stringify(marks.letters)}`);
+  assert.ok(contrast(rgbHex(marks.both.ink), rgbHex(marks.behind.fill)) >= 4.5, `coloured letters on a highlight on paper: ${JSON.stringify(marks)}`);
+  await chooseTheme('light');
   // Cream paper is warmer than white, and groundwood warmer and darker still.
   await chooseTheme('light');
   const bg = async (id) => { await window.selectOption('#reading-paper', id); await window.waitForFunction((want) => document.querySelector('.book-spread').dataset.paper === want, id); return hex(await computed('.book-leaf-left', 'backgroundColor')); };
