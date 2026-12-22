@@ -41,6 +41,8 @@
 :root {
   --chrome: var(--panel);
   --font-sans: var(--ui-font);
+  --font-serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
   --chrome-border: var(--panel-edge);
   --page: var(--sheet);
   --page-shadow: var(--soft-shadow);

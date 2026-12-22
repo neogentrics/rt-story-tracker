@@ -82,7 +82,7 @@ export function renderLock(root, { title, computer, open, onBack, note = null })
   root.replaceChildren(
     el(
       'main',
-      { class: 'home' },
+      { class: 'home screen' },
       el(
         'section',
         { id: 'lock-screen', class: 'home-card' },

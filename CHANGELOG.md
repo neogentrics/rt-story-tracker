@@ -10,10 +10,13 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ### Added
 - **The Book catalog.** *View, Book Catalog…*, or *Book catalog* on the Library screen, lists the books in all your projects, grouped by series, with a filter by status. *Edit* sets a book's writing status (Planning, Drafting, Revising, Finished or On hold), its series and number, and its published editions: format, edition, date and store links. The series is the same one as in Book Details. A project with a password shows its books only while it is open.
 
+- **Your own fonts.** *Preferences, Appearance, Typeface* has six typefaces that come with the app (the three easier to read ones included) and *Add a font…* for your own: a woff2, woff, ttf or otf file. It is copied into this app's data folder, never sent anywhere, and used for the page you write on. You are responsible for the licence of a font you add. Crystal also has its Sapphire option there.
+
 ### Fixed
 - **Export for RT Press sends the series.** The series name and the book's number in the series, from Book Details, were left out of the `.rtbook` file, so RT Press had nothing to put on the title page.
 
 ### Changed
+- **Takes in the shared theme `v0.7.0`** (it was `v0.6.0`): the choice of colours, look and typeface is the shared one, so it looks and works the same as in the other Recon Towers apps. Each look now also lies behind the Library and the lock screen, and quietly under the page; High Contrast stays flat. The Glass page is a little more solid (93%).
 - **Updates match RT Markdown Reader.** The update library can no longer crash the app if the console it writes to has closed, and *Check for Updates* now says why a download failed, then tries again in the background.
 - **A project opened by 4.0 can’t be opened by 3.16.4 or earlier.** The Book catalog adds a column for the status and editions, so a copy of each project from before is kept the first time 4.0 opens it.
 

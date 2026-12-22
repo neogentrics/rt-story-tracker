@@ -1,10 +1,12 @@
-import { BACKUP_EVERY, LIMITS, LOCK_AFTER, LOOKS, PAGE_FONTS, THEMES, THEME_GROUPS, UI_FONTS, surfaceFor } from '../shared/themes.js';
+import { BACKUP_EVERY, LIMITS, LOCK_AFTER, PAGE_FONTS, UI_FONTS, surfaceFor } from '../shared/themes.js';
+import { fonts, lists } from './appearance.js';
 import { createAppsPanel } from './apps-panel.js';
 import { createClaudeSettings } from './claude-prefs.js';
 import { el } from './dom.js';
 import { openHelp } from './help-dialog.js';
 import { icon } from './icons.js';
 import { applyLook } from './look.js';
+import { mountPicker } from './shared/theme/picker.js';
 import { readingSection } from './reading-prefs.js';
 import { createShortcutsEditor, stopShortcutCapture } from './shortcuts-editor.js';
 
@@ -20,30 +22,6 @@ function select(id, options, value, onChange) {
   );
   control.value = value;
   return control;
-}
-
-// The themes, as the shared list has them: following the computer first, then each group under its heading. Beside its name, a
-// small picture of the chosen one: its desk, its page and its accent.
-function themeField(value, onChange) {
-  const dark = window.matchMedia('(prefers-color-scheme: dark)');
-  const swatch = el('span', { class: 'theme-swatch', 'aria-hidden': 'true' });
-  const draw = (name) => {
-    const { desk, page, accent } = THEMES[name === 'system' ? (dark.matches ? 'dark' : 'light') : name].swatch;
-    swatch.replaceChildren(...[desk, page, accent].map((colour) => {
-      const part = el('span');
-      part.style.background = colour;
-      return part;
-    }));
-  };
-  const control = el(
-    'select',
-    { id: 'pref-theme', onchange: () => { draw(control.value); onChange(control.value); } },
-    el('option', { value: 'system' }, 'Same as this computer'),
-    THEME_GROUPS.map((group) => el('optgroup', { label: group.label }, Object.entries(THEMES).filter(([, theme]) => theme.group === group.id).map(([id, theme]) => el('option', { value: id }, theme.label)))),
-  );
-  control.value = value;
-  draw(value);
-  return field(['Theme', swatch], control);
 }
 
 function range(id, name, value, onChange) {
@@ -62,12 +40,6 @@ function wordRow(word, onRemove) {
   );
 }
 
-// What's said under the Look box. A theme that's only ever drawn one way says so.
-function lookWords(theme) {
-  if (THEMES[theme]?.flat) return `${THEMES[theme].label} is always Solid. Your choice comes back with another theme.`;
-  return 'A finish for the app’s own panels, with any theme. It’s left off when your computer asks for more contrast or uses its own colours, and Glass also when it asks for less transparency.';
-}
-
 // Set while the window is open, so a change made somewhere else, such as the View menu, shows in it too.
 let showSettings = null;
 export const settingsChanged = (settings) => showSettings?.(settings);
@@ -75,7 +47,7 @@ export const settingsChanged = (settings) => showSettings?.(settings);
 // Preferences is a window with its sections listed on the left and the chosen section's settings on the right, as RT Markdown Reader's
 // is. It's sized to the app window, and only the right side scrolls. Everything changes as it's picked, so there's nothing to apply and
 // nothing to lose.
-export async function openPreferences(api, { section = 'general' } = {}) {
+export async function openPreferences(api, { section = 'general' } = {}, addedFonts = null) {
   stopShortcutCapture();
   document.getElementById('help-dialog')?.remove();
   document.getElementById('preferences')?.remove();
@@ -86,15 +58,30 @@ export async function openPreferences(api, { section = 'general' } = {}) {
     applyLook(settings);
     showLook();
   };
-  const lookSelect = select('pref-surface', LOOKS, surfaceFor(settings.theme, settings.surface), (value) => change('surface', value));
-  lookSelect.setAttribute('aria-describedby', 'pref-look-note');
-  const lookNote = el('p', { id: 'pref-look-note', class: 'quiet-note' });
-  const showLook = () => {
-    lookSelect.value = surfaceFor(settings.theme, settings.surface);
-    lookSelect.disabled = Boolean(THEMES[settings.theme]?.flat);
-    lookNote.textContent = lookWords(settings.theme);
+  // The shared picker: colours, look and typeface, each chosen on its own (recon-theme v0.7.0). Following the computer is this app's own
+  // first choice above the colours. The look is the one drawn, so a flat theme shows Solid; the choice comes back with another theme.
+  const picker = el('div', { id: 'pref-picker' });
+  const choiceOf = (saved) => ({ theme: saved.theme, look: surfaceFor(saved.theme === 'system' ? 'light' : saved.theme, saved.surface), crystal: saved.crystal, font: saved.font });
+  const pickerOptions = {
+    themes: lists.themes,
+    looks: lists.looks,
+    fonts,
+    userFonts: addedFonts,
+    auto: { id: 'system', label: 'Same as this computer' },
+    text: { themeOwnNote: 'Uses the Page font chosen below.', fontsHint: 'The typeface for the page you write on. The theme’s own uses the Page font chosen below.' },
+    choice: choiceOf(settings),
+    onChange: async (picked) => {
+      // A flat theme draws Solid whatever was chosen. Picking it must not overwrite the look the person chose, so it comes back with another theme.
+      const shown = choiceOf(settings).look;
+      const patch = { theme: picked.theme, crystal: picked.crystal, font: picked.font };
+      if (picked.look !== shown) patch.surface = picked.look;
+      settings = await api.saveSettings(patch);
+      applyLook(settings);
+    },
   };
-  showLook();
+  const mounted = mountPicker(picker, pickerOptions);
+  // A change made somewhere else, such as View, Look, shows in the picker too.
+  const showLook = () => mounted.update(choiceOf(settings));
 
   const words = el('ul', { id: 'dictionary-words', class: 'word-list' });
   const showWords = async () => {
@@ -138,7 +125,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
     }
   };
 
-  const apps = createAppsPanel(api, { onClaudeSettings: () => openPreferences(api, { section: 'ai' }) });
+  const apps = createAppsPanel(api, { onClaudeSettings: () => openPreferences(api, { section: 'ai' }, addedFonts) });
   const problem = el('p', { class: 'dialog-error', role: 'alert', hidden: true });
   const reading = readingSection({
     api,
@@ -197,9 +184,7 @@ export async function openPreferences(api, { section = 'general' } = {}) {
       id: 'appearance',
       label: 'Appearance',
       body: () => [
-        themeField(settings.theme, (value) => change('theme', value)),
-        field('Look', lookSelect),
-        lookNote,
+        picker,
         field('Page font', select('pref-page-font', PAGE_FONTS, settings.pageFont, (value) => change('pageFont', value))),
         field('App font', select('pref-ui-font', UI_FONTS, settings.uiFont, (value) => change('uiFont', value))),
         field('Text size', range('pref-text-size', 'textSize', settings.textSize, (value) => change('textSize', value))),

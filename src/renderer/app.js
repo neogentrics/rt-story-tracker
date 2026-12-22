@@ -1,7 +1,8 @@
 import { IdleClock } from '../shared/idle.js';
 import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
-import { applyLook } from './look.js';
+import { applyLook, useAddedFonts } from './look.js';
+import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
 import { openHelp } from './help-dialog.js';
@@ -19,6 +20,7 @@ import { WritingRoom } from './writing-room.js';
 import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
 
 const api = window.storyTracker;
+const addedFonts = createAddedFonts(api);
 const root = document.getElementById('app');
 const LAST_PROJECT = 'lastProject';
 
@@ -50,7 +52,7 @@ async function enterRoom(opened, { practice = false } = {}) {
   if (!practice) remember.set(LAST_PROJECT, opened.id);
   lockedOpen = Boolean(opened.locked);
   idle.used();
-  room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}), onSecurity: showSecurity, onReopen: reopenWith, remember, onUsed: () => idle.used() });
+  room = new WritingRoom(root, opened, { api, onLibrary: leaveRoom, onPreferences: (section) => openPreferences(api, section ? { section } : {}, addedFonts), onSecurity: showSecurity, onReopen: reopenWith, remember, onUsed: () => idle.used() });
   // The dot for a waiting update moves to this screen's Preferences button.
   notice?.refresh();
   await room.start();
@@ -240,7 +242,7 @@ async function showHome() {
   const [projects, waiting] = await Promise.all([api.listProjects(), api.inboxList()]);
   renderHome(root, {
     api,
-    onPreferences: () => openPreferences(api),
+    onPreferences: () => openPreferences(api, {}, addedFonts),
     projects,
     waiting,
     onOpen: (id) => run(async () => enterRoom(await api.openProject(id))),
@@ -513,7 +515,7 @@ function onMenu(command) {
   if (command === 'catalog') showCatalog();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
-  if (command === 'preferences') openPreferences(api);
+  if (command === 'preferences') openPreferences(api, {}, addedFonts);
   if (command === 'settings-changed') {
     api.settings().then((saved) => {
       applyLook(saved);
@@ -568,7 +570,7 @@ function onMenu(command) {
   if (command === 'inbox') room?.showInbox();
   if (command === 'claude') {
     if (room) room.claude.open();
-    else openPreferences(api, { section: 'ai' });
+    else openPreferences(api, { section: 'ai' }, addedFonts);
   }
   if (command === 'lock') {
     if (lockedOpen) lockProject();
@@ -594,6 +596,9 @@ async function start() {
   watchForIdle();
   let openedWithFile = false;
   await run(async () => {
+    // The fonts a person added come back first, so the very first screen is already set in the one they chose.
+    await addedFonts.loadAll().catch(() => {});
+    useAddedFonts(addedFonts);
     const settings = await api.settings();
     applyLook(settings);
     const status = await api.status();

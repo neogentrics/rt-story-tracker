@@ -202,40 +202,37 @@ const PASSWORD = 'nine quiet lanterns';
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');
-  assert.deepEqual(await window.$$eval('#prefs-pane-appearance select, #prefs-pane-appearance input', (nodes) => nodes.slice(0, 2).map((node) => node.id)), ['pref-theme', 'pref-surface']);
-  assert.deepEqual(await window.$$eval('#pref-surface option', (options) => options.map((option) => [option.value, option.textContent])), [['solid', 'Solid'], ['metallic', 'Metallic'], ['glass', 'Glass'], ['crystal', 'Crystal'], ['neon', 'Neon Glow'], ['matte', 'Matte'], ['retro', 'Retro CRT'], ['holographic', 'Holographic'], ['carbon', 'Carbon']]);
-  // The themes as the shared list has them: following the computer first, then each group under its heading.
-  assert.deepEqual(await window.$$eval('#pref-theme > *', (nodes) => nodes.map((node) => (node.tagName === 'OPTION' ? [node.textContent] : [node.label, ...[...node.children].map((option) => `${option.value}=${option.textContent}`)]))), [
-    ['Same as this computer'],
-    ...THEME_GROUPS.map((group) => [group.label, ...Object.entries(THEMES).filter(([, theme]) => theme.group === group.id).map(([id, theme]) => `${id}=${theme.label}`)]),
-  ]);
-  // Beside the box, a small picture of the theme: its desk, page and accent.
-  await window.selectOption('#pref-theme', 'plum');
+  // The shared picker (recon-theme v0.7.0): colours, look and typeface, each a group of radio buttons.
+  const colour = (id) => `#pref-picker [data-sec="colours"] .rt-opt[data-value="${id}"]`;
+  const lookOpt = (id) => `#pref-picker [data-sec="looks"] .rt-opt[data-value="${id}"]`;
+  assert.deepEqual(await window.$$eval('#pref-picker [data-sec]', (nodes) => nodes.map((node) => node.dataset.sec)), ['colours', 'looks', 'fonts']);
+  assert.deepEqual(await window.$$eval('#pref-picker [data-sec="looks"] .rt-opt', (nodes) => nodes.map((node) => [node.dataset.value, node.querySelector('.rt-name').textContent])), [['solid', 'Solid'], ['metallic', 'Metallic'], ['glass', 'Glass'], ['crystal', 'Crystal'], ['neon', 'Neon Glow'], ['matte', 'Matte'], ['retro', 'Retro CRT'], ['holographic', 'Holographic'], ['carbon', 'Carbon']]);
+  // The themes as the shared list has them: following the computer first, then each theme in its group.
+  const shownThemes = await window.$$eval('#pref-picker [data-sec="colours"] .rt-opt', (nodes) => nodes.map((node) => node.dataset.value));
+  assert.deepEqual(shownThemes, ['system', ...THEME_GROUPS.flatMap((group) => Object.entries(THEMES).filter(([, theme]) => theme.group === group.id).map(([id]) => id))]);
+  // On each theme, a small picture of its desk, page and accent.
+  assert.match(await window.$eval(colour('plum') + ' .rt-chip', (node) => node.style.background), /linear-gradient/);
+  await window.click(colour('plum'));
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'plum');
-  const drawnAs = (colours) => window.evaluate((wanted) => {
-    const probe = document.createElement('span');
-    return wanted.map((colour) => { probe.style.background = colour; return probe.style.background; });
-  }, colours);
-  assert.deepEqual(await window.$$eval('.theme-swatch > span', (parts) => parts.map((part) => part.style.background)), await drawnAs([THEMES.plum.swatch.desk, THEMES.plum.swatch.page, THEMES.plum.swatch.accent]));
-  await window.selectOption('#pref-theme', 'light');
+  assert.equal(await window.getAttribute(colour('plum'), 'aria-checked'), 'true');
+  await window.click(colour('light'));
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'light');
-  await window.selectOption('#pref-surface', 'metallic');
+  await window.click(lookOpt('metallic'));
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
   assert.equal(await window.evaluate(() => window.storyTracker.settings().then((saved) => saved.surface)), 'metallic');
   assert.deepEqual(await viewLook(app), [['Solid', 'radio', false, true], ['Metallic', 'radio', true, true], ['Glass', 'radio', false, true], ['Crystal', 'radio', false, true], ['Neon Glow', 'radio', false, true], ['Matte', 'radio', false, true], ['Retro CRT', 'radio', false, true], ['Holographic', 'radio', false, true], ['Carbon', 'radio', false, true]]);
   await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('look-glass').click());
-  await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass' && document.querySelector('#pref-surface').value === 'glass');
-  // High Contrast is drawn one way only. The box says so, and the choice comes back with another theme.
+  await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass' && document.querySelector('#pref-picker [data-sec="looks"] .rt-opt[data-value="glass"]').getAttribute('aria-checked') === 'true');
+  // High Contrast is drawn one way only. The picker says so, and the choice comes back with another theme.
   for (const [theme, shown] of [['contrast', 'solid']]) {
-    await window.selectOption('#pref-surface', 'metallic').catch(() => null);
-    await window.selectOption('#pref-theme', theme);
+    await window.click(lookOpt('metallic'));
+    await window.click(colour(theme));
     await window.waitForFunction((wanted) => document.documentElement.dataset.surface === wanted, shown);
-    assert.deepEqual([await window.inputValue('#pref-surface'), await window.isDisabled('#pref-surface')], [shown, true]);
-    assert.match(await window.textContent('#pref-look-note'), /is always/);
+    assert.equal(await window.getAttribute(lookOpt(shown), 'aria-checked'), 'true');
+    assert.match(await window.textContent('#pref-picker .rt-flat'), /always flat/);
     assert.deepEqual((await viewLook(app)).map((item) => [item[2], item[3]]), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon'].map((id) => [id === shown, id === shown]), `${theme} in the View menu`);
-    await window.selectOption('#pref-theme', 'light');
+    await window.click(colour('light'));
     await window.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
-    assert.equal(await window.isDisabled('#pref-surface'), false);
   }
   await window.click('#pref-close');
   await window.waitForSelector('#preferences', { state: 'detached' });

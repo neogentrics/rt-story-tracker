@@ -86,6 +86,9 @@ const DEFAULT_SETTINGS = {
   pageWidth: 46,
   spellcheck: true,
   surface: 'solid',
+  // The blue version of Crystal, and the typeface for the page: 'theme' (the Page font below it), a family from the shared list, or 'user:' and an added font's file.
+  crystal: false,
+  font: 'theme',
   backupFolder: '',
   backupEvery: 'off',
   backupKeep: 10,
@@ -109,6 +112,9 @@ function surfaceFor(themeName, chosen) {
   if (theme.flat) return 'solid';
   return Object.hasOwn(LOOKS, chosen) ? chosen : DEFAULT_SETTINGS.surface;
 }
+
+// A typeface choice: the theme's own, one of the shared families by id, or a font the author added, by its file name (fonts-folder.mjs).
+const FONT_CHOICE = /^(?:[a-z][a-z0-9-]{0,40}|user:[\p{L}\p{N}][\p{L}\p{N} .]{0,78}\.(?:woff2|woff|ttf|otf))$/u;
 
 const LIMITS = { textSize: [14, 28], readingSize: [18, 40], pageWidth: [32, 64], backupKeep: [1, 100] };
 const LOCK_AFTER = { 0: { label: 'Never' }, 5: { label: 'After 5 minutes' }, 15: { label: 'After 15 minutes' }, 30: { label: 'After 30 minutes' }, 60: { label: 'After an hour' } };
@@ -134,6 +140,8 @@ function cleanSettings(input) {
     spellcheck: source.spellcheck !== false,
     // Up to 3.10 there was only a Glass tick box, kept as `glass`. Ticked is now the Glass look, and anything else Solid.
     surface: Object.hasOwn(LOOKS, source.surface) ? source.surface : source.glass === true ? 'glass' : DEFAULT_SETTINGS.surface,
+    crystal: source.crystal === true,
+    font: typeof source.font === 'string' && FONT_CHOICE.test(source.font) ? source.font : DEFAULT_SETTINGS.font,
     backupFolder: typeof source.backupFolder === 'string' ? source.backupFolder : '',
     backupEvery: known(source.backupEvery, BACKUP_EVERY, 'backupEvery'),
     backupKeep: Math.round(within('backupKeep')),

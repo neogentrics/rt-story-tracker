@@ -14,7 +14,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-preferences-'));
 // Each section, in order, and the settings that have to be in it.
 const SECTIONS = [
   ['general', 'General', ['#pref-reopen', '#pref-check-updates', '#pref-releases']],
-  ['appearance', 'Appearance', ['#pref-theme', '#pref-surface', '#pref-page-font', '#pref-ui-font', '#pref-text-size', '#pref-page-width']],
+  ['appearance', 'Appearance', ['#pref-picker [data-sec="colours"]', '#pref-picker [data-sec="looks"]', '#pref-picker [data-sec="fonts"]', '#pref-page-font', '#pref-ui-font', '#pref-text-size', '#pref-page-width']],
   ['editing', 'Editing', ['#pref-spellcheck', '#new-word', '#dictionary-words']],
   ['reading', 'Reading Aloud', ['#pref-voice', '#pref-speed', '#pref-carry-on', '#pref-natural', '#pref-pace', '#pref-quality', '#pref-warmth', '#pref-breathing', '#pref-output']],
   ['backups', 'Backups', ['#backup-folder', '#backup-choose', '#pref-backup-every', '#pref-backup-keep', '#backup-now', '#backup-note']],

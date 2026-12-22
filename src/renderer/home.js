@@ -80,7 +80,7 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
       bar,
     el(
       'main',
-      { class: 'home' },
+      { class: 'home screen' },
       el(
         'section',
         { class: 'home-card' },
@@ -115,7 +115,7 @@ export function renderFailure(root, message) {
   root.replaceChildren(
     el(
       'main',
-      { class: 'home' },
+      { class: 'home screen' },
       el(
         'section',
         { class: 'home-card' },
