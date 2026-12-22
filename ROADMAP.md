@@ -466,6 +466,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 | 🙋 AI assist (optional) | M | Proofread, rewrite, shorten, translate or summarise a selection. You see the change and accept it. |
 | 🙋 Your choice of AI | M | Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a local model through Ollama or LM Studio, with a different model for each task if you like. Your own account and key. |
 | 🙋 Claude Code | S | Use a Claude Code sign-in instead of a key, and Open in Claude Code from a project. |
+| Word colours and highlights on import | M | Asked for in [issue 120](https://github.com/neogentrics/rt-story-tracker/issues/120). Keep a Word file's text colours and highlights when it is imported, as its comments already are. Not an AI piece; listed here as a 4.1 item. Design first. |
 
 **Test:** proofread a selection with a local model, with the computer offline.
 
