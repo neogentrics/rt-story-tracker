@@ -50,6 +50,33 @@ const HELP_TOPICS = [
     ],
   },
   {
+    id: 'whats-left',
+    title: 'What’s left and to-dos',
+    body: [
+      'View, then What’s Left, or What’s left on the Library screen, shows every book in your projects with how far it has come: how many chapters are done, its words, which chapter is next and how many to-dos are open. It is worked out from your books each time, so it is never out of date.',
+      'Open a book there to see its chapters and tick each one when it’s done. Ticking a chapter doesn’t change the chapter. Each book has a list of to-dos, and so has the whole project: type one and press Enter, tick it off when it’s done, or remove it. A list holds up to 200.',
+      'To-dos in the text: a note on a chapter that begins with To-do (or Todo, or TODO, with a colon or a dash if you like) is listed under that chapter and counts among the open to-dos. Take the note away, or change how it begins, and it is gone from the list.',
+      'The books in a project with a password are listed only while that project is open.',
+    ],
+  },
+  {
+    id: 'send-to-press',
+    title: 'Sending a book to RT Press',
+    body: [
+      'File, then This Project, then Send to RT Press, or Send to RT Press on a finished book in the Book catalog (for a book in the project that is open), sends the whole book to RT Press, where you set it up for KDP, Lulu or another printer. It asks a few short questions first, each already answered: is this the order of the book (untick a chapter to leave it behind, mark a prologue or an epilogue, move a chapter up or down), should each part have a title page, which pages go before the story and which after, and the size and paper. RT Press decides the size and paper unless you choose them here.',
+      'The last question names the book and asks Is this ready to send to RT Press? Nothing is sent until you say Yes. If RT Press is open and linked it asks you before it opens the book. If it isn’t open it is started with the book, and asks you then. If it isn’t on this computer you can get it, or save the book as a .rtbook file to open on another computer. The book is made in a private folder of this app’s and removed when the app closes. A project with a password is never sent.',
+      'A book that reached RT Press has the day written down: under the book in the Book catalog, and in What’s left under Where this was sent.',
+    ],
+  },
+  {
+    id: 'reading-order',
+    title: 'Reading order',
+    body: [
+      'View, then Reading Order, lists the books of the open project twice, side by side. On the left they are in the order they were published, by the first day among each book’s editions in the Book catalog. On the right they are in the order their stories happen, by the earliest dated event on the Timeline that names the book. A line at the top says whether the two orders differ, so you can see where a prequel or a story set earlier falls.',
+      'A book with no date on one side is listed under No date yet and takes no place in that order. Add an edition date in the Book catalog, or put the book in an event’s Series or books field on the Timeline, and it moves into place. An event that names only a series doesn’t date the books in it. Nothing is stored: it is worked out from your books each time you open it.',
+    ],
+  },
+  {
     id: 'records',
     title: 'Records and the story bible',
     body: [

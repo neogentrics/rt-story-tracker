@@ -5,6 +5,8 @@ import { applyLook, useAddedFonts } from './look.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
+import { openReadingOrder } from './reading-order-dialog.js';
+import { openWhatsLeft } from './whats-left-dialog.js';
 import { openHelp } from './help-dialog.js';
 import { askFirstStart, offerBookFolder } from './first-start-dialog.js';
 import { offerLinkAll } from './link-all-dialog.js';
@@ -266,6 +268,7 @@ async function showHome() {
     },
     onShowTrash: () => showProjectTrash(),
     onCatalog: () => showCatalog(),
+    onWhatsLeft: () => showWhatsLeft(),
     onRemoveSample: (id) => {
       const sure = window.confirm('Remove the sample? Anything you wrote in it goes with it.');
       if (sure) run(async () => {
@@ -335,7 +338,34 @@ async function showCatalog() {
   try {
     await held?.flush();
     if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
-    await openCatalog({ api, onError: fail });
+    const open = held?.projectId;
+    await openCatalog({ api, onError: fail, canSend: (book) => Boolean(open) && book.projectId === open, onSend: (book) => held.showSendToPress(book.id) });
+  } catch (error) {
+    if (!held?.stopped) fail(error.message);
+  }
+}
+
+// View, What's Left, or the link in the Library. The same care as the catalog: what's being written is saved first.
+async function showWhatsLeft() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  try {
+    await held?.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openWhatsLeft({ api, onError: fail });
+  } catch (error) {
+    if (!held?.stopped) fail(error.message);
+  }
+}
+
+// View, Reading Order: the open project's books in publication order and in story order.
+async function showReadingOrder() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  try {
+    await held?.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openReadingOrder({ api, onError: fail });
   } catch (error) {
     if (!held?.stopped) fail(error.message);
   }
@@ -504,6 +534,20 @@ const KEEPS_READING = new Set([
   'help-center', 'shortcuts', 'about', 'security', 'lock', 'auto-lock', 'restart-to-update', 'dictionary-changed',
 ]);
 
+// RT Press started this app to ask for a book ("Import from RT Story Tracker"). Nothing is sent by this: the questions and the last Yes
+// are the ones Send to RT Press always asks. It waits for the app to be ready, since it may have been started just for this.
+async function pressImport() {
+  for (let waited = 0; document.body.dataset.state !== 'ready' && waited < 300; waited += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+  if (room?.bookId) {
+    room.showInfo('RT Press wants to import a book. Answer the questions to send the book that’s open.');
+    await room.showSendToPress();
+    return;
+  }
+  const words = 'RT Press wants to import a book. Open the project that has it, open the book, then choose File, This Project, Send to RT Press.';
+  if (room) room.showMessage(words);
+  else window.alert(words);
+}
+
 function onMenu(command) {
   stopShortcutCapture();
   if (room?.readingMode.open && !KEEPS_READING.has(command)) {
@@ -514,6 +558,9 @@ function onMenu(command) {
   if (command === 'reading-book') room?.readingMode.toggleBook();
   if (command === 'library') leaveRoom();
   if (command === 'catalog') showCatalog();
+  if (command === 'whats-left') showWhatsLeft();
+  if (command === 'press-import') pressImport();
+  if (command === 'reading-order') showReadingOrder();
   if (command === 'new-chapter') room?.newChapterFromMenu();
   if (command === 'new-book') room?.newBookFromMenu();
   if (command === 'preferences') openPreferences(api, {}, addedFonts);
@@ -554,6 +601,7 @@ function onMenu(command) {
   if (command === 'export-book') room?.showExport();
   if (command === 'export-audio') room?.showAudioExport();
   if (command === 'export-rtbook') room?.showRtbookExport();
+  if (command === 'send-to-press') room?.showSendToPress();
   if (command === 'book-folder') room?.showBookFolder();
   if (command === 'read-aloud') room?.readAloud();
   if (command === 'import') room?.showImport();

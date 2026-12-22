@@ -6460,3 +6460,140 @@ button.tree-fold {
     display: none;
   }
 }
+
+/* What's left */
+.whats-left-book > summary,
+.whats-left-project > summary {
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+
+.whats-left-book progress {
+  width: 100%;
+  height: 8px;
+}
+
+.whats-left-state {
+  color: var(--ink-soft);
+}
+
+.whats-left-chapters,
+.todo-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.whats-left-chapters li,
+.todo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.whats-left-chapters li.done label span,
+.todo.done label span {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+
+.whats-left-chapters label,
+.todo label {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.todo-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.todo-form .todo-add {
+  flex: 1;
+}
+
+/* Reading order */
+.reading-order-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 24px;
+}
+
+.reading-order-list {
+  margin: 8px 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+}
+
+.reading-order-list li {
+  display: grid;
+  gap: 2px;
+}
+
+.reading-order-rest h4 {
+  margin: 12px 0 4px;
+}
+
+.reading-order-rest ul {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+/* Send to RT Press */
+.send-press-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.send-press-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.send-press-list li label {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.send-press-part {
+  font-weight: 600;
+}
+
+.send-press-layout {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 8px 24px;
+}
+
+.catalog-sent {
+  margin: 2px 0 0;
+}
+
+.whats-left-chapters li {
+  flex-wrap: wrap;
+}
+
+.whats-left-notes {
+  flex-basis: 100%;
+  list-style: disc;
+  margin: 0 0 4px 26px;
+  padding: 0;
+  display: block;
+}
+
+.whats-left-notes li {
+  display: list-item;
+}

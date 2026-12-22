@@ -5,6 +5,40 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.5] - 2026-12-22
+
+### Added
+- **RT Press can ask for a book.** When RT Press starts this app with its *Import from RT Story Tracker*, the app says *RT Press wants to import a book* and, if a book is open, goes straight to the questions of Send to RT Press, ending in the same *Is this ready to send to RT Press?* If no project is open it says what to open and where to choose Send to RT Press. Nothing is sent by being asked: the last Yes is still yours. This app reads only that one exact request, from RT Press.
+
+## [4.0.4] - 2026-12-22
+
+### Added
+- **To-dos in the text.** A note on a chapter that begins with *To-do* (or *Todo*, or *TODO*, with a colon or a dash after it if you like) is a to-do in the text. It is listed under its chapter in What’s left and counts among the open to-dos. Nothing new is kept: take the note away, or change how it begins, and it is gone from the list.
+
+## [4.0.3] - 2026-12-22
+
+### Added
+- **Send to RT Press.** *File, This Project, Send to RT Press…*, or *Send to RT Press* on a finished book in the Book catalog (for a book in the project that is open), sends the whole book to RT Press to be set up for KDP, Lulu or another printer. It asks first, with every answer already filled in: is this the order of the book (untick what stays behind, mark a prologue or an epilogue, move chapters up and down), should each part have a title page, which pages go before the story and which after, and the size and paper, which RT Press decides unless you choose them here. Then one line names the book, its chapters and words and whether it has a cover, and asks *Is this ready to send to RT Press?* Nothing is sent without that Yes.
+- **How it gets there.** If RT Press is open and linked, the book goes over App Link and RT Press asks you before it opens it. Otherwise RT Press is started with the book as its only argument, and asks you then. If RT Press isn’t on this computer the window says so and offers *Get RT Press* or *Save as a .rtbook file instead*. The file is made in a private folder of this app’s and is removed when this app closes or next starts. A project with a password is never sent.
+- **Where this was sent.** A book that reached RT Press has the day written down: a line under it in the Book catalog, and a list in What’s left. A send you answered *Not now* to is not written down.
+
+### Changed
+- **A project opened by 4.0.3 can’t be opened by 4.0.2 or 4.0.1.** Where a book was sent is kept with the book’s catalog, and the older versions would drop it the next time they saved the catalog. A copy of each project from before is kept the first time 4.0.3 opens it.
+
+## [4.0.2] - 2026-12-22
+
+### Added
+- **Reading order.** *View, Reading Order…* shows the open project’s books twice, side by side: in the order they were published (by the first day among each book’s editions in the Book catalog) and in the order their stories happen (by the earliest dated event on the Timeline that names the book). It says in a line whether the two orders differ. A book with no date on one side is listed under *No date yet* and takes no place in that order. It is worked out each time it opens, so there is nothing to keep up to date, and nothing in your project changes.
+
+## [4.0.1] - 2026-12-22
+
+### Added
+- **What’s left.** *View, What’s Left…*, or *What’s left* on the Library screen, shows every book in every project with how far its chapters have come (*3 of 12 chapters done*), its words, which chapter is next and how many to-dos are open, grouped by series like the Book catalog. It is built from the real books each time, so it can’t go stale. Open a book to see its chapters and tick each one as it’s done. Ticking changes nothing in the chapter itself. The books in a project with a password are listed only while that project is open.
+- **To-dos.** Each book has a list, and so has the whole project: type one and press Enter, tick it off, remove it. A list holds up to 200. A copy of a book starts with none.
+
+### Changed
+- **A project opened by 4.0.1 can’t be opened by 4.0.0.** The to-dos and the done marks are kept with the book’s catalog, and 4.0.0 would lose them the next time it saved the catalog. A copy of each project from before is kept the first time 4.0.1 opens it.
+
 ## [4.0.0] - 2026-12-22
 
 ### Added
