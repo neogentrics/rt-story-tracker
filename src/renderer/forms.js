@@ -9,8 +9,8 @@ function askToDiscard() {
     const dialog = el(
       'dialog',
       { id: 'discard-typed', class: 'dialog', 'aria-labelledby': 'discard-typed-title' },
-      el('h2', { id: 'discard-typed-title' }, 'Discard what you typed?'),
-      el('p', {}, 'It hasn’t been saved.'),
+      el('h2', { id: 'discard-typed-title' }, 'Discard your changes?'),
+      el('p', {}, 'They haven’t been saved.'),
       el(
         'div',
         { class: 'dialog-actions' },

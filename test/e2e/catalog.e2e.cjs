@@ -66,6 +66,7 @@ const shots = process.env.RTST_SHOTS;
     await window.click('.catalog-edit');
     await window.selectOption('#catalog-status', 'on-hold');
     await window.click('#catalog-cancel');
+    await window.click('#discard-typed-yes'); // Something was changed, so it asks first.
     assert.equal(await window.textContent('.catalog-book .catalog-status'), 'Finished');
     await window.click('#catalog-close');
     await window.waitForSelector('#catalog', { state: 'detached' });
