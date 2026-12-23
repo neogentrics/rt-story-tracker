@@ -5,6 +5,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+### Added
+- **Buttons over a record’s notes.** Bold, italic, lists and left, center, right and justify, as on a chapter page.
+
 ### Fixed
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
 - **Closing never loses work.** If the latest changes can't be saved, the app stays open and says why. A comment or name still being typed is saved on the way out.

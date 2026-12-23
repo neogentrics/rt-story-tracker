@@ -1172,6 +1172,18 @@ textarea {
   background: linear-gradient(180deg, var(--panel), var(--panel-end));
 }
 
+/* The same buttons over a record's notes, outlined so each stands on the page. */
+.notes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  margin-block-end: 0.35rem;
+}
+
+.notes-bar .tool {
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
 /* A group wraps only where it can't fit on a line of its own, as with two pages side by side in a small window. */
 .tool-group {
   display: flex;
@@ -3156,12 +3168,12 @@ html[data-theme='contrast'] :is(.room-header, .reading-header, .format-bar, .spe
 }
 
 /* A centred or right-aligned list item takes its bullet with it. */
-.page-text li:has(> p[style*='text-align: center']) {
+:is(.page-text, .record-notes-text) li:has(> p[style*='text-align: center']) {
   width: fit-content;
   margin-inline: auto;
 }
 
-.page-text li:has(> p[style*='text-align: right']) {
+:is(.page-text, .record-notes-text) li:has(> p[style*='text-align: right']) {
   width: fit-content;
   margin-inline: auto 0;
 }
