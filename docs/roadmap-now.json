@@ -1,22 +1,34 @@
 {
   "now": {
-    "title": "4.0, the big update, is being built now",
-    "note": "3.16.4 is the latest release, out on 17 December 2026. The next release is 4.0, and it is in a pull request now: a Book catalog, Reading mode as an open book with page turns and a choice of paper, and the new shared look. What the plan used to call 3.17, Where every book stands, is now 4.0, all of it, and everything after it moved up one step. 4.0.0 goes out as soon as that first set is done and every check is green, and the rest of 4.0 (what’s left, to-dos, reading order, where a book was sent, Send to RT Press) follows as 4.0.1, 4.0.2 and so on. The companion app becomes 5.0. Older versions may not open a project once 4.0 has, so update every computer.",
+    "title": "4.0 is out: the catalog, Reading mode as a book, what’s left and sending to RT Press",
+    "note": "4.0.5 is the latest release, out on 22 December 2026. It holds all of 4.0: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
     "items": [
       {
-        "title": "4.0: Reading mode as a book",
+        "title": "4.0.1: what’s left and to-dos",
+        "text": "View, What’s Left, or What’s left on the Library screen: every book with its chapters ticked done by you, its words, what is next and its open to-dos. A to-do list for each book and for the whole project, up to 200 each. A chapter note that begins To-do (4.0.4) is listed under its chapter too, with nothing new kept."
+      },
+      {
+        "title": "4.0.2: reading order",
+        "text": "View, Reading Order: the open project’s books in publication order beside story order, taken from the first edition date and the earliest dated Timeline event that names the book."
+      },
+      {
+        "title": "4.0.3 to 4.0.5: send to RT Press",
+        "text": "File, This Project, Send to RT Press, and a button on a finished book in the Book catalog: you pick the chapters and their order, the parts, the front and back pages and, if you like, the layout, then answer Is this ready to send to RT Press? The day it went is kept under the book. When RT Press starts this app to ask for a book, it goes straight to the same questions. Only tried with made-up books so far, not a real RT Press."
+      },
+      {
+        "title": "4.0.0: Reading mode as a book",
         "text": "Reading mode, already here since 3.13, gets a Book layout: two pages side by side, or one in a narrow window, that turn like a real book. Left to right by default, right to left for a book whose language reads that way, chosen by the book’s language and changeable by hand. With read aloud on, it reads one page and then the other, marks what it is saying and turns the page when the reading reaches its end. The page-turn can be switched off, and is off when your computer asks for less motion. Nothing you read is saved or changed."
       },
       {
-        "title": "4.0: paper for the book",
+        "title": "4.0.0: paper for the book",
         "text": "Choose how the book looks printed, as the print services offer it: black ink on white, cream or groundwood paper, or standard or premium colour, or your own theme’s page. Each has a paper grain, the edge of the pile of pages and a soft shadow in the fold, and the words read at least 7 to 1 on every paper. It is remembered for each computer, and High Contrast always shows the plain page."
       },
       {
-        "title": "4.0: Book catalog",
+        "title": "4.0.0: Book catalog",
         "text": "One window for every book: its writing status (including Finished) and its series, with published editions, formats, dates and store links typed in until RT Author Desk can supply them. The series name and number now also reach the file for RT Press. Because it adds to how a project is stored, older versions may not open a project once 4.0 has, so update every computer."
       },
       {
-        "title": "4.0: new look and sturdier updates",
+        "title": "4.0.0: new look and sturdier updates",
         "text": "The suite’s shared theme v0.7.0: six built-in typefaces, a font you can add yourself, one shared picker for colour, look and typeface, and a paper texture behind the page. Updates also keep the last error and show it when a download fails, like RT Markdown Reader."
       },
       {
