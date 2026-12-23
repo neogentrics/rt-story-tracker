@@ -3,6 +3,7 @@ const { BrowserWindow, app, dialog, ipcMain, nativeImage, net, session, shell } 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { writeFileSafely } = require('./storage/keys');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
 const { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone } = require('./catalog');
@@ -134,14 +135,30 @@ function handle(channel, work) {
   });
 }
 
+// Where each project's last copy was saved, on this computer, so the next one is offered the same folder.
+function copyFolders(space) {
+  const file = path.join(space.library.root, 'save-copy.json');
+  let folders = {};
+  try {
+    folders = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    // None saved yet, or the file can't be read: the dialog opens where the system likes.
+  }
+  return {
+    get: (id) => (typeof folders[id] === 'string' && fs.existsSync(folders[id]) ? folders[id] : null),
+    set: (id, folder) => writeFileSafely(file, `${JSON.stringify({ ...folders, [id]: folder }, null, 2)}\n`),
+  };
+}
+
 // Asking comes first and the file is only touched after that. A cancelled dialog is a plain "no", not an error.
 async function exportProject(workspace, window, bookFolder) {
   const space = workspace();
   const { id } = space.open();
   const suggested = `${(space.locked ? space.library.describe(id).title : space.open().title()).replace(/[<>:"/\\|?*]/g, ' ').trim() || 'Project'}.rtstory`;
+  const folders = copyFolders(space);
   const { canceled, filePath } = await whileChoosing(space, () => dialog.showSaveDialog(window(), {
     title: 'Save a copy of this project',
-    defaultPath: suggested,
+    defaultPath: folders.get(id) ? path.join(folders.get(id), suggested) : suggested,
     filters: [{ name: 'RT Story Tracker project', extensions: ['rtstory'] }],
   }));
   if (canceled || !filePath) return null;
@@ -155,6 +172,7 @@ async function exportProject(workspace, window, bookFolder) {
     if (response !== 0) return null;
   }
   await space.packProjectLater(id, filePath);
+  folders.set(id, path.dirname(filePath));
   return filePath;
 }
 

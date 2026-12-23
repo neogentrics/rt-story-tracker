@@ -17,11 +17,10 @@ const LOCKED_NAME = 'Locked project';
 const shownName = ({ title, state }) => (state === 'locked' ? LOCKED_NAME : title ?? 'Project');
 
 // A locked project's title stays inside it, so its backups can't be named after it.
-function folderName(project) {
-  const { id } = project;
-  const clean = String(shownName(project)).replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-  return `${clean || 'Project'} ${id.slice(0, 8)}`;
-}
+const cleanName = (project) => String(shownName(project)).replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Project';
+const folderName = (project) => `${cleanName(project)} ${project.id.slice(0, 8)}`;
+// The time comes first, so the names sort oldest to newest, and then the project's name, so a file says what it is on its own.
+const fileName = (project, date) => `${stamp(date)}${project.state === 'locked' ? '' : ` ${cleanName(project)}`}${FILE_ENDING}`;
 
 class Backups {
   constructor(workspace, settings, { now = () => new Date() } = {}) {
@@ -94,7 +93,7 @@ class Backups {
       try {
         const dir = path.join(backupFolder, folderName(project));
         fs.mkdirSync(dir, { recursive: true });
-        this.workspace.packProject(project.id, path.join(dir, `${stamp(this.now())}${FILE_ENDING}`), { attachments: false });
+        this.workspace.packProject(project.id, path.join(dir, fileName(project, this.now())), { attachments: false });
         this.copyAttachments(project, dir);
         this.keepNewest(dir, backupKeep);
         this.state.projects[project.id] = { at: this.now().toISOString(), updatedAt: project.updatedAt };

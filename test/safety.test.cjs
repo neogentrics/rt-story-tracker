@@ -291,6 +291,16 @@ test('backups run on their schedule, and only when something changed', () => {
   assert.ok(runner.status().last);
 });
 
+test('a backup file says when it was made and which project it is', () => {
+  const time = clock();
+  const { space: made } = book(time);
+  const { folder, runner } = backups(made, time);
+  runner.runIfDue();
+  const [file] = allFiles(folder).map((name) => name.split(/[\\/]/).pop());
+  assert.match(file, /^\d{4}-\d{2}-\d{2}T[\d-]+Z .+\.rtstory$/);
+  assert.ok(file.endsWith(` ${made.project.summary().title}.rtstory`), file);
+});
+
 test('only the newest backups are kept', () => {
   const time = clock();
   const { space: made, chapter } = book(time);
