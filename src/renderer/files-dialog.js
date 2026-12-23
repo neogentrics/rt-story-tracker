@@ -201,12 +201,14 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
       tick,
       thumb,
       el('div', { class: 'attachment-name' }, el('span', { title: file.from || file.name }, file.name), el('small', {}, `${sizeOf(file.size)} · ${file.ownerKind === 'record' ? `Research: ${file.owner}` : file.owner}`)),
-      kind,
-      file.look ? el('button', { type: 'button', class: 'file-look', 'aria-label': `Look at ${file.name}`, onclick: () => look(file) }, file.look === 'sound' ? 'Play' : 'Look') : null,
-      el('button', { type: 'button', 'aria-label': `Save a copy of ${file.name}`, onclick: () => attempt(async () => {
-        if (await ensurePass(api, 'A saved copy isn’t protected: anyone can open it.')) await api.saveAttachment(file.id);
-      }) }, 'Save a copy'),
-      more,
+      // Together, so that where there's no room beside the name they all go under it, and none is left on a line by itself.
+      el('div', { class: 'attachment-acts' },
+        kind,
+        file.look ? el('button', { type: 'button', class: 'file-look', 'aria-label': `Look at ${file.name}`, onclick: () => look(file) }, file.look === 'sound' ? 'Play' : 'Look') : null,
+        el('button', { type: 'button', 'aria-label': `Save a copy of ${file.name}`, onclick: () => attempt(async () => {
+          if (await ensurePass(api, 'A saved copy isn’t protected: anyone can open it.')) await api.saveAttachment(file.id);
+        }) }, 'Save a copy'),
+        more),
     );
   }
 

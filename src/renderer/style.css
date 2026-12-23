@@ -2793,6 +2793,14 @@ mark,
   font-size: 0.85rem;
 }
 
+.attachment-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
 .attachment-row .file-section {
   width: 8.8rem;
 }

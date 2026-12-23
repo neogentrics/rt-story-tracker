@@ -15,6 +15,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - In reading mode the read aloud bar follows the theme, like the top bar.
 - A centred or right-aligned list item takes its bullet with it.
 - The *select some words first* warning goes once a comment is started.
+- Files: beside the audio player, a file’s buttons stay together instead of leaving *More* on a line of its own.
 
 ## [4.0.7] - 2026-12-23
 
