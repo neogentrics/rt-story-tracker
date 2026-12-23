@@ -79,7 +79,26 @@ function versionOf(stem) {
   take(/\b(?:final|finished|latest|current)\b/i, () => { version.final = true; });
   take(/\b(?:older|old|backup|bak|previous)\b/i, () => { version.old = true; });
   take(/\b(20\d{2})[-_.](\d{2})[-_.](\d{2})\b/, ([, year, month, day]) => { version.date = `${year}-${month}-${day}`; });
-  return { ...version, rest: tidy(rest) };
+  // What was inside brackets may have just been taken out: rewrite (2026-01-01) is rewrite, not rewrite ( ).
+  return { ...version, rest: tidy(rest.replace(/\(\s*\)|\[\s*\]/g, " ")) };
+}
+
+// A folder that is one chapter: Chapter 01 - Arrival, Prologue, or 01 - Arrival inside a folder called Chapters.
+function chapterFolderOf(name, parent = "") {
+  const plain = tidy(name);
+  if (CHAPTER.test(plain) || SPECIAL.test(plain)) return chapterOf(plain);
+  return /^chapters?$/i.test(folderName(parent)) && LEADING_NUMBER.test(plain) ? chapterOf(plain) : null;
+}
+
+// The number a draft is filed under: 02 - full rewrite is draft 2.
+function draftNumberOf(name) {
+  const found = LEADING_NUMBER.exec(tidy(name));
+  return found ? Number(found[1]) : null;
+}
+
+// True when a name says outright which chapter it is, rather than only starting with a number.
+function namedChapterOf(name) {
+  return CHAPTER.test(name) || INSIDE_CHAPTER.test(name) ? chapterOf(name) : null;
 }
 
 // Where a file sits in a book, if its name says so.
@@ -166,5 +185,5 @@ function sameMarks(a, b) {
 
 module.exports = {
   COVER_FOLDER, DRAFT_FOLDER, FINISHED_FOLDER, NOISE_FILE, NOISE_FOLDER, NOTES_FOLDER, NOTES_NAME, OLD_FOLDER, SERIES_NAME, SUPPORT_FOLDER,
-  bookOf, chapterOf, compareMarks, compareVersions, folderName, kindOf, partOf, sameMarks, seriesTitle, tidy, versionOf,
+  bookOf, chapterFolderOf, chapterOf, compareMarks, compareVersions, draftNumberOf, folderName, namedChapterOf, kindOf, partOf, sameMarks, seriesTitle, tidy, versionOf,
 };
