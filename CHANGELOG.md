@@ -10,6 +10,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Fixed
 
+- **Signing out of Linux loses a second or two at most.** Linux ends an app without telling it, so there what you type, and a comment you’re changing, is now saved at every short pause. A comment not yet added, or something typed in an open dialog, is still lost.
 - **A dialog with something typed in it asks before discarding it.** Esc, Cancel, Close or closing the app used to drop a half-written idea, a new record type or a book’s details without a word.
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
 - **Windows: nothing of the app stays running for Claude.** The connection Claude starts is now a small Windows PowerShell script, so no copy of RT Story Tracker shows in Task Manager or holds up an update while the app is closed. Connections already set up are changed over the next time you open the app; restart Claude once after that.

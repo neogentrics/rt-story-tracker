@@ -2,6 +2,7 @@
 // comment never counts as words and never reaches anything exported from the book.
 import { Mark, mergeAttributes } from '@tiptap/core';
 import { el } from './dom.js';
+import { pausesFor } from '../shared/saver.js';
 
 export const CommentMark = Mark.create({
   name: 'comment',
@@ -76,6 +77,16 @@ export class CommentsPanel {
     const text = el('textarea', { class: 'comment-text', rows: '3', 'aria-label': 'Comment' });
     text.value = comment.text;
     text.addEventListener('change', () => this.edit(comment, text));
+    // On Linux, where signing out gives no warning, a note is also saved at each pause, not only on leaving the box.
+    const { quietMs } = pausesFor(navigator.platform);
+    let pause = null;
+    if (quietMs) {
+      text.addEventListener('input', () => {
+        clearTimeout(pause);
+        // Not while it's empty: that would put the old note back in the middle of rewriting it.
+        pause = setTimeout(() => { if (text.value.trim() && text.value !== comment.text) this.edit(comment, text).catch(() => {}); }, quietMs);
+      });
+    }
     text.comment = comment;
     return el(
       'li',

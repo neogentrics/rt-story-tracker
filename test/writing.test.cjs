@@ -433,3 +433,11 @@ test('word counts come from the database encrypted like everything else', () => 
   assert.equal(migrate(db, path.join(dir, 'project.db')).backup, null);
   db.close();
 });
+
+test("on Linux, where signing out gives no warning, the pauses before a save are short", () => {
+  const { pausesFor, QUIET_MS, LONGEST_MS } = require("../src/shared/saver.js");
+  const linux = pausesFor("Linux x86_64");
+  assert.ok(linux.quietMs < QUIET_MS && linux.quietMs <= 1000);
+  assert.ok(linux.longestMs < LONGEST_MS && linux.longestMs <= 2000);
+  for (const other of ["Win32", "MacIntel", undefined]) assert.deepEqual(pausesFor(other), {});
+});
