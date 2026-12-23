@@ -5,19 +5,25 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.9] - 2026-12-23
+
+### Fixed
+- **Signing out of Linux loses a second or two at most.** Linux ends an app without telling it, so there what you type, and a comment you’re changing, is now saved at every short pause. A comment not yet added, or something typed in an open dialog, is still lost.
+- **A dialog with something typed in it asks before discarding it.** Esc, Cancel, Close or closing the app used to drop a half-written idea, a new record type or a book’s details without a word.
+- **The looks can be seen.** Retro CRT shows its scan lines, Carbon its weave, Matte its grain, and so on, on light and dark themes alike (the shared theme, 0.7.2).
+- High Contrast draws an outline round every button, not only those on the bars.
+- Preferences, Appearance: colour cards are all one height, and looks and typefaces are cards in a grid.
+
+## [4.0.8] - 2026-12-23
+
 ### Added
 - **Buttons over a record’s notes.** Bold, italic, lists and left, center, right and justify, as on a chapter page.
 
 ### Fixed
-
-- **Signing out of Linux loses a second or two at most.** Linux ends an app without telling it, so there what you type, and a comment you’re changing, is now saved at every short pause. A comment not yet added, or something typed in an open dialog, is still lost.
-- **A dialog with something typed in it asks before discarding it.** Esc, Cancel, Close or closing the app used to drop a half-written idea, a new record type or a book’s details without a word.
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
 - **Windows: nothing of the app stays running for Claude.** The connection Claude starts is now a small Windows PowerShell script, so no copy of RT Story Tracker shows in Task Manager or holds up an update while the app is closed. Connections already set up are changed over the next time you open the app; restart Claude once after that.
 - **Closing the app keeps what you typed.** If the latest changes can’t be saved, the app stays open and says why, and a comment or name still being typed is saved on the way out. Signing out or shutting down the computer isn’t covered yet: on Linux nothing is held back, and on Windows the save is only attempted. The app saves as you type, so the last few seconds are what’s at risk.
-- **The looks can be seen.** Retro CRT shows its scan lines, Carbon its weave, Matte its grain, and so on, on light and dark themes alike (the shared theme, 0.7.2).
-- High Contrast draws an outline round every button.
-- Preferences, Appearance: colour cards are all one height, and looks and typefaces are cards in a grid.
+- High Contrast draws an outline round every button on the bars.
 - In reading mode the read aloud bar follows the theme, like the top bar.
 - A centred or right-aligned list item takes its bullet with it.
 - The *select some words first* warning goes once a comment is started.

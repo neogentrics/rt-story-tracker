@@ -69,7 +69,11 @@ const pageText = (window) => window.textContent('.ProseMirror');
   });
   await typeOnPage(window, ' And the end.');
   let gone = app.waitForEvent('close');
+  const shut = window.waitForEvent('close');
   await closeWindow(app);
+  await shut;
+  // On a Mac closing the last window leaves the app running, so it is quit once the window has gone.
+  if (process.platform === 'darwin') await quit(app);
   await gone;
 
   // A comment being changed, with the cursor still in its box, is saved by closing too.
@@ -119,7 +123,8 @@ const pageText = (window) => window.textContent('.ProseMirror');
   assert.equal(await open(app), 1);
   await keep();
   assert.deepEqual(await told(app), [], 'asking about a dialog was reported as a failed save');
-  await closeWindow(app);
+  // A quit is still a quit once the words are thrown away, on a Mac too.
+  await quit(app);
   await asked();
   gone = app.waitForEvent('close');
   await window.click('#discard-typed-yes');

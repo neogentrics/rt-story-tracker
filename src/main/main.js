@@ -392,9 +392,10 @@ function createWindow({ show = true } = {}) {
         else window.close();
         return;
       }
-      quitting = false;
-      // The window is asking about something typed in a dialog, and will ask to close again.
+      // The window is asking about something typed in a dialog, and will ask to close again. A quit stays a quit, so that
+      // on a Mac answering Discard ends the app and not only the window.
       if (why.text === 'still-typing') return;
+      quitting = false;
       dialog.showMessageBox(window, {
         type: 'warning',
         message: 'RT Story Tracker is still open',
