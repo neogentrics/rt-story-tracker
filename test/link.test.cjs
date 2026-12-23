@@ -450,6 +450,7 @@ test('with no link saved, the system’s storage is not asked for anything', asy
   const { linking } = setUp(t, { vault });
   await linking.apply();
   await linking.apps();
+  assert.equal((await linking.status()).safe, true);
   linking.save({});
   assert.deepEqual(linking.load(), {});
   assert.deepEqual(asked, []);

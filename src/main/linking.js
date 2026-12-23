@@ -217,7 +217,9 @@ class Linking {
       updates = { state: 'unreachable', apps: {} };
     }
     const apps = await this.apps({ latest: updates.apps });
-    return { on: this.settings.values.appLink, safe: this.vault.available(), apps, updates: updates.state, linkAll: this.linkAllIn(apps) };
+    // With no link there is nothing to warn about, and the start-up look mustn't wake the system's storage (see load).
+    const safe = this.memory || fs.existsSync(this.file) ? this.vault.available() : true;
+    return { on: this.settings.values.appLink, safe, apps, updates: updates.state, linkAll: this.linkAllIn(apps) };
   }
 
   // Link all. The rules and the words are in core/link-all, which every Recon app shares. This is only what's this app's own: which
