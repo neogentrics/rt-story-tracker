@@ -136,6 +136,8 @@ function compareCopies(a, b) {
   return at === -1 ? signs.compareMarks(a, b) || byName(a, b) : first[at] - second[at];
 }
 
+const AUDIO = /\.(mp3|wav|m4a|m4b|aac|ogg|opus|flac|aiff?|wma)$/i;
+
 class Planner {
   constructor(entries, edits) {
     this.edits = { answers: {}, titles: {}, left: {}, roles: {}, sections: {}, moves: [], ...edits };
@@ -182,6 +184,7 @@ class Planner {
     for (const file of this.files) {
       const scrivener = file.folders.findIndex((folder) => /\.scriv$/i.test(folder));
       if (file.error) this.place(file, 'skipped', null, 'It couldn’t be read.');
+      else if (this.edits.noAudio && AUDIO.test(file.name)) this.place(file, 'skipped', null, 'Audio, which you left out.');
       else if (signs.NOISE_FILE.test(file.name) || file.folders.some((folder) => signs.NOISE_FOLDER.test(folder))) this.place(file, 'skipped', null, 'A system file.');
       else if (scrivener !== -1 && !(file.extension === 'scrivx' && scrivener === file.folders.length - 1)) this.place(file, 'bundled', null, 'Part of a Scrivener project.');
       else if (file.size === 0) this.place(file, 'skipped', null, 'The file is empty.');
@@ -468,6 +471,7 @@ class Planner {
     return {
       tree: this.project,
       asks: this.asks,
+      audio: { files: this.files.filter((file) => AUDIO.test(file.name)).length, left: this.edits.noAudio === true },
       files: this.files.map(({ id, rel, name, size, mtime, kind, extension, role, node, reason, section }) => ({ id, rel, name, size, mtime, kind, extension, role, node, reason, section })),
       totals: {
         files: this.files.length,

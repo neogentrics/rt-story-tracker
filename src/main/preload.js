@@ -239,6 +239,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   listAttachments: (id) => call('attachments:list', id),
   listFiles: (id) => call('files:list', id),
   previewFile: (id) => call('files:preview', id),
+  recordingsFor: (id) => call('files:recordings', id),
+  attachRecording: (id, itemId) => call('files:attach', { id, itemId }),
   setFileSection: (ids, section) => call('files:section', { ids, section }),
   moveFiles: (ids, parentId) => call('files:move', { ids, parentId }),
   trashFiles: (ids) => call('files:trash', ids),

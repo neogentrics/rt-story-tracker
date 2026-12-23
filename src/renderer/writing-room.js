@@ -815,6 +815,9 @@ export class WritingRoom {
         onError: (text) => this.showMessage(text),
         onBefore: () => this.flush(),
         onCheckFolder: () => this.checkFolder(),
+        onAttached: () => {
+          for (const page of [this.page, this.secondPage]) page?.showRecordings().catch((error) => this.showMessage(error.message));
+        },
         onOutline: (outline) => {
           this.outline = outline;
           this.renderLists();

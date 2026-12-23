@@ -674,6 +674,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   };
   const files = () => new Files(workspace());
   handle('files:list', (id) => files().list(id));
+  handle('files:recordings', (id) => files().recordings(id));
+  handle('files:attach', busy(({ id, itemId }) => files().attachTo(id, itemId)));
   handle('files:preview', (id) => files().preview(id));
   handle('files:section', busy(({ ids, section }) => files().setSection(idsOf(ids), section)));
   handle('files:move', busy(({ ids, parentId }) => files().move(idsOf(ids), parentId)));

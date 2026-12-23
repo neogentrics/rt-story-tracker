@@ -4,7 +4,7 @@ import { Saver, pausesFor } from '../shared/saver.js';
 import { countWords, documentFromText, plainText, toDocument } from '../shared/text.js';
 import { ColourTools } from './colour-tools.js';
 import { CommentsPanel } from './comments.js';
-import { el, formatCount, oneLine, words } from './dom.js';
+import { el, fill, formatCount, oneLine, words } from './dom.js';
 import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { TOOLS, toolButton } from './format-tools.js';
@@ -108,6 +108,8 @@ export class Page {
     this.unreadNote = el('p', { class: 'unread-note', role: 'alert', hidden: true }, UNREAD_NOTE);
     this.sheet = el('div', { class: 'sheet' }, this.unreadNote, this.titleInput, this.host);
     this.scroller = el('div', { class: 'page-scroll' }, this.sheet);
+    // The chapter's own recordings, to play while reading or checking it. Read aloud stays a separate thing.
+    this.recordings = el('div', { class: 'recordings', role: 'group', 'aria-label': 'Recordings of this chapter', hidden: true });
     this.body = el('div', { class: 'page-body' }, this.scroller);
     this.counts = el('span', { class: 'word-count' });
     this.saveState = el('span', { class: 'save-state', role: 'status' });
@@ -120,7 +122,7 @@ export class Page {
     );
     root.append(this.toolbar);
     this.findBar = new FindBar(root, { ...find, api, page: this });
-    root.append(this.body, this.footer, this.empty);
+    root.append(this.recordings, this.body, this.footer, this.empty);
     this.comments = new CommentsPanel(this.body, { api, page: this, onError });
     this.showEditor(false);
   }
@@ -250,6 +252,41 @@ export class Page {
     this.scroller.scrollTop = 0;
     this.comments.load(chapter.id).catch((error) => this.onError(error.message));
     this.findBar.refresh();
+    this.showRecordings().catch((error) => this.onError(error.message));
+  }
+
+  async showRecordings() {
+    const id = this.chapterId;
+    const found = id ? await this.api.recordingsFor(id) : [];
+    if (id !== this.chapterId) return;
+    // A recording that's playing carries on when the same chapter is read again.
+    const key = `${id} ${found.map((file) => file.id).join()}`;
+    if (key === this.recordingsKey) return;
+    this.recordingsKey = key;
+    this.recordings.hidden = found.length === 0;
+    fill(this.recordings, found.map((file) => {
+      const row = el('div', { class: 'recording' }, icon('attach'), el('span', { class: 'recording-name', title: file.name }, file.name));
+      const play = el('button', {
+        type: 'button',
+        class: 'recording-play',
+        'aria-label': `Play the recording ${file.name}`,
+        onclick: async () => {
+          play.disabled = true;
+          try {
+            const seen = await this.api.previewFile(file.id);
+            if (seen.kind !== 'sound') throw new Error(seen.why);
+            const player = el('audio', { controls: true, autoplay: true, src: seen.url, 'aria-label': `Recording ${file.name}` });
+            play.replaceWith(player);
+            player.focus();
+          } catch (error) {
+            play.disabled = false;
+            this.onError(error.message);
+          }
+        },
+      }, 'Play recording');
+      row.append(play);
+      return row;
+    }));
   }
 
   // For after a replace across the project: what's on disk is newer than what's on screen.
@@ -286,6 +323,7 @@ export class Page {
     this.onEditor?.(this);
     this.chapterId = null;
     this.showEditor(false);
+    await this.showRecordings();
   }
 
   setTitle(title) {

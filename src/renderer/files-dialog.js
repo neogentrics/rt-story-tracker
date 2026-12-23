@@ -20,7 +20,7 @@ const filesWord = (count) => `${formatCount(count)} ${count === 1 ? 'file' : 'fi
 
 // `id` is what's being looked at and `projectId` is the whole project. `onBefore` saves the page before writing is brought in, and
 // `onOutline` shows the new chapters.
-export async function openFiles({ api, id, title, projectId, onError, onBefore = async () => {}, onOutline = () => {}, onCheckFolder = null }) {
+export async function openFiles({ api, id, title, projectId, onError, onBefore = async () => {}, onOutline = () => {}, onAttached = () => {}, onCheckFolder = null }) {
   document.getElementById('attachments')?.remove();
   // Only a project that something was brought into with Find my files has a folder to check.
   const folders = onCheckFolder ? await api.watchedFolders() : [];
@@ -66,6 +66,8 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
 
   async function load() {
     data = await api.listFiles(scope);
+    // A recording may have been added, attached or thrown away.
+    onAttached();
     const present = new Set(data.files.map((file) => file.id));
     for (const one of chosen) if (!present.has(one)) chosen.delete(one);
     draw();
@@ -195,6 +197,26 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
     file.writing ? el('option', { value: 'record' }, 'Make it a record…') : null,
     file.cover ? el('option', { value: 'cover' }, 'Use as the book’s cover') : null,
     el('option', { value: 'trash' }, 'Move to Trash'));
+    // Which chapter or record a recording belongs to. The app says what its name matches, and the writer can change it.
+    let belongs = null;
+    if (file.look === 'sound' && data.targets.length) {
+      const option = (target) => el('option', { value: target.id }, target.kind === 'chapter' && target.book ? `${target.title} (${target.book})` : target.title);
+      const group = (label, kind) => {
+        const of = data.targets.filter((target) => target.kind === kind);
+        return of.length ? el('optgroup', { label }, of.map(option)) : null;
+      };
+      belongs = el('select', {
+        class: 'file-about',
+        'aria-label': `What ${file.name} is a recording of`,
+        onchange: (event) => attempt(async () => {
+          const to = event.target.value;
+          await api.attachRecording(file.id, to);
+          await load();
+          say(to ? `${file.name} is now the recording of “${data.targets.find((target) => target.id === to)?.title}”.` : `${file.name} isn’t attached to anything.`);
+        }),
+      }, el('option', { value: '' }, 'Not attached'), group('Chapters', 'chapter'), group('Records', 'record'));
+      belongs.value = file.about ?? '';
+    }
     return el(
       'li',
       { class: 'attachment-row', dataset: { id: file.id } },
@@ -203,6 +225,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
       el('div', { class: 'attachment-name' }, el('span', { title: file.from || file.name }, file.name), el('small', {}, `${sizeOf(file.size)} · ${file.ownerKind === 'record' ? `Research: ${file.owner}` : file.owner}`)),
       // Together, so that where there's no room beside the name they all go under it, and none is left on a line by itself.
       el('div', { class: 'attachment-acts' },
+        belongs,
         kind,
         file.look ? el('button', { type: 'button', class: 'file-look', 'aria-label': `Look at ${file.name}`, onclick: () => look(file) }, file.look === 'sound' ? 'Play' : 'Look') : null,
         el('button', { type: 'button', 'aria-label': `Save a copy of ${file.name}`, onclick: () => attempt(async () => {

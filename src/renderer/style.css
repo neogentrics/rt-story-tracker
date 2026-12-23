@@ -2857,6 +2857,61 @@ mark,
   width: 100%;
 }
 
+/* With the side panel open the list is narrow: the choices give up width first, so More stays on the line with the rest. */
+.attachment-row .attachment-acts {
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.attachment-row .attachment-acts select.file-section,
+.attachment-row .attachment-acts select.file-about {
+  flex: 0 1 8.8rem;
+  min-width: 3.5rem;
+}
+
+.attachment-acts button {
+  white-space: nowrap;
+}
+
+.recordings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.recordings[hidden] {
+  display: none;
+}
+
+.recording {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.recording-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recording audio {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: 2rem;
+}
+
+.plan-audio {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .file-text {
   margin: 0;
   font: 0.9rem/1.5 var(--ui-font);
