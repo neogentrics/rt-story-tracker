@@ -1,5 +1,6 @@
 // Jot an idea: a small box that opens from anywhere in a project, takes a title and a few lines, and closes again.
 import { el } from './dom.js';
+import { forms } from './forms.js';
 
 export function openJotIdea({ api, onSaved }) {
   // Another window is finished with first.
@@ -29,11 +30,12 @@ export function openJotIdea({ api, onSaved }) {
     title,
     text,
     problem,
-    el('div', { class: 'dialog-actions' }, el('button', { id: 'idea-cancel', type: 'button', onclick: () => dialog.close() }, 'Cancel'), save),
+    el('div', { class: 'dialog-actions' }, el('button', { 'data-dismiss': true, id: 'idea-cancel', type: 'button', onclick: () => dialog.close() }, 'Cancel'), save),
   );
   const dialog = el('dialog', { id: 'jot-idea', class: 'dialog', 'aria-label': 'Jot an idea' }, form);
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   title.focus();
 }

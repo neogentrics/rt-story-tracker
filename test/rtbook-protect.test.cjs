@@ -288,7 +288,7 @@ test('the window, the menu, the channels and the help page say it', () => {
   assert.match(page, /A project with a password is never exported/);
   // The piece is the taken-in one, at the tag, and nothing here makes its own.
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'core.lock'), 'utf8'));
-  assert.equal(lock.tag, 'v0.8.0');
+  assert.equal(lock.tag, 'v0.9.0');
   assert.ok(lock.pieces['book-file']);
   assert.match(read('main', 'export', 'rtbook.js'), /require\('\.\.\/core\/book-file\/book-file'\)/);
   assert.equal(/createCipheriv|scryptSync|crypto\.scrypt/.test(read('main', 'export', 'rtbook.js')), false, 'no sealing of its own');

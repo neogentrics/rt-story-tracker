@@ -276,6 +276,13 @@ function status() {
 // The pages that have said they're ready to be asked to save. One that never loaded has nothing to lose, and mustn't stop a close.
 const listening = new WeakSet();
 ipcMain.on('app:listening', (event) => listening.add(event.sender));
+// The answer to a question a close was waiting on. The closing is done from here: a window that closes itself skips the
+// close event, and with it the save.
+ipcMain.on('app:close-again', (event, discard) => {
+  if (!discard) quitting = false;
+  else if (quitting) app.quit();
+  else BrowserWindow.fromWebContents(event.sender)?.close();
+});
 
 // Asks the window to save whatever it's holding, and waits for it. False if it couldn't, or didn't answer; `why` is then told why.
 function requestFlush(window, why = {}) {
@@ -392,6 +399,9 @@ function createWindow({ show = true } = {}) {
         else window.close();
         return;
       }
+      // The window is asking about something typed in a dialog, and will ask to close again. A quit stays a quit, so that
+      // on a Mac answering Discard ends the app and not only the window.
+      if (why.text === 'still-typing') return;
       quitting = false;
       dialog.showMessageBox(window, {
         type: 'warning',

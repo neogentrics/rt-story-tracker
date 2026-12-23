@@ -302,7 +302,7 @@ const marksIn = (document) => {
     for (const [theme, look] of combos) {
       const where = `${theme} ${look} at ${size.width}x${size.height}`;
       await set({ theme, surface: look });
-      const shades = screenColours(theme);
+      const shades = screenColours(theme, { textured: look !== 'solid' && look !== 'glass' });
       assert.deepEqual(await drawn(window, 'pink', 'data-highlight'), { color: rgb(shades.highlightInk), background: rgb(shades.highlight('#ff00ff')) }, where);
       assert.equal((await drawn(window, 'red', 'data-color')).color, rgb(shades.text('#c00000')), where);
       assert.equal((await drawn(window, 'crimson', 'data-color')).color, rgb(shades.textOnHighlight('#c00000', '#ffff00')), where);
@@ -397,7 +397,7 @@ const marksIn = (document) => {
   await resize(window, { width: 1200, height: 800 });
   await window.waitForSelector('.ProseMirror [data-highlight]');
   assert.deepEqual((await onPage(window)).sort(), expected);
-  assert.equal((await drawn(window, 'blue', 'data-color')).color, rgb(screenColours('dark').text('#1f4e9e')));
+  assert.equal((await drawn(window, 'blue', 'data-color')).color, rgb(screenColours('dark', { textured: true }).text('#1f4e9e')));
   assert.deepEqual(marksIn(await savedChapter(window)).length, marksIn(saved).length);
 
   // The Word and PDF files the app writes, chosen in its own export window, from a dark theme: the files are for paper all the same.

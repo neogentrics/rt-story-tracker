@@ -6,6 +6,10 @@
 const QUIET_MS = 2000;
 const LONGEST_MS = 5000;
 const RETRY_MS = 5000;
+// Signing out of Linux ends an app without telling it (the closing rule can’t run), so there the pauses are much shorter:
+// what is typed reaches the database, encrypted like the rest when there’s a password, within a second or two.
+const LINUX_PAUSES = { quietMs: 600, longestMs: 1500 };
+const pausesFor = (platform) => (/^linux/i.test(platform ?? '') ? LINUX_PAUSES : {});
 // How long a lock waits for the pages to save, and then for one last try. Saving takes a moment. A lock must never wait for it forever.
 const LOCK_WAIT_MS = 10000;
 const LAST_SAVE_MS = 2000;
@@ -28,7 +32,9 @@ function within(work, ms, timers = globalThis) {
 }
 
 class Saver {
-  constructor({ read, write, onState, timers = globalThis }) {
+  constructor({ read, write, onState, timers = globalThis, quietMs = QUIET_MS, longestMs = LONGEST_MS }) {
+    this.quietMs = quietMs;
+    this.longestMs = longestMs;
     this.read = read;
     this.write = write;
     this.onState = onState;
@@ -48,8 +54,8 @@ class Saver {
     this.touchedAt = Date.now();
     this.onState('unsaved');
     this.timers.clearTimeout(this.quietTimer);
-    this.quietTimer = this.timers.setTimeout(() => this.runQuietly(), QUIET_MS);
-    this.longestTimer ??= this.timers.setTimeout(() => this.runQuietly(), LONGEST_MS);
+    this.quietTimer = this.timers.setTimeout(() => this.runQuietly(), this.quietMs);
+    this.longestTimer ??= this.timers.setTimeout(() => this.runQuietly(), this.longestMs);
   }
 
   clearTimers() {
@@ -113,4 +119,4 @@ class Saver {
   }
 }
 
-module.exports = { LAST_SAVE_MS, LOCK_WAIT_MS, LONGEST_MS, QUIET_MS, RETRY_MS, Saver, within };
+module.exports = { LAST_SAVE_MS, LOCK_WAIT_MS, LONGEST_MS, QUIET_MS, RETRY_MS, Saver, pausesFor, within };

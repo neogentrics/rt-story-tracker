@@ -21,6 +21,7 @@ import { createTour } from './tour.js';
 import { openTrash } from './trash.js';
 import { WritingRoom } from './writing-room.js';
 import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
+import { forms } from './forms.js';
 
 const api = window.storyTracker;
 const addedFonts = createAddedFonts(api);
@@ -511,6 +512,9 @@ let updateUrl = '';
 const cantRestart = () => (document.getElementById('audio-export') ? 'Finish or close Export as audio first.' : '');
 
 // Before the window closes, or the app restarts to update.
+// What the app's own process is told when a close is waiting on a question, not on a failed save.
+const STILL_TYPING = 'still-typing';
+
 async function saveForClose() {
   // A box that saves when it's left, such as a name being changed, is left first.
   document.activeElement?.blur?.();
@@ -520,6 +524,7 @@ async function saveForClose() {
 // What's being typed is saved before the app is closed to update.
 async function restartToUpdate() {
   if (cantRestart()) throw new Error(cantRestart());
+  if (!(await forms.confirmAll())) return;
   await saveForClose();
   await api.installUpdate();
 }
@@ -646,7 +651,15 @@ function onMenu(command) {
 }
 
 async function start() {
-  api.onFlush(saveForClose);
+  api.onFlush(async () => {
+    // Something typed in a dialog is asked about. That can take longer than a close waits, so this close is called off,
+    // and asked for again once the answer is to throw it away.
+    if (forms.holding()) {
+      forms.confirmAll().then((discard) => api.closeAgain(discard));
+      throw new Error(STILL_TYPING);
+    }
+    await saveForClose();
+  });
   // Before Claude changes something, the app asks the window to save what's there and keep it still.
   api.onClaudeHold(({ token, itemId }) => {
     const answer = room ? room.claude.hold(token, itemId) : Promise.resolve({ ok: true });

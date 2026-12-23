@@ -3,6 +3,7 @@
 import { NORMAL, cleanCalendar, formatDate, readCalendar } from '../shared/calendar.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 const newId = (prefix) => `${prefix}${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
 const newEra = () => ({ id: newId('e'), name: '', short: '', down: false, last: null });
@@ -174,13 +175,14 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       el('button', { type: 'button', id: 'calendar-save', class: 'primary', onclick: () => save() }, 'Save'),
     ),
   );
   dialog.addEventListener('close', () => dialog.remove());
   draw();
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   return dialog;
 }

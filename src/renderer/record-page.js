@@ -3,7 +3,7 @@
 // leaving the chapter.
 import { Editor, getSchema } from '@tiptap/core';
 import { canRead } from '../shared/readable.js';
-import { Saver } from '../shared/saver.js';
+import { Saver, pausesFor } from '../shared/saver.js';
 import { isLooseDate, readNumber } from '../shared/records.js';
 import { documentFromText, plainText, toDocument } from '../shared/text.js';
 import { el, fill, oneLine } from './dom.js';
@@ -55,6 +55,7 @@ export class RecordPage {
     this.refused = false;
 
     this.saver = new Saver({
+      ...pausesFor(navigator.platform),
       read: () => this.snapshot(),
       write: (input) => this.write(input),
       onState: (state, error) => this.showState(state, error),

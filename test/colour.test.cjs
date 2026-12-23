@@ -101,3 +101,10 @@ test('passages are counted as a reader would see them', () => {
   assert.equal(colouredWords({ highlight: 0, text: 2 }), '2 coloured passages');
   assert.equal(colouredWords({ highlight: 0, text: 0 }), '');
 });
+
+test("under a textured look coloured letters are shaded further, to leave room for the pattern", () => {
+  const plain = screenColours("light");
+  const textured = screenColours("light", { textured: true });
+  for (const { color } of TEXT_COLOURS) assert.ok(contrast(textured.text(color), "#ffffff") > contrast(plain.text(color), "#ffffff") - 0.001, color);
+  assert.ok(contrast(textured.text("#b45309"), "#ffffff") >= 6);
+});

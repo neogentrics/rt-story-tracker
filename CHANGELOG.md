@@ -5,6 +5,18 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.9] - 2026-12-23
+
+### Fixed
+- **Signing out of Linux loses a second or two at most.** Linux ends an app without telling it, so there what you type, and a comment you’re changing, is now saved at every short pause. A comment not yet added, or something typed in an open dialog, is still lost.
+- **A dialog with something typed in it asks before discarding it.** Esc, Cancel, Close or closing the app used to drop a half-written idea, a new record type or a book’s details without a word.
+- **The looks can be seen.** Retro CRT shows its scan lines, Carbon its weave, Matte its grain, and so on, on light and dark themes alike (the shared theme, 0.7.2).
+- High Contrast draws an outline round every button, not only those on the bars.
+- Preferences, Appearance: colour cards are all one height, and looks and typefaces are cards in a grid.
+
+### Security
+- The updater now uses a fixed version of the library that compares version numbers (`semver` 7.8.6).
+
 ## [4.0.8] - 2026-12-23
 
 ### Added

@@ -1,6 +1,6 @@
 import { Editor, getSchema } from '@tiptap/core';
 import { canRead } from '../shared/readable.js';
-import { Saver } from '../shared/saver.js';
+import { Saver, pausesFor } from '../shared/saver.js';
 import { countWords, documentFromText, plainText, toDocument } from '../shared/text.js';
 import { ColourTools } from './colour-tools.js';
 import { CommentsPanel } from './comments.js';
@@ -46,6 +46,7 @@ export class Page {
     this.styleMenu = new StyleMenu({ editor: () => this.editor });
 
     this.saver = new Saver({
+      ...pausesFor(navigator.platform),
       read: () => ({ id: this.chapterId, title: this.titleInput.value, body: JSON.stringify(this.editor.getJSON()) }),
       write: async (input) => {
         // What's on the page isn't all of the chapter, so it must never be written over it.
