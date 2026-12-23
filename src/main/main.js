@@ -344,7 +344,14 @@ function createWindow({ show = true } = {}) {
       sandbox: true,
     },
   });
-  if (show) window.once('ready-to-show', () => window.show());
+  if (show) {
+    const reveal = () => {
+      if (!window.isDestroyed() && !window.isVisible()) window.show();
+    };
+    window.once('ready-to-show', reveal);
+    // Linux from an AppImage: ready-to-show often never comes, leaving the app running with no window. A loaded page is shown anyway.
+    window.webContents.once('did-finish-load', () => setTimeout(reveal, 1500));
+  }
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };

@@ -612,3 +612,14 @@ test('settings keep the idle time to the choices on offer', () => {
   assert.equal(cleanSettings({ lockAfter: 0 }).lockAfter, 0);
   assert.equal(cleanSettings({ lockAfter: 7 }).lockAfter, 15);
 });
+
+test('the lock screen leaves the system’s storage alone unless this computer was trusted', async (t) => {
+  const space = setUp(t);
+  const { id } = await project(space);
+  await lock(space);
+  space.workspace.closeProject();
+  let asked = 0;
+  space.trusted.vault = { ...fakeVault(), available: () => { asked += 1; return true; } };
+  assert.equal(space.security.lockInfo(id).computer.on, false);
+  assert.equal(asked, 0);
+});

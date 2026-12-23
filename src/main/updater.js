@@ -1,7 +1,7 @@
 'use strict';
 // Update checks against this project's GitHub Releases, copied from RT Markdown Reader.
 //  - Installed Windows app and Linux AppImage: the update downloads in the background, then "Restart to update".
-//  - Mac (the app isn't signed yet) and the Linux .deb can't replace themselves, so they're told a new version exists
+//  - Mac (the app isn’t signed yet) and the Linux .deb and .rpm can’t replace themselves, so they’re told a new version exists
 //    and given the download page.
 const { app, net } = require('electron');
 const { safeLogger } = require('./safe-logger');

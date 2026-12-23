@@ -72,6 +72,8 @@ class Linking {
   // Keys go in the system's encrypted storage. Where it has none, they last until the app closes, and never touch a file.
   load() {
     if (this.memory) return { ...this.memory };
+    // Nothing saved, nothing to open: asking the system's storage can stop the whole app until a locked keyring is answered.
+    if (!fs.existsSync(this.file)) return {};
     if (!this.vault.available()) return {};
     try {
       const saved = JSON.parse(this.vault.open(fs.readFileSync(this.file)));
@@ -82,6 +84,7 @@ class Linking {
   }
 
   save(links) {
+    if (!this.memory && !Object.keys(links).length && !fs.existsSync(this.file)) return;
     if (!this.vault.available()) {
       this.memory = { ...links };
       return;
@@ -214,7 +217,9 @@ class Linking {
       updates = { state: 'unreachable', apps: {} };
     }
     const apps = await this.apps({ latest: updates.apps });
-    return { on: this.settings.values.appLink, safe: this.vault.available(), apps, updates: updates.state, linkAll: this.linkAllIn(apps) };
+    // With no link there is nothing to warn about, and the start-up look mustn't wake the system's storage (see load).
+    const safe = this.memory || fs.existsSync(this.file) ? this.vault.available() : true;
+    return { on: this.settings.values.appLink, safe, apps, updates: updates.state, linkAll: this.linkAllIn(apps) };
   }
 
   // Link all. The rules and the words are in core/link-all, which every Recon app shares. This is only what's this app's own: which
