@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   addItem: (input) => call('item:add', input),
   rename: (input) => call('item:rename', input),
   move: (input) => call('item:move', input),
+  moveMany: (input) => call('item:move-many', input),
+  startPart: (id) => call('item:start-part', id),
   trashItem: (id) => call('item:trash', id),
   duplicateItem: (id) => call('item:duplicate', id),
   restoreItem: (id) => call('item:restore', id),

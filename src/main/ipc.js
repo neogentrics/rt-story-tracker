@@ -459,6 +459,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('item:add', (input) => workspace().addItem(input));
   handle('item:rename', (input) => workspace().rename(input));
   handle('item:move', (input) => workspace().move(input));
+  handle('item:move-many', (input) => workspace().moveMany(input));
+  handle('item:start-part', (id) => workspace().startPart(id));
   handle('item:trash', (id) => workspace().trashItem(id));
   handle('item:duplicate', (id) => workspace().duplicate(id));
   handle('item:restore', (id) => workspace().restoreItem(id));

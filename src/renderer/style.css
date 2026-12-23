@@ -1821,6 +1821,18 @@ textarea {
   box-shadow: inset 3px 0 0 currentcolor;
 }
 
+/* Chapters chosen together, to be moved together. */
+.row.picked {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+.picked-note {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  font-size: 0.85em;
+}
+
 /* Find and replace */
 
 .page-find {

@@ -5,6 +5,13 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+### Added
+- **Several chapters can be moved at once.** Shift-click takes a run of them and Ctrl-click (Cmd on a Mac) picks them one at a time; drag them, or right-click one to send them to a part or another book.
+- **Start a new part here**, on a chapter’s menu, puts it and the chapters after it into a new part. Move to a part is on the menu too.
+
+### Changed
+- Ctrl-click on a chapter in the list now selects it. To open it beside, use Alt-click, the button on its row or its menu.
+
 ## [4.0.9] - 2026-12-23
 
 ### Fixed
