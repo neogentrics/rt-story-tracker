@@ -1,8 +1,12 @@
 {
   "now": {
     "title": "4.0 is out: the catalog, Reading mode as a book, what’s left and sending to RT Press",
-    "note": "4.0.8 is the latest release, out on 23 December 2026, after 4.0.7 the same day. 4.0 came out the day before and is all here: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
+    "note": "4.0.9 is the latest release, out on 23 December 2026, after 4.0.7 and 4.0.8 the same day. 4.0 came out the day before and is all here: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
     "items": [
+      {
+        "title": "4.0.9: nothing typed is thrown away without asking",
+        "text": "A dialog with something typed in it asks before discarding it. On Linux, writing is saved at every short pause, so signing out loses a second or two at most; a comment not yet added, or something typed in an open dialog, is still lost there. Retro CRT, Carbon, Matte and the other looks can be seen, High Contrast outlines every button, the Appearance tab is tidier, and the updater uses a fixed version of a library it relies on."
+      },
       {
         "title": "4.0.8: closing keeps your work",
         "text": "If the latest changes can’t be saved, the app stays open and says why, and a comment or name still being typed is saved on the way out. Signing out or shutting down the computer isn’t fully covered yet. Record notes have the same buttons as a chapter page, alignment survives bringing files in and sending them out, nothing of the app stays running for Claude on Windows, and some small faults in the editor and reading mode are fixed."
