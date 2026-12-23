@@ -5,7 +5,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-## [4.0.6] - 2026-12-22
+## [4.0.6] - 2026-12-23
 
 ### Added
 - **A Fedora package.** There is a `.rpm` beside the `AppImage` and the `.deb`.
