@@ -14,6 +14,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - High Contrast draws an outline round every button, not only those on the bars.
 - Preferences, Appearance: colour cards are all one height, and looks and typefaces are cards in a grid.
 
+### Security
+- The updater now uses a fixed version of the library that compares version numbers (`semver` 7.8.6).
+
 ## [4.0.8] - 2026-12-23
 
 ### Added
