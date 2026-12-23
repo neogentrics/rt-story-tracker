@@ -12,7 +12,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
 - **Windows: nothing of the app stays running for Claude.** The connection Claude starts is now a small Windows PowerShell script, so no copy of RT Story Tracker shows in Task Manager or holds up an update while the app is closed. Connections already set up are changed over the next time you open the app; restart Claude once after that.
 - **Closing the app keeps what you typed.** If the latest changes can’t be saved, the app stays open and says why, and a comment or name still being typed is saved on the way out. Signing out or shutting down the computer isn’t covered yet: on Linux nothing is held back, and on Windows the save is only attempted. The app saves as you type, so the last few seconds are what’s at risk.
-- High Contrast draws an outline round every button on the bars.
+- **The looks can be seen.** Retro CRT shows its scan lines, Carbon its weave, Matte its grain, and so on, on light and dark themes alike (the shared theme, 0.7.2).
+- High Contrast draws an outline round every button.
+- Preferences, Appearance: colour cards are all one height, and looks and typefaces are cards in a grid.
 - In reading mode the read aloud bar follows the theme, like the top bar.
 - A centred or right-aligned list item takes its bullet with it.
 - The *select some words first* warning goes once a comment is started.
