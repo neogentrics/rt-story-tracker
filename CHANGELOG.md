@@ -10,6 +10,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Fixed
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
+- **Windows: nothing of the app stays running for Claude.** The connection Claude starts is now a small Windows PowerShell script, so no copy of RT Story Tracker shows in Task Manager or holds up an update while the app is closed. Connections already set up are changed over the next time you open the app; restart Claude once after that.
 - **Closing never loses work.** If the latest changes can't be saved, the app stays open and says why. A comment or name still being typed is saved on the way out.
 - High Contrast draws an outline round every button on the bars.
 - In reading mode the read aloud bar follows the theme, like the top bar.

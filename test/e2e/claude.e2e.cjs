@@ -161,11 +161,13 @@ function startHelper(entry) {
     assert.deepEqual(settings.mcpServers.other, { command: 'other' });
     assert.equal(fs.readFileSync(`${desktopFile}.before-rt-story-tracker`, 'utf8'), BEFORE);
     const entry = settings.mcpServers['rt-story-tracker'];
-    assert.deepEqual(entry.env, { ELECTRON_RUN_AS_NODE: '1' });
+    // On Windows Claude gets a PowerShell helper, so none of this app's program is left running once it's closed.
+    if (process.platform === 'win32') assert.match(entry.command, /powershell\.exe$/i);
+    else assert.deepEqual(entry.env, { ELECTRON_RUN_AS_NODE: '1' });
 
     await window.click('#pref-claude-code');
     await window.waitForSelector('.claude-app[data-app="code"][data-added="true"]', { timeout: 30000 });
-    assert.match(told(), /mcp add --scope user rt-story-tracker -e ELECTRON_RUN_AS_NODE=1 -- /);
+    assert.match(told(), process.platform === 'win32' ? /mcp add --scope user rt-story-tracker -- .*powershell\.exe -NoProfile/i : /mcp add --scope user rt-story-tracker -e ELECTRON_RUN_AS_NODE=1 -- /);
     assert.equal(await window.inputValue('#pref-claude-level'), 'off');
     await window.click('#pref-close');
     await window.waitForSelector('#preferences', { state: 'detached' });

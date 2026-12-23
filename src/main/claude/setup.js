@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { writeFileSafely } = require('../storage/keys');
 const { NAME } = require('./bridge');
+const { SCRIPT } = require('./helper');
 const { ToolError } = require('./text');
 
 const BACKUP = '.before-rt-story-tracker';
@@ -12,8 +13,24 @@ const UNREADABLE = 'Claude Desktop’s settings file couldn’t be read, so it w
 const NO_DESKTOP = 'Claude Desktop doesn’t seem to be installed.';
 const NO_CODE = 'Claude Code wasn’t found on this computer.';
 
-// How Claude starts the helper: this app's own program, run as plain Node.
-const serverEntry = ({ exe, bridge, dir }) => ({ command: exe, args: [bridge, '--dir', dir], env: { ELECTRON_RUN_AS_NODE: '1' } });
+// How Claude starts the helper. On Windows it's a script run by Windows PowerShell (relay.ps1), so that no copy of this app's program
+// runs while the app is closed. Elsewhere it's this app's own program, run as plain Node.
+function serverEntry({ exe, bridge, dir, platform = process.platform, env = process.env }) {
+  if (platform !== 'win32') return { command: exe, args: [bridge, '--dir', dir], env: { ELECTRON_RUN_AS_NODE: '1' } };
+  const command = path.win32.join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  return { command, args: ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.win32.join(dir, SCRIPT), '-Dir', dir], env: {} };
+}
+
+// An entry this app wrote before 4.0.8, which runs the app's own program.
+const isOldEntry = (entry) => Boolean(entry?.env?.ELECTRON_RUN_AS_NODE) && /bridge\.js$/.test(String(entry.args?.[0] ?? ''));
+
+const hasOldEntry = (files) => files.some((file) => {
+  try {
+    return isOldEntry(settingsIn(textOf(file)).mcpServers?.[NAME]);
+  } catch {
+    return false;
+  }
+});
 
 // Whether this copy stays where it is, so Claude can be told where to find it. `why` says what to do about it if not.
 function installable({ packaged, fromSource = false, portable, appImage, execPath, platform }) {
@@ -165,4 +182,4 @@ async function removeFromCode({ spawn, bin }) {
   if (code !== 0 && !/no .*(server|mcp).*found|not found/i.test(said)) throw new ToolError(`Claude Code couldn’t remove the connector. ${said.trim().slice(0, 300)}`.trim());
 }
 
-module.exports = { BACKUP, addToCode, addToDesktop, changedSettings, desktopFiles, findClaudeCode, inDesktop, installable, removeFromCode, removeFromDesktop, serverEntry };
+module.exports = { BACKUP, addToCode, addToDesktop, changedSettings, desktopFiles, findClaudeCode, hasOldEntry, inDesktop, installable, isOldEntry, removeFromCode, removeFromDesktop, serverEntry };

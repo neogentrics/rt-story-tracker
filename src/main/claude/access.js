@@ -24,7 +24,7 @@ class ClaudeAccess {
       // Nothing saved, or a damaged file: Claude is off, and no project lets it in.
     }
     const levels = Object.fromEntries(Object.entries(found.levels ?? {}).filter(([id, level]) => ID.test(id) && (level === 'read' || level === 'suggest')));
-    return { on: found.on === true, code: found.code === true, levels };
+    return { on: found.on === true, code: found.code === true, codeHelper: found.codeHelper === true, levels };
   }
 
   save() {
@@ -45,8 +45,14 @@ class ClaudeAccess {
     return this.saved.code;
   }
 
-  setAddedToCode(added) {
+  // Whether what Claude Code was given starts the Windows helper (claude/setup.js), or this app's own program as earlier versions did.
+  get codeUsesHelper() {
+    return this.saved.codeHelper;
+  }
+
+  setAddedToCode(added, { helper = false } = {}) {
     this.saved.code = added === true;
+    this.saved.codeHelper = added === true && helper;
     this.save();
   }
 
