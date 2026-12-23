@@ -334,9 +334,11 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
   await turnedTo(single + 1);
   await window.keyboard.press('ArrowLeft');
   await turnedTo(single);
+  // A page has been turned since the window shrank, so the words to hold now are the ones at the top of this page.
+  const top = (await numbersShown())[0];
   await window.setViewportSize({ width: 1200, height: 800 });
   await window.waitForFunction(() => document.querySelector('.book-spread').dataset.pages === '2', null, { timeout: 5000 });
-  assert.ok((await numbersShown()).includes(mark), 'and two pages again have the same words in view');
+  assert.ok((await numbersShown()).includes(top), 'and two pages again have the same words in view');
   // Bigger letters change the pages, and the layout's own size is remembered, apart from the big page's.
   const readingSize = (await saved()).readingSize;
   const pagesAt18 = Number(/of (\d+)$/.exec(await status())[1]);
