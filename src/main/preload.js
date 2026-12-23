@@ -268,13 +268,14 @@ contextBridge.exposeInMainWorld('storyTracker', {
   onOpenFile: (callback) => listen('app:openFile', callback),
   onFlush: (callback) => {
     listen('app:flush', async (channel) => {
-      let saved = true;
+      let why = null;
       try {
         await callback();
-      } catch {
-        saved = false;
+      } catch (error) {
+        why = error?.message || 'Something went wrong while saving.';
       }
-      ipcRenderer.send(channel, saved);
+      ipcRenderer.send(channel, why === null, why);
     });
+    ipcRenderer.send('app:listening');
   },
 });

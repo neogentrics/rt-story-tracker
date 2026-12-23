@@ -76,6 +76,7 @@ export class CommentsPanel {
     const text = el('textarea', { class: 'comment-text', rows: '3', 'aria-label': 'Comment' });
     text.value = comment.text;
     text.addEventListener('change', () => this.edit(comment, text));
+    text.comment = comment;
     return el(
       'li',
       { class: 'comment-card' },
@@ -123,6 +124,14 @@ export class CommentsPanel {
     this.form.hidden = true;
     this.render();
     this.page.focus();
+  }
+
+  // For a close: a note still being changed, or a new one not yet added, is saved as it stands.
+  async keep() {
+    for (const box of this.list.querySelectorAll('.comment-text')) {
+      if (box.value !== box.comment.text) await this.edit(box.comment, box);
+    }
+    if (!this.form.hidden) await this.save({ preventDefault() {} });
   }
 
   async edit(comment, input) {
