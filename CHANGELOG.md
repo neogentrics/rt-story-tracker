@@ -5,6 +5,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.8] - 2026-12-23
+
 ### Added
 - **Buttons over a record’s notes.** Bold, italic, lists and left, center, right and justify, as on a chapter page.
 
