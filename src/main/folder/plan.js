@@ -24,7 +24,17 @@ function prepare(entry) {
   const version = signs.versionOf(stem);
   // Draft v3/Chapter 1.docx: the folder is the version.
   const draftFolder = folders.filter((folder) => signs.DRAFT_FOLDER.test(signs.tidy(folder))).at(-1);
-  const draft = draftFolder ? signs.versionOf(draftFolder).number ?? [0] : null;
+  let draft = draftFolder ? signs.versionOf(draftFolder).number ?? [0] : null;
+  // Chapter 01 - Arrival/02 - full rewrite.md: the folder is the chapter, and the number in front of the file is the draft.
+  let chapterFolder = null;
+  for (let at = folders.length - 1; at >= 0 && !chapterFolder; at -= 1) {
+    const sign = signs.chapterFolderOf(folders[at], folders[at - 1] ?? "");
+    if (sign) chapterFolder = { ...sign, rel: folders.slice(0, at + 1).join("/") };
+  }
+  const own = signs.namedChapterOf(version.rest);
+  if (chapterFolder && own && own.key !== chapterFolder.key) chapterFolder = null;
+  const number = chapterFolder ? signs.draftNumberOf(stem) : null;
+  if (number !== null) draft = [...(draft ?? []), number];
   return {
     ...entry,
     id: idOf('f', entry.rel),
@@ -34,6 +44,7 @@ function prepare(entry) {
     folders,
     version,
     draft,
+    chapterFolder,
     kind: signs.kindOf(extension),
     section: sectionOf(name, entry.rel),
     chosen: false,
@@ -67,12 +78,17 @@ const isSupport = (folder) => {
     || signs.DRAFT_FOLDER.test(name)
     || signs.OLD_FOLDER.test(name)
     || signs.NOTES_FOLDER.test(name)
-    || Boolean(signs.partOf(folder.name));
+    || Boolean(signs.partOf(folder.name))
+    || Boolean(signs.chapterFolderOf(folder.name, folder.rel.split("/").at(-2) ?? ""));
 };
 
 function isNotes(file) {
   return signs.NOTES_NAME.test(file.version.rest) || file.folders.some((folder) => signs.NOTES_FOLDER.test(signs.tidy(folder)));
 }
+
+// The chapter a file says it is: by the chapter folder it is in, or else by its own name.
+const chapterSign = (file) => file.chapterFolder ?? signs.chapterOf(file.version.rest);
+const chapterKey = (file) => file.chapterFolder?.rel ?? signs.chapterOf(file.version.rest).key;
 
 function writingNear(folder) {
   return [...folder.files.filter(isWriting), ...subfolders(folder).filter(isSupport).flatMap(writingNear)];
@@ -192,11 +208,11 @@ class Planner {
     const open = files.filter((file) => !file.role);
     for (const file of open) file.forced = file.chosen ? 'attachment' : this.edits.roles[file.id];
     const writing = open.filter((file) => file.forced === 'chapter' || (file.forced !== 'attachment' && isWriting(file)));
-    const named = writing.filter((file) => signs.chapterOf(file.version.rest));
+    const named = writing.filter((file) => chapterSign(file));
 
     if (named.length) {
-      const groups = this.groups(named, (file) => `${holderOf(file).id}:${signs.chapterOf(file.version.rest).key}`);
-      for (const group of groups) this.chapter(group, book, holderOf(group[0]), signs.chapterOf(group[0].version.rest));
+      const groups = this.groups(named, (file) => `${holderOf(file).id}:${chapterKey(file)}`);
+      for (const group of this.draftsOrScenes(groups, book, key)) this.chapter(group, book, holderOf(group[0]), group.sign ?? chapterSign(group[0]));
       this.unsure(writing.filter((file) => !named.includes(file)), book, holderOf);
     } else if (writing.length) {
       this.unnamed(writing, book, key, holderOf);
@@ -213,6 +229,32 @@ class Planner {
     const groups = new Map();
     for (const file of files) groups.set(keyOf(file), [...(groups.get(keyOf(file)) ?? []), file]);
     return [...groups.values()];
+  }
+
+  // A folder for each chapter, with several files in it. They are taken as drafts, highest number newest, and the author
+  // can say otherwise: they might be scenes.
+  draftsOrScenes(groups, book, key) {
+    const several = groups.filter((group) => group.length > 1 && group[0].chapterFolder);
+    if (several.length === 0) return groups;
+    const value = this.ask({
+      id: idOf("folders", key),
+      type: "folders",
+      question: `What are the files in each chapter folder of “${book.title}”?`,
+      detail: "Each chapter folder holds more than one file.",
+      files: several.map((group) => group[0].chapterFolder.rel),
+      options: [
+        { value: "drafts", label: "Drafts of the chapter: the newest is the text, the others are its earlier versions" },
+        { value: "separate", label: "Separate pieces: each file is its own chapter, in order" },
+      ],
+      value: "drafts",
+    });
+    if (value === "drafts") return groups;
+    return groups.flatMap((group) => {
+      if (!several.includes(group)) return [group];
+      return [...group].sort(byName).map((file, at) => Object.assign([file], {
+        sign: { place: group[0].chapterFolder.place + at / 1000, title: signs.tidy(file.version.rest) || file.stem },
+      }));
+    });
   }
 
   // The newest file is the writing, and the rest are its history. When only the date on the file tells them apart, ask.
@@ -328,7 +370,7 @@ class Planner {
   loose(folder, files, owner) {
     const where = folder.rel || 'the folder you chose';
     // Names that are chapters make a book the likely answer. Otherwise they're kept as notes, which makes nothing up.
-    const chapters = files.filter((file) => signs.chapterOf(file.version.rest)).length;
+    const chapters = files.filter((file) => chapterSign(file)).length;
     const value = this.ask({
       id: idOf('loose', folder.rel),
       type: 'loose',

@@ -122,7 +122,14 @@ async function pickUpElsewhere() {
   await window.waitForSelector('body[data-state="ready"]');
   await answer(app, stories);
 
-  // From the library screen: the project is named after the folder, and the plan appears.
+  // Looking and then saying Cancel leaves the library as it was.
+  await window.click('#find-files');
+  await window.waitForSelector('#plan-tree');
+  await window.click('#plan-cancel');
+  await window.waitForSelector('#find-files-dialog', { state: 'detached' });
+  assert.equal(await window.evaluate(async () => (await window.storyTracker.listProjects()).length), 0);
+
+  // From the library screen: the plan appears, and the project is named after the folder once it is brought in.
   await window.click('#find-files');
   await window.waitForSelector('#plan-tree');
   assert.match(await window.textContent('#plan-summary'), /10 files/);

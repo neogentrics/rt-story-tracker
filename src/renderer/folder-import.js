@@ -27,7 +27,9 @@ function noteFor(node) {
   return parts.join(' · ');
 }
 
-export async function openFolderImport({ api, chosen = null, onDone, onError }) {
+// `makeProject` is given from the library screen, where there is no project yet. It is called only when the author says
+// Bring it in, so that Cancel leaves the library as it was.
+export async function openFolderImport({ api, chosen = null, makeProject = null, onDone, onError }) {
   document.getElementById('find-files-dialog')?.remove();
   const body = el('div', { class: 'plan-screen', style: 'display: contents' });
   const actions = el('div', { class: 'dialog-actions' });
@@ -299,13 +301,20 @@ export async function openFolderImport({ api, chosen = null, onDone, onError }) 
       progressText.textContent = 'Stopping after this file.';
       await api.stopFolderImport();
     }));
+    let made = false;
     try {
+      if (makeProject) {
+        await makeProject();
+        made = true;
+      }
       const result = await start();
       working = false;
       await onDone(result.outline);
       showReport(result);
     } catch (error) {
       working = false;
+      // A project made for this import is shown as it stands, so what came in can be seen and the rest picked up.
+      if (made) await onDone(null);
       onError(error.message);
       close();
     }
@@ -378,7 +387,7 @@ export async function openFolderImport({ api, chosen = null, onDone, onError }) 
     );
   }
 
-  const pending = await api.pendingFolderImport();
+  const pending = makeProject ? null : await api.pendingFolderImport();
   if (pending) {
     offerResume(pending);
     dialog.showModal();

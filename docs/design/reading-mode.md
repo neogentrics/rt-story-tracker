@@ -202,8 +202,8 @@ scrolled.** The big page stays as it is and stays the first choice for someone w
 
 ## The page turn
 
-- **A short turn** of about 0.4 seconds: the page on the outer side lifts, swings to the fold edge-on, and the page that follows
-  swings down on the other side, with a shadow that moves across the paper as it turns (the *curl*). It is made of CSS transforms and
+- **A curl** of about 0.7 seconds: the leaf is picked up by its lower outer corner and folds over, showing the following page on
+  its back, with a shadow that travels with the fold and another under the lifted paper. It is made of clip paths, a matrix and
   the Web Animations API, with no library. The pages being turned are static copies, made only for the turn and thrown away after.
 - **Its own switch,** *Page-turn effect*, in Reading mode's header in this layout. On by default, remembered on this computer.
 - **Off, or *reduce motion* on the computer: the pages simply change.** No turn, no shadow movement. The switch says *off (the
@@ -261,7 +261,7 @@ printer does. Lulu names its stocks by weight (60# cream, 60# white, 80# coated 
 - **Page edges:** the pile of pages down the outside of each side, thicker on the side with more pages still to turn: with half the
   book read, both are the same.
 - **The fold:** a soft shadow into the middle of the spread, on both pages, darker at the crease.
-- **The curl:** while a page turns, the turning page darkens towards the fold and casts a moving shadow onto the page beneath.
+- **The curl:** while a page turns, the back of the leaf is shaded along its fold and casts a moving shadow onto the page beneath.
 - **Black and white** also drops the colour from the page's marks (highlighting, letter colours, the paragraph being read's tint
   keeps its line, which is shape, not colour). **Colour** leaves them. On paper, highlighting and letter colours are shaded for a light
   page, as they are in an export, whatever the theme.

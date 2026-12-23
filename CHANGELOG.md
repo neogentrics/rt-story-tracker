@@ -5,6 +5,22 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.0.7] - 2026-12-23
+
+### Added
+- **Save a Copy remembers where.** It offers the folder you used for that project last time, and Preferences, Backups points to it.
+
+### Changed
+- **Send to RT Press asks first** whether the book is finished and ready. *Yes, send it* sends it; *No* takes you back to the screen you were on. *Choose what goes* is there to change the chapters and layout first.
+- **The page turn in the book layout curls like paper**, showing the next page on the back of the leaf.
+- Backup files are named with the time and then the project's name.
+
+### Fixed
+- **Find my files: a folder for each chapter, with drafts inside,** comes in as one chapter per folder, the highest number as the text and the others as its earlier versions. It can be told they are separate pieces instead.
+- **Find my files: Cancel no longer leaves an empty project** in the library.
+- Find my files no longer leaves empty brackets where a date was taken out of a name.
+- **Book layout: changing the text size keeps your place**, including after read aloud.
+
 ## [4.0.6] - 2026-12-23
 
 ### Added

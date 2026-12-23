@@ -170,9 +170,49 @@ function turnPlan({ from, to, rtl, perSpread }) {
   return { forward, toward, mode: 'spread', pivot: toward === 'left' ? 'left' : 'right', lift: toward === 'left' ? 'right' : 'left', land: toward === 'left' ? 'left' : 'right' };
 }
 
-// Which angle, in degrees, a leaf is turned to at its furthest, so that its free edge comes towards the reader: a leaf pivoting on its
-// left edge is turned the negative way, and on its right edge the positive way.
-const edgeOnAngle = (pivot) => (pivot === 'left' ? -90 : 90);
+// How far the top of the fold trails the bottom: the leaf is picked up by its lower outer corner, so that corner goes first.
+const CURL_LEAD = 0.35;
+
+// One moment of a leaf curling over, with `progress` from 0 (lying flat) to 1 (turned right over). The sums are done for a leaf whose
+// spine is at x = 0 and whose outer edge is at x = width; `side` is where that leaf lies before the turn, and 'left' mirrors them.
+// The fold is a straight line from (top, 0) to (bottom, height). What is this side of it stays; what is past it is folded back over,
+// showing the leaf's other face. Returns, for drawing:
+//   keep  - the corners of the part still lying flat, in the leaf's own page (0,0 at its top left)
+//   flap  - the corners of the folded part, in the other face's own page, and the CSS matrix that lays that page where the fold puts it,
+//           measured from the top of the spine
+//   fold  - the middle of the fold line (from the spine) and its lean in degrees
+function curlFrame(progress, { width, height, side = 'right' }) {
+  const bottom = width * (1 - Math.min(Math.max(progress, 0), 1));
+  const top = bottom * (1 + CURL_LEAD);
+  const lean = top - bottom;
+  const length = Math.hypot(height, lean);
+  const [nx, ny] = [height / length, lean / length];
+  const reflect = (x, y) => {
+    const past = (x - bottom) * nx + (y - height) * ny;
+    return [x - 2 * past * nx, y - 2 * past * ny];
+  };
+  // Where the fold leaves the top of the page, or the outer edge if it hasn't reached the top yet.
+  const cross = top > width ? (height * (top - width)) / lean : 0;
+  const start = [Math.min(top, width), cross];
+  const kept = [[0, 0], [start[0], 0], start, [bottom, height], [0, height]];
+  const folded = [start, [width, cross], [width, height], [bottom, height]];
+  const left = side === 'left';
+  // Page coordinates from the leaf's: the leaf on the left counts from its outer edge, the other way.
+  const own = ([x, y]) => [left ? width - x : x, y];
+  const back = ([x, y]) => [left ? x : width - x, y];
+  const land = (u, v) => {
+    const [x, y] = reflect(left ? u : width - u, v);
+    return [left ? -x : x, y];
+  };
+  const [e, f] = land(0, 0);
+  const [ax, ay] = land(1, 0);
+  const [cx, cy] = land(0, 1);
+  return {
+    keep: kept.map(own),
+    flap: { points: folded.map(back), matrix: [ax - e, ay - f, cx - e, cy - f, e, f] },
+    fold: { x: (left ? -1 : 1) * ((top + bottom) / 2), lean: (left ? -1 : 1) * (Math.atan2(lean, height) * 180) / Math.PI },
+  };
+}
 
 // ---- The theme's own page, and a printed one ----------------------------------------------------------------------------------
 
@@ -182,6 +222,6 @@ const paperFor = (choice, context) => (paperAllowed(context) ? PAPERS[cleanPaper
 
 module.exports = {
   BOOK_SIZE, DEFAULT_BOOK, DIRECTIONS, DIRECTION_LABELS, LAYOUTS, PAPERS, PAPER_ORDER, SWIPE_LEAST,
-  bookIsRtl, cleanDirection, cleanLayout, cleanPaper, clampSpread, edgeOnAngle, edgeStep, fitSpread, keyStep, languageIsRtl,
+  bookIsRtl, cleanDirection, cleanLayout, cleanPaper, clampSpread, curlFrame, edgeStep, fitSpread, keyStep, languageIsRtl,
   pageAt, paperAllowed, paperFor, pileOf, sidePages, spreadCount, spreadOfPage, stepSpread, swipeStep, turnPlan,
 };

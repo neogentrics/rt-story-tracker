@@ -821,3 +821,30 @@ test('the report reads as plain text', () => {
   assert.ok(text.includes('Left out (2)'));
   assert.ok(text.includes('a.txt  —  A system file.'));
 });
+
+test("a folder for each chapter, with numbered drafts inside, is one chapter each", () => {
+  const top = "Chapters/";
+  const rels = [
+    `${top}Chapter 01 - Arrival/00 - original text.md`, `${top}Chapter 01 - Arrival/01 - opening A.md`, `${top}Chapter 01 - Arrival/02 - full rewrite.md`,
+    `${top}Chapter 02 - The Market/00 - original text.md`, `${top}Chapter 02 - The Market/02 - final.md`, `${top}Chapter 02 - The Market/05 - rewrite draft site fixes (2026-01-01).md`,
+  ];
+  const entries = rels.map((rel, at) => ({ rel, size: 10 + at, mtime: 1000 - at, sha256: `made-up-${at}` }));
+  for (const lead of ["", "Book 1 - Made Up/"]) {
+    const plan = buildPlan({ title: "Made Up", entries: entries.map((entry) => ({ ...entry, rel: lead + entry.rel })) });
+    const [book] = plan.tree.children;
+    assert.deepEqual(book.children.map((chapter) => chapter.title), ["Chapter 1: Arrival", "Chapter 2: The Market"]);
+    const textOf = (chapter) => plan.files.find((file) => file.id === chapter.file).name;
+    // The highest number is the newest, even over one marked final.
+    assert.deepEqual(book.children.map(textOf), ["02 - full rewrite.md", "05 - rewrite draft site fixes (2026-01-01).md"]);
+    assert.deepEqual(book.children.map((chapter) => chapter.older.length), [2, 2]);
+    assert.deepEqual(plan.asks.map((ask) => ask.type), ["folders"]);
+    // Or they are separate pieces, and each is its own chapter, in order.
+    const apart = buildPlan({ title: "Made Up", entries: entries.map((entry) => ({ ...entry, rel: lead + entry.rel })) }, { answers: { [plan.asks[0].id]: "separate" } });
+    assert.equal(apart.tree.children[0].children.length, 6);
+    assert.equal(apart.totals.older, 0);
+  }
+});
+
+test("a date taken out of a name leaves no empty brackets", () => {
+  assert.equal(signs.versionOf("05 - rewrite draft site fixes (2026-01-01)").rest, "05 - rewrite site fixes");
+});

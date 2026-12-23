@@ -48,8 +48,9 @@ suite list. Four cases:
 - **On a finished book,** in the Book Catalog from v4.0: a button, *Send to RT Press*. A book is finished when the person marks
   it so. Nothing is sent by itself.
 - **On any book,** in the File menu under Export, the same command, so it never waits on the status.
-- **Before sending,** one line to confirm: the book's name, chapters, words, cover and pictures, and where it's going. *Send*
-  or *Cancel*.
+- **First,** *Have you finished the book, and is it ready to be sent?*, over one line naming the book, its chapters, words and
+  cover. *Yes, send it* sends what is already filled in. *No* goes back to the screen before. *Choose what goes* walks through
+  chapters, order, pages and layout, and ends by asking again.
 - **After,** *Opened in RT Press*. If RT Press can say where it landed, *Where this was sent* records it with the date.
 - **Sending again** is a refresh: RT Press keeps its layout choices and shows which pages moved. The book there is read-only;
   *Fix in RT Story Tracker* in RT Press opens the chapter back here.

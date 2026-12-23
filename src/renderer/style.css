@@ -6370,48 +6370,66 @@ button.tree-fold {
   inset: 0;
   z-index: 6;
   pointer-events: none;
-  perspective: 3600px;
-  perspective-origin: 50% 40%;
 }
 
 .book-copy.sheet {
-  will-change: transform;
+  will-change: transform, clip-path;
 }
 
-.book-copy .book-curl {
+/* The back of the curling leaf, laid from the top of the spine by a matrix (book-sheet.js). */
+.book-copy.book-flap.sheet {
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.book-lifted {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  opacity: 0;
-  border-radius: inherit;
-  pointer-events: none;
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, #000 38%, transparent));
 }
 
-.book-copy[data-pivot='left'] .book-curl {
-  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, #000 40%, transparent) 100%);
-}
-
-.book-copy[data-pivot='right'] .book-curl {
-  background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, #000 40%, transparent) 100%);
-}
-
-.book-cast {
+.book-ground {
   position: absolute;
   top: 0;
   width: var(--page-w);
   height: var(--page-h);
-  opacity: 0;
-  pointer-events: none;
+  overflow: hidden;
 }
 
-.book-cast-right {
-  left: var(--page-w);
-  background: linear-gradient(90deg, color-mix(in srgb, #000 34%, transparent), transparent 55%);
-}
-
-.book-cast-left {
+.book-thrown,
+.book-sheen {
+  position: absolute;
+  top: 0;
   left: 0;
-  background: linear-gradient(270deg, color-mix(in srgb, #000 34%, transparent), transparent 55%);
+  height: calc(var(--page-h) * 1.3);
+  opacity: 0;
+  transform-origin: 0 0;
+  z-index: 4;
+}
+
+.book-thrown {
+  width: calc(var(--page-w) * 0.22);
+}
+
+.book-thrown-right {
+  background: linear-gradient(90deg, color-mix(in srgb, #000 40%, transparent), transparent);
+}
+
+.book-thrown-left {
+  background: linear-gradient(270deg, color-mix(in srgb, #000 40%, transparent), transparent);
+}
+
+/* Dark in the crease, then the light catching the roll of the paper, then fading into the flat page. */
+.book-sheen {
+  width: calc(var(--page-w) * 0.3);
+}
+
+.book-sheen-right {
+  background: linear-gradient(270deg, color-mix(in srgb, #000 30%, transparent), color-mix(in srgb, #fff 34%, transparent) 30%, color-mix(in srgb, #000 8%, transparent) 70%, transparent);
+}
+
+.book-sheen-left {
+  background: linear-gradient(90deg, color-mix(in srgb, #000 30%, transparent), color-mix(in srgb, #fff 34%, transparent) 30%, color-mix(in srgb, #000 8%, transparent) 70%, transparent);
 }
 
 /* The computer asks for less see-through: no grain, no sheen and no soft shadows. A plain line is the fold, and the page's edge is hard. */
@@ -6419,8 +6437,8 @@ button.tree-fold {
   .book-spread .book-leaf::before,
   .book-spread .book-leaf::after,
   .book-spread::before,
-  .book-cast,
-  .book-copy .book-curl {
+  .book-thrown,
+  .book-sheen {
     display: none;
   }
 

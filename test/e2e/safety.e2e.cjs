@@ -107,6 +107,14 @@ async function typeOnPage(window, text) {
   await menu(app, 'export');
   await window.waitForFunction(() => document.querySelector('#room-message').textContent.includes('Saved a copy'));
   assert.ok(fs.statSync(movedFile).size > 1000);
+  // The next copy of this project is offered the same folder.
+  await app.evaluate(({ dialog }) => {
+    globalThis.offered = [];
+    dialog.showSaveDialog = async (...args) => { globalThis.offered.push(args.at(-1).defaultPath); return { canceled: true }; };
+  });
+  await menu(app, 'export');
+  await window.waitForTimeout(500);
+  assert.deepEqual(await app.evaluate(() => globalThis.offered), [path.join(path.dirname(movedFile), 'Safety Test.rtstory')]);
   assert.ok(!fs.readFileSync(movedFile).includes(Buffer.from('must never be lost')), 'the file stays encrypted');
   await app.close();
 

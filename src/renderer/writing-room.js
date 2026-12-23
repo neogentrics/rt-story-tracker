@@ -1038,7 +1038,7 @@ export class WritingRoom {
 
   // Send to RT Press. The book is the one that's open, or the one named (from the Book catalog, for a book in this project). A project
   // with a password is refused by the app before anything is asked, in words that say why.
-  async showSendToPress(bookId = null) {
+  async showSendToPress(bookId = null, { onBack } = {}) {
     await this.attempt(async () => {
       await this.flush();
       const book = findNode(this.outline, bookId ?? this.bookId);
@@ -1047,7 +1047,7 @@ export class WritingRoom {
         return;
       }
       await this.api.checkRtbook({ id: book.id });
-      const done = await openSendToPress({ api: this.api, book, onSaveFile: () => this.showRtbookExport() });
+      const done = await openSendToPress({ api: this.api, book, onSaveFile: () => this.showRtbookExport(), onBack });
       if (done?.sent) this.showInfo(`“${book.title}” was sent. ${WAYS[done.how] ?? ''}`.trim());
     });
   }
