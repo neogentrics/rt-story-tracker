@@ -559,6 +559,23 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
   await window.click('.speak-play');
   await window.click('[data-read="stop"]');
 
+  // ---- Changing the text size and back again stays where the reader was ----
+  {
+    await window.keyboard.press('Home');
+    await turnedTo(0);
+    for (let n = 1; n <= 4; n += 1) {
+      await window.keyboard.press('ArrowRight');
+      await turnedTo(n);
+    }
+    const pagesAtStart = await status();
+    for (const key of ['+', '+', '+', '-', '-', '-']) {
+      await window.keyboard.press(key);
+      await window.waitForTimeout(250);
+    }
+    await settled();
+    assert.equal(await status(), pagesAtStart, 'the same pages as before the size was changed');
+  }
+
   // ---- Back to the single page, and out ----
   await window.click('.reading-layout');
   await window.waitForSelector('.reading-page.sheet');

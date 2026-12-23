@@ -35,6 +35,8 @@ export class BookSheet {
     this.size = size;
     this.onTurn = onTurn;
     this.spread = 0;
+    // The words the pages are being cut again around, until the reader turns a page.
+    this.held = null;
     this.pages = 1;
     this.fit = null;
     this.running = null;
@@ -141,6 +143,7 @@ export class BookSheet {
     // A link in the strip would take the keyboard to a column that is out of sight.
     this.host.querySelectorAll('a').forEach((link) => link.setAttribute('tabindex', '-1'));
     this.spread = 0;
+    this.held = null;
     this.relayout({ keep: false });
   }
 
@@ -171,16 +174,26 @@ export class BookSheet {
   // The first place on the spread being shown, as a position in the words, so the same words stay in sight when the pages are cut again.
   anchor() {
     if (!this.editor || this.editor.isDestroyed || !this.fit || this.spread === 0) return null;
-    const box = this.view.getBoundingClientRect();
-    const found = this.editor.view.posAtCoords({ left: this.rtl ? box.right - 6 : box.left + 6, top: box.top + 6 });
-    return found ? found.pos : null;
+    // Found by which page each position is on, not by pointing at the corner of the screen, which can land in a gap.
+    const first = this.spread * this.fit.perSpread;
+    let low = 0;
+    let high = this.editor.state.doc.content.size;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (this.pageOfPos(middle) >= first) high = middle;
+      else low = middle + 1;
+    }
+    return low;
   }
 
   // Cuts the pages again for the room there is. It stays on the words that were in sight.
   relayout({ keep = true } = {}) {
     const box = this.stage.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    const anchor = keep ? this.anchor() : null;
+    // The same words are held through one change after another: taken afresh each time, the place would creep back a page or so
+    // with every change of size.
+    const anchor = keep ? this.held ?? this.anchor() : null;
+    this.held = anchor;
     const before = this.spread;
     this.settle();
     const fit = fitSpread({ width: box.width, height: box.height, size: this.size });
@@ -298,6 +311,7 @@ export class BookSheet {
     if (to === this.spread) return false;
     // A turn that is still going is finished first, so quick turning never queues.
     this.settle();
+    this.held = null;
     const from = this.spread;
     const move = this.flip && !wantsLessMotion() && this.editor && !this.editor.isDestroyed && typeof this.view.animate === 'function';
     this.paint(to, true);
