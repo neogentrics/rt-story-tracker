@@ -16,7 +16,7 @@ const isText = (node) => node.nodeName === '#text';
 function alignOf(node) {
   const style = attr(node, 'style');
   const found = /text-align\s*:\s*(left|right|center|justify)/i.exec(style)?.[1]?.toLowerCase()
-    ?? (/\balign-(center|right|justify)\b/.exec(attr(node, 'class'))?.[1])
+    ?? (/\balign-(left|center|right|justify)\b/.exec(attr(node, 'class'))?.[1])
     ?? attr(node, 'align').toLowerCase();
   if (node.nodeName === 'center') return 'center';
   return ['center', 'right', 'justify'].includes(found) ? found : null;

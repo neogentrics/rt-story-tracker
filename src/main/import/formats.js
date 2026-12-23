@@ -108,10 +108,14 @@ const WORD_STYLES = [
   // Paragraphs one after another in a quote style make one quote.
   ...['Quote', 'Intense Quote', 'Block Text'].map((name) => `p[style-name='${name}'] => blockquote > p:fresh`),
   "p[style-name^='TOC'] => !",
-  "p[style-name='RT Centre'] => p.align-center:fresh",
-  "p[style-name='RT Right'] => p.align-right:fresh",
 ];
-const ALIGNED = { center: 'RT Centre', right: 'RT Right' };
+// Mammoth says nothing about how a paragraph is lined up. A character no manuscript uses goes in front of each aligned one, whatever
+// its style, and is turned into the alignment once the page is made.
+const ALIGN_MARKS = { center: '\uE0C1', right: '\uE0C2', end: '\uE0C2', both: '\uE0C3', distribute: '\uE0C3' };
+const ALIGN_NAMES = { '\uE0C1': 'center', '\uE0C2': 'right', '\uE0C3': 'justify' };
+const markedAlignments = (html) => html
+  .replace(/<(p|h[1-6]|li)((?:\s[^>]*)?)>([\uE0C1-\uE0C3])/g, (_all, tag, attrs, mark) => `<${tag}${attrs} align="${ALIGN_NAMES[mark]}">`)
+  .replace(/[\uE0C1-\uE0C3]/g, '');
 
 const wordText = (element) => {
   if (element.type === 'text') return element.value;
@@ -125,9 +129,11 @@ async function readDocx(buffer) {
   const pictures = [];
   const transformDocument = mammoth.transforms.paragraph((paragraph) => {
     if (/^toc/i.test(paragraph.styleName ?? '')) contentsWords += countWords(wordText(paragraph));
-    return ALIGNED[paragraph.alignment] && !paragraph.styleName ? { ...paragraph, styleName: ALIGNED[paragraph.alignment] } : paragraph;
+    const mark = ALIGN_MARKS[paragraph.alignment];
+    if (!mark || !wordText(paragraph).trim()) return paragraph;
+    return { ...paragraph, children: [{ type: 'run', children: [{ type: 'text', value: mark }] }, ...paragraph.children] };
   });
-  const { value: html } = await mammoth.convertToHtml({ buffer }, {
+  const { value: converted } = await mammoth.convertToHtml({ buffer }, {
     styleMap: WORD_STYLES,
     transformDocument,
     convertImage: mammoth.images.imgElement(async (image) => {
@@ -136,6 +142,7 @@ async function readDocx(buffer) {
       return { src: '' };
     }),
   });
+  const html = markedAlignments(converted);
   const { value: raw } = await mammoth.extractRawText({ buffer });
   const { blocks, context } = htmlToBlocks(html.replace(COMMENT_LIST, ''));
   return { blocks, context, pictures, comments: commentsIn(html), originalWords: countWords(raw) - contentsWords };
@@ -258,7 +265,9 @@ function odtStyles(tree) {
       if (name === 'style:style') {
         const props = node[name].find((child) => nameOf(child) === 'style:text-properties');
         const place = scriptOf(attrOf(props ?? {}, 'style:text-position'));
+        const lines = node[name].find((child) => nameOf(child) === 'style:paragraph-properties');
         styles[attrOf(node, 'style:name')] = {
+          align: attrOf(lines ?? {}, 'fo:text-align'),
           parent: attrOf(node, 'style:parent-style-name'),
           level: attrOf(node, 'style:default-outline-level'),
           bold: attrOf(props ?? {}, 'fo:font-weight') === 'bold',
@@ -275,6 +284,15 @@ function odtStyles(tree) {
   };
   walk(tree);
   return styles;
+}
+
+// How a paragraph is lined up: what the nearest style that says so says. "start" and "left" are how it comes anyway.
+const ODT_ALIGN = { center: 'center', end: 'right', right: 'right', justify: 'justify' };
+function odtAlign(styles, name) {
+  for (let at = name, hops = 0; at && hops < 12; at = styles[at]?.parent, hops += 1) {
+    if (styles[at]?.align) return ODT_ALIGN[styles[at].align] ?? null;
+  }
+  return null;
 }
 
 // What a paragraph style makes of a paragraph, following the styles it's based on.
@@ -335,21 +353,23 @@ function odtBlocks(nodes, styles, context) {
       const clean = content.filter((item) => item.type !== 'text' || item.text.trim() || content.length > 1);
       if (!clean.some((item) => item.type === 'text' && item.text.trim())) continue;
       const role = name === 'text:h' ? { level: Number(attrOf(node, 'text:outline-level') ?? 1) } : odtRole(styles, attrOf(node, 'text:style-name'));
+      const align = odtAlign(styles, attrOf(node, 'text:style-name'));
+      const lined = align ? { attrs: { textAlign: align } } : {};
       if (role?.quote) {
         // Paragraphs one after another in a quote style make one quote.
         const last = blocks.at(-1);
-        if (last?.fromStyle) last.content.push({ type: 'paragraph', content: clean });
-        else blocks.push({ type: 'blockquote', fromStyle: true, content: [{ type: 'paragraph', content: clean }] });
+        if (last?.fromStyle) last.content.push({ type: 'paragraph', ...lined, content: clean });
+        else blocks.push({ type: 'blockquote', fromStyle: true, content: [{ type: 'paragraph', ...lined, content: clean }] });
       } else if (role) {
         blocks.push({
           type: 'heading',
-          attrs: { level: role.level },
+          attrs: { level: role.level, ...(align ? { textAlign: align } : {}) },
           ...(role.bookTitle ? { bookTitle: true } : {}),
           // A heading is bold by being one, so that mark goes. The rest, such as an underlined word, stays.
           content: clean.map((item) => (item.type === 'text' ? withoutBold(item) : item)),
         });
       } else {
-        blocks.push({ type: 'paragraph', content: clean });
+        blocks.push({ type: 'paragraph', ...lined, content: clean });
       }
     } else if (name === 'text:list') {
       const items = node[name]

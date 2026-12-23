@@ -96,9 +96,13 @@ export class CommentsPanel {
     if (!editor || this.page.unread) return;
     const { from, to, empty } = editor.state.selection;
     if (empty) {
+      this.warned = true;
       this.onError('Select some words first, then add a comment.');
       return;
     }
+    // That warning has been answered, so it goes.
+    if (this.warned) this.onError('');
+    this.warned = false;
     this.pending = { from, to };
     this.form.hidden = false;
     this.root.hidden = false;

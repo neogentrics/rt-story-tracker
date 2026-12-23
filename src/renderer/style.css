@@ -3143,6 +3143,29 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
   border-color: var(--panel-edge);
 }
 
+/* High Contrast draws round every button on the bars, so each can be told from the next. */
+html[data-theme='contrast'] :is(.room-header, .reading-header, .format-bar, .speak-bar) button {
+  border: 1px solid currentcolor;
+}
+
+/* Reading mode follows the theme from top to bottom: its read aloud bar takes the top bar's colours. */
+:root[data-tone][data-theme] .reading-room .speak-bar.speak-bar {
+  --inverse-bg: var(--bar-start);
+  --inverse-fg: var(--on-bar);
+  color-scheme: var(--chrome-scheme, light);
+}
+
+/* A centred or right-aligned list item takes its bullet with it. */
+.page-text li:has(> p[style*='text-align: center']) {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.page-text li:has(> p[style*='text-align: right']) {
+  width: fit-content;
+  margin-inline: auto 0;
+}
+
 /* The lock */
 .lock-body {
   display: grid;

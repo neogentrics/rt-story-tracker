@@ -12,7 +12,7 @@ const hasMark = (node, type) => node.marks?.some((mark) => mark.type === type);
 const TWIPS = 1440;
 const familyOf = (layout) => PAGE_FONTS[layout.pageFont].stack.split(',')[0].replace(/'/g, '').trim();
 
-const ALIGN = { center: docx.AlignmentType.CENTER, right: docx.AlignmentType.RIGHT, justify: docx.AlignmentType.JUSTIFIED };
+const ALIGN = { left: docx.AlignmentType.LEFT, center: docx.AlignmentType.CENTER, right: docx.AlignmentType.RIGHT, justify: docx.AlignmentType.JUSTIFIED };
 
 function runs(nodes = []) {
   return nodes.map((node) => {
@@ -193,6 +193,7 @@ async function toDocx(model, layout) {
 
 // OpenDocument
 
+const ODT_ALIGNED = { center: 'Centre', right: 'Right', justify: 'Justify' };
 const odtStyle = (node) => ({ center: 'Centre', right: 'Right', justify: 'Justify' }[node.attrs?.textAlign] ?? 'Body');
 
 // Each mix of bold, italic, colour and the rest that's used gets a style of its own, named for what's in it.
@@ -233,7 +234,7 @@ function odtBlock(node, styles) {
   const inside = (child) => odtBlock(child, styles);
   switch (node.type) {
     case 'heading':
-      return `<text:h text:style-name="Subhead${Number(node.attrs.level)}" text:outline-level="${node.attrs.level + 2}">${odtInline(node.content, styles)}</text:h>`;
+      return `<text:h text:style-name="Subhead${Number(node.attrs.level)}${ODT_ALIGNED[node.attrs.textAlign] ?? ''}" text:outline-level="${node.attrs.level + 2}">${odtInline(node.content, styles)}</text:h>`;
     case 'bulletList':
     case 'orderedList':
       return `<text:list text:style-name="${node.type === 'orderedList' ? 'Numbers' : 'Bullets'}">${node.content
@@ -308,6 +309,7 @@ ${paragraph('PartHead', 'fo:text-align="center" fo:break-before="page" fo:margin
 ${paragraph('ChapterHead', 'fo:text-align="center" fo:break-before="page" fo:margin-bottom="0.3in"', 'fo:font-size="18pt" fo:font-weight="bold"')}
 ${paragraph('Subhead', 'fo:margin-top="0.15in" fo:margin-bottom="0.08in"', 'fo:font-weight="bold"')}
 ${ODT_HEADINGS.map(([size, italic], at) => `<style:style style:name="Subhead${at + 1}" style:family="paragraph" style:parent-style-name="Subhead"><style:text-properties fo:font-size="${Math.round(layout.fontSize * size * 10) / 10}pt"${italic ? ' fo:font-style="italic"' : ''}/></style:style>`).join('\n')}
+${ODT_HEADINGS.flatMap((_, at) => [['Centre', 'center'], ['Right', 'end'], ['Justify', 'justify']].map(([name, value]) => `<style:style style:name="Subhead${at + 1}${name}" style:family="paragraph" style:parent-style-name="Subhead${at + 1}"><style:paragraph-properties fo:text-align="${value}"/></style:style>`)).join('\n')}
 </office:styles>
 <office:automatic-styles><style:page-layout style:name="Page"><style:page-layout-properties fo:page-width="${trim.width}in" fo:page-height="${trim.height}in" fo:margin-top="0.9in" fo:margin-bottom="0.9in" fo:margin-left="0.9in" fo:margin-right="0.7in"/></style:page-layout></office:automatic-styles>
 <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Page"/></office:master-styles>
