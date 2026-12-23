@@ -66,6 +66,7 @@ function pageCss(layout, gutter, book) {
   ${SMALL_HEADINGS}
   hr { width: 30%; margin: 1.2em auto; border: 0; border-top: 1px solid #000; }
   blockquote { margin: 1em 1.5em; } ul, ol { margin: .8em 0 .8em 1.5em; padding: 0; } li p { text-indent: 0 !important; }
+  .align-left { text-align: left !important; }
   .align-center { text-align: center !important; text-indent: 0 !important; }
   .align-right { text-align: right !important; text-indent: 0 !important; }
   .matter h2 { text-align: center; font-weight: normal; font-size: 1.5em; margin: 0 0 1.2em; }

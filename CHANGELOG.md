@@ -5,6 +5,14 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+### Fixed
+- **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
+- **Closing never loses work.** If the latest changes can't be saved, the app stays open and says why. A comment or name still being typed is saved on the way out.
+- High Contrast draws an outline round every button on the bars.
+- In reading mode the read aloud bar follows the theme, like the top bar.
+- A centred or right-aligned list item takes its bullet with it.
+- The *select some words first* warning goes once a comment is started.
+
 ## [4.0.7] - 2026-12-23
 
 ### Added

@@ -702,7 +702,7 @@ export class WritingRoom {
   showMessage(text) {
     this.message.className = 'room-message';
     this.message.textContent = text;
-    this.message.hidden = false;
+    this.message.hidden = !text;
   }
 
   showInfo(text, action) {
