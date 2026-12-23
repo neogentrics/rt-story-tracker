@@ -97,7 +97,7 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 
 | Windows | macOS | Linux |
 |---|---|---|
-| [`.exe` installer](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`.dmg` for Apple silicon or Intel](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`AppImage` or `.deb`](https://github.com/neogentrics/rt-story-tracker/releases/latest) |
+| [`.exe` installer](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`.dmg` for Apple silicon or Intel](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`AppImage`, `.deb` (Ubuntu, Debian) or `.rpm` (Fedora)](https://github.com/neogentrics/rt-story-tracker/releases/latest) |
 
 The builds aren't code-signed yet, so Windows may show a SmartScreen warning the first time, and macOS will ask you to
 open the app from *System Settings → Privacy & Security*.
@@ -160,7 +160,7 @@ open the app from *System Settings → Privacy & Security*.
 | **RT Markdown Reader** | Send a document here, or open a chapter or a book there. Link the two apps once, or don't: it works either way. A locked project is never sent |
 | **Password lock** | Lock any project, and without your password or recovery key its files are a garbled mess, backups included. Trust a computer, add an authenticator, and lock by hand or when you step away |
 | **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project: what it reads then goes to Anthropic through Claude’s own app |
-| **Updates itself** | On Windows and the Linux AppImage. Mac and the `.deb` tell you when a new version is out |
+| **Updates itself** | On Windows and the Linux AppImage. Mac, the `.deb` and the `.rpm` tell you when a new version is out |
 
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished
 *Find my files* run; a writing page more like Word; and Metallic and Glass from the themes the Recon Towers apps share.

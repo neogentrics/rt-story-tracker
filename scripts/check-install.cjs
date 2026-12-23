@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const release = path.join(__dirname, '..', 'release');
 const reportDir = path.join(__dirname, '..', 'self-test-reports');
-const installers = fs.readdirSync(release).filter((name) => /\.(exe|dmg|deb|AppImage)$/.test(name));
+const installers = fs.readdirSync(release).filter((name) => /\.(exe|dmg|deb|rpm|AppImage)$/.test(name));
 
 function find(pattern) {
   const name = installers.find((item) => pattern.test(item));

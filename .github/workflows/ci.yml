@@ -63,10 +63,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Tool that builds the .rpm
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q rpm
       - run: npm run ${{ matrix.dist }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - run: npm run check:install
+      - name: Install on a clean Fedora (.rpm and AppImage)
+        if: runner.os == 'Linux'
+        run: docker run --rm --privileged --device /dev/fuse -v "$PWD:/work" -w /work fedora:latest sh scripts/check-fedora.sh
       - name: Keep the test results
         if: always()
         uses: actions/upload-artifact@v7
@@ -82,6 +88,7 @@ jobs:
             release/RTStoryTracker-*.exe
             release/RTStoryTracker-*.dmg
             release/RTStoryTracker-*.deb
+            release/RTStoryTracker-*.rpm
             release/RTStoryTracker-*.AppImage
           retention-days: 14
 
