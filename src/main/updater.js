@@ -4,6 +4,7 @@
 //  - Mac (the app isn’t signed yet) and the Linux .deb and .rpm can’t replace themselves, so they’re told a new version exists
 //    and given the download page.
 const { app, net } = require('electron');
+const { checkSystem } = require('./core/system-check/system-check');
 const { safeLogger } = require('./safe-logger');
 
 const OWNER = 'neogentrics';
@@ -35,8 +36,10 @@ function isNewer(version, current) {
 }
 
 class Updater {
-  constructor(onStatus) {
+  constructor(onStatus, { system = () => checkSystem({ name: 'RT Story Tracker' }) } = {}) {
     this.onStatus = onStatus;
+    // On a computer that isn't supported no update is offered or run; a check says why.
+    this.system = system;
     this.status = { state: 'idle' };
     this.autoUpdater = null;
     this.running = false;
@@ -45,6 +48,7 @@ class Updater {
   start() {
     if (!app.isPackaged || process.env.RTST_DISABLE_UPDATES) return;
     this.running = true;
+    if (!this.system().ok) return;
     if (canSelfUpdate()) {
       ({ autoUpdater: this.autoUpdater } = require('electron-updater'));
       // The library's own logger writes to the console, which may be a closed pipe.
@@ -83,6 +87,8 @@ class Updater {
 
   async check() {
     if (!this.running) return { state: 'off' };
+    const system = this.system();
+    if (!system.ok) return { state: 'unsupported', message: system.message };
     let timer;
     const tooLong = new Promise((resolve) => {
       timer = setTimeout(() => resolve({ state: 'error', message: 'No answer came in time. Check your internet connection and try again.' }), CHECK_LIMIT_MS);

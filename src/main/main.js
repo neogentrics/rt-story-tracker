@@ -597,6 +597,7 @@ async function updateAnswer() {
     ready: { message: `Version ${result.version} is ready to install`, detail: 'Choose Help, then Restart to Update, or press Restart to update at the bottom of the window.' },
     available: { message: `Version ${result.version} is available`, detail: 'This copy can’t update itself. Choose Open the download page at the bottom of the window.' },
     off: { message: 'Updates are off in this copy of the app', detail: '' },
+    unsupported: { type: 'warning', message: 'Updates aren’t available on this computer', detail: result.message },
     error: { type: 'warning', message: 'Couldn’t check for updates', detail: result.message ? `${result.message}` : 'Check your internet connection and try again.' },
   };
   return messages[result.state] ?? messages.current;

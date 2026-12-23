@@ -99,6 +99,8 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 |---|---|---|
 | [`.exe` installer](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`.dmg` for Apple silicon or Intel](https://github.com/neogentrics/rt-story-tracker/releases/latest) | [`AppImage`, `.deb` (Ubuntu, Debian) or `.rpm` (Fedora)](https://github.com/neogentrics/rt-story-tracker/releases/latest) |
 
+On Windows it needs Windows 10 version 22H2 or later, 64-bit; Windows Server editions aren't supported.
+
 The builds aren't code-signed yet, so Windows may show a SmartScreen warning the first time, and macOS will ask you to
 open the app from *System Settings → Privacy & Security*.
 

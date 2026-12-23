@@ -5,6 +5,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+### Added
+- **A Fedora package.** There is a `.rpm` beside the `AppImage` and the `.deb`.
+
+### Changed
+- **The AppImage needs nothing installed by hand.** It no longer needs `libfuse2`.
+- **Windows: unsupported computers are turned away by the installer.** It stops before writing anything on Windows older than 10 version 22H2, on 32-bit Windows and on Windows Server, and no update is offered there. A copy already installed keeps working.
+
+### Fixed
+- **Linux: a blank, frozen window when the keyring was locked** (usual with automatic login). The app now asks for it at start only when something is saved there.
+- **Linux: the AppImage could start with no window.**
+
 ## [4.0.5] - 2026-12-22
 
 ### Added

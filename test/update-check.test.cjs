@@ -5,11 +5,18 @@ const { CHECK_LIMIT_MS, Updater } = require('../src/main/updater');
 
 // An updater that's checking, with the looking itself stood in for.
 function checking(look) {
-  const updater = new Updater(() => {});
+  const updater = new Updater(() => {}, { system: () => ({ ok: true }) });
   updater.running = true;
   updater.look = look;
   return updater;
 }
+
+test('on a computer that isn’t supported nothing is looked for, and a check says why', async () => {
+  const updater = new Updater(() => {}, { system: () => ({ ok: false, message: 'needs a newer Windows' }) });
+  updater.running = true;
+  updater.look = () => assert.fail('looked anyway');
+  assert.deepEqual(await updater.check(), { state: 'unsupported', message: 'needs a newer Windows' });
+});
 
 test('a check that gets an answer gives it', async () => {
   assert.deepEqual(await checking(async () => ({ state: 'current' })).check(), { state: 'current' });
@@ -40,7 +47,7 @@ function watching({ latest = '9.9.9' } = {}) {
     if (!downloaded) library.emit('update-available', { version: latest });
     return { updateInfo: { version: latest } };
   };
-  const updater = new Updater(() => {});
+  const updater = new Updater(() => {}, { system: () => ({ ok: true }) });
   updater.running = true;
   updater.autoUpdater = library;
   updater.currentVersion = () => '1.0.0';
