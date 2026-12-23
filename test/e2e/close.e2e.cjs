@@ -123,7 +123,12 @@ const pageText = (window) => window.textContent('.ProseMirror');
   assert.equal(await open(app), 1);
   await keep();
   assert.deepEqual(await told(app), [], 'asking about a dialog was reported as a failed save');
-  // A quit is still a quit once the words are thrown away, on a Mac too.
+  // A quit is still a quit once the words are thrown away. A Mac stays running when its last window goes, which would show a
+  // window that closed by itself, without the save, so this behaves like one on every system.
+  await app.evaluate(({ app: running }) => {
+    running.removeAllListeners('window-all-closed');
+    running.on('window-all-closed', () => {});
+  });
   await quit(app);
   await asked();
   gone = app.waitForEvent('close');

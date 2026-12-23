@@ -655,7 +655,7 @@ async function start() {
     // Something typed in a dialog is asked about. That can take longer than a close waits, so this close is called off,
     // and asked for again once the answer is to throw it away.
     if (forms.holding()) {
-      forms.confirmAll().then((discard) => { if (discard) window.close(); });
+      forms.confirmAll().then((discard) => api.closeAgain(discard));
       throw new Error(STILL_TYPING);
     }
     await saveForClose();

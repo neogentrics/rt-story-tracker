@@ -278,4 +278,5 @@ contextBridge.exposeInMainWorld('storyTracker', {
     });
     ipcRenderer.send('app:listening');
   },
+  closeAgain: (discard) => ipcRenderer.send('app:close-again', discard),
 });
