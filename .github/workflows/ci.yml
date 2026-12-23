@@ -69,7 +69,24 @@ jobs:
       - run: npm run ${{ matrix.dist }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # GitHub's Windows runners are Windows Server, which is not supported: the real block first, then a made-up old Windows.
+      - name: The installer turns an unsupported Windows away
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setup = (Get-Item release/RTStoryTracker-*-Setup.exe).FullName
+          foreach ($case in @(@('', '', 'this runner, a server'), @('19044', 'Client', 'Windows 10 21H2'))) {
+            $env:RECON_TEST_WINDOWS_BUILD = $case[0]; $env:RECON_TEST_WINDOWS_TYPE = $case[1]
+            $run = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+            if ($run.ExitCode -ne 1633) { throw "on $($case[2]) the installer said $($run.ExitCode), not 1633" }
+            if (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'RT Story Tracker.exe' -ErrorAction SilentlyContinue) { throw "on $($case[2]) the app was installed anyway" }
+            Write-Host "turned away: $($case[2])"
+          }
       - run: npm run check:install
+        env:
+          RECON_TEST_WINDOWS_BUILD: '19045'
+          RECON_TEST_WINDOWS_TYPE: Client
       - name: Install on a clean Fedora (.rpm and AppImage)
         if: runner.os == 'Linux'
         run: docker run --rm --privileged --device /dev/fuse -v "$PWD:/work" -w /work fedora:latest sh scripts/check-fedora.sh
@@ -109,4 +126,6 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - run: node scripts/check-update.cjs
         env:
+          RECON_TEST_WINDOWS_BUILD: '19045'
+          RECON_TEST_WINDOWS_TYPE: Client
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
