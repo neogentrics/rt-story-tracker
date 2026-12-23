@@ -204,6 +204,21 @@ const MOD = 'ControlOrMeta';
   await window.locator('.record-row', { hasText: 'Dawn Blade' }).click();
   await window.waitForSelector('.record-field.kind-link .chip:has-text("Marit Vance")');
   assert.equal(await window.inputValue('.record-number'), 'W-001');
+
+  // The notes have buttons of their own, and what they do is kept. Canon lock greys them out with the rest.
+  const centre = window.locator('.record-page .notes-bar [aria-label="Align center"]');
+  await window.click('.record-page .record-notes-text');
+  await window.keyboard.type('Forged at dawn.');
+  await centre.click();
+  await window.locator('.record-page .notes-bar [aria-label="Bulleted list"]').click();
+  assert.equal(await centre.getAttribute('aria-pressed'), 'true');
+  await saved(window);
+  await window.click('#records-back');
+  await window.locator('.record-row', { hasText: 'Dawn Blade' }).click();
+  await window.waitForSelector('.record-page .record-notes-text li p[style*="center"]');
+  await window.check('#canon-lock');
+  await window.waitForFunction(() => document.querySelector('.record-page .notes-bar .tool').disabled);
+  await window.screenshot({ path: '/tmp/st-notes-bar.png' });
   assert.deepEqual(errors, [], 'the window raised no errors');
   await app.close();
   console.log('records e2e passed');
