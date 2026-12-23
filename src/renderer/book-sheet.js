@@ -6,15 +6,18 @@
 // the strip sideways by whole pages. The turn animation uses static copies of the pages, made for it and thrown away after.
 import { Editor } from '@tiptap/core';
 import {
-  clampSpread, edgeOnAngle, edgeStep, fitSpread, keyStep, pageAt, paperFor, pileOf, sidePages, spreadCount, spreadOfPage, stepSpread, swipeStep, turnPlan,
+  clampSpread, curlFrame, edgeStep, fitSpread, keyStep, pageAt, paperFor, pileOf, sidePages, spreadCount, spreadOfPage, stepSpread, swipeStep, turnPlan,
 } from '../shared/book-layout.js';
 import { startAt } from '../shared/reading.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
 import { ReadingMark } from './reading-mark.js';
 
-// How long a page turn takes, all told, in milliseconds. Half to lift the page to the fold, half to lay the next one down.
-const TURN_MS = 420;
+// How long a page turn takes, in milliseconds, and how many moments of the curl are worked out for it.
+const TURN_MS = 700;
+const CURL_STEPS = 30;
+const easeInOut = (at) => (at < 0.5 ? 2 * at * at : 1 - 2 * (1 - at) * (1 - at));
+const polygon = (points) => `polygon(${points.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(', ')})`;
 const EDGE_NAMES = { next: 'Next page', prev: 'Previous page' };
 
 const queryMedia = (query) => window.matchMedia?.(query)?.matches === true;
@@ -338,53 +341,63 @@ export class BookSheet {
       strip.style.transform = `translateX(${this.rtl ? travel : -travel}px)`;
       leaf.append(el('div', { class: 'book-view book-clip reading-page' }, strip), el('span', { class: 'book-folio', 'aria-hidden': 'true' }, String(page + 1)));
     }
-    leaf.append(el('div', { class: 'book-curl' }));
     return leaf;
   }
 
-  // The turn: the page being left is lifted to the fold edge-on, and the next one swings down on the other side. The words are already
-  // at the new spread underneath, so reading never waits for this.
+  // The turn: the leaf curls over from its lower outer corner, showing the next page on its back, with a shadow that travels with the
+  // fold. The words are already at the new spread underneath, so reading never waits for this.
   play(from, to) {
     const { fit } = this;
-    const plan = turnPlan({ from, to, rtl: this.rtl, perSpread: fit.perSpread });
-    const old = sidePages(from, { perSpread: fit.perSpread, pages: this.pages, rtl: this.rtl });
-    const next = sidePages(to, { perSpread: fit.perSpread, pages: this.pages, rtl: this.rtl });
+    const { pageWidth: width, pageHeight: height, perSpread } = fit;
+    const plan = turnPlan({ from, to, rtl: this.rtl, perSpread });
+    const old = sidePages(from, { perSpread, pages: this.pages, rtl: this.rtl });
+    const next = sidePages(to, { perSpread, pages: this.pages, rtl: this.rtl });
+    const single = perSpread === 1;
+    // The side of the spine the leaf lies on before it curls. With one page, it is bound at the pivot's edge.
+    const side = single ? (plan.pivot === 'left' ? 'right' : 'left') : plan.lift;
+    const other = side === 'left' ? 'right' : 'left';
+    const spine = single ? (side === 'right' ? 0 : width) : width;
     const layer = el('div', { class: 'book-layer', 'aria-hidden': 'true' });
-    const origin = (pivot) => (pivot === 'left' ? '0% 50%' : '100% 50%');
-    const other = (pivot) => (pivot === 'left' ? 'right' : 'left');
-    const animations = [];
-    const swing = (leaf, pivot, angles, timing) => {
-      leaf.style.transformOrigin = origin(pivot);
-      leaf.dataset.pivot = pivot;
-      const curl = leaf.querySelector('.book-curl');
-      const turned = angles[0] === 0 ? angles[1] : angles[0];
-      animations.push(leaf.animate([{ transform: `rotateY(${angles[0]}deg)` }, { transform: `rotateY(${angles[1]}deg)` }], { ...timing, fill: 'both' }));
-      // The page darkens towards the fold as it stands up, and brightens as it lies down.
-      const shade = Math.abs(turned) === 90;
-      if (curl && shade) animations.push(curl.animate(angles[0] === 0 ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: 'both' }));
-    };
-    const half = TURN_MS / 2;
-    if (plan.mode === 'spread') {
-      const keep = other(plan.lift);
-      const under = this.copyOfPage(old[keep], keep === 'left' ? 'left' : 'right');
-      const lift = this.copyOfPage(old[plan.lift], plan.lift);
-      const land = this.copyOfPage(next[plan.land], plan.land);
-      const cast = el('div', { class: `book-cast book-cast-${plan.lift}` });
-      layer.append(under, cast, lift, land);
-      swing(lift, plan.pivot, [0, edgeOnAngle(plan.pivot)], { duration: half, easing: 'ease-in' });
-      const landPivot = other(plan.pivot);
-      swing(land, landPivot, [edgeOnAngle(landPivot), 0], { duration: half, delay: half, easing: 'ease-out' });
-      animations.push(cast.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.5 }, { opacity: 0 }], { duration: TURN_MS, fill: 'both' }));
-    } else if (plan.mode === 'away') {
-      const lift = this.copyOfPage(old.only, 'right');
-      layer.append(lift);
-      swing(lift, plan.pivot, [0, edgeOnAngle(plan.pivot)], { duration: TURN_MS * 0.7, easing: 'ease-in-out' });
-    } else {
-      const under = this.copyOfPage(old.only, 'right');
-      const land = this.copyOfPage(next.only, 'right');
-      layer.append(under, land);
-      swing(land, plan.pivot, [edgeOnAngle(plan.pivot), 0], { duration: TURN_MS * 0.7, easing: 'ease-in-out' });
-    }
+    // Going back on one page, the page returning uncurls onto the one there: the same curl, run the other way.
+    const reverse = plan.mode === 'in';
+    const moments = Array.from({ length: CURL_STEPS + 1 }, (_, n) => {
+      const at = easeInOut(n / CURL_STEPS);
+      const progress = reverse ? 1 - at : at;
+      return { progress, ...curlFrame(progress, { width, height, side }) };
+    });
+
+    const under = single ? (reverse ? this.copyOfPage(old.only, 'right') : null) : this.copyOfPage(old[other], other);
+    const leaf = single ? this.copyOfPage(reverse ? next.only : old.only, 'right') : this.copyOfPage(old[side], side);
+    const face = single ? this.copyOfPage(null, 'right') : this.copyOfPage(next[other], other);
+
+    // The shadow the lifted leaf throws past the fold, kept to the page it is thrown on.
+    const thrown = el('div', { class: `book-thrown book-thrown-${side}` });
+    const ground = el('div', { class: 'book-ground' }, thrown);
+    ground.style.left = `${side === 'right' ? spine : spine - width}px`;
+    thrown.style.left = `${side === 'right' ? 0 : width}px`;
+    // The light and shade on the back of the leaf, along the fold.
+    const sheen = el('div', { class: `book-sheen book-sheen-${side}` });
+    face.classList.add('book-flap');
+    face.style.left = `${spine}px`;
+    face.append(sheen);
+    const lifted = el('div', { class: 'book-lifted' }, face);
+    layer.append(...[under, leaf, ground, lifted].filter(Boolean));
+
+    const timing = { duration: TURN_MS, easing: 'linear', fill: 'both' };
+    const animate = (node, frame) => node.animate(moments.map(frame), timing);
+    // Strongest in the middle of the turn, gone when the leaf is flat at either end.
+    const strength = (progress) => Math.min(1, Math.sin(Math.PI * progress) * 1.6);
+    const band = (x, y, turn, towards) => `translate(${x.toFixed(2)}px, ${y}px) rotate(${turn.toFixed(2)}deg) translate(${towards}, -50%)`;
+    const animations = [
+      animate(leaf, ({ keep }) => ({ clipPath: polygon(keep) })),
+      animate(face, ({ flap }) => ({ clipPath: polygon(flap.points), transform: `matrix(${flap.matrix.map((n) => n.toFixed(5)).join(',')})` })),
+      animate(thrown, ({ progress, fold }) => ({ opacity: strength(progress), transform: band(fold.x, height / 2, fold.lean, side === 'right' ? '0%' : '-100%') })),
+      animate(sheen, ({ progress, fold }) => {
+        // The fold, as seen from the other face's own page.
+        const x = side === 'right' ? width - fold.x : -fold.x;
+        return { opacity: strength(progress), transform: band(x, height / 2, -fold.lean, side === 'right' ? '-100%' : '0%') };
+      }),
+    ];
     this.spreadEl.append(layer);
     this.running = { layer, animations };
     const done = Promise.all(animations.map((one) => one.finished)).catch(() => {});

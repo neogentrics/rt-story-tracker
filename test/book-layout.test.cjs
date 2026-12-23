@@ -172,9 +172,32 @@ test('book: where a turned page goes, in both directions', () => {
   assert.deepEqual(plan(0, 3, false, 1), { forward: true, toward: 'left', mode: 'away', pivot: 'left', lift: 'right', land: null });
   assert.deepEqual(plan(3, 2, false, 1), { forward: false, toward: 'left', mode: 'in', pivot: 'left', lift: 'right', land: null });
   assert.deepEqual(plan(0, 1, true, 1).pivot, 'right');
-  // The leaf comes towards the reader on either side.
-  assert.equal(book.edgeOnAngle('left'), -90);
-  assert.equal(book.edgeOnAngle('right'), 90);
+});
+
+test('book: a leaf curls from its lower outer corner and lands exactly on the other page', () => {
+  const size = { width: 400, height: 600 };
+  const near = (got, want) => got.forEach((value, at) => assert.ok(Math.abs(value - want[at]) < 1e-6, `${got} is not ${want}`));
+  const place = ([a, b, c, d, e, f], [u, v]) => [a * u + c * v + e, b * u + d * v + f];
+  for (const side of ['right', 'left']) {
+    // Flat: the whole page is kept, and nothing is folded over yet but the very corner.
+    const flat = book.curlFrame(0, { ...size, side });
+    assert.ok(flat.keep.some(([x, y]) => x === (side === 'right' ? 400 : 0) && y === 0), 'the top corner is still down');
+    // Turned: nothing is left behind, and the other face lies square on the other page, unmirrored.
+    const done = book.curlFrame(1, { ...size, side });
+    const origin = side === 'right' ? -400 : 0;
+    near(place(done.flap.matrix, [0, 0]), [origin, 0]);
+    near(place(done.flap.matrix, [400, 600]), [origin + 400, 600]);
+    near([done.fold.x, done.fold.lean], [0, 0]);
+    // On the way: the bottom leads, the face is turned and never mirrored, and every keyframe has the same number of corners.
+    for (let at = 0; at <= 1; at += 0.1) {
+      const frame = book.curlFrame(at, { ...size, side });
+      assert.equal(frame.keep.length, 5);
+      assert.equal(frame.flap.points.length, 4);
+      const [a, b, c, d] = frame.flap.matrix;
+      assert.ok(Math.abs(a * d - b * c - 1) < 1e-6, 'a turn and a move, never a mirror');
+      assert.ok(Math.sign(frame.fold.lean) === (side === 'right' ? 1 : -1) || at > 0.999);
+    }
+  }
 });
 
 test('book: the settings are the choices on offer, and junk is not kept', () => {
