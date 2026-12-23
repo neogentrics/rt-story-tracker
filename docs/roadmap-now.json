@@ -1,8 +1,12 @@
 {
   "now": {
     "title": "4.0 is out: the catalog, Reading mode as a book, what’s left and sending to RT Press",
-    "note": "4.0.5 is the latest release, out on 22 December 2026. It holds all of 4.0: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
+    "note": "4.0.6 is the latest release, out on 23 December 2026. 4.0 came out the day before and is all here: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
     "items": [
+      {
+        "title": "4.0.6: Linux and installing",
+        "text": "A Fedora package (.rpm), and an AppImage that needs nothing installed by hand. Fixed on Linux: a blank, frozen window when the keyring was locked, and an AppImage that could start with no window. The Windows installer now stops, before writing anything, on a computer the app doesn’t support: older than Windows 10 version 22H2, 32-bit, or Windows Server. A copy already installed keeps working."
+      },
       {
         "title": "4.0.1: what’s left and to-dos",
         "text": "View, What’s Left, or What’s left on the Library screen: every book with its chapters ticked done by you, its words, what is next and its open to-dos. A to-do list for each book and for the whole project, up to 200 each. A chapter note that begins To-do (4.0.4) is listed under its chapter too, with nothing new kept."
@@ -105,7 +109,7 @@
       },
       {
         "title": "Released before this",
-        "text": "3.16.4 is the latest release. Before it came 3.16.3, 3.16.2, 3.16.1, 3.16.0, 3.15.2, 3.15.1, 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
+        "text": "Before 4.0 came 3.16.4, 3.16.3, 3.16.2, 3.16.1, 3.16.0, 3.15.2, 3.15.1, 3.15.0, 3.14.0, 3.13.0, 3.12.2, 3.12.1, 3.12.0, 3.11.0, 3.10.0, 3.9.0, and 3.7.2, which let Find my files see OneDrive files on Windows."
       },
       {
         "title": "Next",
