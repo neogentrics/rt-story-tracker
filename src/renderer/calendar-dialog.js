@@ -4,6 +4,7 @@ import { NORMAL, cleanCalendar, formatDate, readCalendar } from '../shared/calen
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
 import { forms } from './forms.js';
+import { ensurePass } from './security-dialog.js';
 
 const newId = (prefix) => `${prefix}${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
 const newEra = () => ({ id: newId('e'), name: '', short: '', down: false, last: null });
@@ -18,8 +19,11 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
     return null;
   }
   const own = current?.preset === 'own' ? current : null;
+  let saved = await api.savedCalendars().catch(() => []);
   const draft = {
     preset: current?.preset ?? 'normal',
+    name: own?.name ?? '',
+    units: own?.units ? own.units.map((unit) => ({ ...unit })) : [],
     eras: own ? own.eras.map((era) => ({ ...era })) : [newEra()],
     months: own ? own.months.map((month) => ({ ...month })) : [],
   };
@@ -109,6 +113,95 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
     );
   };
 
+  const unitRow = (unit, at) => {
+    const count = el('input', { type: 'number', min: '1', step: '1', 'aria-label': 'How many it equals', value: String(unit.count) });
+    count.addEventListener('input', () => {
+      unit.count = Number(count.value);
+    });
+    // It can be counted in days, months, years, or a unit listed above it.
+    const of = el('select', { 'aria-label': 'What it is counted in' },
+      [['day', 'days'], ['month', 'months'], ['year', 'years']].map(([value, label]) => el('option', { value }, label)),
+      draft.units.slice(0, at).map((other) => el('option', { value: other.id }, other.name || 'Unit with no name')));
+    of.value = unit.of;
+    if (!of.value) of.value = unit.of = 'year';
+    of.addEventListener('change', () => {
+      unit.of = of.value;
+    });
+    return el(
+      'li',
+      { class: 'unit-line' },
+      text(unit, 'name', 'Name of the unit', { maxlength: '60' }),
+      el('span', {}, 'equals'),
+      count,
+      of,
+      small('Remove this unit', icon('close'), () => {
+        draft.units.splice(at, 1);
+        draw();
+      }),
+    );
+  };
+
+  const report = async (work) => {
+    message.hidden = true;
+    try {
+      await work();
+    } catch (error) {
+      message.textContent = error.message;
+      message.hidden = false;
+    }
+  };
+  const said = el('p', { id: 'calendar-said', class: 'quiet-note', role: 'status' });
+
+  // Saved calendars, and the file a calendar travels in.
+  const tools = () => {
+    const pick = el('select', { id: 'calendar-saved', 'aria-label': 'Use a saved calendar' },
+      el('option', { value: '' }, 'Use a saved calendar…'), saved.map((item) => el('option', { value: item.name }, item.name)));
+    pick.addEventListener('change', () => {
+      const found = saved.find((item) => item.name === pick.value);
+      if (!found) return;
+      Object.assign(draft, {
+        preset: 'own',
+        name: found.name,
+        eras: found.eras.map((era) => ({ ...era })),
+        months: found.months.map((month) => ({ ...month })),
+        units: (found.units ?? []).map((unit) => ({ ...unit })),
+      });
+      draw();
+      said.textContent = `“${found.name}” is filled in. Save to use it in this project.`;
+    });
+    return el(
+      'div',
+      { class: 'calendar-tools' },
+      saved.length ? pick : null,
+      el('button', { type: 'button', id: 'calendar-import', onclick: () => report(async () => {
+        const done = await api.importCalendar();
+        if (!done) return;
+        dialog.close();
+        await onSaved?.(done.calendar);
+      }) }, 'Bring in a file…'),
+      draft.preset === 'own' ? [
+        el('button', { type: 'button', id: 'calendar-export', onclick: () => report(async () => {
+          if (!(await ensurePass(api, 'A calendar file isn’t protected: anyone can open it.'))) return;
+          if (await api.exportCalendar(draft)) said.textContent = 'The calendar is saved to the file.';
+        }) }, 'Save to a file…'),
+        el('button', { type: 'button', id: 'calendar-keep', onclick: () => report(async () => {
+          if (!(await ensurePass(api, 'Saved calendars aren’t protected by this project’s password.'))) return;
+          const kept = await api.keepCalendar(draft);
+          saved = await api.savedCalendars();
+          draft.name = kept.name;
+          draw();
+          said.textContent = `“${kept.name}” is kept for other projects, on this computer and without a password.`;
+        }) }, 'Keep for other projects'),
+      ] : null,
+      saved.some((item) => item.name === draft.name) && draft.preset === 'own' ? el('button', { type: 'button', id: 'calendar-forget', onclick: () => report(async () => {
+        const { name } = draft;
+        saved = await api.forgetCalendar(name);
+        draw();
+        said.textContent = `“${name}” is no longer kept. This project’s calendar is as it was.`;
+      }) }, 'Forget the saved one') : null,
+    );
+  };
+
   const preset = (value, label, note) => {
     const input = el('input', { type: 'radio', name: 'calendar-preset', value, id: `calendar-${value}` });
     input.checked = draft.preset === value;
@@ -122,6 +215,8 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
   const draw = () => {
     fill(
       body,
+      tools(),
+      said,
       el(
         'div',
         { class: 'calendar-choices', role: 'radiogroup', 'aria-label': 'Which calendar' },
@@ -130,6 +225,7 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
       ),
       draft.preset === 'own'
         ? [
+            el('label', { class: 'field calendar-name' }, el('span', {}, 'Name of this calendar'), text(draft, 'name', 'Name of this calendar', { id: 'calendar-name', maxlength: '60' })),
             el('h3', {}, 'Eras, oldest first'),
             el('p', { class: 'quiet-note' }, 'One era is a single count of years, which can go below zero. Two or more need names. A last year helps the timeline show how far apart two eras are.'),
             el('ol', { class: 'calendar-list', id: 'era-list', 'aria-label': 'Eras' }, draft.eras.map(eraRow)),
@@ -146,6 +242,14 @@ export async function openCalendarDialog({ api, onSaved, onError }) {
               draw();
               body.querySelector('#month-list li:last-child input')?.focus();
             } }, icon('plus'), 'Add a month'),
+            el('h3', {}, 'Units of your own'),
+            el('p', { class: 'quiet-note' }, 'Such as a span of so many years. A date written as “Span 3” then means the third span of its era.'),
+            el('ol', { class: 'calendar-list', id: 'unit-list', 'aria-label': 'Units' }, draft.units.map(unitRow)),
+            el('button', { type: 'button', id: 'add-unit', onclick: () => {
+              draft.units.push({ id: newId('u'), name: '', count: 10, of: 'year' });
+              draw();
+              body.querySelector('#unit-list li:last-child input')?.focus();
+            } }, icon('plus'), 'Add a unit'),
           ]
         : null,
       sample,

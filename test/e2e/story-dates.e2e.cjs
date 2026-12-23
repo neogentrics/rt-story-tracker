@@ -64,8 +64,23 @@ const field = (window, name) => window.locator('.record-field', { has: window.lo
   await window.locator('.month-line input[aria-label="Name of the month"]').fill('Frostmonth');
   await window.locator('.month-line input[aria-label="Days"]').fill('40');
   assert.match(await window.innerText('.calendar-sample'), /1 Frostmonth 212 AF/);
-  await window.click('#calendar-save');
+  // A unit of our own, then the whole calendar out to a file and back in (issue 134). A file brought in is used straight away.
+  await window.fill('#calendar-name', 'Founding reckoning');
+  await window.click('#add-unit');
+  await window.locator('.unit-line input[aria-label="Name of the unit"]').fill('Span');
+  const calendarFile = require('node:path').join(require('node:os').tmpdir(), 'rtst-story-calendar.json');
+  await app.evaluate(({ dialog }, file) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: file });
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
+  }, calendarFile);
+  await window.click('#calendar-export');
+  await window.waitForFunction(() => document.querySelector('#calendar-said').textContent.includes('saved to the file'));
+  assert.equal(JSON.parse(require('node:fs').readFileSync(calendarFile, 'utf8')).units[0].name, 'Span');
+  await window.click('#calendar-keep');
+  await window.waitForFunction(() => document.querySelector('#calendar-saved')?.options.length === 2);
+  await window.click('#calendar-import');
   await window.waitForSelector('#calendar-dialog', { state: 'detached' });
+  require('node:fs').rmSync(calendarFile, { force: true });
 
   // The date, with a day the month has. One it doesn't have says so and isn't saved.
   await window.waitForSelector('.date-year');

@@ -5195,6 +5195,25 @@ html[data-theme='contrast'] .tour-ring {
   grid-template-columns: minmax(0, 1fr) 5.5rem auto auto auto;
 }
 
+.unit-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6rem minmax(0, 8rem) auto;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.unit-line > :is(input, select) {
+  min-width: 0;
+}
+
+.calendar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
 .era-line > :is(input, select),
 .month-line > input {
   min-width: 0;

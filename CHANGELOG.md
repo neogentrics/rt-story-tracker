@@ -9,6 +9,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - **Several chapters can be moved at once.** Shift-click takes a run of them and Ctrl-click (Cmd on a Mac) picks them one at a time; drag them, or right-click one to send them to a part or another book.
 - **Recordings belong to chapters.** A recording is matched to a chapter or record by its name, the Files window shows which and lets you change it, and the chapter offers to play it.
 - **Leave out audio files** is a choice in Find my files.
+- **Your own calendar travels.** Save it to a plain file, bring one in, or keep it for other projects. It can also have units of its own, such as a span of ten years, and a date written as “Span 3” is understood.
 - **Importing from Word keeps your text colors and highlighting.** Black text stays ordinary text.
 - **Start a new part here**, on a chapter’s menu, puts it and the chapters after it into a new part. Move to a part is on the menu too.
 
