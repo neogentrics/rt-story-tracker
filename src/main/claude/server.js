@@ -7,12 +7,14 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+const { respond } = require('./bridge');
 const { ToolError } = require('./text');
 
 const INFO_FILE = 'connector.json';
 const MAX_LINE = 8 * 1024 * 1024;
 // The longest a socket file's path can safely be. Macs allow about 104 characters.
 const MAX_SOCKET = 100;
+const FAILED = 'RT Story Tracker couldn’t do that.';
 
 const nameFor = (dir) => crypto.createHash('sha256').update(dir.toLowerCase()).digest('hex').slice(0, 16);
 
@@ -112,11 +114,23 @@ class ConnectorServer {
       socket.destroy();
       return;
     }
+    const said = (error) => (error instanceof ToolError ? error.message : FAILED);
     let reply;
-    try {
-      reply = { id: request.id, result: await this.handle(request.method, request.params ?? {}) };
-    } catch (error) {
-      reply = { id: request.id, error: error instanceof ToolError ? error.message : 'RT Story Tracker couldn’t do that.' };
+    if (request.mcp !== undefined) {
+      // The Windows helper passes on Claude's message whole, and writes out whatever comes back.
+      reply = await respond(request.mcp, async (name, args) => {
+        try {
+          return await this.handle(name, args);
+        } catch (error) {
+          throw new Error(said(error));
+        }
+      });
+    } else {
+      try {
+        reply = { id: request.id, result: await this.handle(request.method, request.params ?? {}) };
+      } catch (error) {
+        reply = { id: request.id, error: said(error) };
+      }
     }
     if (!socket.destroyed) socket.write(`${JSON.stringify(reply)}\n`);
   }

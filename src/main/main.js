@@ -747,6 +747,7 @@ if (!app.requestSingleInstanceLock()) {
       linking?.apply().catch(() => {});
       linking?.checkVersions();
       claude?.apply();
+      claude?.moveToHelper().catch((error) => console.error(error));
       const given = process.argv.slice(1).find(isWritingFile);
       if (given) takeWritingFile(given);
     }

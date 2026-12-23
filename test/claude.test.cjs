@@ -400,7 +400,7 @@ test('a change waits for the window, gives up in time, and says why', async () =
 
 // Claude's apps
 
-const entry = setup.serverEntry({ exe: '/opt/App/app', bridge: '/opt/App/bridge.js', dir: '/home/x/data' });
+const entry = setup.serverEntry({ exe: '/opt/App/app', bridge: '/opt/App/bridge.js', dir: '/home/x/data', platform: 'linux' });
 
 test('adding to Claude Desktop keeps everything else in its settings, and a copy of the file as it was', () => {
   const dir = temporary();

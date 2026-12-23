@@ -5,7 +5,8 @@ const path = require('node:path');
 const { ClaudeAccess } = require('./access');
 const { Changes } = require('./changes');
 const { ConnectorServer } = require('./server');
-const { addToCode, addToDesktop, inDesktop, removeFromCode, removeFromDesktop, serverEntry } = require('./setup');
+const { writeHelper } = require('./helper');
+const { addToCode, addToDesktop, hasOldEntry, inDesktop, removeFromCode, removeFromDesktop, serverEntry } = require('./setup');
 const { createTools } = require('./tools');
 const { ToolError } = require('./text');
 
@@ -22,8 +23,8 @@ const NOT_HELD = {
 class Claude {
   // `send` tells the window something, and says whether there is one. `installable`, `desktopFiles` and `findCode` say where this copy
   // and Claude's apps are.
-  constructor({ dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs = HOLD_MS }) {
-    Object.assign(this, { dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs });
+  constructor({ dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs = HOLD_MS, platform = process.platform }) {
+    Object.assign(this, { dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs, platform });
     this.access = new ClaudeAccess(path.join(dir, 'claude.json'));
     this.changes = new Changes(workspace);
     this.holds = new Map();
@@ -44,6 +45,7 @@ class Claude {
       return;
     }
     try {
+      if (this.platform === 'win32') await writeHelper(this.dir);
       await this.server.start();
     } catch (error) {
       this.startError = `Connect Claude couldn’t start. ${error.message}`;
@@ -99,16 +101,32 @@ class Claude {
   }
 
   entry() {
-    return serverEntry({ exe: this.exe, bridge: this.bridge, dir: this.dir });
+    return serverEntry({ exe: this.exe, bridge: this.bridge, dir: this.dir, platform: this.platform });
+  }
+
+  // Claude's settings written by an earlier version start this app's own program. They're changed to the helper, once, as the app starts.
+  async moveToHelper() {
+    if (this.platform !== 'win32' || !this.installable().ok) return;
+    const files = this.desktopFiles();
+    const desktop = hasOldEntry(files);
+    const code = this.access.addedToCode && !this.access.codeUsesHelper && Boolean(this.findCode());
+    if (!desktop && !code) return;
+    await writeHelper(this.dir);
+    if (desktop) addToDesktop(files, this.entry());
+    if (code) {
+      await addToCode({ spawn: this.spawn, bin: this.findCode(), entry: this.entry() });
+      this.access.setAddedToCode(true, { helper: true });
+    }
   }
 
   async add(target) {
     const install = this.installable();
     if (!install.ok) throw new Error(install.why);
+    if (this.platform === 'win32') await writeHelper(this.dir);
     if (target === 'desktop') addToDesktop(this.desktopFiles(), this.entry());
     else if (target === 'code') {
       await addToCode({ spawn: this.spawn, bin: this.findCode(), entry: this.entry() });
-      this.access.setAddedToCode(true);
+      this.access.setAddedToCode(true, { helper: this.platform === 'win32' });
     } else throw new Error('That isn’t one of Claude’s apps.');
     return this.status();
   }
