@@ -5,6 +5,7 @@ import { applyLook, useAddedFonts } from './look.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
+import { openFolderImport } from './folder-import.js';
 import { openReadingOrder } from './reading-order-dialog.js';
 import { openWhatsLeft } from './whats-left-dialog.js';
 import { openHelp } from './help-dialog.js';
@@ -255,8 +256,17 @@ async function showHome() {
     onFindFiles: () => run(async () => {
       const folder = await api.chooseFolder();
       if (!folder) return;
-      await enterRoom(await api.createProject(folder.name));
-      await room.findFiles({ chosen: folder });
+      let made = null;
+      await openFolderImport({
+        api,
+        chosen: folder,
+        makeProject: async () => { made = await api.createProject(folder.name); },
+        onDone: async (outline) => {
+          await enterRoom(await api.openProject(made.id));
+          if (outline) await room.afterFolderImport(outline);
+        },
+        onError: (text) => (room ? room.showMessage(text) : window.alert(text)),
+      });
     }),
     onTrashProject: (project) => {
       if (window.confirm(`Move “${project.title}” to the Trash? It waits there for 30 days.`)) {
