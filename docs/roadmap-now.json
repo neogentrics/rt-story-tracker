@@ -1,8 +1,9 @@
 {
   "now": {
-    "title": "4.0 is out: the catalog, Reading mode as a book, what’s left and sending to RT Press",
-    "note": "4.0.6 is the latest release, out on 23 December 2026. 4.0 came out the day before and is all here: the Book catalog, Reading mode as an open book with page turns and a choice of paper, the new shared look, What’s left with to-dos (also written into a chapter’s notes), Reading order, Send to RT Press with a record of where each book went, and RT Press asking this app for a book. Sending has only been tried against made-up books, not a real RT Press yet. What the plan used to call 3.17 is now 4.0, and everything after it moved up one step. The companion app becomes 5.0. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer.",
+    "title": "4.1 is out: what writers asked for",
+    "note": "4.1.0 is the latest release, out on 23 December 2026, with what was asked for while 4.0 was in use. 4.0 is all here too. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer. What was planned as 4.1 to 4.9 has moved up one number, so Claude and AI is now 4.2. Next: changes sent back from RT Press, once RT Press can send them.",
     "items": [
+      {"title": "4.1.0: what writers asked for", "text": "Select several chapters and move them together. A Word file keeps its text colors and highlights. A recording is matched to its chapter and played from there. A calendar of your own can be saved to a file, brought in, kept for other projects and given its own units."},
       {
         "title": "4.0.6: Linux and installing",
         "text": "A Fedora package (.rpm), and an AppImage that needs nothing installed by hand. Fixed on Linux: a blank, frozen window when the keyring was locked, and an AppImage that could start with no window. The Windows installer now stops, before writing anything, on a computer the app doesn’t support: older than Windows 10 version 22H2, 32-bit, or Windows Server. A copy already installed keeps working."
@@ -156,7 +157,7 @@
     },
     {
       "q": "Were these features taken from RT Markdown Reader?",
-      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.5 to v4.7, and wider v3.15 and v4.1. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
+      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.6 to v4.8, and wider v3.15 and v4.1. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",

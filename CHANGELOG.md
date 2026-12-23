@@ -5,6 +5,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-23
+
 ### Added
 - **Several chapters can be moved at once.** Shift-click takes a run of them and Ctrl-click (Cmd on a Mac) picks them one at a time; drag them, or right-click one to send them to a part or another book.
 - **Recordings belong to chapters.** A recording is matched to a chapter or record by its name, the Files window shows which and lets you change it, and the chapter offers to play it.
