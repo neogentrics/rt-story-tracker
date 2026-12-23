@@ -69,7 +69,11 @@ const pageText = (window) => window.textContent('.ProseMirror');
   });
   await typeOnPage(window, ' And the end.');
   let gone = app.waitForEvent('close');
+  const shut = window.waitForEvent('close');
   await closeWindow(app);
+  await shut;
+  // On a Mac closing the last window leaves the app running, so it is quit once the window has gone.
+  if (process.platform === 'darwin') await quit(app);
   await gone;
 
   // A comment being changed, with the cursor still in its box, is saved by closing too.
