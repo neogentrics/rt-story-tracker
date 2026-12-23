@@ -9,6 +9,13 @@ const SCRIPTS = new Set(['superscript', 'subscript']);
 const SKIPPED = new Set(['script', 'style', 'head', 'title', 'meta', 'link', 'noscript', 'template', 'svg', 'math', 'object', 'iframe', 'button', 'form']);
 const BLOCKS = new Set(['p', 'div', 'section', 'article', 'main', 'aside', 'header', 'footer', 'nav', 'body', 'html', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'hr', 'pre', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'dl', 'dt', 'dd', 'figure', 'figcaption', 'center']);
 
+// A Word file's letter colours and highlighting arrive as characters no manuscript uses, around the words they're on: an opening one,
+// one saying which colours (a place in `context.inks`), and after the words a closing one.
+const INK_OPEN = '\uE0D0';
+const INK_CLOSE = '\uE0D1';
+const INK_FIRST = 0xe200;
+const INK_MARKS = /(\uE0D0[\uE200-\uF8FF]|\uE0D1)/;
+
 const sealed = new WeakSet();
 const attr = (node, name) => node.attrs?.find((item) => item.name === name)?.value ?? '';
 const isText = (node) => node.nodeName === '#text';
@@ -34,16 +41,29 @@ function styleMarks(node) {
   return marks;
 }
 
-function addText(out, text, marks) {
+function addText(out, text, marks, ink = []) {
   if (!text) return;
   const script = marks.findLast((mark) => SCRIPTS.has(mark));
   const names = [...new Set(marks)].filter((mark) => !SCRIPTS.has(mark) || mark === script).sort();
+  const all = [...names.map((type) => ({ type })), ...ink];
   const last = out.at(-1);
-  if (last?.type === 'text' && !sealed.has(last) && (last.marks ?? []).map((mark) => mark.type).join() === names.join()) {
+  if (last?.type === 'text' && !sealed.has(last) && JSON.stringify(last.marks ?? []) === JSON.stringify(all)) {
     last.text += text;
     return;
   }
-  out.push({ type: 'text', text, ...(names.length ? { marks: names.map((type) => ({ type })) } : {}) });
+  out.push({ type: 'text', text, ...(all.length ? { marks: all } : {}) });
+}
+
+function addColoured(out, text, marks, context) {
+  for (const piece of text.split(INK_MARKS)) {
+    if (piece[0] === INK_OPEN) context.ink = context.inks[piece.charCodeAt(1) - INK_FIRST] ?? [];
+    else if (piece === INK_CLOSE) context.ink = [];
+    else {
+      // Two spaces that meet where the colour changes are one, as they are anywhere else.
+      const doubled = piece.startsWith(' ') && out.at(-1)?.text?.endsWith(' ');
+      addText(out, doubled ? piece.slice(1) : piece, marks, context.ink);
+    }
+  }
 }
 
 function commentReference(node) {
@@ -53,7 +73,9 @@ function commentReference(node) {
 
 function inline(node, marks, out, context) {
   if (isText(node)) {
-    addText(out, node.value.replace(/\s+/g, ' '), marks);
+    const text = node.value.replace(/\s+/g, ' ');
+    if (context.inks) addColoured(out, text, marks, context);
+    else addText(out, text, marks);
     return;
   }
   const name = node.nodeName;
@@ -190,4 +212,4 @@ function htmlToBlocks(html, context = newContext()) {
   return { blocks: blocksOf(body, context), context, title: textOf(find(document, 'title') ?? { nodeName: '#text', value: '' }).trim() };
 }
 
-module.exports = { asParagraph, find, htmlToBlocks, newContext, textOf };
+module.exports = { INK_CLOSE, INK_FIRST, INK_MARKS, INK_OPEN, asParagraph, find, htmlToBlocks, newContext, textOf };
