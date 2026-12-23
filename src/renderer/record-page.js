@@ -11,6 +11,7 @@ import { icon } from './icons.js';
 import { mentionSuggestions, selectMention } from './mentions.js';
 import { FindHighlight, setFind, stepFind } from './find-plugin.js';
 import { matchesIn } from '../shared/find.js';
+import { notesBar } from './format-tools.js';
 import { notesContent, printNotesContent } from './page-schema.js';
 import { openRecordPicker } from './record-picker.js';
 import { openCalendarDialog } from './calendar-dialog.js';
@@ -508,6 +509,7 @@ export class RecordPage {
     // opening it, and under canon lock over and over, because each refused save came back here.
     this.editor?.setEditable(!locked && !this.notesUnread, false);
     this.printEditor?.setEditable(!locked && !this.printUnread, false);
+    for (const bar of this.notesBars ?? []) bar.update();
     this.sourceFiles?.setLocked(locked);
     this.lockBanner.hidden = !this.data.record.locked;
     if (!this.data.record.locked) return;
@@ -802,6 +804,8 @@ export class RecordPage {
         this.saver.touch();
       },
     });
+    this.notesBars = [notesBar(this.editor, versioning ? 'Author-only notes' : 'Notes')];
+    this.notesHost.before(this.notesBars[0].root);
     if (!versioning) return;
     const printContent = printNotesContent();
     const print = notesToShow(printContent, this.data.printNotes);
@@ -820,6 +824,8 @@ export class RecordPage {
         this.saver.touch();
       },
     });
+    this.notesBars.push(notesBar(this.printEditor, 'Notes for print'));
+    this.printHost.before(this.notesBars[1].root);
   }
 
   renderBacklinks() {

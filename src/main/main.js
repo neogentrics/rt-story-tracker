@@ -41,7 +41,7 @@ const { Workspace } = require('./workspace');
 
 const selfTestFile = process.argv.find((arg) => arg.startsWith('--self-test='))?.slice('--self-test='.length);
 const withMeasure = process.argv.includes('--measure');
-const FLUSH_TIMEOUT_MS = 5000;
+const FLUSH_TIMEOUT_MS = 15000;
 
 // A self-test gets its own throwaway profile, so it can never touch an author's library.
 const scratch = selfTestFile ? fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-self-test-')) : null;
@@ -273,9 +273,12 @@ function status() {
   return { version: app.getVersion(), update: updater.status };
 }
 
-// Asks the window to save whatever it's holding, and waits for it. A window that doesn't answer can't stop the app
-// closing, and it can lose no more than the last few seconds.
-function requestFlush(window) {
+// The pages that have said they're ready to be asked to save. One that never loaded has nothing to lose, and mustn't stop a close.
+const listening = new WeakSet();
+ipcMain.on('app:listening', (event) => listening.add(event.sender));
+
+// Asks the window to save whatever it's holding, and waits for it. False if it couldn't, or didn't answer; `why` is then told why.
+function requestFlush(window, why = {}) {
   return new Promise((resolve) => {
     if (window.isDestroyed() || window.webContents.isCrashed()) {
       resolve(false);
@@ -285,10 +288,12 @@ function requestFlush(window) {
     const channel = `app:flushed:${flushCount}`;
     const timer = setTimeout(() => {
       ipcMain.removeAllListeners(channel);
+      why.text = 'It hasn’t finished saving. Give it a moment, then close it again.';
       resolve(false);
     }, FLUSH_TIMEOUT_MS);
-    ipcMain.once(channel, (_event, saved) => {
+    ipcMain.once(channel, (_event, saved, reason) => {
       clearTimeout(timer);
+      why.text = String(reason ?? '').replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
       resolve(saved);
     });
     window.webContents.send('app:flush', channel);
@@ -368,16 +373,37 @@ function createWindow({ show = true } = {}) {
     if (details.reason !== 'clean-exit' && !window.isDestroyed()) window.webContents.reload();
   });
 
+  // Closing never loses work: the window saves what it holds, and if it can't, it stays open and says why.
+  window.webContents.on('did-navigate', () => listening.delete(window.webContents));
   let saved = false;
+  let saving = false;
   window.on('close', (event) => {
-    if (saved || selfTestFile) return;
+    if (saved || selfTestFile || !listening.has(window.webContents) || window.webContents.isCrashed()) return;
     event.preventDefault();
-    requestFlush(window).finally(() => {
-      saved = true;
-      // Stopping the close above also cancelled any quit, and on a Mac closing the window wouldn't start it again.
-      if (quitting) app.quit();
-      else window.close();
+    if (saving) return;
+    saving = true;
+    const why = {};
+    requestFlush(window, why).then((done) => {
+      saving = false;
+      if (done) {
+        saved = true;
+        // Stopping the close above also cancelled any quit, and on a Mac closing the window wouldn't start it again.
+        if (quitting) app.quit();
+        else window.close();
+        return;
+      }
+      quitting = false;
+      dialog.showMessageBox(window, {
+        type: 'warning',
+        message: 'RT Story Tracker is still open',
+        detail: `Your latest changes couldn’t be saved, so nothing was closed.\n\n${why.text}`,
+        buttons: ['OK'],
+      });
     });
+  });
+  // Windows signing out or shutting down: save at once, without waiting for the close.
+  window.on('query-session-end', () => {
+    if (!selfTestFile) requestFlush(window);
   });
 
   window.loadFile(path.join(__dirname, '..', '..', 'dist', 'renderer', 'index.html'));
@@ -721,6 +747,7 @@ if (!app.requestSingleInstanceLock()) {
       linking?.apply().catch(() => {});
       linking?.checkVersions();
       claude?.apply();
+      claude?.moveToHelper().catch((error) => console.error(error));
       const given = process.argv.slice(1).find(isWritingFile);
       if (given) takeWritingFile(given);
     }

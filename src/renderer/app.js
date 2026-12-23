@@ -510,10 +510,17 @@ let updateUrl = '';
 // Why the app can't be restarted this moment, or nothing.
 const cantRestart = () => (document.getElementById('audio-export') ? 'Finish or close Export as audio first.' : '');
 
+// Before the window closes, or the app restarts to update.
+async function saveForClose() {
+  // A box that saves when it's left, such as a name being changed, is left first.
+  document.activeElement?.blur?.();
+  await room?.saveForClose();
+}
+
 // What's being typed is saved before the app is closed to update.
 async function restartToUpdate() {
   if (cantRestart()) throw new Error(cantRestart());
-  await room?.flush();
+  await saveForClose();
   await api.installUpdate();
 }
 
@@ -639,7 +646,7 @@ function onMenu(command) {
 }
 
 async function start() {
-  api.onFlush(() => room?.flush());
+  api.onFlush(saveForClose);
   // Before Claude changes something, the app asks the window to save what's there and keep it still.
   api.onClaudeHold(({ token, itemId }) => {
     const answer = room ? room.claude.hold(token, itemId) : Promise.resolve({ ok: true });

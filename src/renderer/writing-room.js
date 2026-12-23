@@ -702,7 +702,7 @@ export class WritingRoom {
   showMessage(text) {
     this.message.className = 'room-message';
     this.message.textContent = text;
-    this.message.hidden = false;
+    this.message.hidden = !text;
   }
 
   showInfo(text, action) {
@@ -954,6 +954,15 @@ export class WritingRoom {
     await this.lookup.flush();
     await this.records?.flush();
     await this.timeline?.flush();
+  }
+
+  // Closing the app: everything typed is kept, or this says why it can't be, and the app stays open.
+  async saveForClose() {
+    for (const page of [this.page, this.secondPage]) await page?.comments.keep();
+    await this.flush();
+    if (this.savingPages().some((page) => page.refused)) {
+      throw new Error('A change to a record under canon lock hasn’t been saved. Choose “Edit anyway” on the record, or undo the change.');
+    }
   }
 
   // Every page that saves by itself.

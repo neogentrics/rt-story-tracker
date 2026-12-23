@@ -131,7 +131,7 @@ function inlineHtml(nodes = []) {
 const classes = (...names) => (names.some(Boolean) ? ` class="${names.filter(Boolean).join(' ')}"` : '');
 const alignName = (node) => {
   const align = node.attrs?.textAlign;
-  return align && align !== 'left' ? `align-${escapeXml(align)}` : '';
+  return align ? `align-${escapeXml(align)}` : '';
 };
 const alignClass = (node) => classes(alignName(node));
 

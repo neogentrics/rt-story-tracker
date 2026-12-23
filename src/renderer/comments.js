@@ -76,6 +76,7 @@ export class CommentsPanel {
     const text = el('textarea', { class: 'comment-text', rows: '3', 'aria-label': 'Comment' });
     text.value = comment.text;
     text.addEventListener('change', () => this.edit(comment, text));
+    text.comment = comment;
     return el(
       'li',
       { class: 'comment-card' },
@@ -95,9 +96,13 @@ export class CommentsPanel {
     if (!editor || this.page.unread) return;
     const { from, to, empty } = editor.state.selection;
     if (empty) {
+      this.warned = true;
       this.onError('Select some words first, then add a comment.');
       return;
     }
+    // That warning has been answered, so it goes.
+    if (this.warned) this.onError('');
+    this.warned = false;
     this.pending = { from, to };
     this.form.hidden = false;
     this.root.hidden = false;
@@ -123,6 +128,14 @@ export class CommentsPanel {
     this.form.hidden = true;
     this.render();
     this.page.focus();
+  }
+
+  // For a close: a note still being changed, or a new one not yet added, is saved as it stands.
+  async keep() {
+    for (const box of this.list.querySelectorAll('.comment-text')) {
+      if (box.value !== box.comment.text) await this.edit(box.comment, box);
+    }
+    if (!this.form.hidden) await this.save({ preventDefault() {} });
   }
 
   async edit(comment, input) {

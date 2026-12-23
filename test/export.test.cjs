@@ -9,6 +9,7 @@ const { strFromU8, unzipSync } = require('fflate');
 const { DEFAULT_LAYOUT, cleanDetails, cleanLayout } = require('../src/shared/details');
 const { PAGE_FONTS } = require('../src/shared/themes');
 const { checkExport, exportEverything, exportFile, safeName } = require('../src/main/export');
+const { readSource } = require('../src/main/import');
 const { buildModel } = require('../src/main/export/model');
 const { Library } = require('../src/main/storage/library');
 const { Workspace } = require('../src/main/workspace');
@@ -347,4 +348,39 @@ test('blank pages at the end make the count even, or match a fixed one', () => {
   assert.equal(blanks(150, 0, { endBlankEven: true, targetPages: 0 }), 2, 'even count: two, so the last page is still blank');
   assert.equal(blanks(150, 0, { endBlankEven: false, targetPages: 0 }), 0);
   assert.equal(blanks(150, 0, { endBlankEven: true, targetPages: 156 }), 6, 'a re-upload keeps its published count');
+});
+
+test('centre, right and justify are still there when an exported file is brought back in', async () => {
+  const space = new Workspace(new Library(path.join(tempDir(), 'library')));
+  workspaces.push(space);
+  const { outline } = space.createProject('Lined Up');
+  const bookId = outline.children[0].id;
+  const lined = (textAlign, words) => ({ type: 'paragraph', attrs: { textAlign }, content: [text(words)] });
+  space.saveChapter({
+    id: outline.children[0].children[0].id,
+    title: 'One',
+    body: doc(
+      lined('center', 'Ccentre'), lined('right', 'Dright'), lined('justify', 'Ejustify'),
+      { type: 'heading', attrs: { level: 1, textAlign: 'right' }, content: [text('Fhead')] },
+      { type: 'bulletList', content: [{ type: 'listItem', content: [lined('center', 'Gitem')] }] },
+      { type: 'blockquote', content: [lined('right', 'Hquote')] },
+    ),
+  });
+  const wanted = { Ccentre: 'center', Dright: 'right', Ejustify: 'justify', Fhead: 'right', Gitem: 'center', Hquote: 'right' };
+  for (const format of ['docx', 'odt', 'epub', 'html']) {
+    const file = path.join(tempDir(), `lined.${format}`);
+    await exportFile(space.project, { scope: 'book', id: bookId, format, file });
+    const found = {};
+    const walk = (node) => {
+      if (Array.isArray(node)) node.forEach(walk);
+      else if (node && typeof node === 'object') {
+        const words = node.type === 'paragraph' || node.type === 'heading' ? (node.content ?? []).map((part) => part.text ?? '').join('') : '';
+        const name = Object.keys(wanted).find((key) => words.includes(key));
+        if (name) found[name] = node.attrs?.textAlign;
+        else Object.values(node).forEach(walk);
+      }
+    };
+    walk(await readSource(file));
+    assert.deepEqual(found, wanted, format);
+  }
 });
