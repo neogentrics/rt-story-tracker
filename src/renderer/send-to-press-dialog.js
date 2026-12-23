@@ -1,4 +1,5 @@
-// Send to RT Press, one question at a time, each already answered: the order of the chapters (and which stay behind, and which is a
+// Send to RT Press. It asks first whether the book is finished and ready: Yes sends it, No goes back to the screen before. What
+// goes can be looked at and changed first, one question at a time, each already answered: the order of the chapters (and which stay behind, and which is a
 // prologue or an epilogue), whether each part has a page of its own, which pages go before the story and which after, and the size and
 // paper, which by default RT Press decides. Then one line to confirm. Nothing is sent before the last Yes, and Cancel or Escape at any
 // point sends nothing. The app checks every answer again.
@@ -12,8 +13,9 @@ const WAYS = {
   start: 'RT Press was started with the book. It will ask whether to open it.',
 };
 
-// Resolves with what the app answered ({ sent: true, how }), or null when the author cancelled or nothing was sent.
-export function openSendToPress({ api, book, onSaveFile }) {
+// Resolves with what the app answered ({ sent: true, how }), or null when the author cancelled or nothing was sent. `onBack` puts
+// back the screen this was opened from, when nothing was sent and nothing else was chosen.
+export function openSendToPress({ api, book, onSaveFile, onBack }) {
   document.getElementById('send-press')?.remove();
   return new Promise((resolve) => {
     const dialog = el('dialog', { id: 'send-press', class: 'dialog wide', 'aria-labelledby': 'send-press-title' });
@@ -22,10 +24,12 @@ export function openSendToPress({ api, book, onSaveFile }) {
     let facts = null;
     let answers = null;
     let step = 0;
+    let leaving = false;
     dialog.addEventListener('cancel', (event) => { if (working) event.preventDefault(); });
     dialog.addEventListener('close', () => {
       dialog.remove();
       resolve(result);
+      if (!result && !leaving) onBack?.();
     });
     const problem = el('p', { id: 'send-press-error', class: 'lock-error', role: 'alert', hidden: true });
     const showProblem = (text) => { problem.textContent = text; problem.hidden = !text; };
@@ -38,6 +42,7 @@ export function openSendToPress({ api, book, onSaveFile }) {
 
     // The steps that are asked. A book with no parts isn't asked about part pages, and one with no pages with words isn't asked about them.
     const steps = () => [
+      'ready',
       'chapters',
       ...(facts.hasParts ? ['parts'] : []),
       ...(facts.pages.length ? ['pages'] : []),
@@ -93,7 +98,7 @@ export function openSendToPress({ api, book, onSaveFile }) {
         el('p', { class: 'quiet-note' }, 'Untick anything that stays behind. A prologue or an epilogue is set like a chapter, with no number.'),
         el('ul', { id: 'send-press-sections', class: 'send-press-list' }, rows),
         problem,
-        nav({ next: () => (chapters().length ? go(1) : showProblem('Keep at least one chapter.')) }),
+        nav({ back: () => go(-1), next: () => (chapters().length ? go(1) : showProblem('Keep at least one chapter.')) }),
       ];
     }
 
@@ -203,10 +208,26 @@ export function openSendToPress({ api, book, onSaveFile }) {
         outcome(answer);
       } catch (error) {
         working = false;
-        step = steps().length - 1;
         draw();
         showProblem(error.message);
       }
+    }
+
+    // The first thing asked. Yes sends what's already filled in, which the line under the question names.
+    function readyStep() {
+      return [
+        el('h2', { id: 'send-press-title' }, 'Have you finished the book, and is it ready to be sent?'),
+        el('p', { id: 'send-press-summary' }, summary()),
+        el('p', { class: 'quiet-note' }, 'It goes to RT Press on this computer, and RT Press asks you before it opens it. Nothing leaves this computer.'),
+        problem,
+        el(
+          'div',
+          { class: 'dialog-actions' },
+          el('button', { id: 'send-press-no', type: 'button', onclick: () => dialog.close(), disabled: working }, 'No'),
+          el('button', { id: 'send-press-choose-first', type: 'button', onclick: () => go(1), disabled: working }, 'Choose what goes'),
+          el('button', { id: 'send-press-yes', type: 'button', class: 'primary', onclick: send, disabled: working }, working ? 'Sending…' : 'Yes, send it'),
+        ),
+      ];
     }
 
     function confirmStep() {
@@ -236,7 +257,7 @@ export function openSendToPress({ api, book, onSaveFile }) {
           'div',
           { class: 'dialog-actions' },
           missing ? el('button', { id: 'send-press-get', type: 'button', onclick: () => api.pressGet().catch((error) => showProblem(error.message)) }, 'Get RT Press') : null,
-          el('button', { id: 'send-press-save', type: 'button', onclick: () => { dialog.close(); onSaveFile?.(); } }, 'Save as a .rtbook file instead'),
+          el('button', { id: 'send-press-save', type: 'button', onclick: () => { leaving = true; dialog.close(); onSaveFile?.(); } }, 'Save as a .rtbook file instead'),
           el('button', { id: 'send-press-close', type: 'button', class: 'primary', onclick: () => dialog.close() }, 'Close'),
         ),
         problem,
@@ -245,7 +266,7 @@ export function openSendToPress({ api, book, onSaveFile }) {
 
     function draw(focus = null) {
       const name = steps()[step];
-      const body = { chapters: chaptersStep, parts: partsStep, pages: pagesStep, layout: layoutStep, confirm: confirmStep }[name]();
+      const body = { ready: readyStep, chapters: chaptersStep, parts: partsStep, pages: pagesStep, layout: layoutStep, confirm: confirmStep }[name]();
       fill(dialog, body);
       dialog.querySelector(focus ?? '#send-press-title')?.focus?.();
     }

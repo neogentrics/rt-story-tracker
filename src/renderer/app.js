@@ -349,7 +349,7 @@ async function showCatalog() {
     await held?.flush();
     if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
     const open = held?.projectId;
-    await openCatalog({ api, onError: fail, canSend: (book) => Boolean(open) && book.projectId === open, onSend: (book) => held.showSendToPress(book.id) });
+    await openCatalog({ api, onError: fail, canSend: (book) => Boolean(open) && book.projectId === open, onSend: (book) => held.showSendToPress(book.id, { onBack: () => { if (room === held) showCatalog(); } }) });
   } catch (error) {
     if (!held?.stopped) fail(error.message);
   }
