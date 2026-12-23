@@ -4,12 +4,15 @@
 // is the one way out, and it's somewhere else.
 const path = require('node:path');
 const { parseRecord } = require('../shared/records');
+const { matchRecording } = require('../shared/recordings');
 const { SECTION_IDS } = require('../shared/sections');
 const { plainText, countWords } = require('../shared/text');
 const { imageSize, readSource, sectionsOf } = require('./import');
 const { documentOf, wordsIn } = require('./import/split');
 
 const MAX_PREVIEW = 30 * 1024 * 1024;
+// A recording of a whole chapter is often bigger than a picture or a page ever is.
+const MAX_SOUND = 120 * 1024 * 1024;
 const MAX_READ = 200 * 1024 * 1024;
 const MAX_SHOWN = 20000;
 const PICTURES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
@@ -74,17 +77,59 @@ class Files {
         if (!parseRecord(row.details).locked) places.push({ id: row.id, kind: 'record', title: row.title, depth: 1 });
       }
     }
-    return { files: project.listAttachments(root.id).map((file) => ({ ...file, ...abilities(file.name) })), covers, places };
+    const files = project.listAttachments(root.id).map((file) => ({ ...file, ...abilities(file.name) }));
+    let targets = [];
+    if (files.some((file) => file.look === 'sound')) {
+      targets = this.targets();
+      for (const file of files) if (file.look === 'sound') file.about = this.aboutOf(file, targets);
+    }
+    return { files, covers, places, targets };
+  }
+
+  // What a recording can belong to: every chapter, and every record that isn't under lock.
+  targets() {
+    const project = this.project;
+    const found = [];
+    const walk = (node, book) => {
+      const here = node.kind === 'book' ? node : book;
+      if (node.kind === 'chapter') found.push({ id: node.id, kind: 'chapter', title: node.title, bookId: here?.id ?? null, book: here?.title ?? '' });
+      node.children.forEach((child) => walk(child, here));
+    };
+    walk(project.outline(), null);
+    const records = project.db.prepare("SELECT id, title FROM items WHERE kind = 'record' AND trashed_at IS NULL ORDER BY title").all();
+    for (const row of records) {
+      if (!project.isHidden(row.id)) found.push({ id: row.id, kind: 'record', title: row.title, bookId: null, book: '' });
+    }
+    return found;
+  }
+
+  // What the writer chose, or what the name says while they haven't chosen. '' is nothing.
+  aboutOf(file, targets) {
+    if (file.about !== undefined) return targets.some((target) => target.id === file.about) ? file.about : '';
+    return matchRecording(file.name, targets, this.bookOf(file.ownerId)?.id ?? null) ?? '';
+  }
+
+  attachTo(id, itemId) {
+    this.need(id);
+    const about = String(itemId ?? '');
+    if (about && !this.targets().some((target) => target.id === about)) throw new Error("That isn't here any more.");
+    this.project.noteAttachment(String(id), { about });
+    return true;
+  }
+
+  // The recordings of one chapter or record.
+  recordings(itemId) {
+    const sounds = this.project.listAttachments(this.project.id).filter((file) => abilities(file.name).look === 'sound');
+    if (!sounds.length) return [];
+    const targets = this.targets();
+    return sounds.filter((file) => this.aboutOf(file, targets) === String(itemId)).map(({ id, name, size }) => ({ id, name, size }));
   }
 
   setSection(ids, section) {
     if (!SECTION_IDS.has(section)) throw new Error('That section isn’t known.');
     const project = this.project;
     project.db.transaction(() => {
-      for (const id of ids) {
-        const { file, size, type, from } = this.need(id);
-        project.putItem({ id: String(id), details: JSON.stringify({ file, size, type, from, section }) });
-      }
+      for (const id of ids) project.noteAttachment(String(id), { section });
     })();
     return ids.length;
   }
@@ -119,7 +164,7 @@ class Files {
     const extension = extensionOf(name);
     const { look } = abilities(name);
     if (!look) return { kind: 'none', why: 'This kind of file can’t be shown here. Save a copy to open it.' };
-    if (size > MAX_PREVIEW) return { kind: 'none', why: 'It’s too big to show here. Save a copy to open it.' };
+    if (size > (look === 'sound' ? MAX_SOUND : MAX_PREVIEW)) return { kind: 'none', why: 'It’s too big to show here. Save a copy to open it.' };
     const data = await this.project.attachments.read(file);
     if (look === 'picture') return { kind: 'picture', url: `data:${PICTURES[extension]};base64,${data.toString('base64')}` };
     if (look === 'sound') return { kind: 'sound', url: `data:${SOUNDS[extension]};base64,${data.toString('base64')}` };

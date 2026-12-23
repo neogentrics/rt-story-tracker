@@ -63,7 +63,8 @@ class FolderImport {
       if (!SECTION_IDS.has(change.section)) throw new Error('That section isn’t known.');
       (edits.sections ??= {})[change.id] = change.section;
       delete edits.roles[change.id];
-    } else if (change.type === 'move') edits.moves.push({ id: String(change.id), to: String(change.to), before: change.before ?? null });
+    } else if (change.type === 'audio') edits.noAudio = change.left === true;
+    else if (change.type === 'move') edits.moves.push({ id: String(change.id), to: String(change.to), before: change.before ?? null });
     else throw new Error('That change isn’t known.');
     return this.view(workspace);
   }

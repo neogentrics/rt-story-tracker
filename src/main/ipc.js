@@ -14,6 +14,8 @@ const { filedClips, moveClips, sourceFiles } = require('./research');
 const { MAX_FILE_BYTES } = require('./citations');
 const { ZOTERO_URL } = require('./core/citations/bibliography');
 const { checkExport, exportEverything, exportFile, safeName } = require('./export');
+const { Calendars, fileText: calendarText, readFile: readCalendarFile } = require('./calendars');
+const { adoptIds } = require('../shared/calendar');
 const { checkFilePassword, checkRtbook, pressQuestions, rtbookFile, sealRtbook, writeWhole } = require('./export/rtbook');
 const { sendToPress } = require('./send-to-press');
 const { FolderImport } = require('./folder');
@@ -459,6 +461,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('item:add', (input) => workspace().addItem(input));
   handle('item:rename', (input) => workspace().rename(input));
   handle('item:move', (input) => workspace().move(input));
+  handle('item:move-many', (input) => workspace().moveMany(input));
+  handle('item:start-part', (id) => workspace().startPart(id));
   handle('item:trash', (id) => workspace().trashItem(id));
   handle('item:duplicate', (id) => workspace().duplicate(id));
   handle('item:restore', (id) => workspace().restoreItem(id));
@@ -622,6 +626,27 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:overview', () => workspace().records.overview());
   handle('records:calendar', () => ({ calendar: workspace().records.calendar() }));
   handle('records:saveCalendar', (input) => ({ calendar: workspace().records.saveCalendar(input) }));
+  const calendars = new Calendars(path.join(app.getPath('userData'), 'calendars.json'));
+  handle('calendar:saved', () => calendars.list());
+  handle('calendar:keep', (input) => calendars.keep(input));
+  handle('calendar:forget', (name) => calendars.forget(name));
+  handle('calendar:export', async (input) => {
+    const text = calendarText(input);
+    const name = safeName(JSON.parse(text).name);
+    const { canceled, filePath } = await whileChoosing(workspace(), () => dialog.showSaveDialog(window(), { title: 'Save the calendar', defaultPath: `${name}.calendar.json`, filters: [{ name: 'Calendar', extensions: ['json'] }] }));
+    if (canceled || !filePath) return null;
+    fs.writeFileSync(filePath, text);
+    return filePath;
+  });
+  // A calendar file the writer brings in counts as approved: the project uses it from then on, without asking again.
+  handle('calendar:import', busy(async () => {
+    const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Bring in a calendar', properties: ['openFile'], filters: [{ name: 'Calendar', extensions: ['json'] }] }));
+    if (canceled) return null;
+    const records = workspace().records;
+    const calendar = records.saveCalendar(adoptIds(records.calendar(), readCalendarFile(filePaths[0])));
+    calendars.keep({ name: path.basename(filePaths[0]).replace(/(\.calendar)?\.json$/i, ''), ...calendar });
+    return { calendar };
+  }));
   handle('records:list', (typeId) => workspace().records.list(typeId));
   handle('records:get', (id) => workspace().records.get(id));
   handle('records:create', (input) => workspace().records.create(input));
@@ -672,6 +697,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   };
   const files = () => new Files(workspace());
   handle('files:list', (id) => files().list(id));
+  handle('files:recordings', (id) => files().recordings(id));
+  handle('files:attach', busy(({ id, itemId }) => files().attachTo(id, itemId)));
   handle('files:preview', (id) => files().preview(id));
   handle('files:section', busy(({ ids, section }) => files().setSection(idsOf(ids), section)));
   handle('files:move', busy(({ ids, parentId }) => files().move(idsOf(ids), parentId)));

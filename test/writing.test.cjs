@@ -132,6 +132,32 @@ test('moving puts things in the right order and survives a reopen', () => {
   assert.deepEqual(order(), ['Three', 'Two', 'Chapter 1']);
 });
 
+test('several chapters move together, in order, and a part can start at one', () => {
+  const { space, bookId, add, chapterOne } = book();
+  const [two, three, four] = ['Two', 'Three', 'Four'].map((title) => add('chapter', title));
+  const order = (id = bookId) => titles(findNode(space.outline(), id));
+
+  space.moveMany({ ids: [three, four], parentId: bookId, beforeId: chapterOne });
+  assert.deepEqual(order(), ['Three', 'Four', 'Chapter 1', 'Two']);
+  // Put "before" one of those that are moving: they land before the next one that stays.
+  space.moveMany({ ids: [four, two], parentId: bookId, beforeId: four });
+  assert.deepEqual(order(), ['Three', 'Four', 'Two', 'Chapter 1']);
+
+  const part = space.startPart(four).id;
+  assert.deepEqual(order(), ['Three', 'New part']);
+  assert.deepEqual(order(part), ['Four', 'Two', 'Chapter 1']);
+  // Inside a part, the new one follows it and takes the rest.
+  const next = space.startPart(two).id;
+  assert.deepEqual(order(), ['Three', 'New part', 'New part']);
+  assert.deepEqual(order(part), ['Four']);
+  assert.deepEqual(order(next), ['Two', 'Chapter 1']);
+
+  // One that can't go there leaves all of them where they were.
+  assert.throws(() => space.moveMany({ ids: [four, two], parentId: chapterOne }), /can't move there/);
+  assert.throws(() => space.moveMany({ ids: [four, part], parentId: bookId }), /Only chapters/);
+  assert.deepEqual(order(next), ['Two', 'Chapter 1']);
+});
+
 test('a move can go between two rows forever', () => {
   const { space, bookId, add, chapterOne } = book();
   const two = add('chapter', 'Two');

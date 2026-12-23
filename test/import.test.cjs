@@ -212,6 +212,29 @@ test('a Word manuscript: title, chapters, italics and comments, with every word 
   assert.ok(saved.body.includes(note.id), 'the comment is on the words it was on');
 });
 
+test('a Word manuscript keeps its letter colours and highlighting, and black stays ordinary', async () => {
+  const { space } = project();
+  const run = (text, more = {}) => new docx.TextRun({ text, ...more });
+  const document = new docx.Document({
+    sections: [{
+      children: [
+        new docx.Paragraph({ heading: docx.HeadingLevel.HEADING_1, children: [run('Chapter 1', { color: '1F4E9E' })] }),
+        new docx.Paragraph({ children: [run('My words, ', { color: '000000' }), run('an edit', { color: 'FF0000' }), run(' and '), run('fix this', { highlight: 'yellow' }), run(' with '), run('shaded', { shading: { fill: 'CCFFCC', type: docx.ShadingType.CLEAR, color: 'auto' } }), run(' words.')] }),
+        new docx.Paragraph({ children: [run('Both ', { color: 'FF0000', highlight: 'cyan' }), run('at once.', { color: 'FF0000', highlight: 'cyan', italics: true })] }),
+      ],
+    }],
+  });
+  const importer = new Importer();
+  const first = await importer.inspect(write('colours.docx', await docx.Packer.toBuffer(document)));
+  assert.deepEqual(first.sections.map((section) => section.title), ['Chapter 1']);
+  assert.equal(first.importedWords + first.titleWords, first.originalWords, 'no word is added or lost');
+  const made = await importer.commit(space, { token: first.token, accepted: [], mode: first.mode, target: { kind: 'new', parentId: space.open().id } });
+  const [plain, both] = JSON.parse(space.loadChapter(made.first).body).content;
+  const seen = (paragraph) => paragraph.content.map((node) => [node.text, ...(node.marks ?? []).map((mark) => mark.attrs?.color ?? mark.type)]);
+  assert.deepEqual(seen(plain), [['My words, '], ['an edit', '#ff0000'], [' and '], ['fix this', '#ffff00'], [' with '], ['shaded', '#ccffcc'], [' words.']]);
+  assert.deepEqual(seen(both), [['Both ', '#00ffff', '#ff0000'], ['at once.', 'italic', '#00ffff', '#ff0000']]);
+});
+
 test('a template\'s own styles count: chapters, contents, centring and pictures', async () => {
   const picture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
   const document = new docx.Document({

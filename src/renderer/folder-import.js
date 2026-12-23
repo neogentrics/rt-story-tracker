@@ -263,6 +263,9 @@ export async function openFolderImport({ api, chosen = null, makeProject = null,
     body.replaceChildren(
       el('p', { id: 'plan-summary', class: 'quiet-note' }, summary),
       ...space,
+      ...(plan.audio.files ? [el('label', { class: 'check plan-audio' },
+        el('input', { type: 'checkbox', id: 'plan-no-audio', checked: plan.audio.left, onchange: (event) => change({ type: 'audio', left: event.target.checked }) }),
+        el('span', {}, `Leave out audio files (${formatCount(plan.audio.files)})`))] : []),
       el(
         'div',
         { class: 'plan-body' },

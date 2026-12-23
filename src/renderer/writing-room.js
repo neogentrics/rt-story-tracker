@@ -80,6 +80,10 @@ export class WritingRoom {
     this.bookId = null;
     this.chapterId = null;
     this.dragId = null;
+    this.dragIds = null;
+    // Chapters chosen together, to be moved together, and the one a Shift-click counts from.
+    this.picked = new Set();
+    this.anchorId = null;
     this.progress = opened.progress;
     this.secondPage = null;
     this.mode = 'write';
@@ -95,6 +99,10 @@ export class WritingRoom {
     this.bookList = el('ul', { id: 'book-list', class: 'rows', 'aria-label': 'Books' });
     this.chapterList = el('ul', { id: 'chapter-list', class: 'rows', 'aria-label': 'Chapters' });
     this.bookHeading = el('h2', { id: 'book-heading' }, 'Chapters');
+    this.pickedNote = el('p', { class: 'picked-note', role: 'status', hidden: true });
+    this.chapterList.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.picked.size) this.clearPicks();
+    });
     this.filter = el('input', {
       id: 'chapter-filter',
       class: 'list-filter',
@@ -195,6 +203,7 @@ export class WritingRoom {
       { class: 'column', 'aria-label': 'Chapters', oncontextmenu: (event) => this.listMenu(event, 'chapters') },
       el('div', { class: 'column-head' }, this.bookHeading, this.partFolds),
       this.filter,
+      this.pickedNote,
       this.chapterList,
       el(
         'div',
@@ -806,6 +815,9 @@ export class WritingRoom {
         onError: (text) => this.showMessage(text),
         onBefore: () => this.flush(),
         onCheckFolder: () => this.checkFolder(),
+        onAttached: () => {
+          for (const page of [this.page, this.secondPage]) page?.showRecordings().catch((error) => this.showMessage(error.message));
+        },
         onOutline: (outline) => {
           this.outline = outline;
           this.renderLists();
@@ -1108,6 +1120,7 @@ export class WritingRoom {
     const chapters = book ? visibleRows(book.children, { folded: this.filter.value.trim() ? new Set() : this.folded }) : [];
     this.chapterList.replaceChildren(...chapters.map(({ node, depth }) => this.row(node, depth)));
     this.applyFilter();
+    this.showPicks();
     this.showSelection();
     this.showCounts();
     this.bookFolds.hidden = this.idsOf('series').length === 0;
@@ -1134,7 +1147,9 @@ export class WritingRoom {
       {
         class: 'row-main',
         onclick: (event) => this.chooseRow(node, event),
-        ondblclick: () => this.startRename(node.id, title),
+        ondblclick: (event) => {
+          if (!event.shiftKey && !event.ctrlKey && !event.metaKey) this.startRename(node.id, title);
+        },
       },
       icon(KIND_ICONS[node.kind]),
       title,
@@ -1216,9 +1231,62 @@ export class WritingRoom {
     if (second) this.secondPage.showCounts(second.words, this.bookOf(second.id)?.words ?? second.words);
   }
 
+  // The chapters the list is showing, from the top.
+  shownChapters() {
+    return [...this.chapterList.querySelectorAll('.row.kind-chapter')].filter((row) => !row.hidden).map((row) => row.dataset.id);
+  }
+
+  pickRange(id) {
+    const shown = this.shownChapters();
+    const from = shown.indexOf(shown.includes(this.anchorId) ? this.anchorId : this.chapterId);
+    const to = shown.indexOf(id);
+    if (to < 0) return;
+    const start = from < 0 ? to : from;
+    this.picked = new Set(shown.slice(Math.min(start, to), Math.max(start, to) + 1));
+    this.showPicks();
+  }
+
+  pickOne(id) {
+    // The chapter that's open counts as chosen already, as in a list of files.
+    if (!this.picked.size && this.chapterId !== id && this.shownChapters().includes(this.chapterId)) this.picked.add(this.chapterId);
+    if (!this.picked.delete(id)) this.picked.add(id);
+    this.anchorId = id;
+    this.showPicks();
+  }
+
+  clearPicks() {
+    this.picked.clear();
+    this.showPicks();
+  }
+
+  pickedInOrder() {
+    return this.shownChapters().filter((id) => this.picked.has(id));
+  }
+
+  // Only what can be seen stays chosen, so nothing out of sight is ever moved.
+  showPicks() {
+    const shown = new Set(this.shownChapters());
+    for (const id of this.picked) if (!shown.has(id)) this.picked.delete(id);
+    for (const row of this.chapterList.children) {
+      const on = this.picked.has(row.dataset.id);
+      row.classList.toggle('picked', on);
+      const main = row.querySelector('.row-main');
+      if (on) main.setAttribute('aria-description', 'Selected');
+      else main.removeAttribute('aria-description');
+    }
+    this.pickedNote.hidden = this.picked.size < 2;
+    this.pickedNote.textContent = this.picked.size < 2 ? '' : `${this.picked.size} chapters selected. Drag them, or right-click one.`;
+  }
+
   chooseRow(node, event) {
-    if (node.kind === 'chapter' && (event.ctrlKey || event.metaKey)) return this.openBeside(node.id);
-    if (node.kind === 'chapter') return this.openChapter(node.id);
+    if (node.kind === 'chapter') {
+      if (event.shiftKey) return this.pickRange(node.id);
+      if (event.ctrlKey || event.metaKey) return this.pickOne(node.id);
+      if (event.altKey) return this.openBeside(node.id);
+      this.clearPicks();
+      this.anchorId = node.id;
+      return this.openChapter(node.id);
+    }
     if (node.kind === 'book') return this.openBook(node.id);
     return null;
   }
@@ -1319,6 +1387,8 @@ export class WritingRoom {
     const row = document.querySelector(`.row[data-id="${node.id}"]`);
     const main = row?.querySelector('.row-main');
     if (!main) return;
+    // A right-click outside the chosen chapters is about that row alone.
+    if (node.kind === 'chapter' && !this.picked.has(node.id)) this.clearPicks();
     const box = main.getBoundingClientRect();
     const pointed = event && (event.clientX || event.clientY);
     openMenu({ items: this.menuFor(node), at: pointed ? { x: event.clientX, y: event.clientY } : { x: box.left + 24, y: box.bottom }, label: `Actions for ${node.title}`, returnTo: main });
@@ -1352,8 +1422,8 @@ export class WritingRoom {
       return { label, disabled: !to, run: () => this.applyMove(node.id, to) };
     };
     // A list of places to move to. One with nowhere to go says so by being off.
-    const moveTo = (label, places) => (places.length
-      ? { label, items: places.map((place) => ({ label: place.title, run: () => this.moveInto(node.id, place.id) })) }
+    const moveTo = (label, places, move = (to) => this.moveInto(node.id, to)) => (places.length
+      ? { label, items: places.map((place) => ({ label: place.title, run: () => move(place.id) })) }
       : { label, disabled: true });
     const rename = { label: 'Rename', run: () => this.startRenameOf(node.id) };
     const trash = { label: 'Move to Trash', run: () => this.removeRow(node) };
@@ -1377,11 +1447,56 @@ export class WritingRoom {
         moveTo('Move to a series…', places), ...moving, 'separator', duplicate, exportIt, 'separator', trash,
       ];
     }
-    const own = this.bookOf(node.id)?.id;
+    const own = this.bookOf(node.id);
+    const many = this.picked.has(node.id) && this.picked.size > 1;
+    const ids = many ? this.pickedInOrder() : [node.id];
+    // The book's parts, and the book itself for chapters now in a part. Where they all are already isn't offered.
+    const holders = new Set(ids.map((id) => indexTree(this.outline).get(id)?.parent.id));
+    const parts = [...own.children.filter((child) => child.kind === 'part'), { id: own.id, title: 'Not in a part' }]
+      .filter((place) => !(holders.size === 1 && holders.has(place.id)));
+    const books = booksOf(this.outline).filter((book) => book.id !== own.id);
+    if (many) {
+      const move = (to) => this.moveAllInto(ids, to);
+      return [
+        moveTo(`Move ${ids.length} chapters to a part…`, parts, move), moveTo(`Move ${ids.length} chapters to another book…`, books, move), 'separator',
+        { label: 'Clear selection', run: () => this.clearPicks() },
+      ];
+    }
+    const leads = parent?.kind === 'part' && parent.children.find((child) => child.kind === 'chapter')?.id === node.id;
     return [
       { label: 'Open', run: () => this.openChapter(node.id, { focus: true }) }, { label: 'Open beside', run: () => this.openBeside(node.id) }, rename, duplicate, 'separator',
-      ...moving, moveTo('Move to another book…', booksOf(this.outline).filter((book) => book.id !== own)), exportIt, 'separator', trash,
+      ...moving, moveTo('Move to a part…', parts), { label: 'Start a new part here', disabled: leads, run: () => this.startPartAt(node.id) },
+      moveTo('Move to another book…', books), exportIt, 'separator', trash,
     ];
+  }
+
+  async moveAllInto(ids, parentId) {
+    await this.applyMoveMany(ids, { parentId, beforeId: null });
+  }
+
+  async applyMoveMany(ids, target) {
+    if (!target) return;
+    await this.attempt(async () => {
+      await this.flush();
+      this.outline = await this.api.moveMany({ ids, ...target });
+      if (this.chapterId) this.bookId = this.bookOf(this.chapterId)?.id ?? this.bookId;
+      // Where they've gone is opened up, so they can be seen.
+      for (const holder of holdersOf(this.outline, ids[0])) this.folded.delete(holder);
+      this.saveFolded();
+      this.renderLists();
+      document.querySelector(`.row[data-id="${ids[0]}"] .row-main`)?.focus();
+    });
+  }
+
+  startPartAt(id) {
+    return this.attempt(async () => {
+      await this.flush();
+      const made = await this.api.startPart(id);
+      this.outline = made.outline;
+      this.clearPicks();
+      this.reveal(made.id);
+      this.startRenameOf(made.id);
+    });
   }
 
   async moveInto(id, parentId) {
@@ -1595,12 +1710,16 @@ export class WritingRoom {
 
   onDragStart(event, node) {
     this.dragId = node.id;
+    // Dragging one of the chosen chapters drags them all. Dragging anything else drags only that.
+    this.dragIds = this.picked.has(node.id) && this.picked.size > 1 ? this.pickedInOrder() : null;
+    if (!this.dragIds) this.clearPicks();
     event.dataTransfer.setData(DRAG_TYPE, node.id);
     event.dataTransfer.effectAllowed = 'move';
   }
 
   onDragEnd() {
     this.dragId = null;
+    this.dragIds = null;
     document.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach((row) => this.clearDropMarks(row));
   }
 
@@ -1620,6 +1739,7 @@ export class WritingRoom {
     if (!this.dragId) return;
     event.stopPropagation();
     this.clearDropMarks(row);
+    if (this.dragIds?.includes(node.id)) return;
     const place = this.dropPlace(event, node, row);
     if (!resolveDrop(this.outline, this.dragId, node.id, place)) return;
     event.preventDefault();
@@ -1633,7 +1753,12 @@ export class WritingRoom {
     const id = this.dragId;
     const target = resolveDrop(this.outline, id, node.id, this.dropPlace(event, node, row));
     this.clearDropMarks(row);
-    this.applyMove(id, target);
+    this.drop(id, target);
+  }
+
+  drop(id, target) {
+    if (this.dragIds) this.applyMoveMany(this.dragIds, target);
+    else this.applyMove(id, target);
   }
 
   // Dropping on the empty part of a list puts it at the end.
@@ -1650,7 +1775,7 @@ export class WritingRoom {
       const place = target();
       if (!place) return;
       event.preventDefault();
-      this.applyMove(this.dragId, place);
+      this.drop(this.dragId, place);
     });
   }
 

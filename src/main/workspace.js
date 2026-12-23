@@ -313,6 +313,47 @@ class Workspace {
     return this.outline();
   }
 
+  // Several chapters moved together, in the order given, to one place.
+  moveMany({ ids, parentId, beforeId }) {
+    const wanted = [...new Set((Array.isArray(ids) ? ids : []).map(needId))];
+    if (wanted.length === 0 || wanted.some((id) => this.need(id).kind !== 'chapter')) throw new Error('Only chapters can be moved together.');
+    const project = this.open();
+    const to = needId(parentId);
+    project.db.transaction(() => {
+      // The place is "before this row", and that row may be one of those moving. Then it's the first one after it that stays.
+      let before = beforeId ?? null;
+      if (wanted.includes(before)) {
+        const rows = project.listChildren(to);
+        before = rows.slice(rows.findIndex((row) => row.id === before)).find((row) => !wanted.includes(row.id))?.id ?? null;
+      }
+      for (const id of wanted) project.moveItem(id, { parentId: to, beforeId: before });
+    })();
+    return this.outline();
+  }
+
+  // A new part that starts at a chapter: that chapter and those after it, up to the next part.
+  startPart(id) {
+    const chapter = this.need(id);
+    if (chapter.kind !== 'chapter' || chapter.trashedAt) throw new Error('A part starts at a chapter.');
+    const project = this.open();
+    let part;
+    project.db.transaction(() => {
+      const parent = project.getItem(chapter.parentId);
+      const book = parent.kind === 'part' ? project.getItem(parent.parentId) : parent;
+      const rows = project.listChildren(parent.id).filter((row) => !row.trashedAt);
+      const rest = rows.slice(rows.findIndex((row) => row.id === chapter.id));
+      const end = rest.findIndex((row) => row.kind === 'part');
+      const moving = rest.slice(0, end < 0 ? rest.length : end).filter((row) => row.kind === 'chapter');
+      // In a part, the new one goes after it. Straight in the book, it takes the first chapter's place.
+      const shelf = project.listChildren(book.id);
+      const before = parent.kind === 'part' ? shelf[shelf.findIndex((row) => row.id === parent.id) + 1]?.id ?? null : chapter.id;
+      part = project.addItem({ kind: 'part', parentId: book.id, title: 'New part' });
+      project.moveItem(part.id, { parentId: book.id, beforeId: before });
+      for (const row of moving) project.moveItem(row.id, { parentId: part.id, beforeId: null });
+    })();
+    return { id: part.id, outline: this.outline() };
+  }
+
   // A copy of a book or a chapter, put straight after it. The writing, parts, goals and comments are copied, and a book's details and
   // cover. Its files and earlier versions aren't, and the number of files left behind is given back, so the window can say so.
   duplicate(id) {

@@ -243,3 +243,40 @@ test('a project once opened here can’t be opened by 3.13, which would drop sto
   const { space } = project();
   assert.ok(space.project.db.pragma('user_version', { simple: true }) >= 10);
 });
+
+test('units of the writer’s own, and a calendar in a file', () => {
+  const { Calendars, fileText, parseText } = require('../src/main/calendars');
+  const { adoptIds, cleanCalendar, parseDate, readCalendar } = require('../src/shared/calendar');
+  const input = {
+    preset: 'own',
+    name: 'Tides',
+    eras: [{ id: 'e1', name: 'Before', short: 'BF', down: true }, { id: 'e2', name: 'After', short: 'AF', down: false }],
+    units: [{ id: 'u1', name: 'Span', count: 10, of: 'year' }, { name: 'Age', count: 5, of: 'Span' }, { name: 'Watch', count: 4, of: 'day' }],
+  };
+  const calendar = readCalendar(cleanCalendar(input));
+  assert.deepEqual(parseDate(calendar, 'Span 3 AF'), { date: { era: 'e2', year: 21 }, until: { era: 'e2', year: 30 } });
+  assert.deepEqual(parseDate(calendar, 'the 2nd Age AF'), { date: { era: 'e2', year: 51 }, until: { era: 'e2', year: 100 } });
+  assert.deepEqual(parseDate(calendar, 'Span 1 BF'), { date: { era: 'e1', year: 10 }, until: { era: 'e1', year: 1 } });
+  assert.equal(parseDate(calendar, 'Span 3').problem, 'era');
+  assert.equal(parseDate(calendar, 'Watch 3 AF').problem, 'unread', 'a unit of days can’t be placed');
+  assert.throws(() => cleanCalendar({ ...input, units: [{ name: 'Years', count: 2, of: 'year' }] }), /can’t be called/);
+  assert.throws(() => cleanCalendar({ ...input, units: [{ name: 'Span', count: 2, of: 'Age' }] }), /has to equal/);
+
+  const back = parseText(fileText(input));
+  assert.equal(back.name, 'Tides');
+  assert.equal(back.units.length, 3);
+  assert.equal(back.units[1].of, 'u1');
+  assert.throws(() => parseText('{"eras": []}'), /isn’t a calendar file/);
+  assert.throws(() => fileText({ preset: 'normal' }), /built in/);
+
+  const theirs = cleanCalendar({ ...input, eras: [{ name: 'Before', short: 'BF', down: true }, { name: 'After', short: 'AF' }] });
+  assert.deepEqual(adoptIds(calendar, theirs).eras.map((era) => era.id), ['e1', 'e2'], 'dates already written keep their eras');
+
+  const dir = require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(), 'rtst-cal-'));
+  const kept = new Calendars(require('node:path').join(dir, 'calendars.json'));
+  kept.keep(input);
+  kept.keep({ ...input, units: [] });
+  assert.deepEqual(kept.list().map((item) => [item.name, item.units]), [['Tides', undefined]]);
+  assert.deepEqual(kept.forget('Tides'), []);
+  require('node:fs').rmSync(dir, { recursive: true, force: true });
+});

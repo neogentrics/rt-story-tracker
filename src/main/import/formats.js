@@ -3,9 +3,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { XMLParser } = require('fast-xml-parser');
-const { strFromU8, unzipSync } = require('fflate');
+const { strFromU8, strToU8, unzipSync, zipSync } = require('fflate');
+const { HIGHLIGHT_MARK, TEXT_MARK, cleanColour } = require('../../shared/colour');
 const { countWords } = require('../../shared/text');
-const { asParagraph, htmlToBlocks, newContext } = require('./html');
+const { INK_CLOSE, INK_FIRST, INK_MARKS, INK_OPEN, asParagraph, htmlToBlocks, newContext } = require('./html');
 const { parseRtf, withoutBold } = require('./rtf');
 
 const MAX_UNZIPPED = 1024 * 1024 * 1024;
@@ -123,17 +124,79 @@ const wordText = (element) => {
   return (element.children ?? []).map(wordText).join('');
 };
 
+// Letter colours and highlighting. Mammoth drops both, so the words of each coloured run are wrapped in marker characters first,
+// which html.js turns into the colours.
+
+// The names Word's highlighter goes by.
+const WORD_HIGHLIGHTS = {
+  yellow: '#ffff00', green: '#00ff00', cyan: '#00ffff', magenta: '#ff00ff', blue: '#0000ff', red: '#ff0000', darkBlue: '#000080',
+  darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', darkYellow: '#808000', darkGray: '#808080',
+  lightGray: '#c0c0c0', black: '#000000',
+};
+const wordValue = (xmlText, tag, name = 'val') => new RegExp(`<w:${tag}\\b[^>]*?\\sw:${name}="([^"]*)"`).exec(xmlText)?.[1];
+
+// Black and the greys next to it are the ordinary words, not a colour anyone chose to mark something with.
+function letterColour(properties) {
+  if (/^(text1|dark1)$/.test(wordValue(properties, 'color', 'themeColor') ?? '')) return null;
+  const colour = cleanColour(`#${wordValue(properties, 'color') ?? ''}`);
+  if (!colour) return null;
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+  return r === g && g === b && r < 0x50 ? null : colour;
+}
+
+// The highlighter, or shading behind the words, which some programs use for the same thing.
+function behindColour(properties) {
+  const named = wordValue(properties, 'highlight');
+  if (named) return WORD_HIGHLIGHTS[named] ?? null;
+  const fill = cleanColour(`#${wordValue(properties, 'shd', 'fill') ?? ''}`);
+  return fill === '#ffffff' ? null : fill;
+}
+
+// The file with its coloured words marked, and the colours the markers stand for. With no colour in it, the file as it came.
+function markColours(buffer) {
+  const files = unzip(buffer);
+  const inks = [];
+  const known = new Map();
+  let changed = false;
+  for (const name of Object.keys(files).filter((item) => /^word\/document\d*\.xml$/.test(item))) {
+    const runs = strFromU8(files[name]).split(/(?=<w:r[\s>]|<\/w:r>)/);
+    const marked = runs.map((run) => {
+      if (!/^<w:r[\s>]/.test(run)) return run;
+      // What a tracked change says the formatting used to be doesn't count.
+      const properties = /<w:rPr>([\s\S]*?)<\/w:rPr>/.exec(run.replace(/<w:rPrChange\b[\s\S]*?<\/w:rPrChange>/g, ''))?.[1];
+      if (!properties) return run;
+      const behind = behindColour(properties);
+      const letters = letterColour(properties);
+      if (!behind && !letters) return run;
+      const key = `${behind} ${letters}`;
+      if (!known.has(key)) {
+        known.set(key, inks.length);
+        inks.push([
+          ...(behind ? [{ type: HIGHLIGHT_MARK, attrs: { color: behind } }] : []),
+          ...(letters ? [{ type: TEXT_MARK, attrs: { color: letters } }] : []),
+        ]);
+      }
+      const open = `${INK_OPEN}${String.fromCharCode(INK_FIRST + known.get(key))}`;
+      changed = true;
+      return run.replace(/(<w:t(?:\s[^>]*)?(?<!\/)>)([^<]+)(<\/w:t>)/g, (_all, start, text, end) => `${start}${open}${text}${INK_CLOSE}${end}`);
+    });
+    files[name] = strToU8(marked.join(''));
+  }
+  return changed ? { buffer: Buffer.from(zipSync(files, { level: 0 })), inks } : { buffer, inks: null };
+}
+
 async function readDocx(buffer) {
   const mammoth = require('mammoth');
   let contentsWords = 0;
   const pictures = [];
   const transformDocument = mammoth.transforms.paragraph((paragraph) => {
-    if (/^toc/i.test(paragraph.styleName ?? '')) contentsWords += countWords(wordText(paragraph));
+    if (/^toc/i.test(paragraph.styleName ?? '')) contentsWords += countWords(wordText(paragraph).split(INK_MARKS).filter((piece) => !INK_MARKS.test(piece)).join(''));
     const mark = ALIGN_MARKS[paragraph.alignment];
     if (!mark || !wordText(paragraph).trim()) return paragraph;
     return { ...paragraph, children: [{ type: 'run', children: [{ type: 'text', value: mark }] }, ...paragraph.children] };
   });
-  const { value: converted } = await mammoth.convertToHtml({ buffer }, {
+  const coloured = markColours(buffer);
+  const { value: converted } = await mammoth.convertToHtml({ buffer: coloured.buffer }, {
     styleMap: WORD_STYLES,
     transformDocument,
     convertImage: mammoth.images.imgElement(async (image) => {
@@ -144,7 +207,7 @@ async function readDocx(buffer) {
   });
   const html = markedAlignments(converted);
   const { value: raw } = await mammoth.extractRawText({ buffer });
-  const { blocks, context } = htmlToBlocks(html.replace(COMMENT_LIST, ''));
+  const { blocks, context } = htmlToBlocks(html.replace(COMMENT_LIST, ''), { ...newContext(), inks: coloured.inks });
   return { blocks, context, pictures, comments: commentsIn(html), originalWords: countWords(raw) - contentsWords };
 }
 

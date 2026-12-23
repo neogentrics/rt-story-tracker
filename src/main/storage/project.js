@@ -436,6 +436,12 @@ class Project {
     return { ...JSON.parse(item.details), id, name: item.title, parentId: item.parentId };
   }
 
+  // Changes something kept about an attached file, and leaves the rest as it was.
+  noteAttachment(id, changes) {
+    const { id: _id, name: _name, parentId: _parent, ...details } = this.attachment(id);
+    return this.putItem({ id, details: JSON.stringify({ ...details, ...changes }) });
+  }
+
   // The mark of an attached file's contents.
   attachmentHash(id) {
     return this.db.prepare('SELECT sha256 FROM attachment_files WHERE file = ?').get(this.attachment(id).file)?.sha256 ?? '';
@@ -464,9 +470,10 @@ class Project {
                 WHERE items.kind = 'attachment' ORDER BY parent.position, items.position`)
       .all(rootId);
     return rows.map(({ id, title, details, owner, ownerKind, ownerId }) => {
-      const { size, type, from, section } = JSON.parse(details);
+      const { size, type, from, section, about } = JSON.parse(details);
       // A file saved with no section, as every file was before 3.11, is sorted by what it is each time it's listed.
-      return { id, name: title, size, type, from, owner, ownerKind, ownerId, section: SECTION_IDS.has(section) ? section : sectionOf(title, from) };
+      // `about` is what the writer said a recording belongs to. It's left out until they say.
+      return { id, name: title, size, type, from, owner, ownerKind, ownerId, section: SECTION_IDS.has(section) ? section : sectionOf(title, from), ...(about === undefined ? {} : { about }) };
     });
   }
 

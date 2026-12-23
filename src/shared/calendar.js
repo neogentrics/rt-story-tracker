@@ -6,7 +6,9 @@
 // reordering them never rewrites a date. A date covers what it says: a year alone is the whole of that year.
 // "Normal dates" is a ready-made calendar: BC and AD, no year 0, real months and leap years.
 
-const LIMITS = { eras: 40, months: 40, days: 400, name: 60, short: 20, year: 999999999 };
+const LIMITS = { eras: 40, months: 40, days: 400, name: 60, short: 20, year: 999999999, units: 20, count: 1000000 };
+// What a unit of the writer's own can be counted in, besides another of their units.
+const BASE_UNITS = ['day', 'month', 'year'];
 
 const NORMAL_MONTHS = [
   ['January', 31], ['February', 28], ['March', 31], ['April', 30], ['May', 31], ['June', 30],
@@ -83,7 +85,52 @@ function cleanCalendar(input) {
   if (new Set(eras.map((era) => era.id)).size !== eras.length || new Set(months.map((month) => month.id)).size !== months.length) {
     throw new Error('That calendar can’t be saved.');
   }
-  return { preset: 'own', eras, months };
+  const units = cleanUnits(input.units, take);
+  const title = tidy(input.name, LIMITS.name);
+  return { preset: 'own', eras, months, ...(units.length ? { units } : {}), ...(title ? { name: title } : {}) };
+}
+
+// Units of the writer's own, such as a span of so many years. Each says what one of it equals: a number of days, months, years or of a
+// unit listed above it. A file written by hand may name that unit instead of giving its ID.
+function cleanUnits(input, take) {
+  const listed = Array.isArray(input) ? input : [];
+  if (listed.length > LIMITS.units) throw new Error(`A calendar can have up to ${LIMITS.units} units of its own.`);
+  const units = [];
+  for (const [at, unit] of listed.entries()) {
+    const name = tidy(unit?.name, LIMITS.name);
+    if (!name) throw new Error(`Unit ${at + 1} needs a name.`);
+    if (/\d/.test(name)) throw new Error('A unit’s name can’t have digits in it.');
+    if (BASE_UNITS.includes(plain(name).replace(/s$/, ''))) throw new Error(`A unit of your own can’t be called “${name}”.`);
+    checkWord(name, 'A unit');
+    take(name, 'A unit');
+    const count = Number(unit?.count);
+    if (!Number.isInteger(count) || count < 1 || count > LIMITS.count) throw new Error(`${name} needs a number, from 1 to ${LIMITS.count}.`);
+    const of = BASE_UNITS.includes(unit?.of) ? unit.of : units.find((other) => other.id === unit?.of || plain(other.name) === plain(unit?.of ?? ''))?.id;
+    if (!of) throw new Error(`${name} has to equal a number of days, months, years, or of a unit above it.`);
+    units.push({ id: keepId(unit?.id, 'u'), name, count, of });
+  }
+  if (new Set(units.map((unit) => unit.id)).size !== units.length) throw new Error('That calendar can’t be saved.');
+  return units;
+}
+
+// How many years one of a unit is, or null when it's counted in days or months.
+function unitYears(calendar, unit) {
+  if (!unit) return null;
+  if (unit.of === 'year') return unit.count;
+  const inner = unitYears(calendar, calendar.units?.find((other) => other.id === unit.of));
+  return inner === null ? null : unit.count * inner;
+}
+
+// A calendar coming in from a file keeps the dates already written: an era or month with the same name as one the project has takes
+// that one's ID, so those dates still mean it.
+function adoptIds(before, next) {
+  if (before?.preset !== 'own' || next?.preset !== 'own') return next;
+  const adopt = (had, got) => got.map((item) => {
+    if (had.some((other) => other.id === item.id)) return item;
+    const same = had.find((other) => plain(other.name) === plain(item.name) && !got.some((one) => one.id === other.id));
+    return same ? { ...item, id: same.id } : item;
+  });
+  return { ...next, eras: adopt(before.eras, next.eras), months: adopt(before.months, next.months) };
 }
 
 // The calendar as everything else uses it, from what's kept. Null when there's none, or what's kept can't be read.
@@ -91,7 +138,9 @@ function readCalendar(details) {
   try {
     const parsed = typeof details === 'string' ? JSON.parse(details) : details;
     if (parsed?.preset === 'normal') return NORMAL;
-    if (parsed?.preset === 'own' && parsed.eras?.length) return { preset: 'own', eras: parsed.eras, months: parsed.months ?? [] };
+    if (parsed?.preset === 'own' && parsed.eras?.length) {
+      return { preset: 'own', eras: parsed.eras, months: parsed.months ?? [], ...(parsed.units?.length ? { units: parsed.units } : {}), ...(parsed.name ? { name: parsed.name } : {}) };
+    }
   } catch {
     // No calendar, then.
   }
@@ -256,6 +305,35 @@ function finish(calendar, read, era) {
   }
 }
 
+// "Span 3" or "the 3rd Span": the years that one covers, counting from the era's first year. So with a Span of ten years, Span 3 is
+// years 21 to 30. Only units that come to whole years can be read.
+function readUnit(calendar, written, era) {
+  if (!calendar.units?.length) return null;
+  let text = written.trim();
+  const rough = ABOUT.exec(text);
+  if (rough) text = text.slice(rough[0].length);
+  const taken = takeEra(calendar, text);
+  const rest = taken.rest.trim();
+  const before = /^(?:the\s+)?(\d{1,9})(?:st|nd|rd|th)?\s+([^\d]+)$/i.exec(rest);
+  const after = /^([^\d]+?)\s+(\d{1,9})$/.exec(rest);
+  const [name, number] = before ? [before[2], Number(before[1])] : after ? [after[1], Number(after[2])] : [null, 0];
+  if (!name || number < 1) return null;
+  const years = unitYears(calendar, calendar.units.find((unit) => plain(unit.name) === plain(name)));
+  if (years === null) return null;
+  const chosen = taken.era ?? era ?? (calendar.eras.length === 1 ? calendar.eras[0].id : null);
+  if (!chosen) return { problem: 'era' };
+  const found = eraOf(calendar, chosen);
+  if (!found) return null;
+  const about = rough ? { about: true } : {};
+  const first = (number - 1) * years + 1;
+  const last = Math.min(number * years, found.last ?? Infinity);
+  if (first > last || last > LIMITS.year) return null;
+  // Where the years count down, the higher number comes first in time.
+  const [from, to] = found.down ? [last, first] : [first, last];
+  const date = { era: chosen, year: from, ...about };
+  return from === to ? { date } : { date, until: { era: chosen, year: to, ...about } };
+}
+
 // Written words as { date } or { date, until } for a range, or { problem: 'unread' | 'era' }. `era` is the one a year with no
 // era written belongs to, where the calendar has several and the author has said.
 function parseDate(calendar, written, { era = null } = {}) {
@@ -263,6 +341,8 @@ function parseDate(calendar, written, { era = null } = {}) {
   if (!calendar || !text || text.length > 120) return { problem: 'unread' };
   const whole = readOne(calendar, text);
   if (whole) return finish(calendar, whole, era);
+  const unit = readUnit(calendar, text, era);
+  if (unit) return unit;
   const ends = text.split(RANGE).filter((part) => part !== '');
   if (ends.length !== 2) return { problem: 'unread' };
   const [from, to] = ends.map((part) => readOne(calendar, part));
@@ -325,6 +405,8 @@ function example(calendar) {
 module.exports = {
   LIMITS,
   NORMAL,
+  adoptIds,
+  unitYears,
   certainlyBefore,
   cleanCalendar,
   cleanDate,

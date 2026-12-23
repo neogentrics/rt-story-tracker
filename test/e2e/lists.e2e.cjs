@@ -297,7 +297,7 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
 
   // A chapter's menu, and every action in it.
   await rightClick(window, chapter(window, 'Chapter 1'));
-  assert.deepEqual(await offered(window), ['Open', 'Open beside', 'Rename', 'Duplicate', 'Move up (off)', 'Move down (off)', 'Move to another book…', 'Export…', 'Move to Trash']);
+  assert.deepEqual(await offered(window), ['Open', 'Open beside', 'Rename', 'Duplicate', 'Move up (off)', 'Move down (off)', 'Move to a part… (off)', 'Start a new part here', 'Move to another book…', 'Export…', 'Move to Trash']);
   await choose(window, 'Rename');
   await nameIt(window, 'Opening');
   await window.waitForFunction(() => document.querySelector('#chapter-title').value === 'Opening');
@@ -439,6 +439,71 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
   await window.locator('.popup-menu [role="menuitem"]').last().scrollIntoViewIfNeeded();
   await window.keyboard.press('Escape');
   await resize(window, 1200);
+
+  // Several chapters chosen at once, and moved together, in a book of their own.
+  const cameFrom = await window.textContent('#book-heading');
+  await window.click('#add-book');
+  await nameIt(window, 'Moving Book');
+  for (const count of [2, 3, 4]) {
+    await window.click('#add-chapter');
+    await window.waitForFunction((n) => document.querySelectorAll('#chapter-list .row').length === n, count);
+  }
+  const picked = () => window.$$eval('#chapter-list .row.picked .row-title', (names) => names.map((name) => name.textContent));
+  const main = (title) => chapter(window, title).locator('.row-main');
+  const openName = () => window.$eval('#chapter-title', (field) => field.value);
+  const openBook = async (name) => {
+    await book(window, name).locator('.row-main').click();
+    await window.waitForFunction((title) => document.querySelector('#book-heading').textContent === title, name);
+  };
+  await main('Chapter 2').click();
+  await window.waitForFunction(() => document.querySelector('#chapter-title').value === 'Chapter 2');
+  await main('Chapter 3').click({ modifiers: ['Shift'] });
+  assert.deepEqual(await picked(), ['Chapter 2', 'Chapter 3'], 'Shift-click takes the run');
+  assert.equal(await openName(), 'Chapter 2', 'and opens nothing');
+  assert.match(await window.textContent('.picked-note'), /^2 chapters selected/);
+  await main('Chapter 3').press('Escape');
+  assert.deepEqual(await picked(), []);
+  await main('Chapter 3').click({ modifiers: [process.platform === 'darwin' ? 'Meta' : 'Control'] });
+  assert.deepEqual(await picked(), ['Chapter 2', 'Chapter 3'], 'the open chapter counts as the first one chosen');
+
+  // Dragging one of them drags both.
+  await chapter(window, 'Chapter 3').dragTo(chapter(window, 'Chapter 1'), { targetPosition: { x: 40, y: 3 } });
+  await wait(window, '#chapter-list', ['Chapter 2', 'Chapter 3', 'Chapter 1', 'Chapter 4']);
+
+  // A part that starts at a chapter takes it and those after it.
+  await main('Chapter 4').click();
+  await fromMenu(window, chapter(window, 'Chapter 3'), 'Start a new part here');
+  await nameIt(window, 'Part Two');
+  await wait(window, '#chapter-list', ['Chapter 2', 'Part Two', '  Chapter 3', '  Chapter 1', '  Chapter 4']);
+
+  // Back out of the part, and into it again, both together.
+  const both = async () => {
+    await main('Chapter 1').click();
+    await main('Chapter 4').click({ modifiers: ['Shift'] });
+    await rightClick(window, chapter(window, 'Chapter 4'));
+    assert.deepEqual(await offered(window), ['Move 2 chapters to a part…', 'Move 2 chapters to another book…', 'Clear selection']);
+    await choose(window, 'Move 2 chapters to a part…');
+  };
+  await both();
+  assert.deepEqual(await offered(window), ['‹ Back', 'Not in a part']);
+  await choose(window, 'Not in a part');
+  await wait(window, '#chapter-list', ['Chapter 2', 'Part Two', '  Chapter 3', 'Chapter 1', 'Chapter 4']);
+  await both();
+  await choose(window, 'Part Two');
+  await wait(window, '#chapter-list', ['Chapter 2', 'Part Two', '  Chapter 3', '  Chapter 1', '  Chapter 4']);
+
+  // And to another book, in order.
+  await main('Chapter 1').click();
+  await main('Chapter 4').click({ modifiers: ['Shift'] });
+  await rightClick(window, chapter(window, 'Chapter 4'));
+  await choose(window, 'Move 2 chapters to another book…');
+  const other = (await offered(window))[1];
+  await choose(window, other);
+  await window.waitForFunction((title) => document.querySelector('#book-heading').textContent === title, other);
+  assert.deepEqual((await titles(window, '#chapter-list')).slice(-2).map((title) => title.trim()), ['Chapter 1', 'Chapter 4'], 'both went, in order');
+  await openBook('Moving Book');
+  await wait(window, '#chapter-list', ['Chapter 2', 'Part Two', '  Chapter 3']);
+  await openBook(cameFrom);
 
   // Text keeps the system's menu: a field being renamed has cut, copy and paste, and the writing page adds comments and find.
   await fromMenu(window, chapter(window, 'Chapter 2'), 'Rename');
