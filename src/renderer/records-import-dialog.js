@@ -4,6 +4,7 @@ import { KIND_LABELS } from '../shared/records.js';
 import { openCalendarDialog } from './calendar-dialog.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 const NEW_KIND = '@newtype';
 const SORTS = [['none', 'Just records'], ['events', 'Events on the timeline'], ['places', 'Places'], ['lives', 'People or things with a lifetime']];
@@ -241,7 +242,7 @@ export function openRecordsImport({ api, types, type = null, onDone, onError }) 
   const drawActions = () => {
     fill(
       actions,
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       state.preview ? el('button', { id: 'import-run', class: 'primary', type: 'button', disabled: needsCalendar(), onclick: () => run() }, `Bring in ${state.preview.rows} ${state.preview.rows === 1 ? 'record' : 'records'}`) : null,
     );
   };
@@ -314,6 +315,7 @@ export function openRecordsImport({ api, types, type = null, onDone, onError }) 
     );
 
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   drawChoose();
   return dialog.querySelector('#import-choose-files')?.focus();

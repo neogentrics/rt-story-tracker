@@ -2,6 +2,7 @@
 // cursor in an existing citation, this changes that one instead. The words that go in are worked out by the app, in the project's
 // style, so the same source always reads the same.
 import { el } from './dom.js';
+import { forms } from './forms.js';
 
 const DELAY_MS = 150;
 
@@ -12,7 +13,7 @@ export function openCitation({ api, current = null, chapterId, onInsert, onSourc
   let timer = null;
   let asked = 0;
 
-  const query = el('input', { id: 'cite-query', type: 'search', placeholder: 'Author, year or title', 'aria-label': 'Find a source' });
+  const query = el('input', { id: 'cite-query', 'data-no-guard': true, type: 'search', placeholder: 'Author, year or title', 'aria-label': 'Find a source' });
   const list = el('ul', { id: 'cite-list', class: 'cite-list', role: 'radiogroup', 'aria-label': 'Sources' });
   const locator = el('input', { id: 'cite-locator', type: 'text', maxlength: '60', placeholder: 'Page or place, such as 12 or chap. 3', 'aria-label': 'Page or place (optional)', value: current?.attrs.locator ?? '' });
   const narrative = el('input', { id: 'cite-narrative', type: 'checkbox' });
@@ -87,12 +88,13 @@ export function openCitation({ api, current = null, chapterId, onInsert, onSourc
     el('label', { class: 'check' }, narrative, 'Use the name in the sentence, as in Smith (2019)'),
     message,
     el('div', { class: 'dialog-actions' },
-      el('button', { id: 'cite-sources', type: 'button', onclick: () => { dialog.close(); onSources(); } }, 'Sources…'),
-      el('button', { id: 'cite-cancel', type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, id: 'cite-sources', type: 'button', onclick: () => { dialog.close(); onSources(); } }, 'Sources…'),
+      el('button', { 'data-dismiss': true, id: 'cite-cancel', type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       insert),
   );
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   load();
   query.focus();

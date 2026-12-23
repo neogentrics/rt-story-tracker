@@ -3,6 +3,7 @@
 import { FORMATS, NO_STATUS, STATUSES, groupBooks, statusLabel } from '../shared/catalog.js';
 import { el, fill, words } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 const ALL = 'all';
 
@@ -96,7 +97,7 @@ export async function openCatalog({ api, onError, canSend = () => false, onSend 
     const groups = groupBooks(projects, filter === ALL ? null : filter);
     const choose = el(
       'select',
-      { id: 'catalog-filter', onchange: () => { filter = choose.value; showList(); dialog.querySelector('#catalog-filter').focus(); } },
+      { id: 'catalog-filter', 'data-no-guard': true, onchange: () => { filter = choose.value; showList(); dialog.querySelector('#catalog-filter').focus(); } },
       el('option', { value: ALL }, 'All books'),
       STATUSES.map((status) => el('option', { value: status.id }, status.label)),
       el('option', { value: '' }, NO_STATUS),
@@ -125,7 +126,7 @@ export async function openCatalog({ api, onError, canSend = () => false, onSend 
             : `${project.title || 'A project'}: this project didn’t open.`))),
         )
         : null,
-      el('div', { class: 'dialog-actions' }, el('button', { id: 'catalog-close', type: 'button', onclick: () => dialog.close() }, 'Close')),
+      el('div', { class: 'dialog-actions' }, el('button', { 'data-dismiss': true, id: 'catalog-close', type: 'button', onclick: () => dialog.close() }, 'Close')),
     );
     if (focusBook) [...dialog.querySelectorAll('.catalog-book')].find((row) => row.dataset.book === focusBook)?.querySelector('.catalog-edit').focus();
   };
@@ -185,7 +186,7 @@ export async function openCatalog({ api, onError, canSend = () => false, onSend 
       el(
         'div',
         { class: 'dialog-actions' },
-        el('button', { id: 'catalog-cancel', type: 'button', onclick: () => showList(book.id) }, 'Cancel'),
+        el('button', { 'data-dismiss': true, id: 'catalog-cancel', type: 'button', onclick: () => showList(book.id) }, 'Cancel'),
         el('button', { id: 'catalog-save', class: 'primary', type: 'submit' }, 'Save'),
       ),
     );
@@ -196,6 +197,7 @@ export async function openCatalog({ api, onError, canSend = () => false, onSend 
   try {
     showList();
     document.body.append(dialog);
+    forms.add(dialog);
     dialog.showModal();
   } catch (error) {
     dialog.remove();

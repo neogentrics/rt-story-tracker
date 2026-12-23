@@ -6,6 +6,7 @@ import { plainText, toDocument } from '../shared/text.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
 import { ensurePass } from './security-dialog.js';
+import { forms } from './forms.js';
 
 const when = (iso) => new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -36,7 +37,7 @@ export async function openFreeze({ api, record, revision, covered, onError, onDo
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       el('button', {
         id: 'freeze-confirm',
         class: 'primary',
@@ -72,7 +73,7 @@ function openCorrection({ api, record, version, onError, onDone }) {
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       el('button', {
         id: 'correction-save',
         class: 'primary',
@@ -91,6 +92,7 @@ function openCorrection({ api, record, version, onError, onDone }) {
   );
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   note.focus();
 }

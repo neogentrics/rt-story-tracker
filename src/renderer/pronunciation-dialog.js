@@ -2,6 +2,7 @@
 import { NATURAL, cleanPronunciations } from '../shared/reading.js';
 import { el } from './dom.js';
 import { ownVoices, play } from './read-aloud.js';
+import { forms } from './forms.js';
 
 // Says some words in the voice chosen, or the best there is.
 async function hear(api, text) {
@@ -74,7 +75,7 @@ export async function openPronunciations({ api, onError }) {
     }, 'Add a word'),
     problem,
     el('div', { class: 'dialog-actions' },
-      el('button', { type: 'button', id: 'say-cancel', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { type: 'button', 'data-dismiss': true, id: 'say-cancel', onclick: () => dialog.close() }, 'Cancel'),
       el('button', {
         type: 'button',
         id: 'say-save',
@@ -92,5 +93,6 @@ export async function openPronunciations({ api, onError }) {
       }, 'Save')));
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
 }

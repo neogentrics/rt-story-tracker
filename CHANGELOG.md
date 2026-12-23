@@ -9,6 +9,8 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - **Buttons over a record’s notes.** Bold, italic, lists and left, center, right and justify, as on a chapter page.
 
 ### Fixed
+
+- **A dialog with something typed in it asks before discarding it.** Esc, Cancel, Close or closing the app used to drop a half-written idea, a new record type or a book’s details without a word.
 - **Alignment survives the trip.** Word files keep justified text and the alignment of headings, lists and quotes when brought in; OpenDocument files keep theirs both ways; a print PDF keeps lines you set to the left.
 - **Windows: nothing of the app stays running for Claude.** The connection Claude starts is now a small Windows PowerShell script, so no copy of RT Story Tracker shows in Task Manager or holds up an update while the app is closed. Connections already set up are changed over the next time you open the app; restart Claude once after that.
 - **Closing the app keeps what you typed.** If the latest changes can’t be saved, the app stays open and says why, and a comment or name still being typed is saved on the way out. Signing out or shutting down the computer isn’t covered yet: on Linux nothing is held back, and on Windows the save is only attempted. The app saves as you type, so the last few seconds are what’s at risk.

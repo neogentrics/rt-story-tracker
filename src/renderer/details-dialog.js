@@ -1,6 +1,7 @@
 import { SECTIONS } from '../shared/details.js';
 import { el } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 function fieldFor(field, value) {
   const props = { id: `detail-${field.name}`, 'data-field': field.name, placeholder: field.hint ?? '', 'aria-label': field.label };
@@ -58,12 +59,13 @@ export async function openDetails({ api, bookId, onError }) {
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       el('button', { id: 'details-save', class: 'primary', type: 'submit' }, 'Save'),
     ),
   );
   const dialog = el('dialog', { id: 'details', class: 'dialog' }, el('h2', {}, `Book details: ${title}`), form);
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
 }

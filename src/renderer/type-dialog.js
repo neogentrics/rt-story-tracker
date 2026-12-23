@@ -2,6 +2,7 @@
 import { FIELD_KINDS, KIND_LABELS, ROLES, likelyField } from '../shared/records.js';
 import { el, fill } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 const SELF = '@self';
 const ADD = '@add';
@@ -364,7 +365,7 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
     el(
       'div',
       { class: 'dialog-actions' },
-      el('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+      el('button', { 'data-dismiss': true, type: 'button', onclick: () => dialog.close() }, 'Cancel'),
       el('button', { id: 'type-save', class: 'primary', type: 'button', onclick: () => save() }, 'Save'),
     ),
   );
@@ -374,6 +375,7 @@ export function openTypeDialog({ api, type = null, types, onSaved, onError }) {
   drawNumbering();
   drawVersions();
   document.body.append(dialog);
+  forms.add(dialog);
   dialog.showModal();
   name.focus();
   return dialog;

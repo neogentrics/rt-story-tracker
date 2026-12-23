@@ -393,6 +393,8 @@ function createWindow({ show = true } = {}) {
         return;
       }
       quitting = false;
+      // The window is asking about something typed in a dialog, and will ask to close again.
+      if (why.text === 'still-typing') return;
       dialog.showMessageBox(window, {
         type: 'warning',
         message: 'RT Story Tracker is still open',

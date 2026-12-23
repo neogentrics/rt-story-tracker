@@ -1,5 +1,6 @@
 import { el, formatCount, words } from './dom.js';
 import { icon } from './icons.js';
+import { forms } from './forms.js';
 
 function wordCheck(preview) {
   if (preview.originalWords === null) return `${words(preview.importedWords)} in these chapters.`;
@@ -115,10 +116,11 @@ export async function openImport({ api, books, parentId, emptyBookId, onDone, on
     el('div', { class: 'import-body' },
       el('div', {}, el('label', { class: 'field' }, el('span', {}, 'Bring it into'), target), newTitleRow, splitRow, findings),
       el('div', {}, el('h3', {}, 'What will come in'), list, check, notes)),
-    el('div', { class: 'dialog-actions' }, el('button', { id: 'import-cancel', onclick: () => dialog.close() }, 'Cancel'), go),
+    el('div', { class: 'dialog-actions' }, el('button', { 'data-dismiss': true, id: 'import-cancel', onclick: () => dialog.close() }, 'Cancel'), go),
   );
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
   show(first);
+  forms.add(dialog);
   dialog.showModal();
 }

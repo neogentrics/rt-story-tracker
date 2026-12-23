@@ -90,7 +90,40 @@ const pageText = (window) => window.textContent('.ProseMirror');
   ({ app, window } = await launch(profile));
   await window.waitForSelector('.comment-text');
   assert.equal(await window.inputValue('.comment-text'), 'A second thought');
-  await app.close();
+  // Something typed in a dialog is asked about before Esc, Cancel or closing the window throws it away.
+  const jot = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('menu:command', 'jot-idea'));
+  const asked = () => window.waitForSelector('#discard-typed[open]');
+  const keep = async () => {
+    await window.click('#discard-typed-no');
+    await window.waitForSelector('#discard-typed', { state: 'detached' });
+    assert.equal(await window.inputValue('#idea-title'), 'A half-typed idea');
+  };
+  await jot();
+  await window.waitForSelector('#jot-idea[open]');
+  await window.keyboard.press('Escape');
+  await window.waitForSelector('#jot-idea', { state: 'detached' }); // Nothing typed, so nothing to ask.
+  await jot();
+  await window.fill('#idea-title', 'A half-typed idea');
+  await window.keyboard.press('Escape');
+  await asked();
+  await keep();
+  await window.click('#idea-cancel');
+  await asked();
+  await keep();
+  await app.evaluate(({ dialog }) => {
+    globalThis.told = [];
+    dialog.showMessageBox = async (...args) => { globalThis.told.push(args.at(-1)); return { response: 0 }; };
+  });
+  await closeWindow(app);
+  await asked();
+  assert.equal(await open(app), 1);
+  await keep();
+  assert.deepEqual(await told(app), [], 'asking about a dialog was reported as a failed save');
+  await closeWindow(app);
+  await asked();
+  gone = app.waitForEvent('close');
+  await window.click('#discard-typed-yes');
+  await gone;
   fs.rmSync(work, { recursive: true, force: true });
   console.log('close e2e passed');
 })().catch((error) => {
