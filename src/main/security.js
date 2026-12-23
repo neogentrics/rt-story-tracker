@@ -100,7 +100,10 @@ class Security {
 
   // What the lock screen can offer. It holds nothing secret.
   lockInfo(id) {
-    return { id, label: this.library.keysOf(id).label ?? '', computer: this.trusted.available() ? this.trusted.hints(id) : { on: false, code: false, quick: false } };
+    // The system's storage is only asked about a project this computer was told to trust (see Linking.load).
+    const hints = this.trusted.hints(id);
+    const computer = hints.on && this.trusted.available() ? hints : { on: false, code: false, quick: false };
+    return { id, label: this.library.keysOf(id).label ?? '', computer };
   }
 
   async keyFrom(keys, how, secret) {

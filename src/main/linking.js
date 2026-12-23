@@ -72,6 +72,8 @@ class Linking {
   // Keys go in the system's encrypted storage. Where it has none, they last until the app closes, and never touch a file.
   load() {
     if (this.memory) return { ...this.memory };
+    // Nothing saved, nothing to open: asking the system's storage can stop the whole app until a locked keyring is answered.
+    if (!fs.existsSync(this.file)) return {};
     if (!this.vault.available()) return {};
     try {
       const saved = JSON.parse(this.vault.open(fs.readFileSync(this.file)));
@@ -82,6 +84,7 @@ class Linking {
   }
 
   save(links) {
+    if (!this.memory && !Object.keys(links).length && !fs.existsSync(this.file)) return;
     if (!this.vault.available()) {
       this.memory = { ...links };
       return;

@@ -441,3 +441,19 @@ test('a line that’s too long is cut off, and garbage ends the connection', asy
   });
   assert.equal((await call(endpoint, 'hello', {})).app, 'rt-story-tracker');
 });
+
+// On Linux a locked keyring holds the whole app until it's answered, so it isn't asked when there is nothing of ours in it.
+test('with no link saved, the system’s storage is not asked for anything', async (t) => {
+  const asked = [];
+  const real = fakeVault();
+  const vault = { available: () => { asked.push('available'); return true; }, seal: (text) => { asked.push('seal'); return real.seal(text); }, open: real.open };
+  const { linking } = setUp(t, { vault });
+  await linking.apply();
+  await linking.apps();
+  linking.save({});
+  assert.deepEqual(linking.load(), {});
+  assert.deepEqual(asked, []);
+  linking.save({ 'rt-press': { name: 'RT Press', key: 'made-up' } });
+  assert.equal(linking.load()['rt-press'].name, 'RT Press');
+  assert.ok(asked.includes('seal'));
+});
