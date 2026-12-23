@@ -52,8 +52,9 @@ export function note(type, colour) {
 }
 
 // Called whenever the theme changes.
-export function shadeFor(themeName) {
-  shades = screenColours(themeName);
+export function shadeFor(themeName, look) {
+  // Solid is plain, and Glass’s page is allowed for already (colour.js).
+  shades = screenColours(themeName, { textured: !!look && look !== 'solid' && look !== 'glass' });
   if (sheet) draw();
 }
 
