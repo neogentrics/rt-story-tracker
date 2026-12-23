@@ -129,3 +129,8 @@
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   :root[data-surface='retro']:not([data-theme='contrast']) .format-bar { row-gap: 0.55rem; }
 }
+
+/* Carbon’s weave greys a light bar, and the shared buttons’ lightest colour falls just short of standing out from it. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root[data-surface='carbon'][data-tone='light']:not([data-theme='contrast'], [data-theme='yellow']) .format-bar button { --btn-deep: 0.48; }
+}

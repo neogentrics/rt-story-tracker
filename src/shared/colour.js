@@ -29,6 +29,8 @@ const TEXT_MARK = 'textColor';
 
 // WCAG asks 4.5:1 of text. On screen a little more is asked, as room for what a Look draws behind the page.
 const SCREEN_TEXT = 4.8;
+// A textured Look draws its pattern on the page too (recon-theme backdrop.css), which takes more from a coloured letter.
+const TEXTURED_TEXT = 6;
 const PAPER_TEXT = 4.5;
 // High Contrast asks for more.
 const STRONG_TEXT = 7;
@@ -151,7 +153,7 @@ function pageBackgrounds(themeName) {
 }
 
 // What the window draws in one theme.
-function screenColours(themeName) {
+function screenColours(themeName, { textured = false } = {}) {
   const theme = THEMES[themeName] ?? THEMES.light;
   const backgrounds = pageBackgrounds(themeName);
   const dark = theme.tone === 'dark';
@@ -159,7 +161,7 @@ function screenColours(themeName) {
   return {
     highlight,
     highlightInk: HIGHLIGHT_INK,
-    text: (chosen) => readableOn(chosen, backgrounds, theme.flat ? STRONG_TEXT : SCREEN_TEXT),
+    text: (chosen) => readableOn(chosen, backgrounds, theme.flat ? STRONG_TEXT : textured ? TEXTURED_TEXT : SCREEN_TEXT),
     textOnHighlight: (chosen, behind) => readableOn(chosen, [highlight(behind)], SCREEN_TEXT),
   };
 }

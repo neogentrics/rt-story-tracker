@@ -43,9 +43,10 @@ export function applyLook(settings) {
   const name = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme;
   // The shared theme puts on the page what it styles by (data-theme, data-tone, data-surface, data-crystal, data-font); the colours the
   // app's own styles use come from setColors.
-  applyChoice(document.documentElement, { theme: name, look: surfaceFor(name, settings.surface), crystal: settings.crystal, font: settings.font }, lists, added);
+  const look = surfaceFor(name, settings.surface);
+  applyChoice(document.documentElement, { theme: name, look, crystal: settings.crystal, font: settings.font }, lists, added);
   setColors(THEMES[name]);
-  shadeFor(name);
+  shadeFor(name, look);
   const style = document.documentElement.style;
   style.setProperty('--page-font', pageStack(settings.font, PAGE_FONTS[settings.pageFont].stack));
   style.setProperty('--ui-font', UI_FONTS[settings.uiFont].stack);
