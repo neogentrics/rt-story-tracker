@@ -5,6 +5,12 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+### Added
+- **Edit, Paste as Plain Text** brings in only the words.
+
+### Fixed
+- A list pasted from Word arrives as a list, not as lines with a typed bullet or number.
+
 ## [4.2.0] - 2026-12-23
 
 ### In short

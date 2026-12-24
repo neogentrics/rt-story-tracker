@@ -1,4 +1,5 @@
 import { Editor, getSchema } from '@tiptap/core';
+import { cleanPastedHTML } from './clean-paste.js';
 import { canRead } from '../shared/readable.js';
 import { Saver, pausesFor } from '../shared/saver.js';
 import { countWords, documentFromText, plainText, toDocument } from '../shared/text.js';
@@ -204,6 +205,7 @@ export class Page {
       content: this.unread ? documentFromText(plainText(saved)) : saved,
       editable: !this.unread,
       editorProps: {
+        transformPastedHTML: cleanPastedHTML,
         attributes: { class: 'page-text', role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': String(this.unread), 'aria-label': 'Chapter text', spellcheck: 'true' },
       },
       onUpdate: () => {

@@ -36,6 +36,7 @@ const HELP_TOPICS = [
     id: 'styles',
     title: 'Styles and letters',
     body: [
+      'Pasting from a word processor or a web page keeps the headings, lists, bold and the like that this app has, and leaves the rest behind, such as other programs’ colours. To bring in only the words, choose Edit, Paste as Plain Text.',
       'The Styles menu on the formatting bar says what the line you’re on is, and changes it: Normal text, Heading 1 to 6, Block quote or In-story document. A line has one of these at a time, and keeps its alignment. With several lines selected, they all change together.',
       'Use In-story document for a letter, a notice, a log or a sign that is written inside your story. It shows in a box on your page. RT Press sets it as a document. The files this app makes (print PDF, EPUB, Word and text) set it as a quote. Choose Block quote or Normal text to change it back.',
       'Beside it are Bold, Italic, Underline, Strikethrough, Subscript and Superscript. Ctrl or Cmd with B, I or U works too.',
