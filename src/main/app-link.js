@@ -15,7 +15,9 @@ const PROTOCOL = 1;
 const MIN_PROTOCOL = 1;
 const APP_ID = 'rt-story-tracker';
 const APP_NAME = 'RT Story Tracker';
-const ACCEPTS = ['markdown', 'text'];
+// `rtbook` is a book coming back from RT Press (send_back). Two apps link only if they accept a kind of file in common, so without
+// it this app and RT Press would each say the other needs an update. Sent as a document, an .rtbook is still refused (inbox.js).
+const ACCEPTS = ['markdown', 'text', 'rtbook'];
 // The kinds of document this app does something special with, so a sender can offer an action for a kind only where it means something.
 // Only a web clip is handled that way. A document of any other kind is still taken, as a plain document, so no other kind is listed: that
 // would promise what isn't built. README.md has the same list, and a test holds the two together. Kinds never decide whether two apps
@@ -421,4 +423,4 @@ class AppLink {
   }
 }
 
-module.exports = { APP_ID, APP_NAME, AppLink, KINDS, LinkError, MIN_PROTOCOL, PROTOCOL, call, cleanName, describeHello, documentName, endpointFor, sharedFolder, validEndpoint, validId };
+module.exports = { ACCEPTS, APP_ID, APP_NAME, AppLink, KINDS, LinkError, MIN_PROTOCOL, PROTOCOL, call, cleanName, describeHello, documentName, endpointFor, sharedFolder, validEndpoint, validId };

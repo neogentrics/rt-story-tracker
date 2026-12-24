@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFolder, validId } = require('./app-link');
+const { ACCEPTS, APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFolder, validId } = require('./app-link');
 const { exportFile, safeName } = require('./export');
 const { buildModel, coloursIn } = require('./export/model');
 const { LOCKED_WORDS } = require('./locked-words');
@@ -188,7 +188,7 @@ class Linking {
       item.canGet = item.known && !item.installed && !item.running;
       // Whether it can be linked at all. Only the protocol and the formats of document decide: never its version number, or the kinds it
       // does something special with.
-      const fit = item.protocol ? linkability({ mine: { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, accepts: ['markdown', 'text'] }, theirs: item }) : { ok: true };
+      const fit = item.protocol ? linkability({ mine: { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, accepts: ACCEPTS }, theirs: item }) : { ok: true };
       item.needsUpdate = fit.ok ? '' : fit.who;
       item.canLink = item.state === 'found' && fit.ok;
       // A nudge, and only a nudge: it never takes away a button that would otherwise be there.
