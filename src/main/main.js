@@ -692,6 +692,8 @@ if (!app.requestSingleInstanceLock()) {
         info: aboutInfo,
         // The notes to show after an update (`onStart`), or this version's when asked for from Help.
         whatsNew: (onStart) => {
+          // It doesn't open by itself in a test with a profile of its own, unless it's the test about this window.
+          if (onStart && !app.isPackaged && process.env.RTST_USER_DATA && process.env.RTST_WHATSNEW !== '1') return null;
           let changelog = '';
           try { changelog = fs.readFileSync(path.join(app.getAppPath(), 'CHANGELOG.md'), 'utf8'); } catch { /* nothing to show */ }
           const { notes, remember } = due({ changelog, current: app.getVersion(), seen: settings.values.seenVersion, fresh: firstRun, onStart });
