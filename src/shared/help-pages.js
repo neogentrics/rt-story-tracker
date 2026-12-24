@@ -133,6 +133,22 @@ const HELP_TOPICS = [
     ],
   },
   {
+    id: 'notion-export',
+    title: 'Bringing in a whole Notion export',
+    body: [
+      'In Notion, export as Markdown & CSV with subpages included, and unzip it. Then choose File, This Project, Bring In a Notion Export, and the folder. Each database becomes a kind of record, or goes into the kind with its name, and links between them are made. Every other page becomes a lore page. Choose what to leave out first.',
+      'At the end you get a report: how many rows each database had and how many landed, which columns lost anything, and whether every page is accounted for. Pictures and other files aren’t brought in. Check the report against Notion before you rely on it. Bringing the same export in again fills in rather than doubling.',
+    ],
+  },
+  {
+    id: 'universe-bible',
+    title: 'The Universe Bible',
+    body: [
+      'File, This Project, Universe Bible makes one file with what your records say about your world, to give to Gemini or anything else that only reads files. Choose what goes in: series and books, your calendar, the timeline and each kind of record, lore pages and the dictionary among them. Story ideas and research are left out.',
+      'For a kind that keeps versions, the latest frozen version is what goes in. A record never frozen goes in marked as a draft, unless you leave those out. Author-only fields and notes are never in the file. The file itself has no password, so anyone who has it can read it.',
+    ],
+  },
+  {
     id: 'timeline',
     title: 'Timeline and places',
     body: [
@@ -206,6 +222,7 @@ const HELP_TOPICS = [
     body: [
       'Choose Help, then About, for a link to report a problem or suggest something. Copy Version Details there puts what a bug report needs on the clipboard, and nothing about you or your writing.',
       'Keyboard Shortcuts, also in the Help menu, lists every key. Choose Change beside any command and press the keys you would rather use. Reset puts it back.',
+      'What’s New, in the Help menu, says what changed in this version. After an update it opens by itself, once.',
     ],
   },
 ];

@@ -20,7 +20,7 @@ tested on their own. The rebuilt app is called RT Story Tracker, and this replac
 **Version numbers:** new features are 3.x releases (3.9 is followed by 3.10, 3.11…). 3.0 is a new major version because
 it's a new app. Version 4.0 is the next big one: Reading mode as an open book, the Book catalog and the rest of *Where every
 book stands*. It goes out as 4.0.0 as soon as its first set is done and every check is green, and the rest of its section follows
-as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now 4.2 to 4.10, after 4.1 took in what writers asked for, and 5.0 is kept
+as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now 4.3 to 4.10, after 4.1 took in what writers asked for, and 5.0 is kept
 for a change as big: the companion on phones and Chromebooks. Released notes and old links keep the numbers they had.
 
 **Every release must:** install on a clean computer with nothing else set up, update from the release before it without
@@ -49,8 +49,8 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v3.16](#v316--citations-smart-search-and-link-all) | Citations, smart search and Link all | ✅ Released ([3.16.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.16.0), 2026-12-10), then [3.16.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.16.1), [3.16.2](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.16.2), [3.16.3](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.16.3) and [3.16.4](https://github.com/neogentrics/rt-story-tracker/releases/tag/v3.16.4) (2026-12-17) |
 | [v4.0](#v40--where-every-book-stands) | Where every book stands | ✅ Released ([4.0.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.0), 2026-12-22), then [4.0.5](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.5) the same day, which holds 4.0.1 to 4.0.5, and [4.0.6](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.6), [4.0.7](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.7), [4.0.8](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.8) and [4.0.9](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.9), all 2026-12-23. Sending to RT Press is still to be tried against a real one |
 | [v4.1](#v41--what-writers-asked-for) | What writers asked for | ✅ Released ([4.1.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.1.0), 2026-12-23) |
-| [v4.2](#v42--claude-and-ai) | Claude and AI | Planned |
-| [v4.3](#v43--leaving-notion) | Leaving Notion | Planned |
+| [v4.2](#v42--leaving-notion) | Leaving Notion | ✅ Released ([4.2.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.2.0), 2026-12-23), except the Notion token |
+| [v4.3](#v43--claude-and-ai) | Claude and AI | Waiting for the owner’s go |
 | [v4.4](#v44--two-computers) | Two computers | Planned |
 | [v4.5](#v45--files-kept-in-step) | Files kept in step | Planned |
 | [v4.6](#v46--pictures-and-tables-on-the-page) | Pictures and tables on the page | Planned |
@@ -467,7 +467,22 @@ Requests that came in while 4.0 was being used. Released as 4.1.0.
 | ✅ 🙋 Calendars that travel | Save a calendar to a file, bring one in, keep it for other projects, and give it units of its own. [Issue 134](https://github.com/neogentrics/rt-story-tracker/issues/134). |
 | Changes sent back from RT Press | Next, as a 4.1 update, once RT Press can send them. |
 
-## v4.2 — Claude and AI
+## v4.2 — Leaving Notion
+
+🙋 The goal. Everything is ready, so now it moves.
+
+**4.2.0** also has the *What’s new* window every Recon Towers app now shows after an update.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Import from Notion | L | **Released in 4.2.0** from a Markdown & CSV export, as *File, This Project, Bring In a Notion Export…*. Reading Notion directly with a token is not built: it needs your token. Pages and databases, with their links, from a Notion export or a token you create. Maps to your record types. |
+| Check it matches | M | **Released in 4.2.0:** the report at the end of an import. A report: every page counted, and any field that didn't land. |
+| 🙋 Universe Bible export | S | **Released in 4.2.0** as *File, This Project, Universe Bible…*. One file with all that's canon, for Gemini and others that read only files. |
+| Keep a Notion copy (optional) | M | Only if [decision 20](docs/decisions.md) says so. |
+
+**Test:** a month of story work with Notion closed, and nothing missing.
+
+## v4.3 — Claude and AI
 
 🙋 Must be in the app, with settings for how far it goes. The AI services are built into this app, with no other app needed, and are to
 come from the [shared code module](#ongoing--polish--distribution), though these pieces aren't in it yet: they move in only on the owner's go. Connecting Claude Desktop and Claude
@@ -481,19 +496,6 @@ add-on: it's off until you turn it on, and the app is complete without it.
 | 🙋 Claude Code | S | Use a Claude Code sign-in instead of a key, and Open in Claude Code from a project. |
 
 **Test:** proofread a selection with a local model, with the computer offline.
-
-## v4.3 — Leaving Notion
-
-🙋 The goal. Everything is ready, so now it moves.
-
-| Feature | Size | Details |
-|---|:-:|---|
-| 🙋 Import from Notion | L | Pages and databases, with their links, from a Notion export or a token you create. Maps to your record types. |
-| Check it matches | M | A report: every page counted, and any field that didn't land. |
-| 🙋 Universe Bible export | S | One file with all that's canon, for Gemini and others that read only files. |
-| Keep a Notion copy (optional) | M | Only if [decision 20](docs/decisions.md) says so. |
-
-**Test:** a month of story work with Notion closed, and nothing missing.
 
 ## v4.4 — Two computers
 
@@ -516,7 +518,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 |---|:-:|---|
 | 🙋🛡️ Linked files | M | A chapter or record tied to one Markdown file, per item. Off in locked projects. |
 | 🙋 Changes to accept | M | A change in the file shows up as something to accept or reject. |
-| RT Markdown Reader on another computer | M | Using the same pairing as v4.3. |
+| RT Markdown Reader on another computer | M | Using the same pairing as v4.4. |
 
 **Test:** edit in each app, then in both at once. Comments in StoryTracker survive an edit from the file.
 

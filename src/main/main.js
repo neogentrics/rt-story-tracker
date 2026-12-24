@@ -38,6 +38,7 @@ const { TrustedComputer } = require('./storage/trusted');
 const { sendToFrom } = require('./launch-args');
 const { Updater } = require('./updater');
 const { Workspace } = require('./workspace');
+const { due } = require('./core/whats-new-notes/notes');
 
 const selfTestFile = process.argv.find((arg) => arg.startsWith('--self-test='))?.slice('--self-test='.length);
 const withMeasure = process.argv.includes('--measure');
@@ -49,6 +50,8 @@ if (scratch) app.setPath('userData', path.join(scratch, 'profile'));
 else if (process.env.RTST_USER_DATA) app.setPath('userData', process.env.RTST_USER_DATA);
 
 let workspace = null;
+// Whether there was no library here when the app started: a first run, which has no “what’s new”.
+let firstRun = null;
 let settings = null;
 let folderLinks = null;
 let readAloud = null;
@@ -174,6 +177,7 @@ function makeClaude() {
 function openLibrary() {
   try {
     const root = path.join(app.getPath('userData'), 'library');
+    firstRun ??= !fs.existsSync(root);
     workspace = new Workspace(new Library(root));
     settings = new Settings(root);
     folderLinks = new FolderLinks(app.getPath('userData'));
@@ -686,6 +690,16 @@ if (!app.requestSingleInstanceLock()) {
       },
       aboutApp: {
         info: aboutInfo,
+        // The notes to show after an update (`onStart`), or this version's when asked for from Help.
+        whatsNew: (onStart) => {
+          // It doesn't open by itself in a test with a profile of its own, unless it's the test about this window.
+          if (onStart && !app.isPackaged && process.env.RTST_USER_DATA && process.env.RTST_WHATSNEW !== '1') return null;
+          let changelog = '';
+          try { changelog = fs.readFileSync(path.join(app.getAppPath(), 'CHANGELOG.md'), 'utf8'); } catch { /* nothing to show */ }
+          const { notes, remember } = due({ changelog, current: app.getVersion(), seen: settings.values.seenVersion, fresh: firstRun, onStart });
+          if (remember) settings.save({ seenVersion: remember });
+          return notes;
+        },
         // The window names a link, never an address: the addresses are the shared file's.
         open: (id) => {
           if (!Object.hasOwn(LINKS, id)) throw new Error('That link isn’t known.');

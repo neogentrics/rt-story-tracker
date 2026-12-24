@@ -10,6 +10,7 @@ const { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone
 const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
+const notionWhole = require('./notion-whole');
 const { filedClips, moveClips, sourceFiles } = require('./research');
 const { MAX_FILE_BYTES } = require('./citations');
 const { ZOTERO_URL } = require('./core/citations/bibliography');
@@ -282,6 +283,22 @@ async function preview(workspace, input) {
   await showPdf(file);
 }
 
+// The Universe Bible: everything that is canon, in one file the author picks.
+async function saveBible(workspace, window, input) {
+  const space = workspace();
+  const { universeBible } = require('./export/bible');
+  const title = space.open().title();
+  const made = universeBible({ project: space.open(), records: space.records, title, when: new Date().toLocaleDateString('en-CA') }, input ?? {});
+  const { canceled, filePath } = await whileChoosing(space, () => dialog.showSaveDialog(window(), {
+    title: 'Save the Universe Bible',
+    defaultPath: `${safeName(title)} - Universe Bible.md`,
+    filters: [{ name: 'Markdown', extensions: ['md'] }],
+  }));
+  if (canceled || !filePath) return null;
+  fs.writeFileSync(filePath, made.markdown);
+  return { file: filePath, records: made.records, skipped: made.skipped, events: made.events };
+}
+
 // A set of records. Only the printable part of each is ever in the pages, and a record that has none to print is counted, not
 // guessed at. It goes to a file the author picks, or to the viewer.
 async function printRecords(workspace, window, input) {
@@ -444,6 +461,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('app:about', () => aboutApp.info());
   handle('app:openLink', (id) => aboutApp.open(id));
   handle('app:copyDetails', () => aboutApp.copy());
+  handle('app:whatsNew', (onStart) => aboutApp.whatsNew(onStart === true));
   handle('library:list', () => workspace().listProjects());
   handle('library:removeSample', (id) => workspace().removeSample(id));
   handle('project:create', (title) => workspace().createProject(title));
@@ -663,6 +681,19 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Choose a folder of pages', properties: ['openDirectory'] }));
     return canceled ? null : importLore(workspace().records, filePaths[0]);
   }));
+  // The folder is chosen here and kept here: the window never names a path.
+  let notionFolder = null;
+  handle('notion:choose', unlocked(async () => {
+    const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Where is the unzipped Notion export?', properties: ['openDirectory'] }));
+    if (canceled) return null;
+    const { databases, pages, loose, others } = notionWhole.survey(filePaths[0]);
+    notionFolder = filePaths[0];
+    return { databases, pages, loose, others };
+  }));
+  handle('notion:bringIn', busy(unlocked((input) => {
+    if (!notionFolder) throw new Error('Choose the folder again.');
+    return notionWhole.bringIn(workspace().records, notionFolder, input ?? {});
+  })));
   handle('records:backlinks', (id) => workspace().records.backlinks(id));
   handle('records:createType', (input) => workspace().records.createType(input));
   handle('records:saveType', (input) => workspace().records.saveType(input));
@@ -684,6 +715,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:getVersion', (id) => workspace().records.getVersion(id));
   handle('records:correct', (input) => workspace().records.correct(input));
   handle('records:print', busy(unlocked((input) => printRecords(workspace, window, input))));
+  handle('bible:choices', unlocked(() => require('./export/bible').bibleChoices(workspace().open())));
+  handle('bible:save', busy(unlocked((input) => saveBible(workspace, window, input))));
   handle('records:importFiles', () => chooseRecordFiles(window));
   handle('records:importFolder', () => chooseRecordFolder(window));
   handle('records:importDatabase', (index) => recordImporter.loadDatabase(index));

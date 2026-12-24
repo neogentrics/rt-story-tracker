@@ -110,4 +110,4 @@ function exportRecords(project, root) {
   return files;
 }
 
-module.exports = { exportRecords };
+module.exports = { calendarMarkdown, exportRecords, parseVersion };

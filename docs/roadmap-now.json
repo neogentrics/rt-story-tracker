@@ -1,9 +1,16 @@
 {
   "now": {
-    "title": "4.1 is out: what writers asked for",
-    "note": "4.1.0 is the latest release, out on 23 December 2026, with what was asked for while 4.0 was in use. 4.0 is all here too. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer. What was planned as 4.1 to 4.9 has moved up one number, so Claude and AI is now 4.2. Next: changes sent back from RT Press, once RT Press can send them.",
+    "title": "4.2 is out: leaving Notion",
+    "note": "4.2.0 is the latest release, out on 23 December 2026: a whole Notion export comes in at once, the Universe Bible writes what your records say into one file, and the app says what changed after an update. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer. Claude and AI is now 4.3 and waits for the owner’s go. Next: two computers, files kept in step, and changes sent back from RT Press once RT Press can send them.",
     "items": [
-      {"title": "4.1.0: what writers asked for", "text": "Select several chapters and move them together. A Word file keeps its text colors and highlights. A recording is matched to its chapter and played from there. A calendar of your own can be saved to a file, brought in, kept for other projects and given its own units."},
+      {
+        "title": "4.2.0: leaving Notion",
+        "text": "Choose an unzipped Notion export: each database becomes a kind of record with the links between them, other pages become lore pages, and a report accounts for every page. The Universe Bible writes your records, lore, timeline and calendar into one file, without anything author-only. After an update the app says what changed."
+      },
+      {
+        "title": "4.1.0: what writers asked for",
+        "text": "Select several chapters and move them together. A Word file keeps its text colors and highlights. A recording is matched to its chapter and played from there. A calendar of your own can be saved to a file, brought in, kept for other projects and given its own units."
+      },
       {
         "title": "4.0.9: nothing typed is thrown away without asking",
         "text": "A dialog with something typed in it asks before discarding it. On Linux, writing is saved at every short pause, so signing out loses a second or two at most; a comment not yet added, or something typed in an open dialog, is still lost there. Retro CRT, Carbon, Matte and the other looks can be seen, High Contrast outlines every button, the Appearance tab is tidier, and the updater uses a fixed version of a library it relies on."

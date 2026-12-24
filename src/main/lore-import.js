@@ -111,8 +111,9 @@ function withMentions(blocks, targets) {
 // A page's notes have two sizes of heading.
 const fitHeadings = (block) => (block.type === 'heading' ? { ...block, attrs: { ...block.attrs, level: Math.min(Math.max(block.attrs?.level ?? 2, 2), 3) } } : block);
 
-function importLore(records, root) {
-  const files = pagesUnder(root);
+// `only` says which of the pages under the folder to take, by their path from it.
+function importLore(records, root, { only = () => true } = {}) {
+  const files = pagesUnder(root).filter(only);
   if (!files.length) throw new Error('There are no Markdown or text pages in that folder.');
   const project = records.project;
   const problems = [];

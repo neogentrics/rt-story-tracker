@@ -6739,3 +6739,11 @@ button.tree-fold {
 .whats-left-notes li {
   display: list-item;
 }
+
+/* What a Notion export landed as: the report takes the window's width. */
+#notion-report {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85rem;
+}

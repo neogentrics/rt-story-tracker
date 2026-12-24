@@ -35,6 +35,7 @@ import { openInbox } from './inbox-dialog.js';
 import { LookupPanel } from './lookup-panel.js';
 import { Page } from './page.js';
 import { RecordsView } from './records-view.js';
+import { openNotionImport } from './notion-dialog.js';
 import { TimelineView } from './timeline-view.js';
 import { ensurePass } from './security-dialog.js';
 import { openTrash } from './trash.js';
@@ -574,6 +575,23 @@ export class WritingRoom {
           const research = this.records.types.find((type) => type.purpose === 'research');
           if (research) await this.records.openType(research.id);
         }),
+      });
+    });
+  }
+
+  // A whole Notion export, every database and page of it, with what landed.
+  notionImport() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      openNotionImport({
+        api: this.api,
+        onError: (text) => this.showMessage(text),
+        onDone: async (result) => {
+          await this.showMode('records');
+          await this.records.loadTypes();
+          if (result.typeId) await this.records.openType(result.typeId);
+        },
       });
     });
   }

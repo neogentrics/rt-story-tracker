@@ -43,6 +43,7 @@ const HELP_MENU = {
   // This app's own, after the Tutorial: asks "Have you used this app before?" again.
   firstStart: { label: 'Start over with the first-start question' },
   shortcuts: { label: 'Keyboard Shortcuts' },
+  whatsNew: { label: 'What’s New' },
   update: { label: 'Check for Updates…' },
   restart: (version) => `Restart to Update (${version})`,
   about: (version) => `About ${APP_NAME} ${version}`,
