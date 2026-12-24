@@ -5,6 +5,22 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-24
+
+### In short
+- **Pictures and tables on the page.** Both go into Word, PDF, e-books and the other exports.
+- **Bookmarks.** Mark a place and jump back to it.
+- **Cleaner pasting.** A list from Word stays a list, and you can paste as plain text.
+
+### Added
+- **Edit, Paste as Plain Text** brings in only the words.
+- **Pictures in chapters.** Insert picture puts a PNG or JPEG on the page. It goes into Word, ODT, PDF, e-book, web page, Markdown and RTF, and plain text and XML say where it is. A book with a picture can’t be sent to RT Press yet.
+- **Tables in chapters.** The Table button puts one on the page, and it goes into Word, ODT, PDF, e-book, web page, Markdown, RTF, text and XML. Sending a book with a table to RT Press isn’t possible yet. Once this version has opened a project, older versions can’t.
+- **Bookmarks.** Edit, Add Bookmark marks a place; Edit, Bookmarks lists every one and takes you there.
+
+### Fixed
+- A list pasted from Word arrives as a list, not as lines with a typed bullet or number.
+
 ## [4.2.0] - 2026-12-23
 
 ### In short

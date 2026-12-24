@@ -34,6 +34,8 @@ function detailsOf(details) {
   return kept;
 }
 
+const holds = (node, type) => node?.type === type || Boolean(node?.content?.some((child) => holds(child, type)));
+
 function sectionOf(section) {
   if (section.type === 'part') return { type: 'part', id: section.id, title: section.title };
   return { type: 'chapter', id: section.id, title: section.title, ...(section.role ? { role: section.role } : {}), document: section.document };
@@ -48,6 +50,11 @@ function rtbookOf(project, id, { send = null } = {}) {
   const chosen = send ? cleanSend(send) : null;
   const sections = chosen ? applySend(book.sections, chosen) : book.sections;
   if (!sections.some((section) => section.type === 'chapter')) throw new Error('This book has no chapters yet. Add one first.');
+  // RT Press doesn't read a table yet, so it says so here rather than losing one there.
+  for (const [type, plural] of [['table', 'tables'], ['picture', 'pictures']]) {
+    const found = sections.find((section) => holds(section.document, type));
+    if (found) throw new Error(`RT Press can’t take ${plural} yet, and “${found.title}” has one. Take it out, or export the book as a Word file instead.`);
+  }
   const cover = book.cover ? { name: `cover.${book.cover.extension}`, data: book.cover.data } : null;
   const json = {
     format: FORMAT,

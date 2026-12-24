@@ -36,6 +36,7 @@ import { LookupPanel } from './lookup-panel.js';
 import { Page } from './page.js';
 import { RecordsView } from './records-view.js';
 import { openNotionImport } from './notion-dialog.js';
+import { openBookmarks } from './bookmarks-dialog.js';
 import { TimelineView } from './timeline-view.js';
 import { ensurePass } from './security-dialog.js';
 import { openTrash } from './trash.js';
@@ -1537,6 +1538,25 @@ export class WritingRoom {
 
   commentOnSelection() {
     if (this.mode === 'write') this.activePage.comments.start();
+  }
+
+  addBookmark() {
+    if (this.mode !== 'write') return undefined;
+    return this.attempt(() => this.activePage.comments.bookmark());
+  }
+
+  bookmarks() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      await openBookmarks({
+        api: this.api,
+        onGo: (mark) => this.attempt(async () => {
+          await this.openChapterFromRecords(mark.chapterId);
+          this.page.comments.show(mark);
+        }),
+      });
+    });
   }
 
   // Live updates from the page, without rebuilding the lists under the author's hands.

@@ -1,8 +1,12 @@
 {
   "now": {
-    "title": "4.2 is out: leaving Notion",
-    "note": "4.2.0 is the latest release, out on 23 December 2026: a whole Notion export comes in at once, the Universe Bible writes what your records say into one file, and the app says what changed after an update. Older versions may not open a project once 4.0.1 or 4.0.3 has, so update every computer. Claude and AI is now 4.3 and waits for the owner’s go. Next: two computers, files kept in step, and changes sent back from RT Press once RT Press can send them.",
+    "title": "4.3 is out: pictures and tables on the page",
+    "note": "4.3.0 is the latest release, out on 24 December 2026: pictures and tables go on the page and into the exports, with bookmarks and cleaner pasting. Older versions can’t open a project once this one has, so update every computer. Claude and AI is now 4.4 and waits for the owner’s go. Next: two computers, files kept in step, and changes sent back from RT Press once RT Press can send them.",
     "items": [
+      {
+        "title": "4.3.0: pictures and tables on the page",
+        "text": "Put a PNG or JPEG, or a table, in a chapter; both go into Word, PDF, e-books and the other exports. Bookmarks mark a place to jump back to. A list pasted from Word stays a list. RT Press can’t take a table or a picture yet."
+      },
       {
         "title": "4.2.0: leaving Notion",
         "text": "Choose an unzipped Notion export: each database becomes a kind of record with the links between them, other pages become lore pages, and a report accounts for every page. The Universe Bible writes your records, lore, timeline and calendar into one file, without anything author-only. After an update the app says what changed."

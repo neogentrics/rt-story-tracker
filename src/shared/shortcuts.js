@@ -15,6 +15,8 @@ const GROUPS = [
       { id: 'newChapter', command: 'new-chapter', does: 'New chapter', keys: 'CmdOrCtrl+N' },
       { id: 'newBook', command: 'new-book', does: 'New book', keys: 'CmdOrCtrl+Shift+N' },
       { id: 'jotIdea', command: 'jot-idea', does: 'Jot an idea', keys: 'CmdOrCtrl+Shift+K' },
+      { id: 'addBookmark', command: 'bookmark-add', does: 'Add Bookmark', keys: '' },
+      { id: 'bookmarks', command: 'bookmarks', does: 'Bookmarks', keys: '' },
       { id: 'insertCitation', command: 'insert-citation', does: 'Insert a citation', keys: 'CmdOrCtrl+Shift+Y' },
       { id: 'find', command: 'find', does: 'Find', keys: 'CmdOrCtrl+F' },
       { id: 'searchAll', command: 'search-all', does: 'Search everything', keys: 'CmdOrCtrl+Shift+A' },

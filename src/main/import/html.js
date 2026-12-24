@@ -85,6 +85,12 @@ function inline(node, marks, out, context) {
     return;
   }
   if (name === 'img' || name === 'image') {
+    // One of this app's own, coming back from a trip, keeps its place. Others are counted as left out.
+    const own = context.page && /^rtst-picture:([0-9a-f-]{36})$/i.exec(node.attrs?.find((attribute) => attribute.name === 'src')?.value ?? '');
+    if (own) {
+      out.push({ type: 'picture', attrs: { attachment: own[1], alt: node.attrs.find((attribute) => attribute.name === 'alt')?.value ?? '' } });
+      return;
+    }
     context.pictures += 1;
     return;
   }
@@ -116,6 +122,27 @@ function paragraph(content, align) {
   return { type: 'paragraph', ...(align ? { attrs: { textAlign: align } } : {}), content: clean };
 }
 
+// A picture stands on a line of its own here, so the words around one in a paragraph are paragraphs before and after it.
+function paragraphsAround(content, align) {
+  const out = [];
+  let run = [];
+  const flush = () => {
+    const block = paragraph(run, align);
+    if (block) out.push(block);
+    run = [];
+  };
+  for (const node of content) {
+    if (node.type !== 'picture') {
+      run.push(node);
+      continue;
+    }
+    flush();
+    out.push(node);
+  }
+  flush();
+  return out;
+}
+
 // A list line or a quote holds paragraphs here, so a heading in one comes in as a paragraph. Its words are kept.
 const asParagraph = (block) => (block.type === 'heading'
   ? { type: 'paragraph', ...(block.attrs.textAlign ? { attrs: { textAlign: block.attrs.textAlign } } : {}), content: block.content }
@@ -126,18 +153,46 @@ function listOf(node, context) {
     .filter((child) => child.nodeName === 'li')
     .map((child) => {
       const content = blocksOf(child, context).map(asParagraph);
+      // A list line starts with words, even when a picture is all it holds.
+      if (content[0]?.type === 'picture') content.unshift({ type: 'paragraph' });
       return { type: 'listItem', content: content.length ? content : [{ type: 'paragraph' }] };
     });
   if (items.length === 0) return [];
   return [{ type: node.nodeName === 'ol' ? 'orderedList' : 'bulletList', ...(node.nodeName === 'ol' ? { attrs: { start: 1 } } : {}), content: items }];
 }
 
+// Words in a cell, however they were marked up, as paragraphs.
+const paragraphsOf = (blocks) => blocks.flatMap((block) => (block.type === 'paragraph' || block.type === 'heading' ? [asParagraph(block)] : paragraphsOf(block.content ?? [])));
+
+function tableOf(node, context) {
+  const rows = [];
+  const walk = (parent) => {
+    for (const child of parent.childNodes ?? []) {
+      if (child.nodeName === 'tr') rows.push(child);
+      else if (child.nodeName !== 'table') walk(child);
+    }
+  };
+  walk(node);
+  const cells = rows.map((row) => (row.childNodes ?? [])
+    .filter((child) => child.nodeName === 'td' || child.nodeName === 'th')
+    .map((child) => {
+      const content = paragraphsOf(blocksOf(child, context));
+      return { type: child.nodeName === 'th' ? 'tableHeader' : 'tableCell', content: content.length ? content : [{ type: 'paragraph' }] };
+    }))
+    .filter((row) => row.length);
+  // The heading row Markdown needs, for a table with none, is empty and goes.
+  if (cells.length > 1 && cells[0].every((cell) => cell.type === 'tableHeader' && cell.content.every((block) => !block.content?.length))) cells.shift();
+  if (!cells.length) return [];
+  const width = Math.max(...cells.map((row) => row.length));
+  const blank = () => ({ type: 'tableCell', content: [{ type: 'paragraph' }] });
+  return [{ type: 'table', content: cells.map((row) => ({ type: 'tableRow', content: [...row, ...Array.from({ length: width - row.length }, blank)] })) }];
+}
+
 function blocksOf(parent, context) {
   const out = [];
   let run = [];
   const flush = (align) => {
-    const block = paragraph(run, align);
-    if (block) out.push(block);
+    out.push(...paragraphsAround(run, align));
     run = [];
   };
   const parentAlign = alignOf(parent);
@@ -150,7 +205,9 @@ function blocksOf(parent, context) {
       continue;
     }
     flush(parentAlign);
-    if (name === 'hr') {
+    if (name === 'table' && context.page) {
+      out.push(...tableOf(node, context));
+    } else if (name === 'hr') {
       out.push({ type: 'horizontalRule' });
     } else if (/^h[1-6]$/.test(name)) {
       const content = [];
@@ -172,8 +229,7 @@ function blocksOf(parent, context) {
     } else if (name === 'p') {
       const content = [];
       for (const child of node.childNodes ?? []) inline(child, [], content, context);
-      const block = paragraph(content, alignOf(node));
-      if (block) out.push(block);
+      out.push(...paragraphsAround(content, alignOf(node)));
     } else if (name === 'pre') {
       const text = textOf(node);
       for (const line of text.split('\n')) {

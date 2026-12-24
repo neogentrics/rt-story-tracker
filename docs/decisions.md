@@ -290,7 +290,7 @@ AI release. It's **v3.13**, after *Files you bring in* (3.11) and *Read aloud* (
 
 - **With the connection:** your choice of access (Off to begin with, Read only, Suggest, or Read and write), and the record of every
   change Claude makes, which can be undone. A locked project is never reachable. It follows RT Markdown Reader's connector.
-- **Still later, together, in Claude and AI (4.3):** AI assist, your choice of AI, and signing in with Claude Code instead of a key.
+- **Still later, together, in Claude and AI (4.4):** AI assist, your choice of AI, and signing in with Claude Code instead of a key.
 - It was first planned as 3.11. It moved to 3.13 when the owner's own test of *Find my files* put sorting brought-in files first, and a
   tester's wish moved *Read aloud* up.
 
@@ -311,7 +311,7 @@ What it means here:
 
 - **Decision 14** (copy to begin with, and share a piece later) no longer applies to these features.
 - **Decision 25** stands: this app keeps its exports.
-- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v4.3), names said right and dictation (v4.7), and the
+- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v4.4), names said right and dictation (v4.7), and the
   Word, PDF and EPUB exports are to come from the module. The exports are this app's own code today.
 - **Not settled by this:** which print PDF engine the shared package uses, and who owns book layouts.
 

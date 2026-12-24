@@ -16,7 +16,7 @@ const lower = (block) => (block.type === 'heading' ? { ...block, attrs: { ...blo
 
 // What goes to the Reader: the chapter's own words, with no title or front matter.
 const toText = (document) => (document.content ?? []).map((block) => blockMarkdown(block)).filter(Boolean).join('\n\n');
-const fromText = (text) => markdownToBlocks(text).blocks.map(lower);
+const fromText = (text) => markdownToBlocks(text, { page: true }).blocks.map(lower);
 
 // Two blocks are the same if they'd read the same after the trip there and back.
 const keyOf = (block) => fromText(blockMarkdown(block)).map((again) => blockMarkdown(again)).join('\n\n');

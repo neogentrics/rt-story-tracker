@@ -99,6 +99,18 @@ class AttachmentStore {
     return Buffer.concat(parts);
   }
 
+  // The same, all at once, for an export that is writing a book and can't stop to wait.
+  readSync(file) {
+    const { source, decipher } = this.decipherFor(file);
+    source.destroy();
+    const full = fs.readFileSync(this.pathOf(file));
+    try {
+      return Buffer.concat([decipher.update(full.subarray(MARKER.length + IV_BYTES, full.length - TAG_BYTES)), decipher.final()]);
+    } catch {
+      throw new Error('That attachment is damaged.');
+    }
+  }
+
   // Nothing appears under the real name until the whole file has proved itself.
   async saveTo(file, destination) {
     const { decipher, source } = this.decipherFor(file);

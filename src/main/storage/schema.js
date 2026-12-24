@@ -236,6 +236,12 @@ const STEPS = [
     version: 16,
     up() {},
   },
+  {
+    // No tables change in the database. 4.3 adds tables to a chapter's page. Older versions can't hold one and would show such a
+    // chapter as words only, so they mustn't open a project once this has.
+    version: 17,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };

@@ -75,6 +75,12 @@ async function addAttachments(workspace, window, parentId) {
   return canceled ? 0 : workspace().addAttachments({ parentId, files: filePaths });
 }
 
+async function addPictures(workspace, window, chapterId) {
+  const { canceled, filePaths } = await whileChoosing(workspace(), () =>
+    dialog.showOpenDialog(window(), { title: 'Insert picture', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Pictures (PNG, JPEG)', extensions: ['png', 'jpg', 'jpeg'] }] }));
+  return canceled ? [] : workspace().addPictures({ parentId: chapterId, files: filePaths });
+}
+
 async function saveAttachment(workspace, window, id) {
   const { name } = workspace().open().attachment(id);
   const { canceled, filePath } = await whileChoosing(workspace(), () => dialog.showSaveDialog(window(), { title: 'Save a copy', defaultPath: name }));
@@ -513,6 +519,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('chapter:save', (input) => workspace().saveChapter(input));
   handle('item:setGoal', (input) => workspace().setGoal(input));
   handle('comment:list', (id) => workspace().listComments(id));
+  handle('bookmarks:list', unlocked(() => workspace().bookmarks()));
   handle('comment:add', (input) => workspace().addComment(input));
   handle('comment:edit', (input) => workspace().editComment(input));
   handle('comment:remove', (id) => workspace().removeComment(id));
@@ -740,6 +747,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('files:chapter', busy(({ id, bookId }) => files().makeChapter(id, bookId)));
   handle('files:record', busy(({ id, typeId }) => files().makeRecord(id, typeId)));
   handle('attachments:add', busy((parentId) => addAttachments(workspace, window, parentId)));
+  handle('pictures:add', busy((chapterId) => addPictures(workspace, window, chapterId)));
   handle('attachments:preview', (id) => workspace().previewAttachment(id));
   handle('attachments:save', busy(unlocked((id) => saveAttachment(workspace, window, id))));
   handle('import:choose', () => chooseImport(window));

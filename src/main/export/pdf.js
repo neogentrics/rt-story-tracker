@@ -13,7 +13,7 @@ const { TRIM_SIZES } = require('../../shared/details');
 const { PAGE_FONTS } = require('../../shared/themes');
 const { authorOf, copyrightLines, matterOf } = require('./model');
 const { gutterFor } = require('./office');
-const { SMALL_HEADINGS, documentHtml, escapeXml } = require('./text-formats');
+const { SMALL_HEADINGS, TABLE_STYLE, documentHtml, escapeXml } = require('./text-formats');
 
 const OUTSIDE_MARGIN = 0.5;
 const TOP_MARGIN = 0.8;
@@ -64,6 +64,7 @@ function pageCss(layout, gutter, book) {
   h3, h4, h5, h6 { font-size: 1.1em; margin: 1.2em 0 .5em; break-after: avoid; }
   h4 { font-size: 1.05em; } h5, h6 { font-size: 1em; }
   ${SMALL_HEADINGS}
+  ${TABLE_STYLE}
   hr { width: 30%; margin: 1.2em auto; border: 0; border-top: 1px solid #000; }
   blockquote { margin: 1em 1.5em; } ul, ol { margin: .8em 0 .8em 1.5em; padding: 0; } li p { text-indent: 0 !important; }
   .align-left { text-align: left !important; }

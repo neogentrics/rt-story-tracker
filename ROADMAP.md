@@ -20,7 +20,7 @@ tested on their own. The rebuilt app is called RT Story Tracker, and this replac
 **Version numbers:** new features are 3.x releases (3.9 is followed by 3.10, 3.11…). 3.0 is a new major version because
 it's a new app. Version 4.0 is the next big one: Reading mode as an open book, the Book catalog and the rest of *Where every
 book stands*. It goes out as 4.0.0 as soon as its first set is done and every check is green, and the rest of its section follows
-as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now 4.3 to 4.10, after 4.1 took in what writers asked for, and 5.0 is kept
+as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now numbered 4.2 to 4.10: 4.1 took in what writers asked for, and pictures and tables went out early as 4.3, and 5.0 is kept
 for a change as big: the companion on phones and Chromebooks. Released notes and old links keep the numbers they had.
 
 **Every release must:** install on a clean computer with nothing else set up, update from the release before it without
@@ -50,10 +50,10 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v4.0](#v40--where-every-book-stands) | Where every book stands | ✅ Released ([4.0.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.0), 2026-12-22), then [4.0.5](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.5) the same day, which holds 4.0.1 to 4.0.5, and [4.0.6](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.6), [4.0.7](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.7), [4.0.8](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.8) and [4.0.9](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.0.9), all 2026-12-23. Sending to RT Press is still to be tried against a real one |
 | [v4.1](#v41--what-writers-asked-for) | What writers asked for | ✅ Released ([4.1.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.1.0), 2026-12-23) |
 | [v4.2](#v42--leaving-notion) | Leaving Notion | ✅ Released ([4.2.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.2.0), 2026-12-23), except the Notion token |
-| [v4.3](#v43--claude-and-ai) | Claude and AI | Waiting for the owner’s go |
-| [v4.4](#v44--two-computers) | Two computers | Planned |
-| [v4.5](#v45--files-kept-in-step) | Files kept in step | Planned |
-| [v4.6](#v46--pictures-and-tables-on-the-page) | Pictures and tables on the page | Planned |
+| [v4.3](#v43--pictures-and-tables-on-the-page) | Pictures and tables on the page | ✅ Released ([4.3.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.3.0), 2026-12-24) |
+| [v4.4](#v44--claude-and-ai) | Claude and AI | Waiting for the owner’s go |
+| [v4.5](#v45--two-computers) | Two computers | Planned |
+| [v4.6](#v46--files-kept-in-step) | Files kept in step | Planned |
 | [v4.7](#v47--hear-it-and-say-it) | Hear it and say it | Planned |
 | [v4.8](#v48--find-your-way-around) | Find your way around | Planned |
 | [v4.9](#v49--writing-patterns) | Writing patterns | Waiting for the owner's go |
@@ -292,7 +292,7 @@ attachments. Issues 37 to 40, and 42 to 49.
 | 🙋 A files view | M | After a book is brought in, a list of every file in it, with a preview and a menu to change what a file is (chapter, cover, art, record, audio, attachment) or to remove it. Files that were not sorted in the preview can be sorted later. |
 | 🙋 Audio, art and cover sections | M | A place for audio files, art and covers in each book, so they are sorted on the way in and browsed afterwards. |
 | The number means words | S | The count beside a book, part or chapter says *words*, so it is not read as a file count. |
-| 🙋🛡️ Check the folder for changes | M | A book remembers the folder Find my files read it from, because files get changed there outside the app. *Check folder for changes*, and a check when the project opens, list files that changed, are new or are gone. Nothing is applied by itself: a changed file can be taken from the folder, left as it is in the app, or kept as both, a new one is sorted into a section, and a missing one is only reported. Where a chapter changed in both places both are kept, and replaced text goes into its earlier versions. A locked project reads nothing until it's unlocked. Watching the folder and editing in both places stay in [v4.5](#v45--files-kept-in-step). |
+| 🙋🛡️ Check the folder for changes | M | A book remembers the folder Find my files read it from, because files get changed there outside the app. *Check folder for changes*, and a check when the project opens, list files that changed, are new or are gone. Nothing is applied by itself: a changed file can be taken from the folder, left as it is in the app, or kept as both, a new one is sorted into a section, and a missing one is only reported. Where a chapter changed in both places both are kept, and replaced text goes into its earlier versions. A locked project reads nothing until it's unlocked. Watching the folder and editing in both places stay in [v4.6](#v46--files-kept-in-step). |
 | 🙋 Works at any window size | M | The app works in a small window and on a small screen, including Windows with the display scaled to 125 or 150 percent. In the top bar the title is shortened rather than running into the word counts, which shorten and then hide, and buttons that don't fit move into a *More* menu, the least used first, each still reachable from the keyboard and named for screen readers. Long headings wrap. The window never opens larger than the screen, and where room runs out things scroll rather than going out of reach. |
 | 🙋 Lists you can arrange | M | The books list and the chapters list can each be made wider or narrower by dragging the line beside it, or from the keyboard, with a reset, and the widths are remembered on this computer. They stop before they push the page off a small window. Every series and part folds away with an arrow, and stays as you left it, with *Collapse all* and *Expand all*. A series looks clearly different from a book, with its books indented under it. |
 | 🙋 Right-click menus | M | Right-clicking a series, book, part or chapter shows the app's own menu with what can be done to it, such as rename, add, move, fold, book details, export, duplicate and Trash, in place of the browser's. The Menu key or Shift+F10 opens the same menu. On the writing page the menu keeps Cut, Copy, Paste and Select All, and adds ones that fit, such as Comment. Anything destructive asks first or goes to the Trash. |
@@ -482,7 +482,22 @@ Requests that came in while 4.0 was being used. Released as 4.1.0.
 
 **Test:** a month of story work with Notion closed, and nothing missing.
 
-## v4.3 — Claude and AI
+## v4.3 — Pictures and tables on the page
+
+🙋 What RT Markdown Reader's pages can hold. Released as 4.3.0, ahead of its old place in the list.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Pictures in chapters | M | **Released in 4.3.0.** Insert a PNG or JPEG from a file or from the chapter's attachments. It goes into Word, ODT, PDF, EPUB, web pages, Markdown and RTF. Encrypted like the rest. |
+| 🙋 Tables | M | **Released in 4.3.0.** Insert one, add and remove rows and columns, and export it in every format. |
+| 🙋 Clean paste | S | **Released in 4.3.0.** A list from Word arrives as a list, and *Edit, Paste as Plain Text* brings only the words. |
+| Bookmarks | S | **Released in 4.3.0.** Mark a place and jump back to it. Private notes are already comments, which stay out of the book. |
+
+RT Press can't read a table or a picture yet, so a book with one can't be sent to it.
+
+**Test:** a chapter with a picture and a table comes out right in Word, PDF and EPUB, and survives the KDP previewer.
+
+## v4.4 — Claude and AI
 
 🙋 Must be in the app, with settings for how far it goes. The AI services are built into this app, with no other app needed, and are to
 come from the [shared code module](#ongoing--polish--distribution), though these pieces aren't in it yet: they move in only on the owner's go. Connecting Claude Desktop and Claude
@@ -497,7 +512,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 
 **Test:** proofread a selection with a local model, with the computer offline.
 
-## v4.4 — Two computers
+## v4.5 — Two computers
 
 🙋 Same work on a desktop and a laptop, with no account.
 
@@ -510,7 +525,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 
 **Test:** change different things on two computers offline, reconnect, and check both. Then change the same chapter.
 
-## v4.5 — Files kept in step
+## v4.6 — Files kept in step
 
 🙋 Optional sync of a file with RT Markdown Reader. Needs App Link version 2.
 
@@ -518,22 +533,9 @@ add-on: it's off until you turn it on, and the app is complete without it.
 |---|:-:|---|
 | 🙋🛡️ Linked files | M | A chapter or record tied to one Markdown file, per item. Off in locked projects. |
 | 🙋 Changes to accept | M | A change in the file shows up as something to accept or reject. |
-| RT Markdown Reader on another computer | M | Using the same pairing as v4.4. |
+| RT Markdown Reader on another computer | M | Using the same pairing as v4.5. |
 
 **Test:** edit in each app, then in both at once. Comments in StoryTracker survive an edit from the file.
-
-## v4.6 — Pictures and tables on the page
-
-🙋 What RT Markdown Reader's pages can hold. Until now, pictures sit beside the writing as attachments.
-
-| Feature | Size | Details |
-|---|:-:|---|
-| 🙋 Pictures in chapters | M | Place a picture on the page, from an attachment or a file, and it goes through to Word, PDF and EPUB. Encrypted like the rest. |
-| 🙋 Tables | M | A table editor for the page, with export to every format. |
-| 🙋 Clean paste | S | Paste from a web page or Word as clean text, with only the formatting this app uses. |
-| Bookmarks | S | Mark a place and jump back to it. Private notes are already comments, which stay out of the book. |
-
-**Test:** a chapter with a picture and a table comes out right in Word, PDF and EPUB, and survives the KDP previewer.
 
 ## v4.7 — Hear it and say it
 

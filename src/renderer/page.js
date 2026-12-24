@@ -1,4 +1,5 @@
 import { Editor, getSchema } from '@tiptap/core';
+import { cleanPastedHTML } from './clean-paste.js';
 import { canRead } from '../shared/readable.js';
 import { Saver, pausesFor } from '../shared/saver.js';
 import { countWords, documentFromText, plainText, toDocument } from '../shared/text.js';
@@ -8,6 +9,8 @@ import { el, fill, formatCount, oneLine, words } from './dom.js';
 import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { TOOLS, toolButton } from './format-tools.js';
+import { tableTools } from './table-tools.js';
+import { pictureTool } from './picture-tool.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
 import { chapterContent } from './page-schema.js';
@@ -146,8 +149,11 @@ export class Page {
         }),
       ),
     );
-    const [history, marks, ...rest] = groups;
-    return [history, styles, marks, colours, ...rest];
+    const [history, marks, lists, ...rest] = groups;
+    this.tableTools = tableTools(() => this.editor);
+    const picture = pictureTool({ editor: () => this.editor, chapterId: () => this.chapterId, failed: (error) => this.onError(error.message) });
+    this.tableTools.root.append(...picture.root.childNodes);
+    return [history, styles, marks, colours, lists, this.tableTools.root, ...rest];
   }
 
   showEditor(visible) {
@@ -169,6 +175,7 @@ export class Page {
     }
     this.colourTools.update();
     this.styleMenu.update();
+    this.tableTools.update();
   }
 
   scheduleCount() {
@@ -204,6 +211,7 @@ export class Page {
       content: this.unread ? documentFromText(plainText(saved)) : saved,
       editable: !this.unread,
       editorProps: {
+        transformPastedHTML: cleanPastedHTML,
         attributes: { class: 'page-text', role: 'textbox', 'aria-multiline': 'true', 'aria-readonly': String(this.unread), 'aria-label': 'Chapter text', spellcheck: 'true' },
       },
       onUpdate: () => {

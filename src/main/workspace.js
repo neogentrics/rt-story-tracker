@@ -1,6 +1,7 @@
 'use strict';
 // What the window can ask for. Everything from the window is checked here, because the storage trusts its callers.
 const path = require('node:path');
+const fs = require('node:fs');
 const { cleanDetails, parseDetails } = require('../shared/details');
 const { findInDocument, replaceInDocument } = require('../shared/find');
 const { findNode } = require('../shared/outline');
@@ -10,6 +11,8 @@ const { Citations } = require('./citations');
 const { parseType } = require('../shared/records');
 const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
+const { imageSize } = require('./import/formats');
+const { EXTENSIONS: PICTURE_TYPES } = require('./export/pictures');
 const MAX_PREVIEW = 30 * 1024 * 1024;
 const PREVIEW_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 
@@ -262,6 +265,23 @@ class Workspace {
     return added.length;
   }
 
+  // A chapter's own pictures: PNG and JPEG only, which every export can hold. Every file is checked before any is kept.
+  async addPictures({ parentId, files }) {
+    if (this.need(parentId).kind !== 'chapter') throw new Error('Pictures go in a chapter.');
+    for (const file of files) {
+      const type = typeOf(file);
+      const size = PICTURE_TYPES[type] && fs.statSync(file).size;
+      const data = size && size <= MAX_PREVIEW ? fs.readFileSync(file) : null;
+      if (!data || !imageSize(data) || (data[0] === 0x89) !== (type === 'image/png')) throw new Error(`“${path.basename(file)}” isn’t a PNG or JPEG picture that can go on the page. The largest it can be is 30 MB.`);
+    }
+    const added = [];
+    for (const file of files) {
+      const item = await this.project.addAttachment(parentId, { name: path.basename(file), source: file, type: typeOf(file) });
+      added.push({ id: item.id, name: path.basename(file) });
+    }
+    return added;
+  }
+
   listAttachments(id) {
     return this.open().listAttachments(needId(id));
   }
@@ -508,6 +528,25 @@ class Workspace {
       .listChildren(chapterId)
       .filter((item) => item.kind === 'comment')
       .map((item) => ({ id: item.id, text: item.title, createdAt: item.createdAt }));
+  }
+
+  // A bookmark is a comment that begins with the word, so it never goes into the book and older versions simply show it.
+  bookmarks() {
+    const mark = /^bookmark(?![\p{L}\p{N}])\s*:?\s*/iu;
+    return this.inReadingOrder(this.open().chapters()).flatMap((chapter) => {
+      const found = this.listComments(chapter.id).filter((comment) => mark.test(comment.text));
+      if (!found.length) return [];
+      const near = new Map();
+      const walk = (node) => {
+        const words = (node.content ?? []).filter((child) => child.type === 'text');
+        for (const one of words.flatMap((child) => child.marks ?? []).filter((item) => item.type === 'comment')) {
+          if (!near.has(one.attrs.id)) near.set(one.attrs.id, words.map((child) => child.text).join('').slice(0, 80));
+        }
+        (node.content ?? []).forEach(walk);
+      };
+      walk(toDocument(chapter.body));
+      return found.map((comment) => ({ id: comment.id, chapterId: chapter.id, chapter: chapter.title, name: comment.text.replace(mark, ''), near: near.get(comment.id) ?? '' }));
+    });
   }
 
   addComment({ chapterId, text }) {

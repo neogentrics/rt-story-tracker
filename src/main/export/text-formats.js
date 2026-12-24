@@ -1,5 +1,6 @@
 'use strict';
 // The text-based formats: Markdown, plain text, HTML, XML and RTF. Each one walks the same saved document.
+const { dataUrl, sizeIn } = require('./pictures');
 const { onPaper, readableOn } = require('../../shared/colour');
 const { plainText } = require('../../shared/text');
 const { authorOf, copyrightLines, matterOf } = require('./model');
@@ -40,9 +41,32 @@ function inlineMarkdown(nodes = []) {
     .join('');
 }
 
+// A cell's paragraphs share its one line, and a bar in the words mustn't end the cell.
+const cellMarkdown = (cell) => (cell.content ?? []).map((block) => inlineMarkdown(block.content).replace(/(?: {2}|\\)?\n/g, '<br>')).join('<br>').replace(/(?<!\\)\|/g, '\\|');
+
+function tableMarkdown(node) {
+  const rows = node.content.map((row) => row.content);
+  const width = Math.max(...rows.map((cells) => cells.length));
+  const line = (cells) => `| ${Array.from({ length: width }, (_, at) => cells[at] ?? '').join(' | ')} |`;
+  // Markdown's tables always have a heading row. One with none here gets an empty one, which is dropped on the way back.
+  const headed = rows[0].every((cell) => cell.type === 'tableHeader');
+  return [line(headed ? rows[0].map(cellMarkdown) : []), line(Array(width).fill('---')), ...rows.slice(headed ? 1 : 0).map((cells) => line(cells.map(cellMarkdown)))].join('\n');
+}
+
+// In an export the picture itself goes in the line. Without its file, on the way to the Reader, the line says which one it is,
+// so that it comes back to its place.
+const pictureMarkdown = (node) => `![${escapeMarkdown(node.attrs.alt ?? '')}](${node.file ? dataUrl(node.file) : `rtst-picture:${node.attrs.attachment}`})`;
+// A file beside the page where there is one, as in an e-book, and in the page otherwise.
+const pictureHtml = (node) => `<figure class="picture"><img src="${node.file.beside ? node.file.href : dataUrl(node.file)}" alt="${escapeXml(node.attrs.alt ?? '')}"/></figure>`;
+const pictureWords = (node) => `[Picture${node.attrs.alt ? `: ${node.attrs.alt}` : ''}]`;
+
 function blockMarkdown(node, level = 0) {
   const indent = '  '.repeat(level);
   switch (node.type) {
+    case 'picture':
+      return pictureMarkdown(node);
+    case 'table':
+      return tableMarkdown(node);
     case 'heading':
       return `${'#'.repeat(outlineLevel(node))} ${inlineMarkdown(node.content)}`;
     case 'bulletList':
@@ -92,6 +116,11 @@ function toMarkdown(model) {
 
 // Plain text
 
+// A table's row is one line, with a tab between cells.
+const blockText = (block) => (block.type === 'table'
+  ? block.content.map((row) => row.content.map((cell) => plainText(cell).replace(/\n/g, ' ')).join('\t')).join('\n')
+  : block.type === 'picture' ? pictureWords(block) : plainText(block).split('\n').join('\n\n'));
+
 function toText(model) {
   const chunks = [];
   for (const book of model.books) {
@@ -99,7 +128,7 @@ function toText(model) {
     if (authorOf(book)) chunks.push(`by ${authorOf(book)}`);
     for (const section of book.sections) {
       if (section.type === 'part') chunks.push(section.title.toUpperCase());
-      else chunks.push(`${section.title}\n\n${plainText(section.document).split('\n').join('\n\n')}`);
+      else chunks.push(`${section.title}\n\n${(section.document.content ?? []).map(blockText).join('\n\n')}`);
     }
   }
   return `${chunks.join('\n\n\n')}\n`;
@@ -143,10 +172,20 @@ function headingHtml(node) {
 }
 
 // How a web page, an e-book and a print PDF tell the smaller headings apart.
+const TABLE_STYLE = '.picture { margin: 1em 0; text-align: center; } .picture img { max-width: 100%; max-height: 85vh; height: auto; } table { width: 100%; border-collapse: collapse; margin: 1em 0; } th, td { border: 1px solid currentColor; padding: .3em .5em; text-align: left; vertical-align: top; } th p, td p { text-indent: 0 !important; margin: 0 !important; } .chapter td p, .chapter th p { text-align: left; }';
 const SMALL_HEADINGS = 'h6.level-5 { font-style: italic; } h6.level-6 { font-weight: normal; font-style: italic; } sub, sup { line-height: 0; }';
+
+const cellHtml = (cell) => {
+  const tag = cell.type === 'tableHeader' ? 'th' : 'td';
+  return `<${tag}>${(cell.content ?? []).map(blockHtml).join('')}</${tag}>`;
+};
 
 function blockHtml(node) {
   switch (node.type) {
+    case 'picture':
+      return pictureHtml(node);
+    case 'table':
+      return `<table>${node.content.map((row) => `<tr>${row.content.map(cellHtml).join('')}</tr>`).join('')}</table>`;
     case 'heading':
       return headingHtml(node);
     case 'bulletList':
@@ -173,6 +212,7 @@ const WEB_STYLE = `
   h1, h2 { line-height: 1.25; } h1 { font-size: 2.2rem; } nav ol { padding-left: 1.2rem; }
   h3 { font-size: 1.3em; } h4 { font-size: 1.15em; } h5 { font-size: 1.05em; } h6 { font-size: 1em; }
   ${SMALL_HEADINGS}
+  ${TABLE_STYLE}
   section { margin-top: 3.5rem; } .align-center { text-align: center; } .align-right { text-align: right; } .align-justify { text-align: justify; }
   hr { width: 30%; margin: 2rem auto; border: 0; border-top: 1px solid #999; }
   @media (prefers-color-scheme: dark) { body { background: #1b1a20; color: #e9e6ef; } a { color: #b7a8ff; } }`;
@@ -244,6 +284,12 @@ function inlineXml(nodes = []) {
 function blockXml(node) {
   const align = node.attrs?.textAlign && node.attrs.textAlign !== 'left' ? ` align="${escapeXml(node.attrs.textAlign)}"` : '';
   switch (node.type) {
+    case 'picture':
+      return `<picture name="${escapeXml(node.file?.name ?? '')}" description="${escapeXml(node.attrs.alt ?? '')}"/>`;
+    case 'table':
+      return `<table>${node.content
+        .map((row) => `<row>${row.content.map((cell) => `<cell${cell.type === 'tableHeader' ? ' header="true"' : ''}>${(cell.content ?? []).map(blockXml).join('')}</cell>`).join('')}</row>`)
+        .join('')}</table>`;
     case 'heading':
       return `<heading level="${node.attrs.level}"${align}>${inlineXml(node.content)}</heading>`;
     case 'bulletList':
@@ -332,9 +378,36 @@ function inlineRtf(nodes = [], palette) {
     .join('');
 }
 
+// The picture's own bytes in hexadecimal, sized in twentieths of a point, no wider than about the text.
+function pictureRtf(node) {
+  const { file } = node;
+  const { width, height } = sizeIn(file, 6);
+  const kind = file.type === 'image/png' ? 'pngblip' : 'jpegblip';
+  return `{\\pard\\qc {\\pict\\${kind}\\picw${file.width}\\pich${file.height}\\picwgoal${Math.round(width * 1440)}\\pichgoal${Math.round(height * 1440)}\n${file.data.toString('hex').replace(/.{128}/g, '$&\n')}}\\par}`;
+}
+
+// Ruled cells of one width across the page. 9000 is about the width of the text, in twentieths of a point.
+function tableRtf(node, palette) {
+  const width = Math.floor(9000 / Math.max(...node.content.map((row) => row.content.length)));
+  const rule = '\\clbrdrt\\brdrs\\clbrdrl\\brdrs\\clbrdrb\\brdrs\\clbrdrr\\brdrs';
+  const rows = node.content.map((row) => {
+    const edges = row.content.map((_, at) => `${rule}\\cellx${width * (at + 1)}`).join('');
+    const cells = row.content.map((cell) => {
+      const text = (cell.content ?? []).map((block) => inlineRtf(block.content, palette)).join('\\line ');
+      return `\\pard\\intbl ${cell.type === 'tableHeader' ? `{\\b ${text}}` : text}\\cell`;
+    });
+    return `\\trowd\\trgaph108${edges}\n${cells.join('\n')}\n\\row`;
+  });
+  return `${rows.join('\n')}\n{\\pard\\par}`;
+}
+
 function blockRtf(node, palette, prefix = '') {
   const align = { center: '\\qc', right: '\\qr', justify: '\\qj' }[node.attrs?.textAlign] ?? '';
   switch (node.type) {
+    case 'picture':
+      return pictureRtf(node);
+    case 'table':
+      return tableRtf(node, palette);
     case 'heading':
       // The outline level is what says it's a heading, and how deep. It counts from nought, under the book's and the chapter's.
       return `{\\pard${align}\\outlinelevel${node.attrs.level + 1}\\sb240\\sa120\\b\\fs${RTF_HEADING_SIZES[node.attrs.level - 1]} ${inlineRtf(node.content, palette)}\\par}`;
@@ -370,4 +443,4 @@ function toRtf(model) {
   return `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\froman Georgia;}}${colourTable(palette)}\\uc1\\f0\\fs24\n${body.join('\n')}\n}\n`;
 }
 
-module.exports = { blockMarkdown, SMALL_HEADINGS, blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };
+module.exports = { blockMarkdown, SMALL_HEADINGS, TABLE_STYLE, blockHtml, documentHtml, documentMarkdown, escapeXml, inlineHtml, toHtml, toMarkdown, toRtf, toText, toXml };

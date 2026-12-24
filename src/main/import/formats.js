@@ -77,10 +77,11 @@ function splitFrontMatter(text) {
   return { body: text.slice(match[0].length), title, details, fields };
 }
 
-function markdownToBlocks(text) {
+// `page` keeps tables and this app's own pictures, for a chapter's page. Otherwise a table's words come in as lines.
+function markdownToBlocks(text, { page = false } = {}) {
   const MarkdownIt = require('markdown-it');
   const renderer = new MarkdownIt({ html: true, breaks: false, linkify: false });
-  return htmlToBlocks(renderer.render(text));
+  return htmlToBlocks(renderer.render(text), { ...newContext(), page });
 }
 
 function textToBlocks(text) {

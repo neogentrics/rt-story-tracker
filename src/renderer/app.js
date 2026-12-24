@@ -630,6 +630,8 @@ function onMenu(command) {
   if (command === 'sources') room?.showSources();
   if (command === 'replace') room?.find({ replacing: true });
   if (command === 'context-comment') room?.commentOnSelection();
+  if (command === 'bookmark-add') room?.addBookmark();
+  if (command === 'bookmarks') room?.bookmarks();
   if (command === 'find-next') room?.findStep(1);
   if (command === 'find-previous') room?.findStep(-1);
   if (command === 'restart-to-update' && updateReady) restartToUpdate().catch((error) => room?.showMessage(error.message));

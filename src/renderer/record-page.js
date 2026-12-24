@@ -1,6 +1,7 @@
 // One record, as a page: its name and number, its fields, its notes, and everything that links to it. It saves by
 // itself, the same way a chapter does. The same page is used beside the writing, so a record can be looked at without
 // leaving the chapter.
+import { cleanPastedHTML } from './clean-paste.js';
 import { Editor, getSchema } from '@tiptap/core';
 import { canRead } from '../shared/readable.js';
 import { Saver, pausesFor } from '../shared/saver.js';
@@ -798,7 +799,7 @@ export class RecordPage {
       extensions: [...content, mentionSuggestions({ api: this.api, onError: this.onError, selfId: () => this.id }), FindHighlight, ProjectWords],
       content: notes.document,
       editable: !notes.unread,
-      editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': versioning ? 'Author-only notes' : 'Notes', spellcheck: 'true' } },
+      editorProps: { transformPastedHTML: cleanPastedHTML, attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': versioning ? 'Author-only notes' : 'Notes', spellcheck: 'true' } },
       onUpdate: () => {
         if (this.notesUnread) return;
         this.notesTouched = true;
@@ -818,7 +819,7 @@ export class RecordPage {
       extensions: [...printContent, FindHighlight, ProjectWords],
       content: print.document,
       editable: !print.unread,
-      editorProps: { attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },
+      editorProps: { transformPastedHTML: cleanPastedHTML, attributes: { class: 'record-notes-text', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Notes for print', spellcheck: 'true' } },
       onUpdate: () => {
         if (this.printUnread) return;
         this.printTouched = true;
