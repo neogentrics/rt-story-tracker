@@ -63,6 +63,37 @@ function png(width, height) {
   await window.waitForFunction(() => document.querySelector('.ProseMirror figure.picture img')?.naturalWidth > 0);
   assert.deepEqual(await shown(), [['lamp', 320, 180]], 'the picture is there after closing the app');
 
+  // A picture much taller than a page, after the first one. The cursor is left past a new picture, so the next one and any
+  // typing don't take its place.
+  const tall = path.join(work, 'tall.png');
+  fs.writeFileSync(tall, png(300, 1600));
+  await app.evaluate(({ dialog }, chosen) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] });
+  }, tall);
+  await window.click('.picture-tool');
+  await window.waitForFunction(() => [...document.querySelectorAll('.ProseMirror figure.picture img')].filter((image) => image.naturalWidth).length === 2);
+
+  // In Reading mode, scrolling and as a book, the picture shows and fits.
+  await window.evaluate(() => document.querySelector('.reading-button').click());
+  const fits = () => window.waitForFunction(() => {
+    const images = [...document.querySelectorAll('.reading-room figure.picture img')];
+    return images.length === 2 && images.every((image) => image.naturalWidth && image.getBoundingClientRect().height <= (image.closest('.book-view')?.getBoundingClientRect().height ?? innerHeight * 0.61));
+  });
+  await fits();
+  await window.evaluate(() => document.querySelector('.book-layout-button').click());
+  await window.waitForSelector('.reading-room[data-layout="book"]');
+  await fits();
+
+  if (process.env.RTST_SHOTS) await window.screenshot({ path: path.join(process.env.RTST_SHOTS, 'picture-book.png') });
+
+  // A PDF of the chapter, from the app itself, holds the picture.
+  const pdf = path.join(work, 'out.pdf');
+  await app.evaluate(({ dialog }, target) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: target });
+  }, pdf);
+  await window.evaluate(() => window.storyTracker.runExport({ scope: 'project', format: 'pdf', layout: {} }));
+  assert.ok(fs.readFileSync(pdf).includes('/Subtype /Image'), 'the PDF has a picture in it');
+
   assert.deepEqual(errors, []);
   await app.close();
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });

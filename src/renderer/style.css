@@ -6805,3 +6805,8 @@ button.tree-fold {
   padding: 1em;
   text-indent: 0;
 }
+
+/* In Reading mode a tall picture is made smaller, so that it stays on one page of the book. */
+.reading-room .picture img {
+  max-height: 60vh;
+}
