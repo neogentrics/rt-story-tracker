@@ -5,7 +5,12 @@ import { icon } from './icons.js';
 import { openMenu } from './popup-menu.js';
 
 export function tableTools(editor) {
-  const item = (label, command, options) => ({ label, run: () => editor().chain().focus()[command](options).run() });
+  // The page takes the keyboard at once: the editor's own focus() waits for the next frame, and letters typed first are lost.
+  const act = (command, options) => {
+    editor().view.focus();
+    editor().chain().focus()[command](options).run();
+  };
+  const item = (label, command, options) => ({ label, run: () => act(command, options) });
   const button = el('button', {
     class: 'tool table-tool',
     type: 'button',

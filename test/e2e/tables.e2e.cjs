@@ -27,6 +27,7 @@ const launch = async () => {
 
   await window.click('.table-tool');
   await window.getByRole('menuitem', { name: 'Insert a table with 3 columns' }).click();
+  await window.waitForFunction(() => document.activeElement?.classList.contains('ProseMirror') && document.querySelector('.ProseMirror th'));
   for (const word of ['Lamp', 'Colour', 'Where', 'Harbour', 'brass', 'north']) {
     await window.keyboard.type(word);
     await window.keyboard.press('Tab');

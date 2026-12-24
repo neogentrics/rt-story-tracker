@@ -25,6 +25,7 @@ export function pictureTool({ editor, chapterId, failed }) {
       const added = await choose(id);
       if (!added.length || editor() !== now || chapterId() !== id) return;
       const pictures = added.map(({ id: attachment, name }) => ({ type: 'picture', attrs: { attachment, alt: name.replace(/\.[^.]+$/, '') } }));
+      now.view.focus();
       now.chain().focus().insertContent(pictures).command(moveOn).run();
     } catch (error) {
       failed(error);
