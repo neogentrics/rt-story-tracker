@@ -15,6 +15,7 @@
 @import './looks-fit.css';
 /* The update card, from the shared code module (core.lock). */
 @import '../main/core/update-notice/update-notice.css';
+@import '../main/core/whats-new/whats-new.css';
 /* The look behind the window and behind a .screen, and the shared picker's own styles. Buttons stay last. */
 @import './shared/theme/backdrop.css';
 /* The typefaces that come with the theme: after the looks and the backdrop, as the theme asks. theme.css isn't loaded, so style.css gives their fallbacks. */

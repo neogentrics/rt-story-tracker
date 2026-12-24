@@ -7,6 +7,12 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [4.1.0] - 2026-12-23
 
+### In short
+- **Move several chapters at once.** Select them in the list, then drag them or send them to a part.
+- **Recordings belong to chapters.** Play a chapter’s recording from the chapter.
+- **Your calendar travels.** Save it to a file, use it in another project and give it units of your own.
+- **Word colors come in.** Text colors and highlighting are kept when you import.
+
 ### Added
 - **Several chapters can be moved at once.** Shift-click takes a run of them and Ctrl-click (Cmd on a Mac) picks them one at a time; drag them, or right-click one to send them to a part or another book.
 - **Recordings belong to chapters.** A recording is matched to a chapter or record by its name, the Files window shows which and lets you change it, and the chapter offers to play it.

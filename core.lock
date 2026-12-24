@@ -1,7 +1,7 @@
 {
   "source": "neogentrics/recon-core",
-  "tag": "v0.9.0",
-  "commit": "404473f7e29f34f6b8ffdab23c2cc6f7c758bea7",
+  "tag": "v0.11.0",
+  "commit": "c0000bea71cfe39bec412a8ee13383320c71f8a2",
   "into": "src/main/core",
   "pieces": {
     "read-aloud": {
@@ -78,7 +78,20 @@
         "forms.js": "eb54c9796a6397bc7dd4edcbcc6989bf03eab01145b24f1bc0a5b05461ff83d6",
         "save-all.js": "375387927941ddc020246235019365f92605e48840e3c75bc43c0733f4a26126"
       }
+    },
+    "whats-new": {
+      "dependencies": {},
+      "files": {
+        "whats-new.css": "010d06df80f1a51900f09fde874c452a6d2a40923f1986e85c5c0486852fa868",
+        "whats-new.js": "26bacb2e3797e90515269b93b0ad136a912f761deddaef9ae89e09f44db7e7ef"
+      }
+    },
+    "whats-new-notes": {
+      "dependencies": {},
+      "files": {
+        "notes.js": "d9a47a6fb45b4e80baa0c66117e036758762e560a43baa28077e823a1897025c"
+      }
     }
   },
-  "hash": "dc17fc1f86ca0507a3e39a406acdae7f8e3f700e3a85a3c44b54b83599484191"
+  "hash": "054e59f43394ca610d771ea6856c5c8cfb2013aaa7c0e7fea593a6edeb6a3a69"
 }

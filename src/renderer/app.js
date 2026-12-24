@@ -21,6 +21,7 @@ import { createTour } from './tour.js';
 import { openTrash } from './trash.js';
 import { WritingRoom } from './writing-room.js';
 import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
+import '../main/core/whats-new/whats-new.js'; // sets window.RTWhatsNew
 import { forms } from './forms.js';
 
 const api = window.storyTracker;
@@ -570,6 +571,19 @@ async function pressImport() {
   else window.alert(words);
 }
 
+let whatsNew = null;
+let whatsNewDialog = null;
+
+/** What changed: once after an update (`onStart`), and from Help whenever it's asked for. Done when the window is closed. */
+async function showWhatsNew(onStart = false) {
+  const notes = await api.whatsNew(onStart);
+  if (!notes && onStart) return;
+  whatsNew ??= window.RTWhatsNew.create({ openOnline: () => api.openLink('notes'), onBuilt: (dialog) => { whatsNewDialog = dialog; } });
+  const { version } = await api.status();
+  whatsNew.show({ heading: `What’s new in RT Story Tracker ${version}`, entries: notes?.entries ?? [] });
+  await new Promise((closed) => whatsNewDialog.addEventListener('close', closed, { once: true }));
+}
+
 function onMenu(command) {
   stopShortcutCapture();
   if (room?.readingMode.open && !KEEPS_READING.has(command)) {
@@ -579,6 +593,7 @@ function onMenu(command) {
   if (command === 'reading-mode') room?.readingMode.toggle();
   if (command === 'reading-book') room?.readingMode.toggleBook();
   if (command === 'library') leaveRoom();
+  if (command === 'whats-new') run(() => showWhatsNew());
   if (command === 'catalog') showCatalog();
   if (command === 'whats-left') showWhatsLeft();
   if (command === 'press-import') pressImport();
@@ -706,6 +721,8 @@ async function start() {
   });
   // Not when the app was opened to show a file.
   if (!openedWithFile && document.body.dataset.state === 'ready') {
+    // After an update, what changed comes first; the other questions wait until it's closed.
+    await showWhatsNew(true).catch(() => {});
     await askFirstStartQuestion();
     // Link all is asked next, once, and the Tutorial waits for the answer.
     await offerLinkAll(api);

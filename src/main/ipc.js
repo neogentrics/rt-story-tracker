@@ -444,6 +444,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('app:about', () => aboutApp.info());
   handle('app:openLink', (id) => aboutApp.open(id));
   handle('app:copyDetails', () => aboutApp.copy());
+  handle('app:whatsNew', (onStart) => aboutApp.whatsNew(onStart === true));
   handle('library:list', () => workspace().listProjects());
   handle('library:removeSample', (id) => workspace().removeSample(id));
   handle('project:create', (title) => workspace().createProject(title));

@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   aboutApp: () => call('app:about'),
   openLink: (id) => call('app:openLink', id),
   copyDetails: () => call('app:copyDetails'),
+  whatsNew: (onStart) => call('app:whatsNew', onStart),
   linkStatus: (options) => call('link:status', options),
   setLink: (on) => call('link:set', on),
   pairApp: (id) => call('link:pair', id),
