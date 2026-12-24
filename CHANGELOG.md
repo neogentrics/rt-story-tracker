@@ -5,6 +5,18 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-23
+
+### In short
+- **Bring in all of Notion at once.** Choose the unzipped export and read the report of what landed.
+- **A Universe Bible.** One file with what your records say about your world, without anything meant for you alone.
+- **What’s new.** After an update the app says what changed, once.
+
+### Added
+- **File, This Project, Bring In a Notion Export** reads an unzipped Markdown and CSV export. Each database becomes a kind of record, links between databases are made, other pages become lore pages, and a report counts every page and names what didn’t land.
+- **File, This Project, Universe Bible** writes series and books, your calendar, the timeline and each kind of record to one Markdown file, using the latest frozen version where a kind keeps versions.
+- **What’s new** opens once after an update, and from the Help menu.
+
 ## [4.1.0] - 2026-12-23
 
 ### In short
