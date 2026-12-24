@@ -281,6 +281,8 @@ class RecordImporter {
     this.kind = 'csv';
     this.notion = true;
     this.headers = names;
+    // The page files that belong to rows, so that a whole export can tell them from the rest.
+    this.pageFiles = paired.filter(Boolean).map((page) => path.resolve(page.file));
     this.files = [path.basename(chosen.file)];
     this.rows = body.map((cells, at) => ({
       name: '',
@@ -519,7 +521,15 @@ class RecordImporter {
     return records.saveType({ id: type.id, fields, roles });
   }
 
-  run(records, { typeId, newTypeName, mapping, duplicates = 'skip', sort = 'none', era = null, makeSeries = false }) {
+  run(records, input) {
+    const plan = this.plan(records, input);
+    const { project } = records;
+    project.backupTo(path.join(path.dirname(project.file), 'backups', 'before-records-import.db'));
+    return project.db.transaction(() => this.write(records, plan))();
+  }
+
+  // What a run would write, once what was asked for has been checked.
+  plan(records, { typeId, newTypeName, mapping, duplicates = 'skip', sort = 'none', era = null, makeSeries = false }) {
     if (!this.rows) throw new Error('Choose some files first.');
     if (!Array.isArray(mapping)) throw new Error('Say where each column goes first.');
     if (!['skip', 'update'].includes(duplicates)) throw new Error('Say what to do about a name that’s already there.');
@@ -540,9 +550,7 @@ class RecordImporter {
       || (!typeItem && entry.target === NEW && SORT_ROLES[sort].some((role) => ROLES[role].kind === 'storydate' && roleNamed(entry.label, role))));
     if (needsCalendar && !calendar) throw new Error('Set up the calendar first, or send the date columns somewhere else.');
     const story = { calendar, era: calendar?.eras.some((one) => one.id === era) ? era : null };
-    const project = records.project;
-    project.backupTo(path.join(path.dirname(project.file), 'backups', 'before-records-import.db'));
-    return project.db.transaction(() => this.write(records, { typeItem, newTypeName: typeName, mapping: clean, duplicates, sort, story, makeSeries: makeSeries === true }))();
+    return { typeItem, newTypeName: typeName, mapping: clean, duplicates, sort, story, makeSeries: makeSeries === true };
   }
 
   write(records, { typeItem, newTypeName, mapping, duplicates, sort, story, makeSeries }) {

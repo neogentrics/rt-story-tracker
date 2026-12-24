@@ -136,7 +136,7 @@ function readPage(text, file, headers) {
     }
     while (at < lines.length && !lines[at].trim()) at += 1;
   }
-  return { title, id: idIn(stemOf(file)), properties, body: lines.slice(at) };
+  return { file, title, id: idIn(stemOf(file)), properties, body: lines.slice(at) };
 }
 
 const plainValue = (value) => {

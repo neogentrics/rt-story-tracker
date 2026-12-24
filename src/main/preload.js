@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   aboutApp: () => call('app:about'),
   openLink: (id) => call('app:openLink', id),
   bibleChoices: () => call('bible:choices'),
+  chooseNotionExport: () => call('notion:choose'),
+  bringNotionExport: (input) => call('notion:bringIn', input),
   saveBible: (input) => call('bible:save', input),
   copyDetails: () => call('app:copyDetails'),
   whatsNew: (onStart) => call('app:whatsNew', onStart),

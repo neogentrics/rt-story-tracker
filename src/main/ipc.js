@@ -10,6 +10,7 @@ const { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone
 const { checkLinks, fixLink } = require('./check-links');
 const { readPdfWords, searchProject } = require('./search');
 const { importLore } = require('./lore-import');
+const notionWhole = require('./notion-whole');
 const { filedClips, moveClips, sourceFiles } = require('./research');
 const { MAX_FILE_BYTES } = require('./citations');
 const { ZOTERO_URL } = require('./core/citations/bibliography');
@@ -680,6 +681,19 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Choose a folder of pages', properties: ['openDirectory'] }));
     return canceled ? null : importLore(workspace().records, filePaths[0]);
   }));
+  // The folder is chosen here and kept here: the window never names a path.
+  let notionFolder = null;
+  handle('notion:choose', unlocked(async () => {
+    const { canceled, filePaths } = await whileChoosing(workspace(), () => dialog.showOpenDialog(window(), { title: 'Where is the unzipped Notion export?', properties: ['openDirectory'] }));
+    if (canceled) return null;
+    const { databases, pages, loose, others } = notionWhole.survey(filePaths[0]);
+    notionFolder = filePaths[0];
+    return { databases, pages, loose, others };
+  }));
+  handle('notion:bringIn', busy(unlocked((input) => {
+    if (!notionFolder) throw new Error('Choose the folder again.');
+    return notionWhole.bringIn(workspace().records, notionFolder, input ?? {});
+  })));
   handle('records:backlinks', (id) => workspace().records.backlinks(id));
   handle('records:createType', (input) => workspace().records.createType(input));
   handle('records:saveType', (input) => workspace().records.saveType(input));

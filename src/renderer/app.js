@@ -609,6 +609,7 @@ function onMenu(command) {
   if (command === 'library') leaveRoom();
   if (command === 'whats-new') run(() => showWhatsNew());
   if (command === 'bible') showBible();
+  if (command === 'notion-import') room?.notionImport();
   if (command === 'catalog') showCatalog();
   if (command === 'whats-left') showWhatsLeft();
   if (command === 'press-import') pressImport();
