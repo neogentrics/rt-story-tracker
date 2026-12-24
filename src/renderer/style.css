@@ -6810,3 +6810,46 @@ button.tree-fold {
 .reading-room .picture img {
   max-height: 60vh;
 }
+
+/* Quick Open and the command palette: near the top, so the list grows downwards without the box moving. */
+.quick-dialog {
+  width: min(36rem, 92vw);
+  margin-top: 10vh;
+  padding: 0.75rem;
+}
+
+.quick-input {
+  width: 100%;
+}
+
+.quick-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.quick-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.quick-row[aria-selected='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.quick-detail,
+.quick-none {
+  opacity: 0.75;
+}
+
+.quick-none {
+  padding: 0.35rem 0.6rem;
+}

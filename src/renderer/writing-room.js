@@ -1,4 +1,5 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
+import { openQuick } from './quick-dialog.js';
 import { openTripDialog } from './trip-dialog.js';
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
@@ -507,6 +508,35 @@ export class WritingRoom {
       this.secondRoot.hidden = true;
       this.activePage = this.page;
       this.showSelection();
+    });
+  }
+
+  // Jump to a chapter or a record by a few letters of its name.
+  quickOpen() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      const chapters = [];
+      const walk = (node, above) => {
+        for (const child of node.children ?? []) {
+          if (child.kind === 'chapter') chapters.push({ name: child.title, detail: above.join(' · '), run: () => this.attempt(() => this.openChapterFromRecords(child.id)) });
+          else walk(child, [...above, child.title]);
+        }
+      };
+      walk(this.outline, []);
+      openQuick({
+        label: 'Open a chapter or record',
+        entries: async () => chapters,
+        extra: async (query) => (await this.api.findRecords({ query })).map((record) => ({
+          name: record.title || record.label,
+          detail: record.typeTitle,
+          run: () => this.attempt(async () => {
+            await this.showMode('records');
+            await this.records.openRecord(record.id);
+          }),
+        })),
+        failed: (error) => this.showMessage(error.message),
+      });
     });
   }
 

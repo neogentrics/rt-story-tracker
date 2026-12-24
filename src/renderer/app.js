@@ -1,3 +1,5 @@
+import { resolveKeys, SHORTCUTS, showKeys } from '../shared/shortcuts.js';
+import { openQuick } from './quick-dialog.js';
 import { IdleClock } from '../shared/idle.js';
 import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
@@ -598,6 +600,17 @@ async function showWhatsNew(onStart = false) {
   await new Promise((closed) => whatsNewDialog.addEventListener('close', closed, { once: true }));
 }
 
+// Every command that the menus have, by name, with its key. Choosing one does what the menu would.
+async function showPalette() {
+  const { shortcuts } = await api.settings();
+  const platform = /mac/i.test(navigator.platform) ? 'darwin' : 'win32';
+  const keys = resolveKeys(shortcuts, platform);
+  const entries = SHORTCUTS.flatMap((group) => group.items)
+    .filter((item) => item.command !== 'palette')
+    .map((item) => ({ name: item.does, detail: keys[item.id] ? showKeys(keys[item.id], platform) : '', run: () => onMenu(item.command) }));
+  openQuick({ label: 'Type a command', entries: async () => entries, failed: (error) => room?.showMessage(error.message) });
+}
+
 function onMenu(command) {
   stopShortcutCapture();
   if (room?.readingMode.open && !KEEPS_READING.has(command)) {
@@ -647,6 +660,8 @@ function onMenu(command) {
   if (command === 'show-records') room?.showMode('records');
   if (command === 'show-timeline') room?.showMode('timeline');
   if (command === 'lookup') room?.toggleLookup();
+  if (command === 'quick-open') room?.quickOpen();
+  if (command === 'palette') showPalette();
   if (command === 'history') room?.showHistory();
   if (command === 'trash') {
     if (room) room.showTrash();
