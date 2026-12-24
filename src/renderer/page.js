@@ -65,7 +65,7 @@ export class Page {
       onRead
         ? el(
           'div',
-          { class: 'tool-group' },
+          { class: 'tool-group', dataset: { group: 'read' } },
           el('button', {
             class: 'tool read-aloud-button',
             type: 'button',
@@ -78,11 +78,12 @@ export class Page {
         : null,
       el(
         'div',
-        { class: 'tool-group' },
+        { class: 'tool-group', dataset: { group: 'comment' } },
         el('button', {
           class: 'tool add-comment',
           type: 'button',
           title: 'Comment on the selected words',
+          'aria-label': 'Comment',
           onmousedown: (event) => event.preventDefault(),
           onclick: () => this.comments.start(),
         }, icon('comment'), 'Comment'),
@@ -138,10 +139,10 @@ export class Page {
 
   // In Word's order: styles go before the letters, and the colours right after them.
   buildTools({ styles, colours }) {
-    const groups = TOOLS.map((group) =>
+    const groups = TOOLS.map((group, at) =>
       el(
         'div',
-        { class: 'tool-group' },
+        { class: 'tool-group', dataset: { group: ['history', 'letters', 'lists', 'align'][at] ?? 'align' } },
         group.map((tool) => {
           const button = toolButton(tool, () => this.editor);
           this.buttons.push({ button, tool });
@@ -153,6 +154,9 @@ export class Page {
     this.tableTools = tableTools(() => this.editor);
     const picture = pictureTool({ editor: () => this.editor, chapterId: () => this.chapterId, failed: (error) => this.onError(error.message) });
     this.tableTools.root.append(...picture.root.childNodes);
+    styles.dataset.group = 'styles';
+    colours.dataset.group = 'colours';
+    this.tableTools.root.dataset.group = 'insert';
     return [history, styles, marks, colours, lists, this.tableTools.root, ...rest];
   }
 

@@ -1,4 +1,5 @@
 import { PAGE_FONTS, THEMES, UI_FONTS, surfaceFor } from '../shared/themes.js';
+import { applyToolbar } from './toolbar-dialog.js';
 import { applyChoice } from './shared/theme/picker.js';
 import { lists, pageStack } from './appearance.js';
 import { shadeFor } from './colour-marks.js';
@@ -40,6 +41,7 @@ function setColors(theme) {
 
 export function applyLook(settings) {
   current = settings;
+  applyToolbar(settings.toolbar);
   const name = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme;
   // The shared theme puts on the page what it styles by (data-theme, data-tone, data-surface, data-crystal, data-font); the colours the
   // app's own styles use come from setColors.

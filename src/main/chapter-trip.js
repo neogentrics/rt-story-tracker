@@ -123,4 +123,4 @@ function apply({ lead, regions }, choices) {
   return { type: 'doc', content: content.length ? content : [{ type: 'paragraph' }] };
 }
 
-module.exports = { apply, fromText, plan, toText };
+module.exports = { apply, fromText, matches, plan, toText };

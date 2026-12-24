@@ -18,7 +18,7 @@ const { Library } = require('../src/main/storage/library');
 const { TrustedComputer } = require('../src/main/storage/trusted');
 const { Workspace } = require('../src/main/workspace');
 const { WORDS } = require('../src/shared/book-folder-words');
-const { HELP_TOPICS } = require('../src/shared/help-pages');
+const { HELP_TOPICS } = require('../src/main/help');
 const { plainText } = require('../src/shared/text');
 
 const PASSWORD = 'quillon-ferrule-7413-mauve';

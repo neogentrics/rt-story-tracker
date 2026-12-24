@@ -1,4 +1,6 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
+import { openQuick } from './quick-dialog.js';
+import { openPressReturnDialog } from './press-return-dialog.js';
 import { openTripDialog } from './trip-dialog.js';
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
@@ -510,6 +512,35 @@ export class WritingRoom {
     });
   }
 
+  // Jump to a chapter or a record by a few letters of its name.
+  quickOpen() {
+    return this.attempt(async () => {
+      if (document.querySelector('dialog[open]')) return;
+      await this.flush();
+      const chapters = [];
+      const walk = (node, above) => {
+        for (const child of node.children ?? []) {
+          if (child.kind === 'chapter') chapters.push({ name: child.title, detail: above.join(' · '), run: () => this.attempt(() => this.openChapterFromRecords(child.id)) });
+          else walk(child, [...above, child.title]);
+        }
+      };
+      walk(this.outline, []);
+      openQuick({
+        label: 'Open a chapter or record',
+        entries: async () => chapters,
+        extra: async (query) => (await this.api.findRecords({ query })).map((record) => ({
+          name: record.title || record.label,
+          detail: record.typeTitle,
+          run: () => this.attempt(async () => {
+            await this.showMode('records');
+            await this.records.openRecord(record.id);
+          }),
+        })),
+        failed: (error) => this.showMessage(error.message),
+      });
+    });
+  }
+
   // One search for the whole project. What was searched for is still there the next time, while the project is open.
   searchAll() {
     return this.attempt(async () => {
@@ -907,6 +938,16 @@ export class WritingRoom {
   async noticeReturns() {
     const [first] = await this.api.tripWaiting().catch(() => []);
     if (first) await this.reviewTrip(first);
+    const [book] = await this.api.pressWaiting().catch(() => []);
+    if (book) await this.reviewPress(book);
+  }
+
+  // A book RT Press sent back, one change at a time.
+  reviewPress(bookId) {
+    return this.attempt(async () => {
+      await this.flush();
+      await openPressReturnDialog({ api: this.api, bookId, onApplied: (outline) => this.afterReplace(outline), onError: (text) => this.showMessage(text) });
+    });
   }
 
   // A copy goes over, so nothing there comes back. A password-locked project refuses, and says why.

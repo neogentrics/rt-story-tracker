@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
-const { AppLink, KINDS, LinkError, call, cleanName, describeHello, documentName, endpointFor, sharedFolder, validEndpoint } = require('../src/main/app-link');
+const { ACCEPTS, AppLink, KINDS, LinkError, call, cleanName, describeHello, documentName, endpointFor, sharedFolder, validEndpoint } = require('../src/main/app-link');
 const { Inbox, isWritingFile } = require('../src/main/inbox');
 const { Linking, launchReader, readerPlaces } = require('../src/main/linking');
 const { Security } = require('../src/main/security');
@@ -14,6 +14,7 @@ const { Workspace } = require('../src/main/workspace');
 const { Library } = require('../src/main/storage/library');
 const { TrustedComputer } = require('../src/main/storage/trusted');
 const { cleanSettings } = require('../src/shared/themes');
+const { linkability } = require('../src/shared/suite-apps');
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const fakeVault = (available = true) => ({
@@ -89,7 +90,7 @@ test('App Link stays off until it’s turned on, and leaves nothing behind when 
   const info = JSON.parse(fs.readFileSync(path.join(space.folder, 'rt-story-tracker.json'), 'utf8'));
   assert.deepEqual([info.protocol, info.id, info.name, info.version], [1, 'rt-story-tracker', 'RT Story Tracker', '3.7.0']);
   assert.equal(validEndpoint(info.endpoint), true);
-  assert.deepEqual(await call(info.endpoint, 'hello', {}), { protocol: 1, minProtocol: 1, app: 'rt-story-tracker', name: 'RT Story Tracker', version: '3.7.0', accepts: ['markdown', 'text'], kinds: ['research'] });
+  assert.deepEqual(await call(info.endpoint, 'hello', {}), { protocol: 1, minProtocol: 1, app: 'rt-story-tracker', name: 'RT Story Tracker', version: '3.7.0', accepts: ['markdown', 'text', 'rtbook'], kinds: ['research'] });
   await space.linking.setOn(false);
   assert.equal(fs.existsSync(path.join(space.folder, 'rt-story-tracker.json')), false);
   assert.equal(space.settings.values.appLink, false);
@@ -108,6 +109,21 @@ test('another app’s kinds are read and cleaned, and one that says nothing abou
   for (const kinds of [undefined, null, 'research', { research: true }]) assert.deepEqual(describeHello({ protocol: 1, kinds }).kinds, [], String(kinds));
   assert.deepEqual(describeHello({ protocol: 1, kinds: [1, null, 'Not Allowed', '<b>', 'x'.repeat(33), 'note'] }).kinds, ['note']);
   assert.equal(describeHello({ protocol: 1, kinds: Array.from({ length: 40 }, (_, at) => `k${at}`) }).kinds.length, 12);
+});
+
+// RT Press takes only .rtbook files. Its own words are used here, because a stand-in made from this app's code would say this app's.
+test('RT Press and this app can link with each other, and an .rtbook sent as a document is still refused', async (t) => {
+  const space = setUp(t);
+  await space.linking.apply();
+  const { endpoint } = JSON.parse(fs.readFileSync(path.join(space.folder, 'rt-story-tracker.json'), 'utf8'));
+  const press = { protocol: 1, minProtocol: 1, accepts: ['rtbook'] };
+  assert.equal(linkability({ mine: press, theirs: describeHello(await call(endpoint, 'hello', {})) }).ok, true, 'RT Press agrees to ask');
+  assert.equal(linkability({ mine: { protocol: 1, minProtocol: 1, accepts: ACCEPTS }, theirs: describeHello(press) }).ok, true, 'this app offers the link');
+  const { key } = await call(endpoint, 'pair', { app: 'rt-press', name: 'RT Press', ...press });
+  assert.equal(key.length, 64);
+  const file = path.join(space.dir, 'book.rtbook');
+  fs.writeFileSync(file, 'not a document');
+  await assert.rejects(call(endpoint, 'open_document', { app: 'rt-press', key, path: file }), (error) => error.code === 'not_allowed');
 });
 
 test('a document sent over a link waits in the inbox, and nothing is filed by itself', async (t) => {

@@ -18,7 +18,7 @@ const { SORT_QUESTION, firstStartQuestion } = require('../src/main/core/book-fol
 const { Library } = require('../src/main/storage/library');
 const { TrustedComputer } = require('../src/main/storage/trusted');
 const { Workspace } = require('../src/main/workspace');
-const { HELP_TOPICS } = require('../src/shared/help-pages');
+const { HELP_TOPICS } = require('../src/main/help');
 const { WORDS } = require('../src/shared/first-start-words');
 
 const TITLE = 'The Marmalade Lighthouse';

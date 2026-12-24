@@ -17,7 +17,7 @@ const profile = path.join(work, 'profile');
 const SMALL = [{ width: 640, height: 480 }, { width: 800, height: 600 }];
 const LETTERS = [['Bold', 'strong', 'bold'], ['Italic', 'em', 'italic'], ['Underline', 'u', 'underline'], ['Strikethrough', 's', 'strike'], ['Subscript', 'sub', 'subscript'], ['Superscript', 'sup', 'superscript']];
 const STYLES = ['Normal text', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4', 'Heading 5', 'Heading 6', 'Block quote', 'In-story document'];
-const BAR = ['Undo', 'Redo', 'Styles: Normal text', ...LETTERS.map(([name]) => name), 'Highlight colour', 'Text colour', 'Bulleted list', 'Numbered list', 'Table', 'Insert picture', 'Align left', 'Align center', 'Align right', 'Justify', 'Read aloud'];
+const BAR = ['Undo', 'Redo', 'Styles: Normal text', ...LETTERS.map(([name]) => name), 'Highlight colour', 'Text colour', 'Bulleted list', 'Numbered list', 'Table', 'Insert picture', 'Align left', 'Align center', 'Align right', 'Justify', 'Read aloud', 'Comment'];
 
 // What stands in for the sound card and the computer's own voice. `window.heard` is each thing the voice was given.
 function standIn() {

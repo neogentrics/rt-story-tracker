@@ -5,6 +5,27 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-24
+
+### In short
+- **Jump anywhere.** Ctrl+T finds a chapter or record, and Ctrl+K finds a command.
+- **A book can come back from RT Press**, and books with pictures and tables can be sent to it.
+- **Help you can search**, and a formatting bar you can arrange.
+
+### Added
+- **Tables and pictures go to RT Press** (2.11.0 or later), instead of the book being refused.
+- **A book can come back from RT Press** (2.12.0 or later). Each change is shown beside what’s here, and nothing changes until you take it.
+- **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
+- **Command Palette** (View, Ctrl+K) lists every command by name, with its key.
+- **Customize Toolbar** (View): leave buttons off the formatting bar, reorder its groups, make the buttons smaller or show their names.
+- **Help Center guides**: numbered, with a search box and links that open the setting a guide is about.
+
+### Changed
+- Look Up a Record now has Ctrl+D, since Ctrl+K opens the command palette. A key you chose yourself stays as it is.
+
+### Fixed
+- RT Story Tracker and RT Press can be linked. Each said the other needed an update, so a book couldn’t be sent over the link or come back.
+
 ## [4.3.0] - 2026-12-24
 
 ### In short

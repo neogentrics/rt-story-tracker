@@ -84,7 +84,11 @@ test('every format writes the picture', async () => {
   assert.match(strFromU8(epub['OEBPS/chapter-1.xhtml']), /<img src="picture-1\.png" alt="The lamp"\/>/);
   assert.match(strFromU8(epub['OEBPS/content.opf']), /href="picture-1\.png" media-type="image\/png"/);
 
-  assert.throws(() => rtbookOf(project, book.id), /RT Press can’t take pictures yet/);
+  const sent = rtbookOf(project, book.id);
+  const text = JSON.stringify(sent.json.sections);
+  assert.ok(text.includes('"file":"picture-1.png"'), 'the page names the picture');
+  assert.equal(text.includes('attachment'), false, 'RT Press is never told this app’s own names');
+  assert.equal(sent.pictures.size, 1);
   project.deleteItem?.(added.id);
 });
 

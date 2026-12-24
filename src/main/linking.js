@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFolder, validId } = require('./app-link');
+const { ACCEPTS, APP_ID, APP_NAME, AppLink, LinkError, MIN_PROTOCOL, PROTOCOL, sharedFolder, validId } = require('./app-link');
 const { exportFile, safeName } = require('./export');
 const { buildModel, coloursIn } = require('./export/model');
 const { LOCKED_WORDS } = require('./locked-words');
@@ -14,6 +14,8 @@ const { fromInstaller, launchInstalled, readInstalled, writeInstalled } = requir
 const { LinkAll, cleanAnswer, needUpdate, shouldAsk, toLink } = require('./core/link-all/link-all');
 const { writeFileSafely } = require('./storage/keys');
 const { colouredWords } = require('../shared/colour');
+const { readReturn } = require('./press-return');
+const { PressReturns } = require('./press-returns');
 const { ChapterTrips } = require('./chapter-trips');
 const { SUITE_APPS, UPDATE, appById, isNewer, linkability, stateOf, updateButton, updateLine } = require('../shared/suite-apps');
 
@@ -50,7 +52,7 @@ const nodesOf = (node, kind) => (node.kind === kind ? [node] : node.children.fla
 class Linking {
   // launchPath is where this app starts from, for the installed list, and is null when it isn't an installed copy.
   // startApp starts another installed app, and openPage opens a web page for the person.
-  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir(), mayOfferLinkAll = false, onLinkAll = () => {}, linkAllWait = {}, onTrip = () => {} }) {
+  constructor({ workspace, settings, vault, inbox, root, home, dataDir, version, ask, places = readerPlaces, launch = launchReader, launchPath = null, startApp = launchInstalled, openPage = () => {}, versions = null, platform = process.platform, tempDir = os.tmpdir(), mayOfferLinkAll = false, onLinkAll = () => {}, linkAllWait = {}, onTrip = () => {}, askReturn = async () => 'no', onPressReturn = () => {} }) {
     // mayOfferLinkAll is false where nobody is there to be asked: a self-test, or a test that isn't about Link all. onLinkAll is told each
     // step while Link all is going.
     Object.assign(this, { workspace, settings, vault, inbox, root, home, dataDir, version, ask, places, launch, launchPath, startApp, openPage, platform, tempDir, mayOfferLinkAll, onLinkAll, linkAllWait });
@@ -59,6 +61,9 @@ class Linking {
     this.file = path.join(root, LINKS_FILE);
     this.trips = new ChapterTrips(workspace);
     this.onTrip = onTrip;
+    this.askReturn = askReturn;
+    this.onPressReturn = onPressReturn;
+    this.pressReturns = new PressReturns(workspace);
     // Links made under this app's old App Link id can't work, so they go, and the app offers to link again.
     fs.rmSync(path.join(root, OLD_LINKS_FILE), { force: true });
     this.memory = null;
@@ -107,6 +112,7 @@ class Linking {
       ask: this.ask,
       open: (document) => this.inbox.take(document),
       returned: (back) => this.takeBack(back),
+      sentBack: (back) => this.takeBook(back),
       status: () => this.describe(),
       facts: this.factProvider(),
     });
@@ -182,7 +188,7 @@ class Linking {
       item.canGet = item.known && !item.installed && !item.running;
       // Whether it can be linked at all. Only the protocol and the formats of document decide: never its version number, or the kinds it
       // does something special with.
-      const fit = item.protocol ? linkability({ mine: { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, accepts: ['markdown', 'text'] }, theirs: item }) : { ok: true };
+      const fit = item.protocol ? linkability({ mine: { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, accepts: ACCEPTS }, theirs: item }) : { ok: true };
       item.needsUpdate = fit.ok ? '' : fit.who;
       item.canLink = item.state === 'found' && fit.ok;
       // A nudge, and only a nudge: it never takes away a button that would otherwise be there.
@@ -386,6 +392,24 @@ class Linking {
     }
     if (!reader) throw new Error('RT Markdown Reader didn’t start in time. Open it, then try again.');
     return reader;
+  }
+
+  // A book back from RT Press. The file is read whole before anything is asked, since Press deletes it once it has an answer.
+  async takeBook({ fromId, bookId, path: file }) {
+    if (fromId !== 'rt-press') throw new LinkError('not_allowed', 'Only RT Press can send a book back.');
+    if (!this.pressReturns.hasBook(bookId)) throw new LinkError('not_found', 'Open that book in RT Story Tracker, then send it again.');
+    let back;
+    try {
+      back = readReturn(file, bookId);
+    } catch (error) {
+      throw new LinkError('failed', error.message);
+    }
+    const answer = await this.askReturn({ title: back.title, count: back.sections.length, note: back.note });
+    if (answer !== 'look' && answer !== 'later') throw new LinkError('declined', 'It wasn’t accepted.');
+    // The project can have been closed or locked while the question was up.
+    if (!this.pressReturns.hasBook(bookId)) throw new LinkError('not_found', 'Open that book in RT Story Tracker, then send it again.');
+    this.pressReturns.keep(back);
+    if (answer === 'look') this.onPressReturn(bookId);
   }
 
   takeBack({ fromId, trip, text }) {

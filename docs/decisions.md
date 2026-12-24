@@ -194,7 +194,7 @@ The repo has no licence. RT Markdown Reader is proprietary, with public source.
 
 Comparing this roadmap with RT Markdown Reader added four releases. The suite became v3.8, because Author Desk, RT Press and
 RT Audio Studio are being planned to it. Records and what follows moved up by one, to v3.9 to v3.20. Pictures and tables,
-read aloud and dictation, and finding your way around are v3.22 to v3.24. (After the 4.0 renumbering of 2026-12-22 those last three are v4.6 to v4.7.)
+read aloud and dictation, and finding your way around are v3.22 to v3.24. (After the 4.0 renumbering of 2026-12-22 those last three are v4.6 to v4.8.)
 
 ### 25. Which app keeps which export
 
@@ -311,7 +311,7 @@ What it means here:
 
 - **Decision 14** (copy to begin with, and share a piece later) no longer applies to these features.
 - **Decision 25** stands: this app keeps its exports.
-- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v4.4), names said right and dictation (v4.7), and the
+- On the roadmap, read aloud (v3.12), citations (v3.15), your choice of AI (v4.5), names said right and dictation (v4.8), and the
   Word, PDF and EPUB exports are to come from the module. The exports are this app's own code today.
 - **Not settled by this:** which print PDF engine the shared package uses, and who owns book layouts.
 
@@ -328,7 +328,7 @@ This is the owner's direct answer to the question: does publishing to blogs and 
 shared code module? An earlier version of this entry rested on a yes that may not have been about publishing. It also named Discord and
 left wikis out.
 
-- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v4.10, *Publish from this app*, and
+- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v4.11, *Publish from this app*, and
   nothing is being built yet.
 - **It depends on the shared code module.** The publishing code comes from there. The module now exists
   ([decision 31](#31-apps-stand-alone-and-shared-features-are-one-module)), but no publishing code is in it, and that moves in only when
@@ -339,7 +339,7 @@ left wikis out.
 How it fits [decision 31](#31-apps-stand-alone-and-shared-features-are-one-module): apps stand alone, so publishing can't depend on the
 Reader being installed. A feature two apps have is one shared module, not a second copy, and handing over by App Link is a bonus.
 
-Until v4.10 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
+Until v4.11 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
 
 **To settle before it's built:** the Lock is a password a project may or may not have. What keeps a sign-in safe where there's no
 password, whether sign-ins belong to a project or to the app, and whether a project with a password may publish at all, are still open.

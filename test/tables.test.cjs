@@ -56,7 +56,7 @@ test('every format writes the table', async () => {
 
 test('a book with a table isn’t sent to RT Press, which can’t read one yet', () => {
   const { project, book } = open();
-  assert.throws(() => rtbookOf(project, book.id), /RT Press can’t take tables yet/);
+  assert.ok(JSON.stringify(rtbookOf(project, book.id).json.sections).includes('"tableRow"'), 'the table goes to RT Press');
 });
 
 test('a table goes to the Reader and back unchanged, and a change in it comes back as a table', () => {

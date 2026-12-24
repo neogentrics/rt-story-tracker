@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const Module = require('node:module');
 const { ABOUT, APP_NAME, BLURB, HELP_MENU, LINKS, REPO, WEBSITE, copyright, detailsText, versionWords } = require('../src/shared/family');
-const { HELP_TOPICS } = require('../src/shared/help-pages');
+const { HELP_TOPICS } = require('../src/main/help');
 const { ITEMS, SHORTCUTS, defaultKey, showKeys } = require('../src/shared/shortcuts');
 
 function menuFor({ platform = 'linux', version = '3.10.0', updateReady = null } = {}) {

@@ -6810,3 +6810,95 @@ button.tree-fold {
 .reading-room .picture img {
   max-height: 60vh;
 }
+
+/* Quick Open and the command palette: near the top, so the list grows downwards without the box moving. */
+.quick-dialog {
+  width: min(36rem, 92vw);
+  margin-top: 10vh;
+  padding: 0.75rem;
+}
+
+.quick-input {
+  width: 100%;
+}
+
+.quick-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.quick-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.quick-row[aria-selected='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.quick-detail,
+.quick-none {
+  opacity: 0.75;
+}
+
+.quick-none {
+  padding: 0.35rem 0.6rem;
+}
+
+/* The Help Center's search, contents and links. */
+#help-search {
+  width: 100%;
+}
+
+.help-contents {
+  columns: 2;
+  padding-left: 2rem;
+}
+
+.help-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toolbar-groups {
+  list-style: none;
+  padding: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.toolbar-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.toolbar-group-head strong {
+  flex: 1;
+}
+
+.toolbar-group-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.press-note {
+  white-space: pre-wrap;
+}

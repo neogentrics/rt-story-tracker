@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { writeFileSafely } = require('./storage/keys');
+const { loadGuides } = require('./help');
 const { EXPORT_FORMATS } = require('../shared/details');
 const { busyWhile, whileChoosing } = require('./busy');
 const { listCatalog, readingOrderOf, saveCatalogEntry, saveTodos, setChapterDone } = require('./catalog');
@@ -440,6 +441,9 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('trip:waiting', () => linking().trips.waiting());
   handle('trip:review', (id) => linking().trips.review(id));
   handle('trip:finish', (input) => linking().trips.finish(input ?? {}));
+  handle('press:waiting', () => linking().pressReturns.waiting());
+  handle('press:review', (id) => linking().pressReturns.review(id));
+  handle('press:finish', (input) => linking().pressReturns.finish(input ?? {}));
   handle('inbox:list', () => inbox().list());
   handle('inbox:add', busyWhile(workspace, (input) => inbox().add(workspace(), input)));
   handle('inbox:drop', (id) => inbox().drop(id));
@@ -467,6 +471,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('app:about', () => aboutApp.info());
   handle('app:openLink', (id) => aboutApp.open(id));
   handle('app:copyDetails', () => aboutApp.copy());
+  handle('app:helpGuides', () => loadGuides());
   handle('app:whatsNew', (onStart) => aboutApp.whatsNew(onStart === true));
   handle('library:list', () => workspace().listProjects());
   handle('library:removeSample', (id) => workspace().removeSample(id));
