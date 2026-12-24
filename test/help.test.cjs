@@ -30,7 +30,7 @@ test('every link in a guide goes to a settings section, the Tutorial or another 
   const parts = HELP_TOPICS.flatMap((guide) => guide.blocks.flatMap((block) => (block.type === 'list' ? block.items.flat() : block.parts)));
   assert.ok(parts.some((part) => part.action));
   for (const { action, guide, text } of parts) {
-    if (action && action !== 'tutorial') assert.ok(SECTIONS.includes(action.replace('preferences:', '')), action);
+    if (action && action !== 'tutorial' && action !== 'customize-toolbar') assert.ok(SECTIONS.includes(action.replace('preferences:', '')), action);
     if (guide) assert.ok(HELP_TOPICS.some((other) => other.id === guide), guide);
     assert.equal(/\]\(#/.test(text), false, text);
   }

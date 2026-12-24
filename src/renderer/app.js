@@ -1,5 +1,6 @@
 import { resolveKeys, SHORTCUTS, showKeys } from '../shared/shortcuts.js';
 import { openQuick } from './quick-dialog.js';
+import { openToolbarDialog } from './toolbar-dialog.js';
 import { IdleClock } from '../shared/idle.js';
 import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
@@ -670,6 +671,10 @@ function onMenu(command) {
   if (command === 'lookup') room?.toggleLookup();
   if (command === 'quick-open') room?.quickOpen();
   if (command === 'palette') showPalette();
+  if (command === 'customize-toolbar') {
+    const bar = document.querySelector('.format-bar');
+    if (bar) api.settings().then(({ toolbar }) => openToolbarDialog({ api, toolbar, bar, onError: (error) => room?.showMessage(error.message) }));
+  }
   if (command === 'history') room?.showHistory();
   if (command === 'trash') {
     if (room) room.showTrash();

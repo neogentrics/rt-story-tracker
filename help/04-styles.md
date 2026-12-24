@@ -15,3 +15,5 @@ Use In-story document for a letter, a notice, a log or a sign that is written in
 Beside it are Bold, Italic, Underline, Strikethrough, Subscript and Superscript. Ctrl or Cmd with B, I or U works too.
 
 Exports keep them where the file can. Plain text keeps only the words. Markdown and web pages have no heading deeper than their sixth, so there Heading 4, 5 and 6 come out at that depth.
+
+The formatting bar can be arranged your way: [Customize Toolbar](#do=customize-toolbar), also in the View menu, leaves buttons off, reorders them or shows their names.

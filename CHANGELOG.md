@@ -8,6 +8,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ### Added
 - **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
 - **Command Palette** (View, Ctrl+K) lists every command by name, with its key.
+- **Customize Toolbar** (View): leave buttons off the formatting bar, reorder its groups, make the buttons smaller or show their names.
 - **Help Center guides**: numbered, with a search box and links that open the setting a guide is about.
 
 ### Changed

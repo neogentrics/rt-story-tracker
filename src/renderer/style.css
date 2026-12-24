@@ -6874,3 +6874,27 @@ button.tree-fold {
   text-align: left;
   cursor: pointer;
 }
+
+.toolbar-groups {
+  list-style: none;
+  padding: 0;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.toolbar-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.toolbar-group-head strong {
+  flex: 1;
+}
+
+.toolbar-group-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}

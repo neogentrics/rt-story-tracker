@@ -35,6 +35,7 @@ const GROUPS = [
       { id: 'showWrite', command: 'show-write', does: 'Write', keys: 'CmdOrCtrl+1' },
       { id: 'showRecords', command: 'show-records', does: 'Records', keys: 'CmdOrCtrl+2' },
       { id: 'showTimeline', command: 'show-timeline', does: 'Timeline', keys: 'CmdOrCtrl+3' },
+      { id: 'customizeToolbar', command: 'customize-toolbar', does: 'Customize Toolbar', keys: '' },
       { id: 'quickOpen', command: 'quick-open', does: 'Quick Open', keys: 'CmdOrCtrl+T' },
       { id: 'palette', command: 'palette', does: 'Command Palette', keys: 'CmdOrCtrl+K' },
       { id: 'lookup', command: 'lookup', does: 'Look up a record', keys: 'CmdOrCtrl+D' },

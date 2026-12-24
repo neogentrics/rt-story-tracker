@@ -6,6 +6,7 @@
 
 const DATA = require('./theme-data.json');
 const { cleanReadAloud, DEFAULT_READ_ALOUD } = require('./reading');
+const { cleanToolbar } = require('./toolbar');
 const { cleanShortcuts } = require('./shortcuts');
 const { BOOK_SIZE, DEFAULT_BOOK, cleanDirection, cleanLayout, cleanPaper } = require('./book-layout');
 
@@ -108,6 +109,7 @@ const DEFAULT_SETTINGS = {
   shortcuts: {},
   seenVersion: '',
   reopenLast: true,
+  toolbar: cleanToolbar(),
   readAloud: DEFAULT_READ_ALOUD,
 };
 
@@ -168,6 +170,7 @@ function cleanSettings(input) {
     firstStart: ['yes', 'no', 'skip', 'existing'].includes(source.firstStart) ? source.firstStart : '',
     bookFolderOffer: source.bookFolderOffer === 'waiting' || source.bookFolderOffer === 'done' ? source.bookFolderOffer : '',
     shortcuts: cleanShortcuts(source.shortcuts),
+    toolbar: cleanToolbar(source.toolbar),
     // The last version whose “What’s new” this computer has had the chance to see. Only the app writes it.
     seenVersion: typeof source.seenVersion === 'string' && /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(source.seenVersion) ? source.seenVersion : DEFAULT_SETTINGS.seenVersion,
     reopenLast: source.reopenLast !== false,
