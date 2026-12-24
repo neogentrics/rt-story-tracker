@@ -125,6 +125,26 @@
   :root[data-surface='glass'] :is(.tb-btn, .bar-button, .bar-primary, .mode-tab, :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet)) { background-image: none !important; }
 }
 
+/* Metallic's steel bars (recon-theme v0.12.0) are darker in their bands than the shared buttons' 0.4 allows for: in Red, Yellow
+   and others this app's buttons fell short of standing out (2.6 to 1, of 3). They go a shade deeper. For recon-theme to take up. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) :is(.room-header, .library-bar, .format-bar, .column:not(.page-column)) { --btn-deep: 0.34; }
+}
+
+/* A box to type in on a steel panel is pale whatever the theme, so its words are the panel's dark ones, not the page's. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) .column:not(.page-column) input:not([type='checkbox']) {
+    color: oklch(from var(--accent) 0.19 0.012 h);
+    color-scheme: light;
+  }
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) .column:not(.page-column) input::placeholder { color: oklch(from var(--accent) 0.3 0.012 h); }
+}
+
+/* Mist is a middle grey, and under Glass the chosen row’s words came a hair short (4.4 to 1, of 4.5). Its lists have a fainter shine at the top. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  :root:root[data-surface='glass'][data-theme='mist'] .column:not(.page-column) { background-image: linear-gradient(oklch(1 0 0 / 0.24), transparent 180px); }
+}
+
 /* Yellow's bar is brightest in Metallic's bands, where Reading mode's buttons in a small window came a hair short of standing out
    (2.98 to 1, of 3). They're a shade deeper. */
 :root[data-theme='yellow'][data-surface='metallic'] .reading-header {
@@ -140,4 +160,17 @@
 /* Carbon’s weave greys a light bar, and the shared buttons’ lightest colour falls just short of standing out from it. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   :root[data-surface='carbon'][data-tone='light']:not([data-theme|='contrast'], [data-theme='yellow']) .format-bar button { --btn-deep: 0.48; }
+}
+
+/* A link at the foot of a window stays a link: the shared buttons fill every button there, and its words went unreadable on the fill
+   (1.1 to 1). */
+:root:root[data-theme]:not([data-theme|="contrast"]) .dialog .dialog-actions button.link:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root[data-theme]:not([data-surface="solid"], [data-theme|="contrast"]) .dialog .dialog-actions button.link:not(:disabled, :hover) { color: var(--sheet-ink); }
 }

@@ -167,9 +167,12 @@ const PASSWORD = 'nine quiet lanterns';
   };
 
   // Which looks each theme is measured with: all three, except Aero, which is only ever Glass, and High Contrast, only ever Solid.
+  // Every theme is measured in Solid. The other looks are measured on the themes their finishes are hardest on, which keeps a run
+  // within CI's time: fourteen colours light and dark in nine looks is 236. RTST_LOOKS=light,red:metallic picks from all of them.
+  const HARDEST = new Set(['light', 'dark', 'red', 'yellow', 'blue', 'mist', 'cyber', 'forest-light']);
   const combos = Object.entries(THEMES).flatMap(([id, theme]) => (theme.flat ? [[id, 'solid']] : theme.glass ? [[id, 'glass']] : [[id, 'solid'], [id, 'metallic'], [id, 'glass'], [id, 'crystal'], [id, 'neon'], [id, 'matte'], [id, 'retro'], [id, 'holographic'], [id, 'carbon']]));
   const only = process.env.RTST_LOOKS?.split(',');
-  if (only) combos.splice(0, combos.length, ...combos.filter(([id, look]) => only.includes(`${id}:${look}`) || only.includes(look) || only.includes(id)));
+  combos.splice(0, combos.length, ...combos.filter(([id, look]) => (only ? only.includes(`${id}:${look}`) || only.includes(look) || only.includes(id) : look === 'solid' || THEMES[id].glass || HARDEST.has(id))));
 
   // The library, before there's a project.
   for (const [theme, look] of combos) {

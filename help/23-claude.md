@@ -6,7 +6,7 @@ Each project starts closed to Claude. The Claude button at the top, or Claude un
 
 Suggestions wait in that window until you accept or reject them. What Claude changed itself is listed there too, with Put it back. A changed chapter also keeps an earlier version, and a change waits while you’re typing in the same place.
 
-## What you can ask for
+## What you can ask Claude to do, level by level
 
 **At Read only:** find and read chapters and records, say what’s left to do, show you a page, read a chapter aloud, and open another project you’ve let Claude into.
 
@@ -18,14 +18,14 @@ To send a book, say “Send my book to RT Press.” Claude asks whether it’s f
 
 Copies Claude saves go in the RT Story Tracker exports folder in your Documents.
 
-## What Claude can’t do
+## What Claude can’t do for you, and the reasons
 
 - **Delete anything**, or see or empty the Trash. Deleting is yours.
-- **Passwords and locking**, and choosing how much Claude may do, or linking apps.
+- **Passwords and locking**, choosing how much Claude may do, and linking apps: these guard your work, so they stay with you.
 - **Bring files in** (Import, Find My Files, Book Folder, Notion, pictures, covers, recordings): you pick the files.
 - **Print**, which needs a click in the print window, and saving a file for RT Press, which asks about a password.
-- **Earlier versions** of a chapter, which Claude isn’t shown.
-- **Not yet:** setting up the calendar or your own kinds of record, arranging the Timeline, sources and citations, the changes RT Press sends back, and starting a new project.
-- **How the app looks:** themes, fonts, the toolbar, keys and other settings.
+- **Earlier versions** of a chapter: they can hold words you took out, so Claude isn’t shown them.
+- **Not built for Claude yet:** setting up the calendar or your own kinds of record, arranging the Timeline, sources and citations, the changes RT Press sends back, and starting a new project.
+- **How the app looks:** themes, fonts, the toolbar, keys and other settings, which are a matter for your own eyes.
 
 [Open the AI and Claude settings](#do=preferences:ai) to set up the connection to Claude.

@@ -135,7 +135,7 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
       const { project } = gate();
       const chapter = found(project, id, ['chapter'], 'chapter');
       inWindow({ do: 'read', id: chapter.id });
-      return { outcome: 'reading', title: chapter.title };
+      return { outcome: 'asked the app to read it', title: chapter.title, note: 'If the writer hears nothing, the app is saying why on screen: there may be no voice on this computer yet.' };
     },
 
     stop_reading_aloud() {

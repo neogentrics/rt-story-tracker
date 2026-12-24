@@ -35,6 +35,7 @@ const env = {
   RTST_CLAUDE_FROM_SOURCE: '1',
   RTST_CLAUDE_DESKTOP_CONFIG: desktopFile,
   RTST_CLAUDE_BIN: codeBin,
+  RTST_EXPORT_DIR: path.join(work, 'exports'),
 };
 const SIZE = /^(\d+)x(\d+)$/.exec(process.env.RTST_WINDOW_SIZE ?? '');
 const USUAL = SIZE ? { width: Number(SIZE[1]), height: Number(SIZE[2]) } : { width: 1200, height: 800 };
@@ -323,6 +324,28 @@ function startHelper(entry) {
     assert.ok(await fits(), 'the window fits at 640 by 400');
     await closeClaude();
     await window.setViewportSize(USUAL);
+
+    // What the writer could do by hand (claude/actions.js). RT Press is only said to be installed, and nothing is sent to it.
+    doing = 'doing what the writer can';
+    fs.mkdirSync(path.join(work, 'shared', 'installed'), { recursive: true });
+    fs.writeFileSync(path.join(work, 'shared', 'installed', 'rt-press.json'), JSON.stringify({ id: 'rt-press', name: 'RT Press', version: '2.16.0', launch: process.execPath, protocol: 1 }));
+    await window.evaluate(() => window.storyTracker.setClaudeLevel('write'));
+    const question = await helper.use('send_to_press', { book_id: bookId });
+    assert.equal(question.ask, 'Have you finished the book, and is it ready to be sent?');
+    await helper.use('rename', { id: chapterId, title: 'The Market Road' });
+    await until(window, () => [...document.querySelectorAll('.row-title')].some((row) => row.textContent === 'The Market Road'));
+    const printed = await helper.use('export_book', { id: bookId, format: 'pdf' });
+    assert.equal(fs.readFileSync(path.join(printed.folder, printed.file)).subarray(0, 4).toString(), '%PDF');
+    // With a voice the read-aloud bar comes up, and with none the window says why.
+    await helper.use('read_aloud', { chapter_id: chapterId });
+    await until(window, () => Boolean(document.querySelector('.speak-bar')) || /voice/i.test(document.querySelector('#message')?.textContent ?? document.body.innerText));
+    await helper.use('stop_reading_aloud');
+    // Opening a project leaves the room and comes back in, on whatever it opens.
+    const { projects } = await helper.use('list_projects');
+    await window.evaluate(() => document.querySelector('#message')?.setAttribute('data-old', '1'));
+    await helper.use('open_project', { project_id: projects[0].id });
+    await until(window, () => document.body.dataset.state === 'ready' && Boolean(document.querySelector('.ProseMirror')));
+    assert.equal((await helper.use('get_project')).project, projects[0].title);
 
     doing = 'removing the connection';
     // The Apps panel shows the connection, and takes it out of Claude's apps.

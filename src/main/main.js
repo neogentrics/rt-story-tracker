@@ -189,7 +189,7 @@ function makeClaude() {
     spawn,
     // What Claude may ask the rest of the app to do (claude/actions.js).
     app: {
-      pressApp: () => linking.getApp('rt-press'),
+      pressApp: async () => (await linking.apps()).find((row) => row.id === 'rt-press'),
       sendToPress: (input) => sendToPress(workspace, linking, input),
       openInReader: (input) => linking.openInReader(input),
       backupNow: () => backups.runNow(),
