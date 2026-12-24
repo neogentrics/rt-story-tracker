@@ -6,6 +6,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ## [Unreleased]
 
 ### Added
+- **Tables and pictures go to RT Press** (2.11.0 or later), instead of the book being refused.
 - **A book can come back from RT Press** (2.12.0 or later). Each change is shown beside what’s here, and nothing changes until you take it.
 - **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
 - **Command Palette** (View, Ctrl+K) lists every command by name, with its key.

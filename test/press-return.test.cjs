@@ -57,3 +57,17 @@ test('a paragraph changed on both sides says so, and keeping it changes nothing'
   assert.deepEqual(apply(planned, { 1: false }), current);
   assert.throws(() => apply(planned, {}), /Choose keep or reject/);
 });
+
+test('a table or picture is never offered as a change, and one Press took out is only counted', () => {
+  const picture = { type: 'picture', attrs: { attachment: 'a1' } };
+  const file = made(book(
+    [{ id: 'c1', title: 'One', document: doc(para('Changed words.')) }],
+    [{ id: 'c1', title: 'One', document: doc(para('Sent words.'), { type: 'picture', attrs: { file: 'picture-1.png' } }) }],
+  ));
+  const back = readReturn(file, 'book-1');
+  assert.equal(back.takenOut, 1);
+  const current = doc(para('Sent words.'), picture);
+  const planned = planChapter({ current, base: back.sections[0].base.text, returned: back.sections[0].theirs.text });
+  assert.equal(planned.changes.length, 1);
+  assert.deepEqual(apply(planned, { 1: true }).content.at(-1), picture);
+});

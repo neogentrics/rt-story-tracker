@@ -64,7 +64,7 @@ class PressReturns {
       ...(title ? [{ key: `${item.id}:title`, chapter: item.title, title: true, loses: false, ...title }] : []),
       ...(made?.changes ?? []).map((change) => ({ ...change, key: `${item.id}:${change.id}`, chapter: item.title })),
     ]);
-    return { bookId, title: back.title, note: back.note, missing, changes, sign };
+    return { bookId, title: back.title, note: back.note, takenOut: back.takenOut ?? 0, missing, changes, sign };
   }
 
   // `choices` says for each change whether to take it. With none at all, what came back is thrown away.

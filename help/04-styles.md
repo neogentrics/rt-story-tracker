@@ -1,6 +1,6 @@
 # Styles and letters
 
-The Table button puts a table in a chapter. Inside one it adds and takes away rows and columns, and turns the heading row on or off. Tab moves to the next cell. Tables go into Word, PDF, e-book and the other exports. RT Press can’t take them yet.
+The Table button puts a table in a chapter. Inside one it adds and takes away rows and columns, and turns the heading row on or off. Tab moves to the next cell. Tables go into Word, PDF, e-book and the other exports. RT Press takes them from 2.11.0.
 
 Insert picture puts a PNG or JPEG on the page, from a file or from the chapter’s attachments. It is kept with the chapter’s attachments, encrypted like the rest, and goes into Word, PDF, e-book and the other exports.
 

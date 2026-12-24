@@ -40,6 +40,7 @@ export async function openPressReturnDialog({ api, bookId, onApplied, onError })
       ? 'Struck-through words are what’s here now; underlined words are from RT Press. Each chapter as it is now is kept in Earlier Versions.'
       : 'No words came back changed.'),
     review.missing ? el('p', { class: 'trip-warning' }, `${review.missing} changed in RT Press ${review.missing === 1 ? 'is' : 'are'} no longer in this book.`) : null,
+    review.takenOut ? el('p', { class: 'trip-warning' }, `Tables or pictures taken out in RT Press: ${review.takenOut}. They’re still here; take them out yourself if you want that.`) : null,
     el('div', { class: 'trip-changes' }, ...rows),
     el('div', { class: 'dialog-actions' }, ...(review.changes.length ? [discard] : []), later, apply));
 

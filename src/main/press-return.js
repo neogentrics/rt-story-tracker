@@ -17,7 +17,11 @@ const PLAIN_NODES = new Set(['text', 'hardBreak', 'paragraph', 'heading', 'bulle
 const BAD = 'That isn’t a book RT Press sent back.';
 
 const str = (value, max = 500) => (typeof value === 'string' ? value.slice(0, max) : '');
-const textOf = (section) => toText(section?.document && typeof section.document === 'object' ? section.document : { content: [] });
+// Tables and pictures can't be changed in Press, so they're left out of what's compared and stay where they are here.
+const FIXED = new Set(['table', 'picture']);
+const blocksOf = (section) => (Array.isArray(section?.document?.content) ? section.document.content : []);
+const textOf = (section) => toText({ content: blocksOf(section).filter((block) => !FIXED.has(block?.type)) });
+const fixedIn = (section) => blocksOf(section).filter((block) => FIXED.has(block?.type)).length;
 
 // Reads the whole file, since Press deletes it once it's answered. Only the words come out of it, as Markdown.
 function readReturn(file, bookId) {
@@ -34,8 +38,11 @@ function readReturn(file, bookId) {
   const { sections, return: back } = json ?? {};
   if (json?.format !== 1 || json.id !== bookId || !Array.isArray(sections) || !Array.isArray(back?.base) || sections.length > MAX_SECTIONS) throw new Error(BAD);
   const before = new Map(back.base.filter((section) => typeof section?.id === 'string').map((section) => [section.id, section]));
+  // A table or picture that was there and isn't now was taken out in Press. The author is told, and takes it out here if wanted.
+  const takenOut = sections.reduce((sum, section) => sum + Math.max(0, fixedIn(before.get(section?.id)) - fixedIn(section)), 0);
   return {
     bookId,
+    takenOut,
     title: str(json.title),
     note: str(back.note, MAX_NOTE),
     sections: sections
@@ -49,6 +56,8 @@ function readReturn(file, bookId) {
 
 // The block as Press would have it: no looks it doesn't hold, so that an underline never reads as an edit.
 function asPress(node) {
+  // Compared as nothing at all, so it's never offered as a change.
+  if (FIXED.has(node.type)) return { type: 'paragraph' };
   const copy = { ...node };
   if (copy.marks) copy.marks = copy.marks.filter((mark) => HELD.has(mark.type));
   if (copy.attrs?.textAlign) copy.attrs = { ...copy.attrs, textAlign: null };

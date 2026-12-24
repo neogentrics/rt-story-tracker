@@ -34,11 +34,18 @@ function detailsOf(details) {
   return kept;
 }
 
-const holds = (node, type) => node?.type === type || Boolean(node?.content?.some((child) => holds(child, type)));
+// A picture goes as its own entry in the zip, and the page names it (RT Press reads this from 2.11.0).
+function pressDocument(node, pictures) {
+  if (node.type === 'picture') {
+    pictures.set(node.file.href, node.file.data);
+    return { type: 'picture', attrs: { file: node.file.href, ...(node.attrs.alt ? { alt: node.attrs.alt } : {}) } };
+  }
+  return node.content ? { ...node, content: node.content.map((child) => pressDocument(child, pictures)) } : node;
+}
 
-function sectionOf(section) {
+function sectionOf(section, pictures) {
   if (section.type === 'part') return { type: 'part', id: section.id, title: section.title };
-  return { type: 'chapter', id: section.id, title: section.title, ...(section.role ? { role: section.role } : {}), document: section.document };
+  return { type: 'chapter', id: section.id, title: section.title, ...(section.role ? { role: section.role } : {}), document: pressDocument(section.document, pictures) };
 }
 
 // The book as `book.json` says it, and its cover's bytes if it has one. `send`, when it is there, is what the author chose when
@@ -50,12 +57,9 @@ function rtbookOf(project, id, { send = null } = {}) {
   const chosen = send ? cleanSend(send) : null;
   const sections = chosen ? applySend(book.sections, chosen) : book.sections;
   if (!sections.some((section) => section.type === 'chapter')) throw new Error('This book has no chapters yet. Add one first.');
-  // RT Press doesn't read a table yet, so it says so here rather than losing one there.
-  for (const [type, plural] of [['table', 'tables'], ['picture', 'pictures']]) {
-    const found = sections.find((section) => holds(section.document, type));
-    if (found) throw new Error(`RT Press can’t take ${plural} yet, and “${found.title}” has one. Take it out, or export the book as a Word file instead.`);
-  }
   const cover = book.cover ? { name: `cover.${book.cover.extension}`, data: book.cover.data } : null;
+  const pictures = new Map();
+  const written = sections.map((section) => sectionOf(section, pictures));
   const json = {
     format: FORMAT,
     id: book.id,
@@ -63,17 +67,18 @@ function rtbookOf(project, id, { send = null } = {}) {
     language: book.language,
     details: detailsOf(book.details),
     ...(cover ? { cover: { type: book.cover.type, file: cover.name, width: book.cover.width, height: book.cover.height } } : {}),
-    sections: sections.map(sectionOf),
+    sections: written,
     ...(chosen ? { bundle: bundleOf(chosen) } : {}),
   };
-  return { json, cover, generated: project.now(), details: book.details, sections: book.sections };
+  return { json, cover, pictures, generated: project.now(), details: book.details, sections: book.sections };
 }
 
 // The file's bytes. A picture is already squeezed, so it's stored as it is.
 function toRtbook(project, id, options = {}) {
-  const { json, cover, generated } = rtbookOf(project, id, options);
+  const { json, cover, pictures, generated } = rtbookOf(project, id, options);
   const files = { 'book.json': [strToU8(JSON.stringify(json)), { level: 6 }] };
   if (cover) files[cover.name] = [new Uint8Array(cover.data), { level: 0 }];
+  for (const [name, data] of pictures) files[name] = [new Uint8Array(data), { level: 0 }];
   return Buffer.from(zipSync(files, { mtime: generated }));
 }
 
