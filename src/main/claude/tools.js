@@ -1,13 +1,14 @@
 'use strict';
 // What Claude can ask for, and the one place it's decided what it gets. Every call is checked again from the start: that the connector
 // is on, that a project without a password is open, that its level allows what's asked, and that what's named is there to be seen.
-// Nothing here deletes, moves or renames a project, and nothing reaches outside the open project.
+// Nothing here deletes. The rest of what the app does, for Claude, is in actions.js.
 const { atLeast, levelLabel } = require('../../shared/claude');
 const { findNode } = require('../../shared/outline');
 const { cleanValues, formatNumber, parseRecord, parseType } = require('../../shared/records');
 const { example, formatDate, parseDate, readCalendar } = require('../../shared/calendar');
 const { matchesIn } = require('../../shared/find');
 const { toDocument } = require('../../shared/text');
+const { createActions } = require('./actions');
 const { forClaude, live, notesOf, plan, recordParts } = require('./changes');
 const { ToolError, documentFrom, documentText } = require('./text');
 
@@ -32,8 +33,8 @@ const NEEDS = {
 };
 const CAN = {
   read: 'You can read and search. You can’t suggest or change anything.',
-  suggest: 'You can read, and suggest changes with the suggest tools. The writer accepts or rejects them later. You can’t change or add anything yourself.',
-  write: 'You can read, suggest, change words and record values, and add chapters and records. You can never delete or move anything. A record under canon lock only gets suggestions.',
+  suggest: 'You can read, and suggest changes with the suggest tools. The writer accepts or rejects them later. When they ask, you can also send a finished book to RT Press, export copies, back up and add comments. You can’t change the story yourself.',
+  write: 'You can read, suggest, change words and record values, add, rename and move, keep the catalog, send a book to RT Press and export. You can never delete anything or see what’s in the Trash. A record under canon lock only gets suggestions.',
 };
 
 const string = (value, what, limit) => {
@@ -52,7 +53,7 @@ const snippet = (text, { start, end }) => `${start > SNIPPET ? '…' : ''}${text
 
 // `space()` is the workspace. `hold(itemId)` waits until the window isn't being typed in there, and gives back what lets it go again,
 // told what happened. `tell(event)` lets the window know of something that didn't need holding.
-function createTools({ space, access, changes, hold, tell }) {
+function createTools({ space, access, changes, hold, tell, app, waitMs }) {
   function gate(wanted = 'read') {
     if (!access.on) throw new ToolError(SAY.off);
     const workspace = space();
@@ -449,7 +450,9 @@ function createTools({ space, access, changes, hold, tell }) {
     },
   };
 
-  const tools = { ...reading, ...writing };
+  const actions = createActions({ gate, access, space, changes, holding, tell, app, string, titleOf, reasonOf, waitMs });
+  const atOnce = { ...reading, ...actions.now };
+  const tools = { ...atOnce, ...writing, ...actions.inTurn };
   // One change at a time, so two can't both be waiting on the same page.
   let line = Promise.resolve();
 
@@ -457,7 +460,7 @@ function createTools({ space, access, changes, hold, tell }) {
     if (!Object.hasOwn(tools, method)) throw new ToolError('Unknown tool.');
     const given = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
     try {
-      if (Object.hasOwn(reading, method)) return tools[method](given);
+      if (Object.hasOwn(atOnce, method)) return await tools[method](given);
       const turn = line.then(() => tools[method](given));
       line = turn.catch(() => {});
       return await turn;

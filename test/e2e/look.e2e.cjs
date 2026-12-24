@@ -298,15 +298,16 @@ const PASSWORD = 'nine quiet lanterns';
   await set({ theme: 'light', surface: 'solid' });
   assert.deepEqual(metal, await flatOnPage(), 'the page keeps its shadow, and its title and words are drawn as in Solid');
 
-  // The measuring has to catch what it's for: a highlight far too bright for a dark theme, and frosting that lets too much through.
+  // The measuring has to catch what it's for: dark panels under a look's dark words, and frosting that lets too much through.
+  // Metallic's bars are pale in every theme (recon-theme 0.12.0), so a black panel under its words is the fault.
   await set({ theme: 'dark', surface: 'metallic' });
   await window.evaluate(() => {
     const worse = new CSSStyleSheet();
-    worse.replaceSync(':root:root:root:root[data-surface="metallic"] * { --m-top: #fff; --m-top-2: #fff; --m-low: #fff; --m-band: #fff; }');
+    worse.replaceSync('html[data-surface="metallic"] :is(.column.column, .room-header.room-header) { background: #000 !important; }');
     window.worse = worse;
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, worse];
   });
-  assert.ok((await measure(window, { rows: '.row-title', title: '.bar-title h1' })).failures.length > 0, 'white layers over a dark theme must show as unreadable');
+  assert.ok((await measure(window, { rows: '.row-title', title: '.bar-title h1' })).failures.length > 0, 'black panels under Metallic’s dark words must show as unreadable');
   // Looking twice must not let a real fault through.
   assert.ok((await confirmed('with a fault made on purpose', { rows: '.row-title' })).failures.length > 0, 'a real fault is still there the second time');
   await window.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== window.worse); });

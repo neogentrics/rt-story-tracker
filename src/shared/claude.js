@@ -4,8 +4,8 @@
 const LEVELS = [
   { id: 'off', label: 'Off', does: 'Claude can’t see this project.' },
   { id: 'read', label: 'Read only', does: 'Claude can read and search its books and records. Nothing can change.' },
-  { id: 'suggest', label: 'Suggest', does: 'Claude can read, and suggest changes. They wait in a list for you to accept or reject.' },
-  { id: 'write', label: 'Read and write', does: 'Claude changes the words itself, and may add chapters and records. It can never delete or move anything. A record under canon lock only gets suggestions. This goes back to Suggest when you close the app.' },
+  { id: 'suggest', label: 'Suggest', does: 'Claude can read, and suggest changes that wait for you to accept or reject. When you ask, it can also send a finished book to RT Press, export copies, back up and add comments.' },
+  { id: 'write', label: 'Read and write', does: 'Claude changes things itself: words, records, names, where things are, and the book catalog. It can never delete anything. A record under canon lock only gets suggestions. This goes back to Suggest when you close the app.' },
 ];
 const LEVEL_IDS = LEVELS.map((level) => level.id);
 const levelLabel = (id) => (LEVELS.find((level) => level.id === id) ?? LEVELS[0]).label;

@@ -158,7 +158,7 @@ open the app from *System Settings → Privacy & Security*.
 | **The `.rtstory` file** | A whole project in one encrypted file, to move or back up. Double-click to open |
 | **Picks up where you left off** | Reopens the project and chapter you were in |
 | **Private by default** | Every project is encrypted on your own computer |
-| **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, as you choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
+| **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, and do what you would: send a book to RT Press, export, rename, move and more, never delete. You choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
 | **RT Markdown Reader** | Send a document here, or open a chapter or a book there. Link the two apps once, or don't: it works either way. A locked project is never sent |
 | **Password lock** | Lock any project, and without your password or recovery key its files are a garbled mess, backups included. Trust a computer, add an authenticator, and lock by hand or when you step away |
 | **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project: what it reads then goes to Anthropic through Claude’s own app |

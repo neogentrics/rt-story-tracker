@@ -80,6 +80,30 @@ Claude is told to make it in smaller pieces.
 A project with a password is never reachable, so the lock is unaffected. Closing the project or the app ends Claude's
 reach at once. Claude's work doesn't count as you using the app.
 
+## Doing what the writer can (4.5.0)
+
+The owner’s rule of 24 December 2026 ([issue 152](https://github.com/neogentrics/rt-story-tracker/issues/152)): Claude covers just
+about everything the app does, from Claude Desktop alone, for someone whose hands are full. It may now move and rename. It
+never deletes; password projects, author-only notes and the Trash stay out of reach. The actions are in
+`src/main/claude/actions.js`.
+
+| Level | Besides reading and changing text |
+|---|---|
+| Read only | The catalog, book details, comments, bookmarks; show a page, read it aloud; open another project Claude was let into |
+| Suggest | Send to RT Press, export, save the Universe Bible, back up, send a copy to RT Markdown Reader, add a comment |
+| Read and write | Rename, move, add and copy; book status and details, to-dos, goals, done marks, ideas, ready-made record kinds, frozen versions; replace everywhere; put back its own changes and accept a suggestion |
+
+- **Sending and exporting are at Suggest**, not Read and write, because they leave the story as it is, and Read and write falls
+  back to Suggest when the app closes. Asking by voice still works the next day.
+- **Send to RT Press** answers with the question first, and sends only when called again with `confirmed: true`. It doesn’t wait
+  for RT Press: RT Press asks before opening, Claude may be the one to answer through RT Press’s connector, and waiting would
+  leave both stuck.
+- **Exports** go to *RT Story Tracker exports* in Documents, under a new name each time, so Claude is never given a path to write to.
+- **Undo** takes back changes, not additions: taking an addition away is moving it to the Trash.
+- **Left out**: deleting, the Trash, passwords and locking, Claude’s own level and App Link, anything that needs the writer to pick
+  a file, printing, earlier versions, and settings. **Not yet**: calendar and custom record kinds, the Timeline’s arranging, sources
+  and citations, changes sent back by RT Press, and new projects.
+
 ## Not in 3.13
 
 AI assist inside this app, choosing another AI service, and using a Claude sign-in there (all in 4.1). Reaching a project

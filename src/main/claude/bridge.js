@@ -25,6 +25,11 @@ const reads = { readOnlyHint: true };
 const adds = { readOnlyHint: false, destructiveHint: false };
 const edits = { readOnlyHint: false, destructiveHint: true };
 
+const bookId = string('The book’s id, as get_project gives it.');
+const anyId = (what) => string(`The id of ${what}, as get_project gives it.`);
+const yesNo = (description) => ({ type: 'boolean', description });
+const press = 'Send a finished book to RT Press, to be set up for print. Call it first without confirmed: it answers with the question to ask and what the book holds. Only after the writer says yes, call it with confirmed true. It returns at once. If RT Press then asks whether to open the book, answer with the rt-press connector’s get_app and answer_question if you have it.';
+
 const TOOLS = [
   { name: 'get_project', description: 'The project that’s open in RT Story Tracker: what you may do in it, its books and chapters with their ids, and its kinds of record. Start here.', inputSchema: object({}), annotations: reads },
   { name: 'read_chapter', description: 'A chapter’s saved text.', inputSchema: object({ chapter_id: chapterId }, ['chapter_id']), annotations: reads },
@@ -38,6 +43,44 @@ const TOOLS = [
   { name: 'edit_record', description: 'Change one part of a record yourself. Only where the writer chose Read and write. A record under canon lock gets a suggestion instead. For notes give old_text and new_text; for a field or the name give value.', inputSchema: object({ record_id: recordId, field, value, old_text: oldText, new_text: newText, reason }, ['record_id', 'field']), annotations: edits },
   { name: 'add_chapter', description: 'Add a new chapter at the end of a book or a part. Only where the writer chose Read and write.', inputSchema: object({ book_id: string('The id of a book or a part, as get_project gives it.'), title: string('The chapter’s title.'), text: string('Its text. A blank line starts a new paragraph.'), reason }, ['book_id', 'title']), annotations: adds },
   { name: 'add_record', description: 'Add a new record of a kind the project has. Only where the writer chose Read and write.', inputSchema: object({ kind_id: string('The kind’s id, as get_project gives it.'), name: string('The record’s name.'), fields: { type: 'object', description: 'Field names with their values.' }, notes: string('Notes. A blank line starts a new paragraph.'), reason }, ['kind_id', 'name']), annotations: adds },
+  { name: 'get_catalog', description: 'Every book in the open project: status, words, which chapters are done, to-dos and where each was sent.', inputSchema: object({}), annotations: reads },
+  { name: 'get_book_details', description: 'A book’s details: author, description, ISBNs, dedication and the rest.', inputSchema: object({ book_id: bookId }, ['book_id']), annotations: reads },
+  { name: 'get_reading_order', description: 'The books in publication order and in story order.', inputSchema: object({}), annotations: reads },
+  { name: 'list_comments', description: 'The writer’s comments on a chapter.', inputSchema: object({ chapter_id: chapterId }, ['chapter_id']), annotations: reads },
+  { name: 'list_bookmarks', description: 'The bookmarks in the open project.', inputSchema: object({}), annotations: reads },
+  { name: 'list_kind_templates', description: 'Ready-made sets of record kinds that can be added.', inputSchema: object({}), annotations: reads },
+  { name: 'press_status', description: 'Whether RT Press is there, and what became of the last book sent to it.', inputSchema: object({}), annotations: reads },
+  { name: 'list_projects', description: 'The projects the writer has let you into. Works with no project open.', inputSchema: object({}), annotations: reads },
+  { name: 'open_project', description: 'Open another project the writer has let you into.', inputSchema: object({ project_id: string('As list_projects gives it.') }, ['project_id']), annotations: adds },
+  { name: 'show', description: 'Bring a chapter or a record up on the writer’s screen.', inputSchema: object({ id: anyId('a chapter or a record') }, ['id']), annotations: adds },
+  { name: 'read_aloud', description: 'Have the app read a chapter aloud to the writer.', inputSchema: object({ chapter_id: chapterId }, ['chapter_id']), annotations: adds },
+  { name: 'stop_reading_aloud', description: 'Stop the reading aloud.', inputSchema: object({}), annotations: adds },
+  { name: 'send_to_press', description: press, inputSchema: object({ book_id: bookId, confirmed: yesNo('True only after the writer has said the book is finished and ready to be sent.') }, ['book_id']), annotations: adds },
+  { name: 'export_book', description: 'Save a copy of a book, a chapter or the whole project as a file, in the writer’s Documents. Never writes over an earlier copy.', inputSchema: object({ id: anyId('a book, a chapter or the project'), format: { type: 'string', enum: ['docx', 'pdf', 'epub', 'md', 'html', 'odt', 'rtf', 'txt', 'xml'] } }, ['id', 'format']), annotations: adds },
+  { name: 'export_universe_bible', description: 'Save everything that is canon as one file in the writer’s Documents.', inputSchema: object({}), annotations: adds },
+  { name: 'export_everything', description: 'Save the whole project as ordinary files in a new folder in the writer’s Documents.', inputSchema: object({}), annotations: adds },
+  { name: 'open_in_reader', description: 'Send a copy of a chapter or a book to RT Markdown Reader.', inputSchema: object({ id: anyId('a chapter or a book') }, ['id']), annotations: adds },
+  { name: 'backup_now', description: 'Back up to the folder the writer chose.', inputSchema: object({}), annotations: adds },
+  { name: 'add_comment', description: 'Add a comment to a chapter, without changing its words. Begin it with “Bookmark:” to make a bookmark.', inputSchema: object({ chapter_id: chapterId, text: string('The comment.') }, ['chapter_id', 'text']), annotations: adds },
+  { name: 'rename', description: 'Rename the project, a series, a book, a part, a chapter or a kind of record. A record is renamed with edit_record. Only where the writer chose Read and write.', inputSchema: object({ id: anyId('what to rename'), title: string('The new name.'), reason }, ['id', 'title']), annotations: edits },
+  { name: 'move', description: 'Move a chapter, part, book or series. Only where the writer chose Read and write.', inputSchema: object({ id: anyId('what to move'), into_id: anyId('where it goes: a book, part, series or the project'), before_id: anyId('what it goes before there; leave out to put it at the end'), reason }, ['id', 'into_id']), annotations: edits },
+  { name: 'add_series', description: 'Add a new series. Only where the writer chose Read and write.', inputSchema: object({ title: string('Its name.'), reason }, ['title']), annotations: adds },
+  { name: 'add_book', description: 'Add a new book. Only where the writer chose Read and write.', inputSchema: object({ title: string('Its title.'), series_id: anyId('a series; leave out for none'), reason }, ['title']), annotations: adds },
+  { name: 'add_part', description: 'Add a new part to a book. Only where the writer chose Read and write.', inputSchema: object({ book_id: bookId, title: string('Its title.'), reason }, ['book_id', 'title']), annotations: adds },
+  { name: 'duplicate', description: 'Copy a book or a chapter. Only where the writer chose Read and write.', inputSchema: object({ id: anyId('a book or a chapter'), reason }, ['id']), annotations: adds },
+  { name: 'mark_chapter_done', description: 'Mark a chapter done, or not done. Only where the writer chose Read and write.', inputSchema: object({ chapter_id: chapterId, done: yesNo('False to unmark it.') }, ['chapter_id']), annotations: edits },
+  { name: 'set_book_status', description: 'Set where a book stands: Planning, Drafting, Revising and so on. Only where the writer chose Read and write.', inputSchema: object({ book_id: bookId, status: string('The status.') }, ['book_id', 'status']), annotations: edits },
+  { name: 'set_book_details', description: 'Change some of a book’s details. Only where the writer chose Read and write.', inputSchema: object({ book_id: bookId, details: { type: 'object', description: 'Names with their new values, as get_book_details gives them.' } }, ['book_id', 'details']), annotations: edits },
+  { name: 'set_word_goal', description: 'Set the word goal of a chapter or of the project. 0 takes it off. Only where the writer chose Read and write.', inputSchema: object({ id: anyId('a chapter or the project'), words: { type: 'integer', minimum: 0 } }, ['id', 'words']), annotations: edits },
+  { name: 'add_todo', description: 'Add a to-do to a book, or to the project. Only where the writer chose Read and write.', inputSchema: object({ text: string('What to do.'), book_id: anyId('a book; leave out for the project') }, ['text']), annotations: adds },
+  { name: 'tick_todo', description: 'Tick a to-do, or untick it. Only where the writer chose Read and write.', inputSchema: object({ todo_id: string('As get_catalog gives it.'), book_id: anyId('its book; leave out for a to-do of the project'), done: yesNo('False to untick it.') }, ['todo_id']), annotations: edits },
+  { name: 'jot_idea', description: 'Keep a story idea for later. Only where the writer chose Read and write.', inputSchema: object({ text: string('The idea.'), title: string('A short name; leave out to use its first line.') }, ['text']), annotations: adds },
+  { name: 'add_record_kind', description: 'Add ready-made kinds of record. Only where the writer chose Read and write.', inputSchema: object({ template_id: string('As list_kind_templates gives it.') }, ['template_id']), annotations: adds },
+  { name: 'freeze_record', description: 'Keep a frozen version of a record for one book, in a kind that keeps versions. Only where the writer chose Read and write.', inputSchema: object({ record_id: recordId, book_id: bookId }, ['record_id', 'book_id']), annotations: adds },
+  { name: 'replace_all', description: 'Replace words everywhere in a book or the whole project. Ask the writer first, and tell them how many places changed. Only where the writer chose Read and write.', inputSchema: object({ find: string('The words to find.'), replace_with: string('The words to put there.'), book_id: anyId('a book; leave out for the whole project'), match_case: yesNo('Only the same capitals.'), whole_word: yesNo('Only whole words.'), reason }, ['find', 'replace_with']), annotations: edits },
+  { name: 'list_changes', description: 'What you have changed, and the suggestions still waiting. Only where the writer chose Read and write.', inputSchema: object({}), annotations: reads },
+  { name: 'undo_change', description: 'Put back one of your own changes. Additions stay: only the writer takes those away. Only where the writer chose Read and write.', inputSchema: object({ change_id: string('As list_changes gives it.') }, ['change_id']), annotations: edits },
+  { name: 'accept_suggestion', description: 'Accept a waiting suggestion, only when the writer says to. Only where the writer chose Read and write.', inputSchema: object({ suggestion_id: string('As list_changes gives it.') }, ['suggestion_id']), annotations: edits },
 ];
 
 function version() {

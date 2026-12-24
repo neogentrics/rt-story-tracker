@@ -23,10 +23,11 @@ export function levelChooser({ id, level, onChoose }) {
   return { nodes: [el('label', { class: 'field' }, el('span', {}, 'In this project, Claude may'), select), says], show };
 }
 
-const WHAT = { chapter: 'Changed', record: 'Changed', 'added-chapter': 'Added this chapter', 'added-record': 'Added this record' };
+const WHAT = { chapter: 'Changed', record: 'Changed', 'added-chapter': 'Added this chapter', 'added-record': 'Added this record', 'added-item': 'Added this', renamed: 'Renamed', moved: 'Moved' };
+const KINDS = { record: 'Record', chapter: 'Chapter', part: 'Part', book: 'Book', series: 'Series', project: 'Project', recordtype: 'Kind of record' };
 const VIA = { accepted: 'A suggestion you accepted', putback: 'You put a change back', claude: '' };
 
-const place = (entry) => [entry.kind === 'record' ? 'Record' : 'Chapter', entry.where, entry.label].filter(Boolean).join(' · ');
+const place = (entry) => [KINDS[entry.kind] ?? 'Chapter', entry.where, entry.label].filter(Boolean).join(' · ');
 
 function compare(entry) {
   if (entry.before === undefined) return null;

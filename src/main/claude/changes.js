@@ -11,6 +11,13 @@ const { ToolError, applyChange, documentText } = require('./text');
 
 const MAX_WAITING = 200;
 
+// Where something stands: in what, and before which of the others there.
+function placeOf(project, id) {
+  const item = project.getItem(id);
+  const rows = project.listChildren(item.parentId).filter((row) => !row.trashedAt);
+  return { parentId: item.parentId, beforeId: rows[rows.findIndex((row) => row.id === id) + 1]?.id ?? null };
+}
+
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const mark = (body) => crypto.createHash('sha256').update(JSON.stringify(toDocument(body), (key, value) => (value === null ? undefined : value))).digest('hex');
 
@@ -149,6 +156,35 @@ class Changes {
     this.log.add('changes', { ...this.stamp(), itemId, what, reason, via: 'claude' });
   }
 
+  // A chapter’s whole text written again, for a change made in several places at once. Put back like any change to a chapter.
+  rewrite(itemId, body, { old, new: next, reason }) {
+    const { project } = this;
+    return project.db.transaction(() => {
+      const item = live(project, itemId, 'chapter');
+      if (!item) throw new ToolError('That chapter is in the Trash, or gone.');
+      const versionId = project.keepVersion(item, 'claude');
+      project.putItem({ id: item.id, body });
+      this.log.add('changes', { ...this.stamp(), itemId: item.id, reason, via: 'claude', what: 'chapter', versionId, after: mark(body), old, new: next });
+    })();
+  }
+
+  renamed(itemId, before, after, reason) {
+    const { project } = this;
+    project.db.transaction(() => {
+      project.putItem({ id: itemId, title: after });
+      this.log.add('changes', { ...this.stamp(), itemId, what: 'renamed', via: 'claude', reason, before, after });
+    })();
+  }
+
+  moved(itemId, parentId, beforeId, reason) {
+    const { project } = this;
+    project.db.transaction(() => {
+      const before = placeOf(project, itemId);
+      project.moveItem(itemId, { parentId, beforeId });
+      this.log.add('changes', { ...this.stamp(), itemId, what: 'moved', via: 'claude', reason, before, after: placeOf(project, itemId) });
+    })();
+  }
+
   suggestion(id) {
     const found = this.log.get('suggestions', String(id));
     if (!found) throw new Error('That suggestion has gone.');
@@ -183,9 +219,26 @@ class Changes {
       this.log.update('changes', { ...change, undone: project.now().toISOString() });
       return { itemId: change.itemId };
     };
-    if (change.what === 'added-chapter' || change.what === 'added-record') {
+    if (change.what.startsWith('added')) {
       if (live(project, change.itemId)) this.space.trashItem(change.itemId);
       return { ...done(), removed: true };
+    }
+    if (change.what === 'renamed' || change.what === 'moved') {
+      const item = live(project, change.itemId);
+      if (!item) throw new Error('That is in the Trash, or gone.');
+      const now = change.what === 'renamed' ? item.title : placeOf(project, item.id);
+      if (!same(now, change.after) && !anyway) return { confirm: 'changed', title: item.title };
+      return project.db.transaction(() => {
+        if (change.what === 'renamed') project.putItem({ id: item.id, title: change.before });
+        else {
+          // Where it stood before may have gone since: then it goes to the end of where it was.
+          const { parentId, beforeId } = change.before;
+          if (!live(project, parentId)) throw new Error('Where it was is in the Trash, or gone.');
+          const still = beforeId && live(project, beforeId)?.parentId === parentId ? beforeId : null;
+          project.moveItem(item.id, { parentId, beforeId: still });
+        }
+        return done();
+      })();
     }
     if (change.what === 'chapter') {
       const item = live(project, change.itemId, 'chapter');
@@ -221,7 +274,7 @@ class Changes {
       const item = project.getItem(entry.itemId);
       if (!item) return { title: 'Something that has been removed', where: '', kind: isRecord ? 'record' : 'chapter', gone: true };
       const record = item.kind === 'record';
-      return { title: item.title, where: record ? project.getItem(item.parentId)?.title ?? '' : bookOf(item.id), kind: record ? 'record' : 'chapter', gone: project.isHidden(item.id) };
+      return { title: item.title, where: record ? project.getItem(item.parentId)?.title ?? '' : bookOf(item.id), kind: record ? 'record' : item.kind, gone: project.isHidden(item.id) };
     };
     const suggestions = this.log.list('suggestions').map((entry) => {
       const isRecord = entry.kind === 'record';
@@ -240,7 +293,10 @@ class Changes {
     const changes = this.log.list('changes', 200).map((entry) => {
       const parts = entry.what === 'record' ? recordParts(project, entry.itemId) : null;
       let words = {};
+      const titled = (id) => project.getItem(id)?.title ?? '';
       if (entry.what === 'chapter') words = { before: entry.old, after: entry.new };
+      else if (entry.what === 'renamed') words = { before: entry.before, after: entry.after };
+      else if (entry.what === 'moved') words = { before: titled(entry.before.parentId), after: titled(entry.after.parentId) };
       else if (parts) words = { before: wordsFor(project, parts, entry, entry.before), after: wordsFor(project, parts, entry, entry.after) };
       return { id: entry.id, itemId: entry.itemId, at: entry.at, what: entry.what, via: entry.via, reason: entry.reason, undone: entry.undone ?? '', ...about(entry, entry.what.endsWith('record')), label: parts ? labelOf(parts, entry) : '', ...words };
     });

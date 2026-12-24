@@ -5,13 +5,21 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-## [4.4.1] - 2026-12-24
+## [4.5.0] - 2026-12-24
 
 ### In short
+- **Ask Claude to do it.** With Claude Desktop or Claude Code connected, say “Send my book to RT Press”, export, rename, move and more.
 - **Light, Dark or Auto** is its own choice now, beside fourteen colours.
 - **The looks are drawn again.** The bars look quite different, mostly in Metallic, Holographic, Neon Glow, Retro CRT and Carbon.
 
+### Added
+- **Send to RT Press by asking Claude.** It asks whether the book is finished and ready, and sends it once you say yes. RT Press 2.16.0, connected to Claude too, can be told to open it.
+- **Claude can do most of what you do**: export a book or the whole project, save the Universe Bible, back up, rename, move, add and copy, set a book’s status and details, keep to-dos and word goals, mark chapters done, add comments and ideas, replace words everywhere, open and read aloud a chapter, open another project you’ve let it into, and put back its own changes.
+- Claude never deletes anything, and never reaches a project with a password, the Trash, or what’s for you alone on a record. Help, under Connect Claude, lists what it can’t do.
+
 ### Changed
+- At Suggest, Claude can now send, export, back up and add comments when you ask. Changing the story still needs Read and write.
+- At Read and write, Claude may now rename and move.
 - The shared Recon Towers theme is updated (recon-theme v0.12.0). The twenty-six themes are now fourteen colour families, each with a light and a dark version. “Same as this computer” is now Auto.
 - Some themes were replaced, and yours is moved for you: Dusk to Plum, Aero to Storm, and Evergreen to Forest. The app says so once.
 - High Contrast has a light version as well as a dark one.

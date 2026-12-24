@@ -2,8 +2,30 @@
 
 Claude Desktop and Claude Code on this computer can work with the project you have open. Turn Connect Claude on in Preferences, under AI and Claude, and add it to the one you use. It needs an installed copy of this app, and it works only while the app is open. What Claude reads goes to Anthropic through Claude’s own app.
 
-Each project starts closed to Claude. The Claude button at the top, or Claude under File then This Project, is where you choose Read only, Suggest, or Read and write. A project with a password is never shared, and neither is anything on a record that’s for you alone.
+Each project starts closed to Claude. The Claude button at the top, or Claude under File then This Project, is where you choose Read only, Suggest, or Read and write. A project with a password is never shared, and neither is anything on a record that’s for you alone, or in the Trash.
 
 Suggestions wait in that window until you accept or reject them. What Claude changed itself is listed there too, with Put it back. A changed chapter also keeps an earlier version, and a change waits while you’re typing in the same place.
+
+## What you can ask for
+
+**At Read only:** find and read chapters and records, say what’s left to do, show you a page, read a chapter aloud, and open another project you’ve let Claude into.
+
+**At Suggest, also:** send a finished book to RT Press, export a book, chapter or project, save the Universe Bible, back up, open something in RT Markdown Reader, and add a comment.
+
+**At Read and write, also:** change words and records, replace words everywhere, add, rename, move and copy, set a book’s status and details, keep to-dos and word goals, mark chapters done, jot down an idea, and accept a suggestion or put back one of its own changes.
+
+To send a book, say “Send my book to RT Press.” Claude asks whether it’s finished and ready, and sends it once you say yes. RT Press then asks whether to open it. With RT Press connected to Claude too, you can answer by voice; otherwise click Open there.
+
+Copies Claude saves go in the RT Story Tracker exports folder in your Documents.
+
+## What Claude can’t do
+
+- **Delete anything**, or see or empty the Trash. Deleting is yours.
+- **Passwords and locking**, and choosing how much Claude may do, or linking apps.
+- **Bring files in** (Import, Find My Files, Book Folder, Notion, pictures, covers, recordings): you pick the files.
+- **Print**, which needs a click in the print window, and saving a file for RT Press, which asks about a password.
+- **Earlier versions** of a chapter, which Claude isn’t shown.
+- **Not yet:** setting up the calendar or your own kinds of record, arranging the Timeline, sources and citations, the changes RT Press sends back, and starting a new project.
+- **How the app looks:** themes, fonts, the toolbar, keys and other settings.
 
 [Open the AI and Claude settings](#do=preferences:ai) to set up the connection to Claude.

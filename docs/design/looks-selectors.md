@@ -36,7 +36,7 @@ Crystal Sapphire (`data-crystal="sapphire"`) isn't offered.
 `looks-fit.css` takes the finish's shine off the buttons when the computer asks for more contrast, or for less transparency
 with Glass: `buttons.css` leaves it on. That's for `recon-theme` to change, and the rule here can go then.
 
-## Colour families and the bars (4.4.1, v0.12.0)
+## Colour families and the bars (4.5.0, v0.12.0)
 
 The themes come in fourteen families with a light and a dark theme each; `mode` in the settings is `light`, `dark` or `auto`. A
 theme that a release took out is moved by the list’s aliases, and said once (`theme-note.js`).
