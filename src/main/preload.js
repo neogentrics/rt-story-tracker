@@ -44,6 +44,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   importLocked: (input) => call('project:importLocked', input),
   aboutApp: () => call('app:about'),
   openLink: (id) => call('app:openLink', id),
+  bibleChoices: () => call('bible:choices'),
+  saveBible: (input) => call('bible:save', input),
   copyDetails: () => call('app:copyDetails'),
   whatsNew: (onStart) => call('app:whatsNew', onStart),
   linkStatus: (options) => call('link:status', options),

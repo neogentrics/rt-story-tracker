@@ -282,6 +282,22 @@ async function preview(workspace, input) {
   await showPdf(file);
 }
 
+// The Universe Bible: everything that is canon, in one file the author picks.
+async function saveBible(workspace, window, input) {
+  const space = workspace();
+  const { universeBible } = require('./export/bible');
+  const title = space.open().title();
+  const made = universeBible({ project: space.open(), records: space.records, title, when: new Date().toLocaleDateString('en-CA') }, input ?? {});
+  const { canceled, filePath } = await whileChoosing(space, () => dialog.showSaveDialog(window(), {
+    title: 'Save the Universe Bible',
+    defaultPath: `${safeName(title)} - Universe Bible.md`,
+    filters: [{ name: 'Markdown', extensions: ['md'] }],
+  }));
+  if (canceled || !filePath) return null;
+  fs.writeFileSync(filePath, made.markdown);
+  return { file: filePath, records: made.records, skipped: made.skipped, events: made.events };
+}
+
 // A set of records. Only the printable part of each is ever in the pages, and a record that has none to print is counted, not
 // guessed at. It goes to a file the author picks, or to the viewer.
 async function printRecords(workspace, window, input) {
@@ -685,6 +701,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:getVersion', (id) => workspace().records.getVersion(id));
   handle('records:correct', (input) => workspace().records.correct(input));
   handle('records:print', busy(unlocked((input) => printRecords(workspace, window, input))));
+  handle('bible:choices', unlocked(() => require('./export/bible').bibleChoices(workspace().open())));
+  handle('bible:save', busy(unlocked((input) => saveBible(workspace, window, input))));
   handle('records:importFiles', () => chooseRecordFiles(window));
   handle('records:importFolder', () => chooseRecordFolder(window));
   handle('records:importDatabase', (index) => recordImporter.loadDatabase(index));

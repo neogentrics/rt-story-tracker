@@ -22,6 +22,7 @@ import { openTrash } from './trash.js';
 import { WritingRoom } from './writing-room.js';
 import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
 import '../main/core/whats-new/whats-new.js'; // sets window.RTWhatsNew
+import { openBible } from './bible-dialog.js';
 import { forms } from './forms.js';
 
 const api = window.storyTracker;
@@ -571,6 +572,19 @@ async function pressImport() {
   else window.alert(words);
 }
 
+async function showBible() {
+  const held = room;
+  const fail = (text) => (room ? room.showMessage(text) : window.alert(text));
+  if (!held) return window.alert('Open a project first.');
+  try {
+    await held.flush();
+    if (room !== held || document.querySelector('#lock-screen, dialog[open]')) return;
+    await openBible({ api, onError: fail });
+  } catch (error) {
+    fail(error.message);
+  }
+}
+
 let whatsNew = null;
 let whatsNewDialog = null;
 
@@ -594,6 +608,7 @@ function onMenu(command) {
   if (command === 'reading-book') room?.readingMode.toggleBook();
   if (command === 'library') leaveRoom();
   if (command === 'whats-new') run(() => showWhatsNew());
+  if (command === 'bible') showBible();
   if (command === 'catalog') showCatalog();
   if (command === 'whats-left') showWhatsLeft();
   if (command === 'press-import') pressImport();

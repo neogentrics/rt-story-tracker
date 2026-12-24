@@ -76,6 +76,7 @@ const GROUPS = [
       { id: 'preferences', command: 'preferences', does: 'Preferences', keys: 'CmdOrCtrl+,' },
       { id: 'helpCenter', command: 'help-center', does: 'Help Center', keys: 'F1' },
       { id: 'tutorial', command: 'tutorial', does: 'Tutorial', keys: '' },
+      { id: 'bible', command: 'bible', does: 'Universe Bible', keys: '' },
       { id: 'whatsNew', command: 'whats-new', does: 'What’s New', keys: '' },
       { id: 'firstStart', command: 'first-start', does: 'Start over with the first-start question', keys: '' },
       { id: 'shortcuts', command: 'shortcuts', does: 'Keyboard Shortcuts', keys: '' },
