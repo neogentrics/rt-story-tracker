@@ -5,8 +5,14 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-24
+
+### In short
+- **Jump anywhere.** Ctrl+T finds a chapter or record, and Ctrl+K finds a command.
+- **A book can come back from RT Press**, and books with pictures and tables can be sent to it.
+- **Help you can search**, and a formatting bar you can arrange.
+
 ### Added
-- The themes shared with the other Recon Towers apps are updated (0.10.0).
 - **Tables and pictures go to RT Press** (2.11.0 or later), instead of the book being refused.
 - **A book can come back from RT Press** (2.12.0 or later). Each change is shown beside what’s here, and nothing changes until you take it.
 - **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
@@ -16,6 +22,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Changed
 - Look Up a Record now has Ctrl+D, since Ctrl+K opens the command palette. A key you chose yourself stays as it is.
+- The themes shared with the other Recon Towers apps are updated (0.10.0).
 
 ## [4.3.0] - 2026-12-24
 

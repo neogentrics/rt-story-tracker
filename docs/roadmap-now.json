@@ -1,8 +1,12 @@
 {
   "now": {
-    "title": "4.3 is out: pictures and tables on the page",
-    "note": "4.3.0 is the latest release, out on 24 December 2026: pictures and tables go on the page and into the exports, with bookmarks and cleaner pasting. Older versions can’t open a project once this one has, so update every computer. Claude and AI is now 4.4 and waits for the owner’s go. Next: two computers, files kept in step, and changes sent back from RT Press once RT Press can send them.",
+    "title": "4.4 is out: find your way around",
+    "note": "4.4.0 is the latest release, out on 24 December 2026: jump to any chapter, record or command from the keyboard, search the Help Center, arrange the formatting bar, and take a book back from RT Press. Claude and AI is now 4.5 and waits for your go. Next: two computers and files kept in step.",
     "items": [
+      {
+        "title": "4.4.0: find your way around",
+        "text": "Ctrl+T opens a chapter or record by a few letters of its name, and Ctrl+K lists every command. Help has numbered guides with a search. The formatting bar can be arranged. A book can come back from RT Press (2.12.0 or later), and books with pictures or tables can be sent to it."
+      },
       {
         "title": "4.3.0: pictures and tables on the page",
         "text": "Put a PNG or JPEG, or a table, in a chapter; both go into Word, PDF, e-books and the other exports. Bookmarks mark a place to jump back to. A list pasted from Word stays a list. RT Press can’t take a table or a picture yet."
@@ -143,7 +147,7 @@
   },
   "waiting": {
     "title": "A test and {decisions} decisions",
-    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, bringing your own Notion timeline and places into 3.14 and checking the report, trying 3.15.0’s spelling marks on Windows and Mac, and the decisions below."
+    "text": "Your own tests of Records and printing on Windows and Mac, a real power cut during a lock, bringing your whole Notion export into 4.2 and checking its report, trying 3.15.0’s spelling marks on Windows and Mac, and the decisions below."
   },
   "questions": [
     {
@@ -180,7 +184,7 @@
     },
     {
       "q": "Were these features taken from RT Markdown Reader?",
-      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.6 to v4.8, and wider v3.15 and v4.1. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
+      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.3, v4.4, v4.8 and v4.9, and wider v3.15 and v4.5. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",
