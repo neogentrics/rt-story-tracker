@@ -115,15 +115,20 @@ test('settings survive anything in the file', () => {
   assert.deepEqual(cleanSettings(null), DEFAULT_SETTINGS);
   assert.deepEqual(cleanSettings({ theme: 'nope', pageFont: 'constructor', textSize: 900, pageWidth: 'wide' }), DEFAULT_SETTINGS);
   assert.equal(cleanSettings({ theme: 'plum' }).theme, 'plum');
-  assert.equal(cleanSettings({ theme: 'system' }).theme, 'system');
+  assert.deepEqual([cleanSettings({ theme: 'system' }).theme, cleanSettings({ theme: 'system' }).mode], ['light', 'auto']);
   assert.equal(cleanSettings({ spellcheck: false }).spellcheck, false);
   assert.ok(PAGE_FONTS.georgia);
 
   const root = tempDir();
   fs.writeFileSync(path.join(root, 'settings.json'), 'not json');
   const settings = new Settings(root);
-  assert.equal(settings.values.theme, 'system');
+  assert.deepEqual([settings.values.theme, settings.values.mode], ['light', 'auto']);
   settings.save({ theme: 'sepia', textSize: 20 });
+  assert.equal(settings.values.mode, 'light', 'a theme picked by itself is shown as it is');
+  settings.save({ mode: 'auto' });
+  assert.deepEqual([settings.values.theme, settings.values.mode], ['sepia', 'auto']);
+  settings.save({ textSize: 20 });
+  assert.equal(settings.values.mode, 'auto', 'another change leaves light or dark alone');
   assert.equal(new Settings(root).values.theme, 'sepia');
   assert.equal(new Settings(root).values.textSize, 20);
 });
@@ -153,8 +158,8 @@ test('High Contrast is always Solid, every other theme takes any look, and the c
     for (const chosen of Object.keys(LOOKS)) assert.equal(surfaceFor(name, chosen), theme.flat ? 'solid' : chosen, `${name} with ${chosen}`);
   }
   assert.equal(surfaceFor('system', 'metallic'), 'metallic');
-  assert.deepEqual([THEMES.light.label, THEMES.dark.label], ['Paper', 'Night']);
-  assert.deepEqual(Object.keys(THEMES).filter((name) => THEMES[name].flat), ['contrast']);
+  assert.deepEqual([THEMES.light.label, THEMES.dark.label], ['Recon (light)', 'Recon (dark)']);
+  assert.deepEqual(Object.keys(THEMES).filter((name) => THEMES[name].flat), ['contrast-light', 'contrast']);
 });
 
 // The names the Recon Towers apps share for their colours. These are the ones this app has a colour for. ROADMAP.md lists the others.

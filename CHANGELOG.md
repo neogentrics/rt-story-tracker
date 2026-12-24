@@ -5,6 +5,18 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-24
+
+### In short
+- **Light, Dark or Auto** is its own choice now, beside fourteen colours.
+- **The looks are drawn again.** The bars look quite different, mostly in Metallic, Holographic, Neon Glow, Retro CRT and Carbon.
+
+### Changed
+- The shared Recon Towers theme is updated (recon-theme v0.12.0). The twenty-six themes are now fourteen colour families, each with a light and a dark version. “Same as this computer” is now Auto.
+- Some themes were replaced, and yours is moved for you: Dusk to Plum, Aero to Storm, and Evergreen to Forest. The app says so once.
+- High Contrast has a light version as well as a dark one.
+- In Metallic and Holographic the bars and side panels are always pale, and in Neon Glow, Retro CRT and Carbon always dark, whatever the colours.
+
 ## [4.4.0] - 2026-12-24
 
 ### In short

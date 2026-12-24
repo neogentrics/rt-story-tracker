@@ -1,10 +1,9 @@
 import { PAGE_FONTS, THEMES, UI_FONTS, surfaceFor } from '../shared/themes.js';
 import { applyToolbar } from './toolbar-dialog.js';
-import { applyChoice } from './shared/theme/picker.js';
+import { applyChoice, followSystem } from './shared/theme/picker.js';
 import { lists, pageStack } from './appearance.js';
 import { shadeFor } from './colour-marks.js';
 
-const dark = window.matchMedia('(prefers-color-scheme: dark)');
 let current = null;
 // The fonts the person added, once the window has them (app.js sets it before the first screen).
 let added = null;
@@ -18,6 +17,8 @@ function setColors(theme) {
   set('--on-bar', theme.onBar);
   set('--accent', theme.accent);
   set('--on-accent', theme.onAccent);
+  set('--accent-2', theme.accent2);
+  set('--del-text', theme.delText);
   set('--link', theme.link);
   set('--desk', theme.desk);
   set('--desk-image', theme.deskStops ? `linear-gradient(135deg, ${theme.deskStops.join(', ')})` : 'none');
@@ -42,11 +43,11 @@ function setColors(theme) {
 export function applyLook(settings) {
   current = settings;
   applyToolbar(settings.toolbar);
-  const name = settings.theme === 'system' ? (dark.matches ? 'dark' : 'light') : settings.theme;
-  // The shared theme puts on the page what it styles by (data-theme, data-tone, data-surface, data-crystal, data-font); the colours the
-  // app's own styles use come from setColors.
-  const look = surfaceFor(name, settings.surface);
-  applyChoice(document.documentElement, { theme: name, look, crystal: settings.crystal, font: settings.font }, lists, added);
+  // The shared theme puts on the page what it styles by (data-theme, data-tone, data-mode, data-surface, data-crystal, data-font),
+  // and says which theme that is: with Auto, the light or the dark one of the family. The colours the app's own styles use come from
+  // setColors.
+  const look = surfaceFor(settings.theme, settings.surface);
+  const { theme: name } = applyChoice(document.documentElement, { theme: settings.theme, mode: settings.mode, look, crystal: settings.crystal, font: settings.font }, lists, added);
   setColors(THEMES[name]);
   shadeFor(name, look);
   const style = document.documentElement.style;
@@ -56,6 +57,6 @@ export function applyLook(settings) {
   style.setProperty('--page-width', `${settings.pageWidth}rem`);
 }
 
-dark.addEventListener('change', () => {
-  if (current?.theme === 'system') applyLook(current);
+followSystem(() => {
+  if (current?.mode === 'auto') applyLook(current);
 });

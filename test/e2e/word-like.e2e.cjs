@@ -380,8 +380,8 @@ const LINES = ['Marked: lined struck lowered raised end.', 'Depth one.', 'Depth 
           return { line: style.outlineStyle, ring: style.boxShadow };
         }));
         // High Contrast keeps its own marks.
-        if (theme !== 'contrast') assert.notEqual(on.ring, off.ring, `${theme}, ${look}: on is ringed or pressed in`);
-        if (look !== 'solid' && theme !== 'contrast') assert.deepEqual([on.line, off.line], ['solid', 'none'], `${theme}, ${look}: on has a line round it`);
+        if (!theme.startsWith('contrast')) assert.notEqual(on.ring, off.ring, `${theme}, ${look}: on is ringed or pressed in`);
+        if (look !== 'solid' && !theme.startsWith('contrast')) assert.deepEqual([on.line, off.line], ['solid', 'none'], `${theme}, ${look}: on has a line round it`);
         const result = await measure(window, { 'style button': '.format-bar .style-tool', 'letter buttons': '.format-bar .tool.face-bold, .format-bar .tool.face-italic, .format-bar .tool.face-underline, .format-bar .tool.face-strike, .format-bar .tool.face-script' });
         assert.deepEqual(result.failures, [], `${theme}, ${look}, ${size.width}x${size.height}`);
         assert.deepEqual(result.counts, { 'style button': 1, 'letter buttons': 6 }, `${theme}, ${look}, ${size.width}x${size.height}: all were measured`);

@@ -5,6 +5,7 @@ import { IdleClock } from '../shared/idle.js';
 import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
 import { applyLook, useAddedFonts } from './look.js';
+import { showThemeNote } from './theme-note.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
@@ -770,6 +771,7 @@ async function start() {
   if (!openedWithFile && document.body.dataset.state === 'ready') {
     // After an update, what changed comes first; the other questions wait until it's closed.
     await showWhatsNew(true).catch(() => {});
+    await showThemeNote(api).catch(() => {});
     await askFirstStartQuestion();
     // Link all is asked next, once, and the Tutorial waits for the answer.
     await offerLinkAll(api);

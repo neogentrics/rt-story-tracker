@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const tool = require('./tool.cjs');
+const pickTheme = require('./pick-theme.cjs');
 const { THEMES } = require('../../src/shared/themes');
 const asDrawn = (hex) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
@@ -50,11 +51,11 @@ async function typeOnPage(window, text) {
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="plum"]');
+  await pickTheme(window, 'plum');
   await window.selectOption('#pref-page-font', 'literata');
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'plum');
   await window.waitForFunction(() => document.documentElement.style.getPropertyValue('--page-font').includes('Literata'));
-  assert.equal(await cssVar(window, '--sheet'), '#4d0f28');
+  assert.equal(await cssVar(window, '--sheet'), THEMES.plum.sheet);
   const loaded = await window.evaluate(async () => {
     await document.fonts.load("18px 'Literata'");
     return document.fonts.check("18px 'Literata'");
@@ -64,12 +65,12 @@ async function typeOnPage(window, text) {
   // Glass goes with any theme, and High Contrast stays solid.
   await window.click('#pref-picker [data-sec="looks"] .rt-opt[data-value="glass"]');
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="contrast"]');
+  await pickTheme(window, 'contrast');
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'solid');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="slate"]');
+  await pickTheme(window, 'slate');
   await window.waitForFunction(() => document.documentElement.dataset.surface === 'glass');
   await window.click('#pref-picker [data-sec="looks"] .rt-opt[data-value="solid"]');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="plum"]');
+  await pickTheme(window, 'plum');
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'plum');
 
   // Your own words.
@@ -147,7 +148,7 @@ async function typeOnPage(window, text) {
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="blue"]');
+  await pickTheme(window, 'blue');
   await window.click('#pref-close');
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'blue');
   assert.equal(await window.$eval('.comment-text', (node) => getComputedStyle(node).color), asDrawn(THEMES.blue.ink));
@@ -156,7 +157,7 @@ async function typeOnPage(window, text) {
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
   await window.click('#prefs-tab-appearance');
-  await window.click('#pref-picker [data-sec="colours"] .rt-opt[data-value="plum"]');
+  await pickTheme(window, 'plum');
   await window.click('#pref-close');
   await window.waitForFunction(() => document.documentElement.dataset.theme === 'plum');
   assert.match(await window.textContent('.comment-quote'), /Marit walked/);

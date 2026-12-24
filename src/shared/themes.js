@@ -22,28 +22,43 @@ const alertFor = ({ tone, flat, colours }) => {
 // By id, in the order the picker lists them.
 const THEMES = Object.fromEntries(DATA.themes.map((theme) => [
   theme.id,
-  { label: theme.label, tone: theme.tone, group: theme.group, ...(theme.flat ? { flat: true } : {}), aliases: theme.aliases, swatch: theme.swatch, ...theme.colours, ...alertFor(theme) },
+  { label: theme.label, tone: theme.tone, group: theme.group, ...(theme.flat ? { flat: true } : {}), aliases: theme.aliases, ...(theme.replaces ? { replaces: theme.replaces } : {}), swatch: theme.swatch, ...theme.colours, ...alertFor(theme) },
 ]));
 const THEME_GROUPS = DATA.groups;
 
 // Saved names that meant something else before this app took the shared themes in (3.13): its own Evergreen is the shared
-// Evergreen Soft, and Evergreen is now another green. The names that mean one theme everywhere are the list's own aliases.
+// Evergreen Soft. The names that mean one theme everywhere are the list's own aliases, which also hold the themes that a release
+// of the shared themes took out (recon-theme 0.12.0).
 const RENAMED = { evergreen: 'evergreen-soft' };
-// Which set of theme names saved settings use. Settings with none are from before, and are moved over once.
-const THEME_NAMES = 2;
+// Which set of theme names saved settings use. Settings with a lower one are written again once they've been read.
+const THEME_NAMES = 3;
+// Settings from before this set were saved before the shared themes.
+const BEFORE_SHARED = 2;
+// Light, dark, or what the computer is set to. The colours come in families with a theme for each.
+const MODES = ['light', 'dark', 'auto'];
 
-// A saved theme as one of today's: itself, the one an older name meant, or the computer's own choice if the name is unknown.
+const themeNamed = (saved) => DATA.themes.find((theme) => theme.id === saved) ?? DATA.themes.find((theme) => theme.aliases.includes(saved));
+
+// A saved theme as one of today's: itself, the one an older name meant, or the first if the name is unknown.
 function resolveTheme(saved) {
-  if (saved === 'system') return saved;
-  const found = DATA.themes.find((theme) => theme.id === saved || theme.aliases.includes(saved));
-  return found ? found.id : 'system';
+  return themeNamed(saved)?.id ?? 'light';
 }
 
 // Settings saved before the shared themes: their theme's name is moved over, and someone who chose Aero, which used to be
 // see-through by itself, keeps that by getting the Glass look. They can change it afterwards like any other.
 function movedThemes(source) {
-  if (source.themeNames >= THEME_NAMES || typeof source.theme !== 'string') return source;
+  if (source.themeNames >= BEFORE_SHARED || typeof source.theme !== 'string') return source;
   return { ...source, theme: RENAMED[source.theme] ?? source.theme, ...(source.theme === 'aero' ? { surface: 'glass' } : {}) };
+}
+
+// The theme, light or dark, and the old name of a theme that has been replaced, so the author can be told once. Settings from
+// before there was a choice of light or dark keep the one their theme was; following the computer is now that choice.
+function themeChoice(source) {
+  const found = themeNamed(source.theme);
+  const mode = MODES.includes(source.mode) ? source.mode : found?.tone ?? 'auto';
+  const replaced = DATA.themes.some((theme) => theme.replaces?.includes(source.theme));
+  const notice = replaced ? source.theme : typeof source.themeNotice === 'string' && /^[a-z-]{0,40}$/.test(source.themeNotice) ? source.themeNotice : '';
+  return { theme: resolveTheme(source.theme), mode, themeNotice: notice };
 }
 
 const PAGE_FONTS = {
@@ -78,7 +93,10 @@ const UI_FONTS = {
 };
 
 const DEFAULT_SETTINGS = {
-  theme: 'system',
+  theme: 'light',
+  mode: 'auto',
+  // The old name of a theme that a release replaced, until the author has been told.
+  themeNotice: '',
   themeNames: THEME_NAMES,
   pageFont: 'georgia',
   uiFont: 'inter',
@@ -141,7 +159,7 @@ function cleanSettings(input) {
   };
   const known = (value, table, name) => (Object.hasOwn(table, value) ? value : DEFAULT_SETTINGS[name]);
   return {
-    theme: resolveTheme(source.theme),
+    ...themeChoice(source),
     themeNames: THEME_NAMES,
     pageFont: known(source.pageFont, PAGE_FONTS, 'pageFont'),
     uiFont: known(source.uiFont, UI_FONTS, 'uiFont'),

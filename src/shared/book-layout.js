@@ -217,7 +217,7 @@ function curlFrame(progress, { width, height, side = 'right' }) {
 // ---- The theme's own page, and a printed one ----------------------------------------------------------------------------------
 
 // Whether paper looks are drawn at all. High Contrast, forced colours and a request for more contrast show the theme's flat page.
-const paperAllowed = ({ theme, forcedColours = false, moreContrast = false } = {}) => theme !== 'contrast' && !forcedColours && !moreContrast;
+const paperAllowed = ({ theme, forcedColours = false, moreContrast = false } = {}) => !String(theme ?? '').startsWith('contrast') && !forcedColours && !moreContrast;
 const paperFor = (choice, context) => (paperAllowed(context) ? PAPERS[cleanPaper(choice)] : PAPERS.screen);
 
 module.exports = {

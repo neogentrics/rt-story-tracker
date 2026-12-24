@@ -25,7 +25,9 @@ class Settings {
   save(changes) {
     // Read aloud's settings are several, and a change names only the ones it changes.
     const readAloud = changes?.readAloud ? { readAloud: { ...this.values.readAloud, ...changes.readAloud } } : {};
-    this.values = cleanSettings({ ...this.values, ...changes, ...readAloud });
+    // A theme picked by itself is shown as it is: light or dark goes by it, unless the change says.
+    const mode = changes?.theme !== undefined && changes.mode === undefined ? { mode: '' } : {};
+    this.values = cleanSettings({ ...this.values, ...changes, ...mode, ...readAloud });
     this.write();
     return this.values;
   }

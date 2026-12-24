@@ -19,9 +19,9 @@ shared files. That list, name by name, is now in `recon-theme`'s own notes.
 |---|---|
 | `src/renderer/shared/theme/` | A copy of the shared `theme` module. **Never edited here** |
 | `theme.lock` | The tag, the commit and a hash of each file. `test/theme.test.mjs` fails if a copy differs |
-| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.5.0` (add `--check` to only compare) |
+| `scripts/theme-sync.mjs` | Takes the module in at a tag: `node scripts/theme-sync.mjs v0.12.0` (add `--check` to only compare) |
 | `scripts/theme-data.mjs` | Makes `src/shared/theme-data.json` from the copied `themes.json` and `theme.css`. The sync runs it. The same test fails if the file falls behind |
-| `src/renderer/page-styles.css` | What the window is built with: the app's styles, `glass.css`, `metallic.css`, `crystal.css`, `looks-fit.css`, and `buttons.css` last |
+| `src/renderer/page-styles.css` | What the window is built with: the app's styles, `fonts.css`, the shared `looks.css` (every look and the buttons), then `looks-fit.css` |
 | `src/renderer/looks-fit.css` | What this app's own styles need on top of the shared Looks |
 
 The sync copies the whole module. Building and testing need no access to `recon-theme`.
@@ -35,6 +35,16 @@ Crystal Sapphire (`data-crystal="sapphire"`) isn't offered.
 
 `looks-fit.css` takes the finish's shine off the buttons when the computer asks for more contrast, or for less transparency
 with Glass: `buttons.css` leaves it on. That's for `recon-theme` to change, and the rule here can go then.
+
+## Colour families and the bars (4.4.1, v0.12.0)
+
+The themes come in fourteen families with a light and a dark theme each; `mode` in the settings is `light`, `dark` or `auto`. A
+theme that a release took out is moved by the list’s aliases, and said once (`theme-note.js`).
+
+Some looks paint the bars and side panels pale or dark whatever the theme is, and give them `--text` and `--text-soft`.
+`looks-fit.css` points this app’s own names for words on a bar at those. The looks also use `--accent-2` and `--del-text`,
+which only `theme.css` defines: `theme-data.mjs` reads them, and `setColors` puts them on the page. Without `--accent-2`, Neon
+Glow leaves the side panels unpainted.
 
 ## The themes
 

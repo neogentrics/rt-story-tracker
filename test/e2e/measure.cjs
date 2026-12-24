@@ -137,7 +137,7 @@ async function measure(window, groups, { inset = 0 } = {}) {
         }
       }
       // High Contrast keeps its own plain buttons.
-      if (node.matches(buttons) && document.documentElement.dataset.theme !== 'contrast') {
+      if (node.matches(buttons) && !document.documentElement.dataset.theme.startsWith('contrast')) {
         const at = node.getBoundingClientRect();
         const point = (px, py) => [...pixels.getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1).data.slice(0, 3)];
         const middle = [at.left + at.width / 2, at.top + at.height / 2];
