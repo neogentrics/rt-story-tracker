@@ -6,8 +6,8 @@
 // `themes`, `looks` and `fonts` are the parsed themes.json, looks.json and fonts.json. `choice` is
 //   { theme: 'dark', look: 'crystal', crystal: false, font: 'theme' }
 // and onChange(choice) is called with the whole new choice each time a person picks something: save it as your own setting.
-// applyChoice(root, choice, lists) puts a choice on the page (data-theme, data-tone, data-surface, data-crystal, data-font); the
-// picker calls it for you, and your app calls it again at start with what it saved. Colours and looks are separate: every look
+// applyChoice(root, choice, lists) puts a choice on the page (data-theme, data-tone, data-surface, data-crystal, data-font). The picker
+// does not call it: your app does, in onChange and again at start with what it saved. Colours and looks are separate: every look
 // works over every theme, so picking one never changes the other.
 //
 // It draws with the theme's own tokens and the .rt-* classes of picker.css, builds everything with the DOM (no HTML strings, so a
@@ -62,7 +62,8 @@ export function applyChoice(root, choice, lists, userFonts = null) {
   return c;
 }
 
-const el = (tag, props = {}, ...kids) => {
+/** Build an element (theme-button.js uses it too). */
+export const el = (tag, props = {}, ...kids) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;

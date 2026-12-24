@@ -24,14 +24,14 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
   const files = Object.keys(lock.pieces.theme.files);
-  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json']) assert.ok(files.includes(name), name);
+  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json', 'look-check.js', 'looks.css', 'preferences.js', 'ribbon.js', 'settings.css', 'shell-check.js', 'shell.css', 'shell.js', 'theme-button.js', 'tips.js']) assert.ok(files.includes(name), name);
   // The six families of font, each with its licence beside it.
   const families = ['atkinson-hyperlegible-next', 'inter', 'jetbrains-mono', 'lexend', 'literata', 'opendyslexic'];
   for (const family of families) {
     assert.ok(files.includes(`fonts/${family}/LICENSE.txt`), `${family} keeps its licence`);
     assert.ok(files.some((name) => name.startsWith(`fonts/${family}/`) && name.endsWith('.woff2')), family);
   }
-  assert.equal(files.length, 22 + families.length * 4, 'the 22 files above and four for each family: nothing else came in');
+  assert.equal(files.length, 32 + families.length * 4, 'the 32 files above and four for each family: nothing else came in');
 });
 
 test('theme: an edited, missing or added file is caught', () => {

@@ -50,6 +50,12 @@
 .rt-error { margin: 6px 0 0; padding: 6px 10px; font-size: 13px; color: var(--del-text); border: 1px solid var(--del-text); border-radius: 8px; }
 .rt-error[hidden] { display: none; }
 
+/* The Theme button and its pop-up (theme-button.js). The pop-up is a .popover, so every look dresses it; two classes here, to win over an app's own .popover. */
+.rt-themebtn { display: inline-flex; align-items: center; gap: 6px; width: auto; white-space: nowrap; }
+.rt-themebtn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; }
+.rt-themepop.popover { position: fixed; inset: auto; margin: 0; box-sizing: border-box; padding: 16px 18px; overflow: hidden auto; overscroll-behavior: contain; color: var(--text); background-color: var(--page); border: 1px solid var(--chrome-border); border-radius: 12px; }
+.rt-themepop.popover:not(:popover-open) { display: none; }
+
 @media (forced-colors: active) {
   .rt-opt[aria-checked="true"] { outline: 2px solid Highlight; }
 }

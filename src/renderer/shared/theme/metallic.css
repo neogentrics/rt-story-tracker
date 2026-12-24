@@ -143,6 +143,10 @@
       box-shadow: inset 0 1px 1px var(--m-line-hi), inset -1px 0 0 var(--m-line-hi), 0 20px 50px -8px var(--m-deep);
     }
 
+    /* the quieter words on what floats over the window, a shade stronger, as in the other looks (v0.8.0): Night, Dusk and Mist fell to 4.6:1 */
+    &, .toolbar, .tabstrip, .sidebar, &:where([data-app="story-tracker"]) :where(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) { --m-muted: color-mix(in oklab, var(--muted) 70%, var(--text)); }   /* in each bar too: it has colours of its own */
+    :is(dialog.shortcuts, .popover, .find-bar, .palette),
+    &:where([data-app="story-tracker"]) :where(.dialog, .home-card, .popup-menu, .more-menu, .column-menu, .mention-pop, .record-picker, .page-find) { --muted: var(--m-muted); }
     /* small hints named .hint (RT Press's name): the quietest text colour falls just under AA on the brightest bands of a
        brushed dialog or pop-up in Night, Dusk and Mist, so they're set one step stronger. Reader names its own .hint-text,
        which this leaves alone. */

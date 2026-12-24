@@ -36,7 +36,7 @@
     }
     .tb-btn:not(.tb-primary, :disabled):hover,
     &:where([data-app="story-tracker"]) :is(.room-header, .library-bar) :is(.bar-button:not(.in-menu), .bar-primary):not(:disabled):hover,
-    &:where([data-app="story-tracker"]) :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet, :disabled):hover { filter: brightness(1.1); }
+    &:where([data-app="story-tracker"]) :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet, :disabled):hover { filter: brightness(1.05); }     /* no more: under white words it takes contrast away */
     /* held down: ringed in its words' colour */
     .tb-btn[aria-pressed="true"]:not(.tb-primary, :disabled),
     &:where([data-app="story-tracker"]) .format-bar button[aria-pressed="true"]:not(:disabled) { box-shadow: inset 0 0 0 2px var(--btn-ink), inset 0 3px 6px rgb(0 0 0 / 0.3); }
@@ -65,6 +65,10 @@
     &:where([data-app="story-tracker"]) .room-header .mode-tab.active { background-image: none; }
   }
   :root:root[data-surface="crystal"]:not([data-theme="contrast"]) {
+    /* the lit switch: Crystal shines away from its words, and here the words are --btn-ink, not the accent's own (#12: white on a
+       white shine fell to 2.9:1 with a pale accent from Customize Theme) */
+    .seg button.active,
+    &:where([data-app="story-tracker"]) .room-header .mode-tab.active { --c-words: oklch(from var(--btn-ink) clamp(0, calc((l - .6) * 1000), 1) 0 0); }
     .tb-btn:not(.tb-primary, .tb-round, .tb-play, :disabled):not(.speak-bar .tb-btn:has(> svg:only-child)),
     &:where([data-app="story-tracker"]) :is(.room-header, .library-bar) :is(.bar-button:not(.in-menu), .bar-primary):not(:disabled),
     &:where([data-app="story-tracker"]) :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet, :disabled) {
