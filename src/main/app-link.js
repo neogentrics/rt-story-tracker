@@ -134,8 +134,8 @@ class AppLink {
   // load and save keep { id: { name, key } }. ask({ id, name }) resolves true or false. open({ from, name, text, path,
   // attachments, kind, intent }) takes a document. status() says what the app is doing, as { state, line }, and facts is
   // { list(), get(name, params) } for what the app can tell a linked app. All three are optional.
-  constructor({ folder, dataDir, version, load, save, ask, open, returned = null, status = null, facts = null, platform = process.platform, id = APP_ID, name = APP_NAME }) {
-    Object.assign(this, { folder, dataDir, version, load, save, ask, open, returned, status, facts, platform, id, name });
+  constructor({ folder, dataDir, version, load, save, ask, open, returned = null, sentBack = null, status = null, facts = null, platform = process.platform, id = APP_ID, name = APP_NAME }) {
+    Object.assign(this, { folder, dataDir, version, load, save, ask, open, returned, sentBack, status, facts, platform, id, name });
     this.server = null;
     this.asking = false;
     this.declined = new Map();
@@ -212,6 +212,7 @@ class AppLink {
     if (method === 'pair') return this.pairRequest(params);
     if (method === 'open_document') return this.openRequest(params);
     if (method === 'return_document') return this.returnRequest(params);
+    if (method === 'send_back') return this.sendBackRequest(params);
     if (method === 'unlink') return this.unlinkRequest(params);
     if (method === 'status') return this.statusRequest(params);
     if (method === 'facts') return this.factsRequest(params);
@@ -275,6 +276,16 @@ class AppLink {
     if (typeof trip !== 'string' || typeof text !== 'string') throw new LinkError('bad_request', 'Give the trip and the text.');
     await this.returned({ fromId: from.id, trip, text });
     return { received: true };
+  }
+
+  // A book coming back from RT Press with its corrections. Answered once the person has seen it and the book was found.
+  async sendBackRequest(params) {
+    const from = this.caller(params);
+    const { book_id: bookId, path: file } = params;
+    if (!this.sentBack) throw new LinkError('unknown_method', `${this.name} doesn’t have that method.`);
+    if (typeof bookId !== 'string' || typeof file !== 'string') throw new LinkError('bad_request', 'Give the book’s id and the file.');
+    await this.sentBack({ fromId: from.id, bookId, path: file });
+    return { ok: true };
   }
 
   // What this app is doing, for a linked app. Always a short line and never any writing. An app that can't say answers idle.

@@ -5,3 +5,5 @@ File, then This Project, then Send to RT Press, or Send to RT Press on a finishe
 The last question names the book and asks Is this ready to send to RT Press? Nothing is sent until you say Yes. If RT Press is open and linked it asks you before it opens the book. If it isn’t open it is started with the book, and asks you then. If it isn’t on this computer you can get it, or save the book as a .rtbook file to open on another computer. The book is made in a private folder of this app’s and removed when the app closes. A project with a password is never sent.
 
 A book that reached RT Press has the day written down: under the book in the Book catalog, and in What’s left under Where this was sent.
+
+If you correct the book in RT Press, it can send it back. You’re asked first, then shown each change beside what’s here, and you take it or keep yours. Bold and italic come back with the words; underlining, colours and comments on words that didn’t change stay as they are. The two apps need to be linked, and the book’s project open.

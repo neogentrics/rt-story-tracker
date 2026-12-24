@@ -732,6 +732,7 @@ async function start() {
   api.onOpenFile((file) => openProjectFile(file));
   api.onInbox(() => documentsChanged());
   api.onTripReturned((chapterId) => room?.reviewTrip(chapterId));
+  api.onPressReturned((bookId) => room?.reviewPress(bookId));
   listenForVoiceDownload(api);
   watchForIdle();
   let openedWithFile = false;

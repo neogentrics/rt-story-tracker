@@ -6,6 +6,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ## [Unreleased]
 
 ### Added
+- **A book can come back from RT Press** (2.12.0 or later). Each change is shown beside what’s here, and nothing changes until you take it.
 - **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
 - **Command Palette** (View, Ctrl+K) lists every command by name, with its key.
 - **Customize Toolbar** (View): leave buttons off the formatting bar, reorder its groups, make the buttons smaller or show their names.

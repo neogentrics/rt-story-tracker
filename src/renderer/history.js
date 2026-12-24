@@ -15,6 +15,7 @@ const REASONS = {
   claude: 'Before a change by Claude',
   citations: 'Before citations were updated',
   reader: 'Before changes from RT Markdown Reader',
+  press: 'Before changes from RT Press',
 };
 
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

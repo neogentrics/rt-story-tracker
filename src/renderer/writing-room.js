@@ -1,5 +1,6 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
 import { openQuick } from './quick-dialog.js';
+import { openPressReturnDialog } from './press-return-dialog.js';
 import { openTripDialog } from './trip-dialog.js';
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
@@ -937,6 +938,16 @@ export class WritingRoom {
   async noticeReturns() {
     const [first] = await this.api.tripWaiting().catch(() => []);
     if (first) await this.reviewTrip(first);
+    const [book] = await this.api.pressWaiting().catch(() => []);
+    if (book) await this.reviewPress(book);
+  }
+
+  // A book RT Press sent back, one change at a time.
+  reviewPress(bookId) {
+    return this.attempt(async () => {
+      await this.flush();
+      await openPressReturnDialog({ api: this.api, bookId, onApplied: (outline) => this.afterReplace(outline), onError: (text) => this.showMessage(text) });
+    });
   }
 
   // A copy goes over, so nothing there comes back. A password-locked project refuses, and says why.

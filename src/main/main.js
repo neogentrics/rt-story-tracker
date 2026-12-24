@@ -137,6 +137,21 @@ async function askToLink({ name }) {
   return response === 0;
 }
 
+async function askPressReturn({ title, count }) {
+  const box = {
+    type: 'question',
+    message: `RT Press sent “${title}” back.`,
+    detail: `${count === 1 ? 'One chapter or part has' : `${count} chapters and parts have`} changes. Nothing in your book changes until you choose each one.`,
+    buttons: ['Look Now', 'Later', 'Don’t Accept'],
+    defaultId: 0,
+    cancelId: 2,
+    noLink: true,
+  };
+  if (mainWindow) mainWindow.focus();
+  const { response } = await (mainWindow ? dialog.showMessageBox(mainWindow, box) : dialog.showMessageBox(box));
+  return ['look', 'later', 'no'][response] ?? 'no';
+}
+
 // A Markdown or text file this app was started with, or handed: someone chose Open With, or another app did it for them.
 function takeWritingFile(file) {
   try {
@@ -235,6 +250,13 @@ function openLibrary() {
       // its own unless it's the one about Link all.
       mayOfferLinkAll: !selfTestFile && (app.isPackaged || !process.env.RTST_USER_DATA || process.env.RTST_LINKALL === '1'),
       onLinkAll: (step) => mainWindow?.webContents.send('link:allStep', step),
+      askReturn: askPressReturn,
+      onPressReturn: (bookId) => {
+        if (!mainWindow) return;
+        mainWindow.webContents.send('press:returned', bookId);
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.focus();
+      },
       onTrip: (chapterId) => {
         if (!mainWindow) return;
         mainWindow.webContents.send('trip:returned', chapterId);

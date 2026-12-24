@@ -6898,3 +6898,7 @@ button.tree-fold {
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
 }
+
+.press-note {
+  white-space: pre-wrap;
+}
