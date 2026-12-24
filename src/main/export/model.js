@@ -6,6 +6,7 @@ const { parseDetails } = require('../../shared/details');
 const { findNode } = require('../../shared/outline');
 const { toDocument } = require('../../shared/text');
 const { citeBook, sourcesOf } = require('../citations');
+const { withPictures } = require('./pictures');
 
 // Marks that only mean something inside the app: a comment, and the link from a name to its record.
 const APP_ONLY_MARKS = new Set(['comment', 'mention']);
@@ -20,22 +21,24 @@ function stripComments(node) {
   return copy;
 }
 
-function sectionsOf(project, node) {
+const chapterDocument = (project, title, body, held) => withPictures(project, title, stripComments(toDocument(body)), held);
+
+function sectionsOf(project, node, held) {
   return node.children.flatMap((child) => {
-    if (child.kind === 'part') return [{ type: 'part', id: child.id, title: child.title }, ...sectionsOf(project, child)];
+    if (child.kind === 'part') return [{ type: 'part', id: child.id, title: child.title }, ...sectionsOf(project, child, held)];
     if (child.kind !== 'chapter') return [];
     const item = project.getItem(child.id);
-    return [{ type: 'chapter', id: child.id, title: child.title, document: stripComments(toDocument(item.body)) }];
+    return [{ type: 'chapter', id: child.id, title: child.title, document: chapterDocument(project, child.title, item.body, held) }];
   });
 }
 
-function bookOf(project, node, projectDetails) {
+function bookOf(project, node, projectDetails, held) {
   const item = project.getItem(node.id);
   const details = { ...projectDetails, ...parseDetails(item.details) };
   const chapterOnly = node.kind === 'chapter';
   const sections = chapterOnly
-    ? [{ type: 'chapter', id: node.id, title: node.title, document: stripComments(toDocument(item.body)) }]
-    : sectionsOf(project, node);
+    ? [{ type: 'chapter', id: node.id, title: node.title, document: chapterDocument(project, node.title, item.body, held) }]
+    : sectionsOf(project, node, held);
   return {
     id: node.id,
     title: node.title,
@@ -57,6 +60,7 @@ function buildModel(project, { scope, id, citeStyle }) {
   const node = scope === 'project' ? outline : findNode(outline, id);
   if (!node) throw new Error("That isn't in this project.");
   const nodes = node.kind === 'chapter' ? [node] : booksIn(node);
+  const held = new Map();
   if (nodes.length === 0) throw new Error('There is nothing to export yet.');
   // Citations are worked out from the sources as they are now, and each book gets the list of the sources it cited.
   const cite = sourcesOf(project);

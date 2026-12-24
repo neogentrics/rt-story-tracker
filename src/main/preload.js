@@ -259,6 +259,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   fileToChapter: (id, bookId) => call('files:chapter', { id, bookId }),
   fileToRecord: (id, typeId) => call('files:record', { id, typeId }),
   addAttachments: (parentId) => call('attachments:add', parentId),
+  addPictures: (chapterId) => call('pictures:add', chapterId),
   previewAttachment: (id) => call('attachments:preview', id),
   saveAttachment: (id) => call('attachments:save', id),
   chooseImport: () => call('import:choose'),

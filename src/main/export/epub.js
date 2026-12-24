@@ -3,6 +3,7 @@
 // has to be the first file in the zip and stored uncompressed, or readers refuse it.
 const { strToU8, zipSync } = require('fflate');
 const { authorOf, copyrightLines, matterOf } = require('./model');
+const { picturesOf } = require('./pictures');
 const { SMALL_HEADINGS, TABLE_STYLE, documentHtml, escapeXml } = require('./text-formats');
 
 const STYLE = `
@@ -190,6 +191,7 @@ function opf(book, pages, modified, year) {
     '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>',
     '<item id="style" href="style.css" media-type="text/css"/>',
     ...(book.cover ? [`<item id="cover-image" href="cover.${book.cover.extension}" media-type="${book.cover.type}" properties="cover-image"/>`] : []),
+    ...picturesOf(book).map((picture, at) => `<item id="picture-${at + 1}" href="${picture.href}" media-type="${picture.type}"/>`),
     ...pages.map((item, at) => `<item id="p${at}" href="${item.name}" media-type="application/xhtml+xml"/>`),
   ];
   const navAt = pages.findIndex((item) => item.chapter || item.part);
@@ -205,7 +207,7 @@ function opf(book, pages, modified, year) {
 <dc:language>${escapeXml(book.language)}</dc:language>
 <meta property="dcterms:modified">${modified}</meta>
 <meta property="schema:accessMode">textual</meta>
-<meta property="schema:accessModeSufficient">textual</meta>
+${picturesOf(book).length ? '<meta property="schema:accessMode">visual</meta>\n' : ''}<meta property="schema:accessModeSufficient">textual</meta>
 <meta property="schema:accessibilityFeature">tableOfContents</meta>
 <meta property="schema:accessibilityFeature">readingOrder</meta>
 <meta property="schema:accessibilityHazard">none</meta>
@@ -231,6 +233,9 @@ const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 
 function toEpub(model) {
   const [book] = model.books;
+  // Each picture is a file of its own in an e-book.
+  const pictures = picturesOf(book);
+  for (const picture of pictures) picture.beside = true;
   const modified = model.generated.toISOString().replace(/\.\d+Z$/, 'Z');
   const pages = buildPages(book, model.year);
   const tree = contentsTree(pages);
@@ -243,6 +248,7 @@ function toEpub(model) {
     'OEBPS/style.css': strToU8(STYLE),
   };
   for (const item of pages) files[`OEBPS/${item.name}`] = strToU8(item.html);
+  for (const picture of pictures) files[`OEBPS/${picture.href}`] = [new Uint8Array(picture.data), { level: 0 }];
   if (book.cover) files[`OEBPS/cover.${book.cover.extension}`] = [new Uint8Array(book.cover.data), { level: 0 }];
   return Buffer.from(zipSync(files, { level: 6, mtime: model.generated }));
 }

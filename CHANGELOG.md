@@ -7,6 +7,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Added
 - **Edit, Paste as Plain Text** brings in only the words.
+- **Pictures in chapters.** Insert picture puts a PNG or JPEG on the page. It goes into Word, ODT, PDF, e-book, web page, Markdown and RTF, and plain text and XML say where it is. A book with a picture can’t be sent to RT Press yet.
 - **Tables in chapters.** The Table button puts one on the page, and it goes into Word, ODT, PDF, e-book, web page, Markdown, RTF, text and XML. Sending a book with a table to RT Press isn’t possible yet. Once this version has opened a project, older versions can’t.
 - **Bookmarks.** Edit, Add Bookmark marks a place; Edit, Bookmarks lists every one and takes you there.
 

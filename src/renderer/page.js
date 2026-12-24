@@ -10,6 +10,7 @@ import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { TOOLS, toolButton } from './format-tools.js';
 import { tableTools } from './table-tools.js';
+import { pictureTool } from './picture-tool.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
 import { chapterContent } from './page-schema.js';
@@ -150,6 +151,8 @@ export class Page {
     );
     const [history, marks, lists, ...rest] = groups;
     this.tableTools = tableTools(() => this.editor);
+    const picture = pictureTool({ editor: () => this.editor, chapterId: () => this.chapterId, failed: (error) => this.onError(error.message) });
+    this.tableTools.root.append(...picture.root.childNodes);
     return [history, styles, marks, colours, lists, this.tableTools.root, ...rest];
   }
 

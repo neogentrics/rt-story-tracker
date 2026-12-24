@@ -85,6 +85,12 @@ function inline(node, marks, out, context) {
     return;
   }
   if (name === 'img' || name === 'image') {
+    // One of this app's own, coming back from a trip, keeps its place. Others are counted as left out.
+    const own = context.page && /^rtst-picture:([0-9a-f-]{36})$/i.exec(node.attrs?.find((attribute) => attribute.name === 'src')?.value ?? '');
+    if (own) {
+      out.push({ type: 'picture', attrs: { attachment: own[1], alt: node.attrs.find((attribute) => attribute.name === 'alt')?.value ?? '' } });
+      return;
+    }
     context.pictures += 1;
     return;
   }
@@ -116,6 +122,27 @@ function paragraph(content, align) {
   return { type: 'paragraph', ...(align ? { attrs: { textAlign: align } } : {}), content: clean };
 }
 
+// A picture stands on a line of its own here, so the words around one in a paragraph are paragraphs before and after it.
+function paragraphsAround(content, align) {
+  const out = [];
+  let run = [];
+  const flush = () => {
+    const block = paragraph(run, align);
+    if (block) out.push(block);
+    run = [];
+  };
+  for (const node of content) {
+    if (node.type !== 'picture') {
+      run.push(node);
+      continue;
+    }
+    flush();
+    out.push(node);
+  }
+  flush();
+  return out;
+}
+
 // A list line or a quote holds paragraphs here, so a heading in one comes in as a paragraph. Its words are kept.
 const asParagraph = (block) => (block.type === 'heading'
   ? { type: 'paragraph', ...(block.attrs.textAlign ? { attrs: { textAlign: block.attrs.textAlign } } : {}), content: block.content }
@@ -126,6 +153,8 @@ function listOf(node, context) {
     .filter((child) => child.nodeName === 'li')
     .map((child) => {
       const content = blocksOf(child, context).map(asParagraph);
+      // A list line starts with words, even when a picture is all it holds.
+      if (content[0]?.type === 'picture') content.unshift({ type: 'paragraph' });
       return { type: 'listItem', content: content.length ? content : [{ type: 'paragraph' }] };
     });
   if (items.length === 0) return [];
@@ -163,8 +192,7 @@ function blocksOf(parent, context) {
   const out = [];
   let run = [];
   const flush = (align) => {
-    const block = paragraph(run, align);
-    if (block) out.push(block);
+    out.push(...paragraphsAround(run, align));
     run = [];
   };
   const parentAlign = alignOf(parent);
@@ -177,7 +205,7 @@ function blocksOf(parent, context) {
       continue;
     }
     flush(parentAlign);
-    if (name === 'table' && context.tables) {
+    if (name === 'table' && context.page) {
       out.push(...tableOf(node, context));
     } else if (name === 'hr') {
       out.push({ type: 'horizontalRule' });
@@ -201,8 +229,7 @@ function blocksOf(parent, context) {
     } else if (name === 'p') {
       const content = [];
       for (const child of node.childNodes ?? []) inline(child, [], content, context);
-      const block = paragraph(content, alignOf(node));
-      if (block) out.push(block);
+      out.push(...paragraphsAround(content, alignOf(node)));
     } else if (name === 'pre') {
       const text = textOf(node);
       for (const line of text.split('\n')) {

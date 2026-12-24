@@ -5,6 +5,7 @@ const { strFromU8, strToU8, unzipSync, zipSync } = require('fflate');
 const { onPaper } = require('../../shared/colour');
 const { TRIM_SIZES } = require('../../shared/details');
 const { PAGE_FONTS } = require('../../shared/themes');
+const { picturesOf, sizeIn } = require('./pictures');
 const { authorOf, copyrightLines, matterOf } = require('./model');
 const { escapeXml } = require('./text-formats');
 
@@ -66,6 +67,14 @@ function wordTable(node) {
 function blocks(node, options = {}) {
   const align = ALIGN[node.attrs?.textAlign];
   switch (node.type) {
+    case 'picture': {
+      const { width, height } = sizeIn(node.file, options.widest ?? 4.3);
+      return [new docx.Paragraph({
+        alignment: docx.AlignmentType.CENTER,
+        indent: { firstLine: 0 },
+        children: [new docx.ImageRun({ type: node.file.extension === 'png' ? 'png' : 'jpg', data: node.file.data, transformation: { width: Math.round(width * 96), height: Math.round(height * 96) }, altText: { title: node.attrs.alt || node.file.name, description: node.attrs.alt || '', name: node.file.name } })],
+      })];
+    }
     case 'table':
       return wordTable(node);
     case 'heading':
@@ -256,6 +265,10 @@ function odtInline(nodes = [], styles) {
 function odtBlock(node, styles) {
   const inside = (child) => odtBlock(child, styles);
   switch (node.type) {
+    case 'picture': {
+      const { width, height } = sizeIn(node.file, 4.3);
+      return `<text:p text:style-name="Centre"><draw:frame text:anchor-type="as-char" svg:width="${width.toFixed(3)}in" svg:height="${height.toFixed(3)}in"><draw:image xlink:href="Pictures/${node.file.href}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/><svg:title>${escapeXml(node.attrs.alt || node.file.name)}</svg:title></draw:frame></text:p>`;
+    }
     case 'table':
       return `<table:table><table:table-column table:number-columns-repeated="${widest(node)}"/>${node.content
         .map((row) => `<table:table-row>${row.content
@@ -305,7 +318,7 @@ function odtContent(model) {
     .map(([name, properties]) => `<style:style style:name="${name}" style:family="text"><style:text-properties ${properties}/></style:style>`)
     .join('');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3">
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3">
 <office:automatic-styles>${spans}
 <style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:border="0.5pt solid #000000" fo:padding="0.04in"/></style:style>
 <text:list-style style:name="Bullets"><text:list-level-style-bullet text:level="1" text:bullet-char="•"><style:list-level-properties text:space-before="0.25in" text:min-label-width="0.25in"/></text:list-level-style-bullet></text:list-style>
@@ -367,6 +380,8 @@ const ODT_MANIFEST = `<?xml version="1.0" encoding="UTF-8"?>
 `;
 
 function toOdt(model, layout) {
+  const pictures = model.books.flatMap(picturesOf);
+  const listed = pictures.map((picture) => `<manifest:file-entry manifest:full-path="Pictures/${picture.href}" manifest:media-type="${picture.type}"/>\n`).join('');
   return Buffer.from(
     zipSync(
       {
@@ -374,7 +389,8 @@ function toOdt(model, layout) {
         'content.xml': strToU8(odtContent(model)),
         'styles.xml': strToU8(odtStyles(layout)),
         'meta.xml': strToU8(odtMeta(model)),
-        'META-INF/manifest.xml': strToU8(ODT_MANIFEST),
+        'META-INF/manifest.xml': strToU8(ODT_MANIFEST.replace('</manifest:manifest>', `${listed}</manifest:manifest>`)),
+        ...Object.fromEntries(pictures.map((picture) => [`Pictures/${picture.href}`, [new Uint8Array(picture.data), { level: 0 }]])),
       },
       { level: 6, mtime: model.generated },
     ),

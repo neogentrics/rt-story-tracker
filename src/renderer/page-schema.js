@@ -7,6 +7,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { HighlightMark, TextColourMark } from './colour-marks.js';
 import { CitationMark } from './citation-mark.js';
+import { Picture } from './picture-node.js';
 import { CommentMark } from './comments.js';
 import { DocumentQuote } from './document-quote.js';
 import { MentionMark } from './mentions.js';
@@ -24,6 +25,7 @@ export const chapterContent = ({ onOpenRecord } = {}) => [
   ...kit(HEADING_LEVELS),
   aligned(),
   ...tables(),
+  Picture,
   Superscript,
   Subscript,
   CommentMark,

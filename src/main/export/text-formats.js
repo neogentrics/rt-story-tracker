@@ -1,5 +1,6 @@
 'use strict';
 // The text-based formats: Markdown, plain text, HTML, XML and RTF. Each one walks the same saved document.
+const { dataUrl, sizeIn } = require('./pictures');
 const { onPaper, readableOn } = require('../../shared/colour');
 const { plainText } = require('../../shared/text');
 const { authorOf, copyrightLines, matterOf } = require('./model');
@@ -52,9 +53,18 @@ function tableMarkdown(node) {
   return [line(headed ? rows[0].map(cellMarkdown) : []), line(Array(width).fill('---')), ...rows.slice(headed ? 1 : 0).map((cells) => line(cells.map(cellMarkdown)))].join('\n');
 }
 
+// In an export the picture itself goes in the line. Without its file, on the way to the Reader, the line says which one it is,
+// so that it comes back to its place.
+const pictureMarkdown = (node) => `![${escapeMarkdown(node.attrs.alt ?? '')}](${node.file ? dataUrl(node.file) : `rtst-picture:${node.attrs.attachment}`})`;
+// A file beside the page where there is one, as in an e-book, and in the page otherwise.
+const pictureHtml = (node) => `<figure class="picture"><img src="${node.file.beside ? node.file.href : dataUrl(node.file)}" alt="${escapeXml(node.attrs.alt ?? '')}"/></figure>`;
+const pictureWords = (node) => `[Picture${node.attrs.alt ? `: ${node.attrs.alt}` : ''}]`;
+
 function blockMarkdown(node, level = 0) {
   const indent = '  '.repeat(level);
   switch (node.type) {
+    case 'picture':
+      return pictureMarkdown(node);
     case 'table':
       return tableMarkdown(node);
     case 'heading':
@@ -109,7 +119,7 @@ function toMarkdown(model) {
 // A table's row is one line, with a tab between cells.
 const blockText = (block) => (block.type === 'table'
   ? block.content.map((row) => row.content.map((cell) => plainText(cell).replace(/\n/g, ' ')).join('\t')).join('\n')
-  : plainText(block).split('\n').join('\n\n'));
+  : block.type === 'picture' ? pictureWords(block) : plainText(block).split('\n').join('\n\n'));
 
 function toText(model) {
   const chunks = [];
@@ -162,7 +172,7 @@ function headingHtml(node) {
 }
 
 // How a web page, an e-book and a print PDF tell the smaller headings apart.
-const TABLE_STYLE = 'table { width: 100%; border-collapse: collapse; margin: 1em 0; } th, td { border: 1px solid currentColor; padding: .3em .5em; text-align: left; vertical-align: top; } th p, td p { text-indent: 0 !important; margin: 0 !important; } .chapter td p, .chapter th p { text-align: left; }';
+const TABLE_STYLE = '.picture { margin: 1em 0; text-align: center; } .picture img { max-width: 100%; max-height: 85vh; height: auto; } table { width: 100%; border-collapse: collapse; margin: 1em 0; } th, td { border: 1px solid currentColor; padding: .3em .5em; text-align: left; vertical-align: top; } th p, td p { text-indent: 0 !important; margin: 0 !important; } .chapter td p, .chapter th p { text-align: left; }';
 const SMALL_HEADINGS = 'h6.level-5 { font-style: italic; } h6.level-6 { font-weight: normal; font-style: italic; } sub, sup { line-height: 0; }';
 
 const cellHtml = (cell) => {
@@ -172,6 +182,8 @@ const cellHtml = (cell) => {
 
 function blockHtml(node) {
   switch (node.type) {
+    case 'picture':
+      return pictureHtml(node);
     case 'table':
       return `<table>${node.content.map((row) => `<tr>${row.content.map(cellHtml).join('')}</tr>`).join('')}</table>`;
     case 'heading':
@@ -272,6 +284,8 @@ function inlineXml(nodes = []) {
 function blockXml(node) {
   const align = node.attrs?.textAlign && node.attrs.textAlign !== 'left' ? ` align="${escapeXml(node.attrs.textAlign)}"` : '';
   switch (node.type) {
+    case 'picture':
+      return `<picture name="${escapeXml(node.file?.name ?? '')}" description="${escapeXml(node.attrs.alt ?? '')}"/>`;
     case 'table':
       return `<table>${node.content
         .map((row) => `<row>${row.content.map((cell) => `<cell${cell.type === 'tableHeader' ? ' header="true"' : ''}>${(cell.content ?? []).map(blockXml).join('')}</cell>`).join('')}</row>`)
@@ -364,6 +378,14 @@ function inlineRtf(nodes = [], palette) {
     .join('');
 }
 
+// The picture's own bytes in hexadecimal, sized in twentieths of a point, no wider than about the text.
+function pictureRtf(node) {
+  const { file } = node;
+  const { width, height } = sizeIn(file, 6);
+  const kind = file.type === 'image/png' ? 'pngblip' : 'jpegblip';
+  return `{\\pard\\qc {\\pict\\${kind}\\picw${file.width}\\pich${file.height}\\picwgoal${Math.round(width * 1440)}\\pichgoal${Math.round(height * 1440)}\n${file.data.toString('hex').replace(/.{128}/g, '$&\n')}}\\par}`;
+}
+
 // Ruled cells of one width across the page. 9000 is about the width of the text, in twentieths of a point.
 function tableRtf(node, palette) {
   const width = Math.floor(9000 / Math.max(...node.content.map((row) => row.content.length)));
@@ -382,6 +404,8 @@ function tableRtf(node, palette) {
 function blockRtf(node, palette, prefix = '') {
   const align = { center: '\\qc', right: '\\qr', justify: '\\qj' }[node.attrs?.textAlign] ?? '';
   switch (node.type) {
+    case 'picture':
+      return pictureRtf(node);
     case 'table':
       return tableRtf(node, palette);
     case 'heading':

@@ -1,6 +1,7 @@
 'use strict';
 // What the window can ask for. Everything from the window is checked here, because the storage trusts its callers.
 const path = require('node:path');
+const fs = require('node:fs');
 const { cleanDetails, parseDetails } = require('../shared/details');
 const { findInDocument, replaceInDocument } = require('../shared/find');
 const { findNode } = require('../shared/outline');
@@ -10,6 +11,8 @@ const { Citations } = require('./citations');
 const { parseType } = require('../shared/records');
 const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
+const { imageSize } = require('./import/formats');
+const { EXTENSIONS: PICTURE_TYPES } = require('./export/pictures');
 const MAX_PREVIEW = 30 * 1024 * 1024;
 const PREVIEW_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 
@@ -260,6 +263,23 @@ class Workspace {
     const added = [];
     for (const file of files) added.push(await this.project.addAttachment(parentId, { name: path.basename(file), source: file, type: typeOf(file) }));
     return added.length;
+  }
+
+  // A chapter's own pictures: PNG and JPEG only, which every export can hold. Every file is checked before any is kept.
+  async addPictures({ parentId, files }) {
+    if (this.need(parentId).kind !== 'chapter') throw new Error('Pictures go in a chapter.');
+    for (const file of files) {
+      const type = typeOf(file);
+      const size = PICTURE_TYPES[type] && fs.statSync(file).size;
+      const data = size && size <= MAX_PREVIEW ? fs.readFileSync(file) : null;
+      if (!data || !imageSize(data) || (data[0] === 0x89) !== (type === 'image/png')) throw new Error(`“${path.basename(file)}” isn’t a PNG or JPEG picture that can go on the page. The largest it can be is 30 MB.`);
+    }
+    const added = [];
+    for (const file of files) {
+      const item = await this.project.addAttachment(parentId, { name: path.basename(file), source: file, type: typeOf(file) });
+      added.push({ id: item.id, name: path.basename(file) });
+    }
+    return added;
   }
 
   listAttachments(id) {
