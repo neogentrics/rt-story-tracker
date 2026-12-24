@@ -8,6 +8,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ### Added
 - **Quick Open** (View, Ctrl+T) jumps to any chapter or record by a few letters of its name.
 - **Command Palette** (View, Ctrl+K) lists every command by name, with its key.
+- **Help Center guides**: numbered, with a search box and links that open the setting a guide is about.
 
 ### Changed
 - Look Up a Record now has Ctrl+D, since Ctrl+K opens the command palette. A key you chose yourself stays as it is.

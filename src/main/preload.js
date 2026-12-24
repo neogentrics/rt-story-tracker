@@ -50,6 +50,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   saveBible: (input) => call('bible:save', input),
   copyDetails: () => call('app:copyDetails'),
   whatsNew: (onStart) => call('app:whatsNew', onStart),
+  helpGuides: () => call('app:helpGuides'),
   linkStatus: (options) => call('link:status', options),
   setLink: (on) => call('link:set', on),
   pairApp: (id) => call('link:pair', id),

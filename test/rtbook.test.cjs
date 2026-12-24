@@ -251,7 +251,7 @@ test('the menu, the command and the channel are there, and the file says what it
   assert.match(read('main', 'ipc.js'), /handle\('export:rtbook', busy\(\(input\) => runRtbook/);
   assert.match(read('main', 'preload.js'), /exportRtbook: \(input\) => call\('export:rtbook', input\)/);
   assert.match(read('renderer', 'app.js'), /command === 'export-rtbook'\) room\?\.showRtbookExport\(\)/);
-  assert.match(read('shared', 'help-pages.js'), /Export for RT Press/);
+  assert.match(require('../src/main/help').HELP_TOPICS.flatMap((guide) => guide.body).join(' '), /Export for RT Press/);
   // It's a zip, so the first bytes are the zip's.
   const { space, bookId } = book();
   assert.equal(rtbookFile(space, bookId).data.subarray(0, 2).toString(), 'PK');

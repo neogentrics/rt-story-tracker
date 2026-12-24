@@ -611,6 +611,14 @@ async function showPalette() {
   openQuick({ label: 'Type a command', entries: async () => entries, failed: (error) => room?.showMessage(error.message) });
 }
 
+// A link in a Help Center guide: a setting to open, or something to start.
+document.addEventListener('help-do', ({ detail }) => {
+  const [what, section] = detail.split(':');
+  document.getElementById('help-dialog')?.close();
+  if (what === 'preferences') openPreferences(api, { section }, addedFonts);
+  else onMenu(what);
+});
+
 function onMenu(command) {
   stopShortcutCapture();
   if (room?.readingMode.open && !KEEPS_READING.has(command)) {
