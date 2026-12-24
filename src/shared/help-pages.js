@@ -36,6 +36,7 @@ const HELP_TOPICS = [
     id: 'styles',
     title: 'Styles and letters',
     body: [
+      'The Table button puts a table in a chapter. Inside one it adds and takes away rows and columns, and turns the heading row on or off. Tab moves to the next cell. Tables go into Word, PDF, e-book and the other exports. RT Press can’t take them yet.',
       'To mark a place to come back to, put the cursor there and choose Edit, Add Bookmark. Edit, Bookmarks lists them all. A bookmark is a private comment that starts with the word, so type a name after it if you like. It never goes into the book.',
       'Pasting from a word processor or a web page keeps the headings, lists, bold and the like that this app has, and leaves the rest behind, such as other programs’ colours. To bring in only the words, choose Edit, Paste as Plain Text.',
       'The Styles menu on the formatting bar says what the line you’re on is, and changes it: Normal text, Heading 1 to 6, Block quote or In-story document. A line has one of these at a time, and keeps its alignment. With several lines selected, they all change together.',

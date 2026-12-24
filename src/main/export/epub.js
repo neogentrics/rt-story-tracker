@@ -3,7 +3,7 @@
 // has to be the first file in the zip and stored uncompressed, or readers refuse it.
 const { strToU8, zipSync } = require('fflate');
 const { authorOf, copyrightLines, matterOf } = require('./model');
-const { SMALL_HEADINGS, documentHtml, escapeXml } = require('./text-formats');
+const { SMALL_HEADINGS, TABLE_STYLE, documentHtml, escapeXml } = require('./text-formats');
 
 const STYLE = `
 body { margin: 0; line-height: 1.5; }
@@ -11,6 +11,7 @@ h1, h2 { text-align: center; line-height: 1.25; margin: 2em 0 1.5em; font-weight
 h3, h4, h5, h6 { margin: 1.4em 0 .6em; }
 h3 { font-size: 1.2em; } h4 { font-size: 1.1em; } h5, h6 { font-size: 1em; }
 ${SMALL_HEADINGS}
+${TABLE_STYLE}
 p { margin: 0; text-indent: 1.4em; }
 h1 + p, h2 + p, h3 + p, h4 + p, h5 + p, h6 + p, hr + p, .first { text-indent: 0; }
 hr { width: 30%; margin: 1.5em auto; border: 0; border-top: 1px solid currentColor; }

@@ -6747,3 +6747,40 @@ button.tree-fold {
   font: inherit;
   font-size: 0.85rem;
 }
+
+/* A table on the page: ruled in the text's own colour, so it reads on every theme and paper. */
+.page-text table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+.page-text th,
+.page-text td {
+  position: relative;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  padding: 0.3em 0.5em;
+  vertical-align: top;
+  text-align: left;
+  font-weight: inherit;
+}
+
+.page-text th {
+  font-weight: 700;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.page-text th p,
+.page-text td p {
+  margin: 0;
+  text-indent: 0;
+}
+
+.page-text .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  pointer-events: none;
+}

@@ -42,9 +42,32 @@ const wordHeading = (level) => (level <= 4
   : { style: `Heading${level + 2}` });
 const QUOTE_INDENT = 720;
 
+// A heading cell's words are bold.
+const bolded = (block) => ({ ...block, content: (block.content ?? []).map((node) => (node.type === 'text' ? { ...node, marks: [...(node.marks ?? []), { type: 'bold' }] } : node)) });
+const cellBlocks = (cell) => (cell.type === 'tableHeader' ? (cell.content ?? []).map(bolded) : cell.content ?? []);
+const widest = (table) => Math.max(...table.content.map((row) => row.content.length));
+
+// An empty paragraph follows, so two tables don't run together and a chapter never ends on one.
+function wordTable(node) {
+  return [
+    new docx.Table({
+      width: { size: 100, type: docx.WidthType.PERCENTAGE },
+      rows: node.content.map((row) => new docx.TableRow({
+        tableHeader: row.content.every((cell) => cell.type === 'tableHeader') || undefined,
+        children: row.content.map((cell) => new docx.TableCell({
+          children: cellBlocks(cell).map((block) => new docx.Paragraph({ alignment: ALIGN[block.attrs?.textAlign], indent: { firstLine: 0 }, children: runs(block.content) })),
+        })),
+      })),
+    }),
+    new docx.Paragraph({}),
+  ];
+}
+
 function blocks(node, options = {}) {
   const align = ALIGN[node.attrs?.textAlign];
   switch (node.type) {
+    case 'table':
+      return wordTable(node);
     case 'heading':
       return [new docx.Paragraph({ ...wordHeading(node.attrs.level), alignment: align, children: runs(node.content) })];
     case 'bulletList':
@@ -233,6 +256,12 @@ function odtInline(nodes = [], styles) {
 function odtBlock(node, styles) {
   const inside = (child) => odtBlock(child, styles);
   switch (node.type) {
+    case 'table':
+      return `<table:table><table:table-column table:number-columns-repeated="${widest(node)}"/>${node.content
+        .map((row) => `<table:table-row>${row.content
+          .map((cell) => `<table:table-cell table:style-name="Cell" office:value-type="string">${cellBlocks(cell).map(inside).join('').replaceAll('text:style-name="Body"', 'text:style-name="CellText"')}</table:table-cell>`)
+          .join('')}</table:table-row>`)
+        .join('')}</table:table><text:p text:style-name="Body"/>`;
     case 'heading':
       return `<text:h text:style-name="Subhead${Number(node.attrs.level)}${ODT_ALIGNED[node.attrs.textAlign] ?? ''}" text:outline-level="${node.attrs.level + 2}">${odtInline(node.content, styles)}</text:h>`;
     case 'bulletList':
@@ -276,8 +305,9 @@ function odtContent(model) {
     .map(([name, properties]) => `<style:style style:name="${name}" style:family="text"><style:text-properties ${properties}/></style:style>`)
     .join('');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3">
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3">
 <office:automatic-styles>${spans}
+<style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:border="0.5pt solid #000000" fo:padding="0.04in"/></style:style>
 <text:list-style style:name="Bullets"><text:list-level-style-bullet text:level="1" text:bullet-char="•"><style:list-level-properties text:space-before="0.25in" text:min-label-width="0.25in"/></text:list-level-style-bullet></text:list-style>
 <text:list-style style:name="Numbers"><text:list-level-style-number text:level="1" style:num-format="1" style:num-suffix="."><style:list-level-properties text:space-before="0.25in" text:min-label-width="0.25in"/></text:list-level-style-number></text:list-style>
 </office:automatic-styles>
@@ -297,6 +327,7 @@ function odtStyles(layout) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3">
 <office:styles>
+<style:style style:name="CellText" style:family="paragraph" style:parent-style-name="Body"><style:paragraph-properties fo:text-indent="0in" fo:text-align="start"/></style:style>
 <style:default-style style:family="paragraph"><style:paragraph-properties fo:line-height="${Math.round(layout.lineHeight * 100)}%"/><style:text-properties fo:font-family="${font}" fo:font-size="${layout.fontSize}pt"/></style:default-style>
 ${paragraph('Body', 'fo:margin-bottom="0.08in"')}
 ${paragraph('Centre', 'fo:text-align="center"')}

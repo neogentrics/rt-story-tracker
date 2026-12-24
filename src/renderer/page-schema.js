@@ -4,6 +4,7 @@
 // Anything added here is something older versions can't hold, so it needs a new step in ../main/storage/schema.js too.
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { HighlightMark, TextColourMark } from './colour-marks.js';
 import { CitationMark } from './citation-mark.js';
 import { CommentMark } from './comments.js';
@@ -15,10 +16,14 @@ import { HEADING_LEVELS } from './text-styles.js';
 const kit = (levels) => [StarterKit.configure({ blockquote: false, code: false, codeBlock: false, link: false, heading: { levels } }), DocumentQuote];
 const aligned = () => TextAlign.configure({ types: ['heading', 'paragraph'] });
 
+// A table's cells hold paragraphs and nothing else, which every export can write.
+const tables = () => [Table.configure({ resizable: false }), TableRow, TableHeader.extend({ content: 'paragraph+' }), TableCell.extend({ content: 'paragraph+' })];
+
 // A chapter. The colours come after the comment and the record link, so their spans go around these.
 export const chapterContent = ({ onOpenRecord } = {}) => [
   ...kit(HEADING_LEVELS),
   aligned(),
+  ...tables(),
   Superscript,
   Subscript,
   CommentMark,

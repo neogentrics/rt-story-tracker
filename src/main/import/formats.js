@@ -77,10 +77,11 @@ function splitFrontMatter(text) {
   return { body: text.slice(match[0].length), title, details, fields };
 }
 
-function markdownToBlocks(text) {
+// `tables` keeps a table as one, for a page that can hold it. Otherwise its words come in as lines.
+function markdownToBlocks(text, { tables = false } = {}) {
   const MarkdownIt = require('markdown-it');
   const renderer = new MarkdownIt({ html: true, breaks: false, linkify: false });
-  return htmlToBlocks(renderer.render(text));
+  return htmlToBlocks(renderer.render(text), { ...newContext(), tables });
 }
 
 function textToBlocks(text) {

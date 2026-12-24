@@ -9,6 +9,7 @@ import { el, fill, formatCount, oneLine, words } from './dom.js';
 import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { TOOLS, toolButton } from './format-tools.js';
+import { tableTools } from './table-tools.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
 import { chapterContent } from './page-schema.js';
@@ -147,8 +148,9 @@ export class Page {
         }),
       ),
     );
-    const [history, marks, ...rest] = groups;
-    return [history, styles, marks, colours, ...rest];
+    const [history, marks, lists, ...rest] = groups;
+    this.tableTools = tableTools(() => this.editor);
+    return [history, styles, marks, colours, lists, this.tableTools.root, ...rest];
   }
 
   showEditor(visible) {
@@ -170,6 +172,7 @@ export class Page {
     }
     this.colourTools.update();
     this.styleMenu.update();
+    this.tableTools.update();
   }
 
   scheduleCount() {

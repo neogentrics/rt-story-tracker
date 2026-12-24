@@ -5,8 +5,16 @@ const LEVEL = /mso-list\s*:[^;'"]*\blevel(\d)/i;
 const NUMBERED = /^\(?(\d+|[a-z]|[ivxl]+)[.)]$/i;
 
 export function cleanPastedHTML(html) {
-  if (!/mso-list/i.test(html)) return html;
+  const lists = /mso-list/i.test(html);
+  // Joined cells from elsewhere come apart, so that every table on a page is a plain grid.
+  const joined = /<t[dh][^>]*(colspan|rowspan|colwidth)/i.test(html);
+  if (!lists && !joined) return html;
   const page = new DOMParser().parseFromString(html, 'text/html');
+  for (const cell of page.body.querySelectorAll('td, th')) {
+    // The room a joined cell took is made up with empty cells after its words.
+    for (let extra = Math.min(Number(cell.getAttribute('colspan')) || 1, 20) - 1; extra > 0; extra -= 1) cell.after(page.createElement(cell.tagName));
+    for (const name of ['colspan', 'rowspan', 'colwidth', 'data-colwidth']) cell.removeAttribute(name);
+  }
   const items = new Map();
   for (const paragraph of page.body.querySelectorAll('p, h1, h2, h3, h4, h5, h6')) {
     const level = LEVEL.exec(paragraph.getAttribute('style') ?? '');

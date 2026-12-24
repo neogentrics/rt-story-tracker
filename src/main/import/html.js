@@ -132,6 +132,33 @@ function listOf(node, context) {
   return [{ type: node.nodeName === 'ol' ? 'orderedList' : 'bulletList', ...(node.nodeName === 'ol' ? { attrs: { start: 1 } } : {}), content: items }];
 }
 
+// Words in a cell, however they were marked up, as paragraphs.
+const paragraphsOf = (blocks) => blocks.flatMap((block) => (block.type === 'paragraph' || block.type === 'heading' ? [asParagraph(block)] : paragraphsOf(block.content ?? [])));
+
+function tableOf(node, context) {
+  const rows = [];
+  const walk = (parent) => {
+    for (const child of parent.childNodes ?? []) {
+      if (child.nodeName === 'tr') rows.push(child);
+      else if (child.nodeName !== 'table') walk(child);
+    }
+  };
+  walk(node);
+  const cells = rows.map((row) => (row.childNodes ?? [])
+    .filter((child) => child.nodeName === 'td' || child.nodeName === 'th')
+    .map((child) => {
+      const content = paragraphsOf(blocksOf(child, context));
+      return { type: child.nodeName === 'th' ? 'tableHeader' : 'tableCell', content: content.length ? content : [{ type: 'paragraph' }] };
+    }))
+    .filter((row) => row.length);
+  // The heading row Markdown needs, for a table with none, is empty and goes.
+  if (cells.length > 1 && cells[0].every((cell) => cell.type === 'tableHeader' && cell.content.every((block) => !block.content?.length))) cells.shift();
+  if (!cells.length) return [];
+  const width = Math.max(...cells.map((row) => row.length));
+  const blank = () => ({ type: 'tableCell', content: [{ type: 'paragraph' }] });
+  return [{ type: 'table', content: cells.map((row) => ({ type: 'tableRow', content: [...row, ...Array.from({ length: width - row.length }, blank)] })) }];
+}
+
 function blocksOf(parent, context) {
   const out = [];
   let run = [];
@@ -150,7 +177,9 @@ function blocksOf(parent, context) {
       continue;
     }
     flush(parentAlign);
-    if (name === 'hr') {
+    if (name === 'table' && context.tables) {
+      out.push(...tableOf(node, context));
+    } else if (name === 'hr') {
       out.push({ type: 'horizontalRule' });
     } else if (/^h[1-6]$/.test(name)) {
       const content = [];
