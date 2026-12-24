@@ -70,7 +70,10 @@ function png(width, height) {
   await app.evaluate(({ dialog }, chosen) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [chosen] });
   }, tall);
+  // The chapter has a picture attached now, so the button offers it, or new files.
   await window.click('.picture-tool');
+  await window.getByRole('menuitem', { name: 'lamp.png' }).waitFor();
+  await window.getByRole('menuitem', { name: 'Choose files…' }).click();
   await window.waitForFunction(() => [...document.querySelectorAll('.ProseMirror figure.picture img')].filter((image) => image.naturalWidth).length === 2);
 
   // In Reading mode, scrolling and as a book, the picture shows and fits.
