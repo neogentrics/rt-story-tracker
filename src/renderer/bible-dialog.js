@@ -38,7 +38,7 @@ export async function openBible({ api, onError }) {
   dialog.addEventListener('close', () => dialog.remove());
   dialog.append(
     el('h2', { id: 'bible-heading' }, 'Universe Bible'),
-    el('p', {}, 'One file with everything that is canon, to give to Gemini or anything else that only reads files. Author-only notes and fields are never in it. Anyone who has the file can read it.'),
+    el('p', {}, 'One file with what your records say about your world, to give to Gemini or anything else that only reads files. Author-only notes and fields are never in it. Anyone who has the file can read it.'),
     el('div', { class: 'checks', role: 'group', 'aria-label': 'What goes in' }, books, calendar, timeline, ...kinds, drafts),
     status,
     el('div', { class: 'dialog-actions' }, el('form', { method: 'dialog' }, el('button', { id: 'bible-close' }, 'Close')), save),
