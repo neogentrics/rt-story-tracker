@@ -513,6 +513,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('chapter:save', (input) => workspace().saveChapter(input));
   handle('item:setGoal', (input) => workspace().setGoal(input));
   handle('comment:list', (id) => workspace().listComments(id));
+  handle('bookmarks:list', unlocked(() => workspace().bookmarks()));
   handle('comment:add', (input) => workspace().addComment(input));
   handle('comment:edit', (input) => workspace().editComment(input));
   handle('comment:remove', (id) => workspace().removeComment(id));

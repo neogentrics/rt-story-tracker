@@ -7,6 +7,7 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Added
 - **Edit, Paste as Plain Text** brings in only the words.
+- **Bookmarks.** Edit, Add Bookmark marks a place; Edit, Bookmarks lists every one and takes you there.
 
 ### Fixed
 - A list pasted from Word arrives as a list, not as lines with a typed bullet or number.

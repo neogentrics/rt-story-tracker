@@ -50,6 +50,15 @@ const WORD = `<html><body><p style='color:#ff0000'>Before the list.</p>${item(1,
   await window.getByText('Bold words').waitFor();
   assert.equal(await window.locator('.ProseMirror strong').count(), 0);
 
+  const send = (command) => app.evaluate(({ BrowserWindow }, value) => BrowserWindow.getAllWindows()[0].webContents.send('menu:command', value), command);
+  await send('bookmark-add');
+  await window.locator('.comment-card').waitFor();
+  assert.equal(await window.inputValue('.comment-text'), 'Bookmark');
+  await send('bookmarks');
+  await window.click('#bookmarks-dialog li button');
+  await window.waitForSelector('#bookmarks-dialog', { state: 'detached' });
+  assert.equal(await window.evaluate(() => window.getSelection().toString()), 'words');
+
   assert.deepEqual(errors, []);
   await app.close();
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });

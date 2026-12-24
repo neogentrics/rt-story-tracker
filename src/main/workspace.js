@@ -510,6 +510,25 @@ class Workspace {
       .map((item) => ({ id: item.id, text: item.title, createdAt: item.createdAt }));
   }
 
+  // A bookmark is a comment that begins with the word, so it never goes into the book and older versions simply show it.
+  bookmarks() {
+    const mark = /^bookmark(?![\p{L}\p{N}])\s*:?\s*/iu;
+    return this.inReadingOrder(this.open().chapters()).flatMap((chapter) => {
+      const found = this.listComments(chapter.id).filter((comment) => mark.test(comment.text));
+      if (!found.length) return [];
+      const near = new Map();
+      const walk = (node) => {
+        const words = (node.content ?? []).filter((child) => child.type === 'text');
+        for (const one of words.flatMap((child) => child.marks ?? []).filter((item) => item.type === 'comment')) {
+          if (!near.has(one.attrs.id)) near.set(one.attrs.id, words.map((child) => child.text).join('').slice(0, 80));
+        }
+        (node.content ?? []).forEach(walk);
+      };
+      walk(toDocument(chapter.body));
+      return found.map((comment) => ({ id: comment.id, chapterId: chapter.id, chapter: chapter.title, name: comment.text.replace(mark, ''), near: near.get(comment.id) ?? '' }));
+    });
+  }
+
   addComment({ chapterId, text }) {
     const comment = this.open().addItem({ kind: 'comment', parentId: needId(chapterId), title: cleanComment(text) });
     return { id: comment.id, text: comment.title, createdAt: comment.createdAt };

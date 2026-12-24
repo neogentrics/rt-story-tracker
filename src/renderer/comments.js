@@ -130,15 +130,46 @@ export class CommentsPanel {
   async save(event) {
     event.preventDefault();
     if (!this.pending || !this.box.value.trim()) return;
-    const comment = await this.api.addComment({ chapterId: this.page.chapterId, text: this.box.value });
-    const { editor } = this.page;
     const { from, to } = this.pending;
+    await this.attach(from, to, this.box.value);
+  }
+
+  async attach(from, to, text) {
+    const comment = await this.api.addComment({ chapterId: this.page.chapterId, text });
+    const { editor } = this.page;
     editor.view.dispatch(editor.state.tr.addMark(from, to, editor.schema.marks.comment.create({ id: comment.id })));
     this.comments.push(comment);
     this.pending = null;
     this.form.hidden = true;
     this.render();
     this.page.focus();
+  }
+
+  // Marks the selection, or the word the cursor is in or beside, as a place to come back to.
+  async bookmark() {
+    const { editor } = this.page;
+    if (!editor || this.page.unread) return;
+    let { from, to, empty, $from } = editor.state.selection;
+    if (empty) {
+      // One character for everything in the paragraph, so places in the string are places on the page.
+      const text = $from.parent.textBetween(0, $from.parent.content.size, undefined, ' ');
+      let at = $from.parentOffset;
+      if (!/\S/.test(text[at] ?? '') && !/\S/.test(text[at - 1] ?? '')) {
+        const next = text.slice(at).search(/\S/);
+        at = next >= 0 ? at + next : text.trimEnd().length;
+      }
+      let start = at;
+      let end = at;
+      while (start > 0 && /\S/.test(text[start - 1])) start -= 1;
+      while (end < text.length && /\S/.test(text[end])) end += 1;
+      if (start === end) {
+        this.onError('Put the cursor in some words first, then add the bookmark.');
+        return;
+      }
+      from = $from.start() + start;
+      to = $from.start() + end;
+    }
+    await this.attach(from, to, 'Bookmark');
   }
 
   // For a close: a note still being changed, or a new one not yet added, is saved as it stands.

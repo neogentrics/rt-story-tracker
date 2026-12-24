@@ -103,6 +103,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   setGoal: (input) => call('item:setGoal', input),
   listComments: (id) => call('comment:list', id),
   addComment: (input) => call('comment:add', input),
+  bookmarks: () => call('bookmarks:list'),
   editComment: (input) => call('comment:edit', input),
   removeComment: (id) => call('comment:remove', id),
   search: (input) => call('find:search', input),
