@@ -22,7 +22,6 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### Changed
 - Look Up a Record now has Ctrl+D, since Ctrl+K opens the command palette. A key you chose yourself stays as it is.
-- The themes shared with the other Recon Towers apps are updated (0.10.0).
 
 ## [4.3.0] - 2026-12-24
 
