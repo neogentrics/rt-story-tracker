@@ -4278,8 +4278,10 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
 
 /* About and Help */
 
-.about-dialog {
-  width: min(34rem, 92vw);
+/* Preferences, About and Help are one size, the shared theme's (.rt-window). About's words stay in a narrower column inside it. */
+.about-dialog > :not(.about-x) {
+  max-width: 34rem;
+  margin-inline: auto;
 }
 
 .about-top {
@@ -4326,14 +4328,21 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
   margin: 0 0 0.8rem;
 }
 
-.help-dialog {
-  width: min(44rem, 94vw);
+.help-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .help-body {
-  max-height: 60vh;
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 0.4rem 0.2rem;
+}
+
+.help-topic p,
+.help-topic li {
+  max-width: 70ch;
 }
 
 .help-topic h3,
@@ -4528,8 +4537,6 @@ kbd {
 /* Preferences: sections listed on the left, the chosen one on the right. It's sized to the app window, and only the right side scrolls. */
 
 .dialog.prefs-window {
-  width: min(900px, calc(100vw - 3rem));
-  height: min(640px, calc(100vh - 3rem));
   padding: 0;
   overflow: hidden;
 }
@@ -4790,7 +4797,6 @@ kbd {
     padding: 0.7rem 0.9rem;
   }
 
-  .dialog.prefs-window,
   .dialog.files-window {
     width: calc(100vw - 1rem);
     max-width: calc(100vw - 1rem);

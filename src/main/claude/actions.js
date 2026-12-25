@@ -18,6 +18,7 @@ const { exportEverything, exportFile, safeName } = require('../export');
 const { universeBible } = require('../export/bible');
 const { pressQuestions } = require('../export/rtbook');
 const { live } = require('./changes');
+const { createStoryActions } = require('./story');
 const { ToolError } = require('./text');
 
 // How long a send is waited on before Claude is told it's on its way. RT Press doesn't answer until someone says whether to open the
@@ -444,8 +445,11 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
     },
   };
 
+  // The calendar, kinds of record, the Timeline, sources, RT Press’s changes and a new project (story.js).
+  const story = createStoryActions({ gate, changes, holding, tell, app, string, titleOf, reasonOf, found, bookOf, has, inWindow });
+
   // `now` answers at once. `inTurn` waits for the change before it to finish.
-  return { now: reading, inTurn: { ...sends, ...writes } };
+  return { now: { ...reading, ...story.now }, inTurn: { ...sends, ...writes, ...story.inTurn } };
 }
 
 module.exports = { BOOK_DETAILS, createActions, freeName };

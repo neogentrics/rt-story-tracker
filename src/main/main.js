@@ -15,9 +15,10 @@ const { Importer } = require('./import');
 const { Inbox, isWritingFile } = require('./inbox');
 const { Versions } = require('./versions');
 const { LINKS, detailsText } = require('../shared/family');
-const { registerIpc } = require('./ipc');
+const { readZotero, registerIpc } = require('./ipc');
 const { launchPathFor } = require('./installed');
 const { Linking } = require('./linking');
+const { Calendars } = require('./calendars');
 const { contextTemplate } = require('./context-menu');
 const { FolderLinks } = require('./folder/links');
 const { buildMenu } = require('./menu');
@@ -193,6 +194,9 @@ function makeClaude() {
       sendToPress: (input) => sendToPress(workspace, linking, input),
       openInReader: (input) => linking.openInReader(input),
       backupNow: () => backups.runNow(),
+      pressReturns: () => linking.pressReturns,
+      calendars: new Calendars(path.join(app.getPath('userData'), 'calendars.json')),
+      bringInZotero: () => readZotero(() => workspace),
       // A test that is not the writer says where its copies go, so none land among their documents.
       exportFolder: () => test('RTST_EXPORT_DIR') || path.join(app.getPath('documents'), 'RT Story Tracker exports'),
     },

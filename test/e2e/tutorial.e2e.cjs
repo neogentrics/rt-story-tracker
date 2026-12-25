@@ -109,9 +109,9 @@ async function launch() {
   assert.equal(await window.locator('#tour-back').isVisible(), false);
   assert.equal(await window.evaluate(() => localStorage.getItem('lastProject')), mine.id, 'the app still opens the writer’s own project next time');
 
-  // F6 goes to the page and back.
+  // F6 goes to the page and back. The editor takes the keyboard a frame later, so wait for it to arrive.
   await window.keyboard.press('F6');
-  assert.notEqual(await focused(), 'tour-next');
+  await until(window, () => document.activeElement?.classList.contains('ProseMirror'));
   await window.keyboard.press('F6');
   assert.equal(await focused(), 'tour-next');
   await window.keyboard.press('Enter');

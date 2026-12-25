@@ -180,3 +180,91 @@ test('only projects the writer let Claude into are named or opened', async (t) =
   await at.call('open_project', { project_id: first });
   assert.deepEqual(at.asked.at(-1), { do: 'open', id: first });
 });
+
+// The rest of issue 152 (claude/story.js).
+
+test('Claude sets up the story’s calendar, and a date already written keeps its meaning', async (t) => {
+  const at = setting(t);
+  const own = { preset: 'own', eras: [{ name: 'Lamp Age', short: 'LA' }], months: [{ name: 'Frost', days: 30 }, { name: 'Thaw', days: 31 }], name: 'Lamps' };
+  const set = await at.call('set_calendar', own);
+  assert.equal(set.before, null);
+  assert.equal(set.calendar.months.length, 2);
+  await at.call('set_up_timeline', {});
+  const events = at.space.records.overview().types.find((type) => type.roles?.when);
+  await at.call('add_record', { kind_id: events.id, name: 'The lamp goes out', fields: { When: '3 Thaw 12 LA' } });
+
+  // Renaming the era’s neighbour and reordering keeps the date; taking away a month in use is refused.
+  await at.call('set_calendar', { ...own, months: [{ name: 'Thaw', days: 31 }, { name: 'Frost', days: 30 }] });
+  const line = await at.call('get_timeline', {});
+  assert.match(line.events_in_order[0].when, /Thaw/);
+  await assert.rejects(at.call('set_calendar', { ...own, months: [{ name: 'Frost', days: 30 }] }), /can’t be taken away/);
+});
+
+test('Claude makes a kind of record and changes it, and takes no field away', async (t) => {
+  const at = setting(t);
+  const made = await at.call('add_kind', { name: 'Ships', fields: [{ name: 'Masts', kind: 'number' }, { name: 'State', kind: 'choice', choices: ['Afloat'] }] });
+  const changed = await at.call('change_kind', {
+    kind_id: made.id,
+    rename_fields: [{ field: 'Masts', to: 'Sails' }],
+    add_choices: [{ field: 'State', choices: ['Sunk', 'afloat'] }],
+    add_fields: [{ name: 'Launched', kind: 'storydate' }],
+    timeline_parts: { when: 'Launched' },
+  });
+  assert.deepEqual(changed.fields, ['Sails', 'State', 'Launched']);
+  assert.deepEqual(changed.timeline_parts, ['when']);
+  const type = at.space.records.overview().types.find((one) => one.id === made.id);
+  assert.deepEqual(type.fields[1].options, ['Afloat', 'Sunk']);
+  await assert.rejects(at.call('change_kind', { kind_id: made.id, rename_fields: [{ field: 'Keel', to: 'x' }] }), /no field called/);
+  // A field of the wrong kind for the Timeline changes nothing at all.
+  await assert.rejects(at.call('change_kind', { kind_id: made.id, add_fields: [{ name: 'Notes', kind: 'text' }], timeline_parts: { until: 'Notes' } }), /needs a field/);
+  assert.equal(at.space.records.overview().types.find((one) => one.id === made.id).fields.length, 3);
+});
+
+test('Claude reads the Timeline’s clashes, and marks one as meant only for the writer to see hidden', async (t) => {
+  const at = setting(t);
+  await at.call('set_calendar', { preset: 'normal' });
+  await at.call('set_up_timeline', {});
+  const events = at.space.records.overview().types.find((type) => type.roles?.when);
+  await at.call('add_record', { kind_id: events.id, name: 'The long night', fields: { When: '1900-05-02', Until: '1900-05-01' } });
+  const before = await at.call('get_timeline', {});
+  assert.equal(before.clashes.length, 1);
+  await at.call('mark_clash', { key: before.clashes[0].key });
+  const after = await at.call('get_timeline', {});
+  assert.equal(after.clashes.length, 0);
+  assert.equal(after.clashes_the_writer_means.length, 1);
+});
+
+test('Claude adds a source once, cites it in a chapter after the words given, and changes the style', async (t) => {
+  const at = setting(t);
+  const chapter = await chapterIn(at, 'Lamps burned whale oil for years. The keeper knew it.');
+  const source = { type: 'book', title: 'A History of Lamps', authors: 'Smith, Ann', year: '2019', publisher: 'Made Up Press' };
+  const added = await at.call('add_source', source);
+  assert.equal(added.outcome, 'added');
+  assert.equal((await at.call('add_source', source)).outcome, 'already there');
+
+  const cited = await at.call('cite_source', { chapter_id: chapter, source_id: added.id, after_text: 'burned whale oil', locator: '12' });
+  assert.match(cited.reads, /Smith/);
+  const read = await at.call('read_chapter', { chapter_id: chapter });
+  assert.ok(read.text.includes(`burned whale oil ${cited.reads} for years.`), read.text);
+  assert.equal((await at.call('list_sources', {})).sources[0].cited, 1);
+  await assert.rejects(at.call('cite_source', { chapter_id: chapter, source_id: added.id, after_text: 'no such words' }), /aren’t in the chapter/);
+  await assert.rejects(at.call('cite_source', { chapter_id: chapter, source_id: added.id, after_text: 'e' }), /times/);
+
+  const { styles, style } = await at.call('list_sources', {});
+  const other = styles.find((one) => one.key !== style);
+  assert.equal((await at.call('set_citation_style', { style: other.name })).style, other.name);
+
+  const brought = await at.call('bring_in_sources', { format: 'bibtex', text: '@book{x, title={Oil and Wick}, author={Lee, Bo}, year={2001}}' });
+  assert.equal(brought.added, 1);
+});
+
+test('only Read and write changes the calendar, kinds and sources, and a new project is made by the window', async (t) => {
+  const looking = setting(t, { level: 'suggest' });
+  for (const [tool, params] of [['set_calendar', { preset: 'normal' }], ['add_kind', { name: 'Ships' }], ['add_source', { title: 'x' }], ['set_up_timeline', {}], ['create_project', { title: 'x' }]]) {
+    await assert.rejects(looking.call(tool, params), /Read and write/, tool);
+  }
+  const at = setting(t);
+  const made = await at.call('create_project', { title: 'Another Made Up' });
+  assert.equal(made.outcome, 'making it');
+  assert.deepEqual(at.asked.at(-1), { do: 'create', title: 'Another Made Up' });
+});

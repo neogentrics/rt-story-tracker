@@ -127,8 +127,10 @@ const openSection = async (window, id) => {
 
     assert.deepEqual(await window.locator('.prefs-nav [role="tab"]').allTextContents(), SECTIONS.map(([, label]) => label));
     const box = await window.locator('#preferences').boundingBox();
-    assert.ok(box.width <= 900 && box.height <= 640, 'no bigger than about 900 by 640');
-    assert.ok(box.width >= Math.min(900, (await window.evaluate(() => innerWidth)) - 60), 'and sized to the app window');
+    // One size for Preferences, About and Help, the shared theme's (shell.css).
+    const view = await window.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+    const want = { width: Math.min(view.width - 32, Math.max(view.width * 0.88, 720)), height: Math.min(view.height - 32, Math.max(view.height * 0.86, 540)) };
+    assert.ok(Math.abs(box.width - want.width) < 2 && Math.abs(box.height - want.height) < 2, `the shared window size: ${box.width}x${box.height}, not ${want.width}x${want.height}`);
 
     // The check has to catch what it's for: something too wide in a section.
     await window.evaluate(() => document.querySelector('#prefs-pane-general').insertAdjacentHTML('beforeend', '<div id="probe" style="width:1400px;height:10px"></div>'));
@@ -159,12 +161,12 @@ const openSection = async (window, id) => {
   let { app, window, errors } = await launch('1280x820', 'work');
   await menu(app, 'preferences');
   await window.waitForSelector('#preferences[open]');
-  // A test machine's screen can be smaller than the window asked for, so the size expected is worked out from the window there is:
-  // 900 by 640, or less by a margin of three letters where the window is smaller than that.
+  // The shared theme's size (shell.css). A test machine's screen can be smaller than the window asked for, so it's worked out
+  // from the window there is.
   const wide = await window.locator('#preferences').boundingBox();
-  const [across, down, letter] = await window.evaluate(() => [innerWidth, innerHeight, parseFloat(getComputedStyle(document.documentElement).fontSize)]);
-  const expected = [Math.min(900, across - 3 * letter), Math.min(640, down - 3 * letter)];
-  assert.ok(Math.abs(wide.width - expected[0]) <= 1 && Math.abs(wide.height - expected[1]) <= 1, `Preferences is ${wide.width} by ${wide.height}, expected ${expected.join(' by ')} in a ${across} by ${down} window`);
+  const [across, down] = await window.evaluate(() => [innerWidth, innerHeight]);
+  const expected = [Math.min(across - 32, Math.max(across * 0.88, 720)), Math.min(down - 32, Math.max(down * 0.86, 540))];
+  assert.ok(Math.abs(wide.width - expected[0]) < 2 && Math.abs(wide.height - expected[1]) < 2, `Preferences is ${wide.width} by ${wide.height}, expected ${expected.join(' by ')} in a ${across} by ${down} window`);
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(900, 560));
   await window.waitForFunction(() => document.querySelector('#preferences').getBoundingClientRect().width < 900);
   assert.deepEqual(await window.evaluate(problems), []);

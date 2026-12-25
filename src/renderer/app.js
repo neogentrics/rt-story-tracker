@@ -713,12 +713,18 @@ function onMenu(command) {
 }
 
 // Something the writer asked Claude for that happens in the window: a page shown or read aloud, or another project opened.
-async function claudeDoes({ do: what, id, kind }) {
+async function claudeDoes({ do: what, id, kind, title }) {
   if (what === 'open') {
     if (room) await leaveRoom();
     // Unsaved words keep the window where it is.
     if (room) return;
     await run(async () => enterRoom(await api.openProject(id)));
+    return;
+  }
+  if (what === 'create') {
+    if (room) await leaveRoom();
+    if (room) return;
+    await run(async () => enterRoom(await api.createProject(title)));
     return;
   }
   if (!room) return;

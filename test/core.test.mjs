@@ -25,7 +25,7 @@ test('core: the shared code here is exactly what core.lock says, taken in at a t
   assert.deepEqual(Object.keys(lock.pieces['book-folder'].dependencies), []);
   assert.deepEqual(Object.keys(lock.pieces['system-check'].files), ['system-check.js', 'system-check.nsh']);
   assert.deepEqual(Object.keys(lock.pieces['close-guard'].files), ['close-guard.js', 'drafts.js', 'forms.js', 'save-all.js']);
-  assert.equal(lock.tag, 'v0.11.0');
+  assert.equal(lock.tag, 'v0.11.1');
 });
 
 test('core: an edited, missing or added file is caught, and so is a package that doesn’t match', () => {
