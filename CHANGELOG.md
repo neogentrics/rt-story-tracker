@@ -5,6 +5,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.6.1] - 2026-12-25
+
+### In short
+- **Claude can now save views of your records and use ranges of record numbers**, the last two things it couldn’t do.
+
+### Added
+- **Saved views:** Claude can list a kind’s views and what one shows, and save or change one. It takes none away, and a view that sorts or filters by something that’s for you alone stays yours.
+- **Record numbers:** Claude can set up ranges, give a new record a number from one, and number a record. A record under canon lock keeps its number.
+
 ## [4.6.0] - 2026-12-25
 
 ### In short

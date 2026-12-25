@@ -268,3 +268,63 @@ test('only Read and write changes the calendar, kinds and sources, and a new pro
   assert.equal(made.outcome, 'making it');
   assert.deepEqual(at.asked.at(-1), { do: 'create', title: 'Another Made Up' });
 });
+
+test('saved views are made and changed by field names, show their records in order, and are never taken away', async (t) => {
+  const at = setting(t);
+  const kind = await at.call('add_kind', { name: 'Ships', fields: [{ name: 'Masts', kind: 'number' }, { name: 'State', kind: 'choice', choices: ['Afloat', 'Sunk'] }] });
+  for (const [name, masts, state] of [['Gull', 1, 'Afloat'], ['Heron', 3, 'Afloat'], ['Tern', 2, 'Sunk']]) {
+    await at.call('add_record', { kind_id: kind.id, name, fields: { Masts: masts, State: state } });
+  }
+  const added = await at.call('save_view', { kind_id: kind.id, name: 'Afloat', filters: [{ field: 'State', test: 'is', value: 'afloat' }], sort: { field: 'Masts', direction: 'down' }, columns: ['Masts'] });
+  assert.equal(added.outcome, 'added');
+  assert.deepEqual(added.view.filters, [{ field: 'State', test: 'is', value: 'Afloat' }]);
+  const shown = await at.call('get_views', { kind_id: kind.id, view: 'afloat' });
+  assert.deepEqual(shown.records.map((one) => one.name), ['Heron', 'Gull']);
+  // Only what's given changes.
+  const changed = await at.call('save_view', { kind_id: kind.id, name: 'Afloat', new_name: 'Still afloat', shows_as: 'cards' });
+  assert.equal(changed.outcome, 'changed');
+  assert.deepEqual([changed.view.name, changed.view.shows_as, changed.view.columns, changed.view.sort.direction], ['Still afloat', 'cards', ['Masts'], 'down']);
+  assert.equal((await at.call('get_views', { kind_id: kind.id })).views.length, 1);
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'x', shows_as: 'tree' }), /tree/);
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'x', filters: [{ field: 'Masts', test: 'contains', value: '1' }] }), /can be tested with/);
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'x', filters: [{ field: 'State', test: 'is', value: 'Lost' }] }), /one of: Afloat, Sunk/);
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'x', filters: [{ field: 'Keel', test: 'filled' }] }), /no field called/);
+  assert.equal((await at.call('get_views', { kind_id: kind.id })).views.length, 1);
+});
+
+test('ranges of record numbers are set up, used for new records and for one there already', async (t) => {
+  const at = setting(t);
+  const kind = await at.call('add_kind', { name: 'Lamps', fields: [] });
+  await at.call('change_kind', { kind_id: kind.id, number_prefix: 'L-', number_ranges: [{ name: 'North', from: 100, to: 101 }, { name: 'South', from: 200, to: 299 }] });
+  const first = await at.call('add_record', { kind_id: kind.id, name: 'Harbour', number_range: 'north' });
+  const second = await at.call('add_record', { kind_id: kind.id, name: 'Point' });
+  const listed = (await at.call('list_records', { kind_id: kind.id })).kinds[0];
+  assert.deepEqual(listed.number_ranges.map((one) => one.name), ['North', 'South']);
+  assert.equal(listed.records.find((one) => one.id === first.id).number, 'L-100');
+  assert.deepEqual(await at.call('number_record', { record_id: second.id, range: 'South' }), { outcome: 'numbered', before: 'L-001', after: 'L-200' });
+  await assert.rejects(at.call('number_record', { record_id: second.id, number: 100 }), /already used/);
+  await assert.rejects(at.call('number_record', { record_id: second.id, range: 'South' }), /already has a number in that range/);
+  await assert.rejects(at.call('number_record', { record_id: second.id }), /either/);
+  await at.call('add_record', { kind_id: kind.id, name: 'Reef', number_range: 'North' });
+  await assert.rejects(at.call('add_record', { kind_id: kind.id, name: 'Shoal', number_range: 'North' }), /is taken/);
+  // A range is moved by its name, never taken away.
+  await at.call('change_kind', { kind_id: kind.id, number_ranges: [{ name: 'North', from: 100, to: 150 }] });
+  assert.equal((await at.call('list_records', { kind_id: kind.id })).kinds[0].number_ranges.length, 2);
+  at.space.records.save({ id: first.id, locked: true, confirmLocked: true });
+  await assert.rejects(at.call('number_record', { record_id: first.id, number: 120 }), /canon lock/);
+});
+
+test('a view that leans on what is for the writer alone is named but not opened or changed', async (t) => {
+  const at = setting(t);
+  const kind = await at.call('add_kind', { name: 'Crew', fields: [{ name: 'Secret', kind: 'text' }, { name: 'Post', kind: 'text' }] });
+  const { records } = at.space;
+  const fields = records.overview().types.find((type) => type.id === kind.id).fields;
+  records.saveType({ id: kind.id, fields: fields.map((field) => (field.name === 'Secret' ? { ...field, audience: 'author' } : field)) });
+  records.saveType({ id: kind.id, views: [{ name: 'Mine', filters: [{ field: fields.find((field) => field.name === 'Secret').id, test: 'filled' }] }] });
+  const shown = await at.call('get_views', { kind_id: kind.id, view: 'Mine' });
+  assert.equal(shown.records, undefined);
+  assert.deepEqual(shown.view.filters, []);
+  assert.ok(!JSON.stringify(shown).includes('Secret'));
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'Mine', filters: [] }), /for the writer alone/);
+  await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'Other', columns: ['Secret'] }), /no field called/);
+});

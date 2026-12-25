@@ -11,6 +11,7 @@ const { toDocument } = require('../../shared/text');
 const { createActions } = require('./actions');
 const { forClaude, live, notesOf, plan, recordParts } = require('./changes');
 const { ToolError, documentFrom, documentText } = require('./text');
+const { createViews } = require('./views');
 
 const MAX_TEXT = 1_000_000;
 const MAX_CHANGE = 200_000;
@@ -207,6 +208,7 @@ function createTools({ space, access, changes, hold, tell, app, waitMs }) {
             id: item.id,
             name: item.title,
             fields: type.fields.filter((field) => forClaude(type, field)).map((field) => describeField(project, type, field)),
+            ...(type.numbering?.ranges.length ? { number_ranges: type.numbering.ranges.map(({ name, from, to }) => ({ name, from, to })) } : {}),
             records: shown.map((row) => {
               const kept = parseRecord(row.details);
               const number = formatNumber(type.numbering, kept.number);
@@ -439,8 +441,15 @@ function createTools({ space, access, changes, hold, tell, app, waitMs }) {
         if (checked.after !== null) values[field.id] = checked.after;
       }
       const notes = string(params.notes ?? '', 'notes', MAX_NEW).trim();
+      let number;
+      if (params.number_range !== undefined) {
+        const range = type.numbering?.ranges.find((one) => one.name.toLowerCase() === String(params.number_range).trim().toLowerCase());
+        if (!range) throw new ToolError(`“${typeItem.title}” has no number range called “${params.number_range}”.`);
+        number = workspace.records.nextNumber({ typeId: typeItem.id, rangeId: range.id }).number;
+        if (number === null) throw new ToolError(`Every number in “${range.name}” is taken.`);
+      }
       const id = project.db.transaction(() => {
-        const made = workspace.records.create({ typeId: typeItem.id, title, values });
+        const made = workspace.records.create({ typeId: typeItem.id, title, values, number });
         if (notes) workspace.records.save({ id: made.id, [type.versioning ? 'printNotes' : 'notes']: JSON.stringify(documentFrom(notes)) });
         changes.added('added-record', made.id, reasonOf(params));
         return made.id;
@@ -450,9 +459,10 @@ function createTools({ space, access, changes, hold, tell, app, waitMs }) {
     },
   };
 
+  const views = createViews({ gate, tell, titleOf, kindOf, partsOf, live, forClaude, seriesAndBooks, calendarOf, most: MAX_LISTED });
   const actions = createActions({ gate, access, space, changes, holding, tell, app, string, titleOf, reasonOf, waitMs });
-  const atOnce = { ...reading, ...actions.now };
-  const tools = { ...atOnce, ...writing, ...actions.inTurn };
+  const atOnce = { ...reading, ...views.reading, ...actions.now };
+  const tools = { ...atOnce, ...writing, ...views.writing, ...actions.inTurn };
   // One change at a time, so two can't both be waiting on the same page.
   let line = Promise.resolve();
 

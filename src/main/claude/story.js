@@ -161,7 +161,7 @@ function createStoryActions({ gate, changes, holding, tell, app, string, titleOf
       return { outcome: 'added', id: made.id, name: made.title, fields: made.fields.map((field) => field.name) };
     },
 
-    change_kind({ kind_id: id, add_fields: add, rename_fields: renames, add_choices: choices, record_word: word, number_prefix: prefix, timeline_parts: parts, keep_versions: versions }) {
+    change_kind({ kind_id: id, add_fields: add, rename_fields: renames, add_choices: choices, record_word: word, number_prefix: prefix, number_digits: digits, number_ranges: ranges, timeline_parts: parts, keep_versions: versions }) {
       const { project, workspace } = gate('write');
       const { item, type } = typeOf(project, id);
       const fields = type.fields.map((field) => ({ ...field }));
@@ -186,12 +186,24 @@ function createStoryActions({ gate, changes, holding, tell, app, string, titleOf
         if (field.kind !== ROLES[part].kind) throw new ToolError(`The “${part}” part needs a field of the kind “${ROLES[part].kind}”, and ${field.name} is “${field.kind}”.`);
         roles[part] = field.id;
       }
+      // A range is added or moved by its name. Numbering comes on if it was off.
+      let numbering;
+      if (prefix !== undefined || digits !== undefined || list(ranges, 'number_ranges').length) {
+        numbering = { prefix: '', digits: 3, ...type.numbering, ranges: (type.numbering?.ranges ?? []).map((range) => ({ ...range })) };
+        if (prefix !== undefined) numbering.prefix = prefix;
+        if (digits !== undefined) numbering.digits = digits;
+        for (const { name: called, from, to } of list(ranges, 'number_ranges')) {
+          const had = numbering.ranges.find((one) => same(one.name, called));
+          if (had) Object.assign(had, { from, to });
+          else numbering.ranges.push({ name: called, from, to });
+        }
+      }
       const made = workspace.records.saveType({
         id: item.id,
         fields,
         roles,
         labelWord: word,
-        numbering: prefix === undefined ? undefined : { digits: 3, ranges: [], ...type.numbering, prefix },
+        numbering,
         versioning: versions === true ? true : undefined,
       });
       tell({ records: true, outline: project.outline(), notice: `Claude changed the kind of record “${made.title}”.` });
