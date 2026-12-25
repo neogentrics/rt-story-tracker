@@ -540,7 +540,7 @@ Claude may do.
 | 🙋 Timeline, sources and citations | M | **Released in 4.6.0.** Arrange the Timeline, mark clashes, add and bring in sources, cite one and choose the citation style. |
 | 🙋 RT Press’s changes and new projects | S | **Released in 4.6.0.** Take or refuse what RT Press sends back, and start a new project, which stays closed to Claude until you choose a level for it. |
 
-Not yet for Claude: saved views of a list of records, and the ranges of record numbers.
+Saved views of a list of records and the ranges of record numbers came in 4.6.1, so nothing that makes sense for Claude is left out.
 
 **Test:** with a real Claude client and made-up text, set up a calendar, put events on the Timeline and cite a source.
 

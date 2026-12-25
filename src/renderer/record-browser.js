@@ -49,12 +49,16 @@ export class RecordBrowser {
 
   async show(typeId, { keepView = false } = {}) {
     const previous = this.data?.type.id;
+    // A view with nothing unsaved in it follows what was saved since, as when Claude changes it.
+    const untouched = previous === typeId && this.viewId !== null && same(this.draft, this.baseline());
     this.data = await this.api.listRecords(typeId);
     if (!keepView || previous !== typeId) {
       this.viewId = null;
       this.draft = plainDraft(this.data.type);
       this.search = '';
       this.filtersOpen = false;
+    } else if (untouched && this.savedView()) {
+      this.draft = copy(this.baseline());
     }
     this.render();
   }

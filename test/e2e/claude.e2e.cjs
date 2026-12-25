@@ -11,6 +11,8 @@ const path = require('node:path');
 const readline = require('node:readline');
 const tool = require('./tool.cjs');
 const until = require('./until.cjs');
+// A kind's list in the records view.
+const openKind = (window, name) => window.locator('#type-list .row-main', { hasText: name }).click();
 
 const root = path.join(__dirname, '..', '..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-claude-'));
@@ -360,6 +362,15 @@ function startHelper(entry) {
     await menu('show-timeline');
     await helper.use('add_record', { kind_id: eventKind.id, name: 'The lamp goes out', fields: { When: '1900-05-02' } });
     await until(window, () => document.body.innerText.includes('The lamp goes out'));
+    // A view Claude saves shows up in the open list, and one that's open follows a later change (claude/views.js).
+    await window.click('#mode-records');
+    await openKind(window, eventKind.name);
+    await helper.use('save_view', { kind_id: eventKind.id, name: 'Dated', filters: [{ field: 'When', test: 'filled' }] });
+    await window.locator('.view-tab', { hasText: 'Dated' }).click();
+    await window.waitForSelector('.record-table-wrap');
+    await helper.use('save_view', { kind_id: eventKind.id, name: 'Dated', shows_as: 'cards' });
+    await until(window, () => Boolean(document.querySelector('.record-cards')) && !document.querySelector('.view-save'));
+    assert.equal((await helper.use('get_views', { kind_id: eventKind.id, view: 'Dated' })).records.length, 1);
     await menu('show-write');
     await helper.use('show', { id: chapterId });
     await window.waitForSelector('.page-column .ProseMirror');
