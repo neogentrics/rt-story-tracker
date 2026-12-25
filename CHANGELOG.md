@@ -5,6 +5,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.6.2] - 2026-12-25
+
+### In short
+- **A chapter open beside another now shows what Claude changed there**, so typing in it no longer saves the old words back over the change.
+
+### Fixed
+- **A chapter open beside another now shows what Claude changed there.** After Claude kept RT Press’s changes or changed the citation style, that chapter still showed the old words, and typing in it saved them back over the change. The earlier version was kept, so nothing is gone: see the chapter’s versions. (issue #163)
+- **Putting a change back and accepting a suggestion by Claude wait for your typing**, as its other changes do.
+
 ## [4.6.1] - 2026-12-25
 
 ### In short

@@ -424,24 +424,26 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
 
     // Puts back one of Claude's own changes. Never an addition: putting that back would move it to the Trash.
     undo_change({ change_id: id }) {
-      gate('write');
+      const { project } = gate('write');
       const entry = changes.list().changes.find((one) => one.id === id);
       if (!entry) throw new ToolError('There’s no change with that id. list_changes gives them.');
       if (entry.what.startsWith('added')) throw new ToolError('Taking that away would move it to the Trash, which only the writer does.');
-      const result = changes.putBack(id);
-      if (result.confirm) throw new ToolError(result.confirm === 'locked' ? 'That record is under canon lock, so only the writer can put it back.' : 'It has changed since, so only the writer can put it back, in the app.');
-      const { project } = gate('write');
-      tell({ itemId: result.itemId, outline: project.outline(), notice: 'Claude put a change back.' });
-      return { outcome: 'put back' };
+      // What's on the page is saved and kept still first, so words just typed aren't written back over this.
+      return holding(project, entry.itemId, 'write', () => {
+        const result = changes.putBack(id);
+        if (result.confirm) throw new ToolError(result.confirm === 'locked' ? 'That record is under canon lock, so only the writer can put it back.' : 'It has changed since, so only the writer can put it back, in the app.');
+        return { result: { outcome: 'put back' }, happened: { itemId: result.itemId, outline: project.outline(), notice: 'Claude put a change back.' } };
+      });
     },
 
     accept_suggestion({ suggestion_id: id }) {
-      gate('write');
-      const result = changes.accept(string(id, 'suggestion_id', 100));
-      if (result.confirm) throw new ToolError('That record is under canon lock, so only the writer can accept it.');
       const { project } = gate('write');
-      tell({ itemId: result.itemId, outline: project.outline(), notice: 'Claude accepted a suggestion.' });
-      return { outcome: 'accepted' };
+      const suggestion = changes.suggestion(string(id, 'suggestion_id', 100));
+      return holding(project, suggestion.itemId, 'write', () => {
+        const result = changes.accept(suggestion.id);
+        if (result.confirm) throw new ToolError('That record is under canon lock, so only the writer can accept it.');
+        return { result: { outcome: 'accepted' }, happened: { itemId: result.itemId, outline: project.outline(), notice: 'Claude accepted a suggestion.' } };
+      });
     },
   };
 
