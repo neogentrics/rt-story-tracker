@@ -79,6 +79,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-family-'));
   assert.match(await window.innerText('#about-blurb'), /write a book/);
   assert.equal(await window.locator('#about-dialog .about-logo').isVisible(), true);
   assert.deepEqual(await window.locator('.about-links li a').allInnerTexts(), ['Website', 'What’s new in this version', 'Report a problem or suggest a feature', 'Source code']);
+  assert.equal(await window.innerText('#about-support'), 'Support us on Patreon');
   assert.match(await window.innerText('#about-tech'), /^Electron \S+ · Chromium \S+ · Node \S+ · (Windows|macOS|Linux) /);
   assert.match(await window.innerText('#about-copyright'), /^© \d{4} Recon Towers\. All rights reserved\.$/);
   for (const [id, expected] of [
@@ -86,6 +87,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-family-'));
     ['notes', `https://github.com/neogentrics/rt-story-tracker/releases/tag/v${version}`],
     ['issue', 'https://github.com/neogentrics/rt-story-tracker/issues/new'],
     ['source', 'https://github.com/neogentrics/rt-story-tracker'],
+    ['support', 'https://www.patreon.com/ReconTowersSoftware'],
     ['license', 'https://github.com/neogentrics/rt-story-tracker/blob/master/LICENSE'],
     ['notices', 'https://github.com/neogentrics/rt-story-tracker/blob/master/THIRD_PARTY_NOTICES.md'],
   ]) {
@@ -93,6 +95,10 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-family-'));
     assert.equal((await app.evaluate(() => globalThis.opened)).at(-1), expected, id);
   }
   assert.equal(await window.locator('#about-dialog').evaluate((dialog) => dialog.open), true, 'following a link leaves it open');
+  // The Patreon button works from the keyboard too.
+  await window.focus('#about-support');
+  await window.keyboard.press('Enter');
+  assert.deepEqual((await app.evaluate(() => globalThis.opened)).slice(-1), ['https://www.patreon.com/ReconTowersSoftware']);
   await window.click('#about-copy');
   await window.waitForSelector('#about-copied:has-text("Version details copied")');
   const copied = (await app.evaluate(() => globalThis.copied)).at(-1);

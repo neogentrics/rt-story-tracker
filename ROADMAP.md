@@ -516,7 +516,7 @@ Sending a book with a table or a picture to RT Press came in 4.4.0.
 ## v4.5 — Claude does what you can
 
 🙋 Asked for on 24 December 2026, for writing with full hands: Claude Desktop or Claude Code does in the app what you would, by asking.
-Released as 4.5.0, with the Recon Towers theme's colour families and redrawn looks.
+Released as 4.5.0, with the Recon Towers theme's colour families and redrawn looks. 4.5.1 (24 December 2026) added a Support us on Patreon button in About and two fixes to the looks.
 
 | Feature | Size | Details |
 |---|:-:|---|

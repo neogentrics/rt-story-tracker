@@ -1,7 +1,7 @@
 {
   "now": {
     "title": "4.5 is out: ask Claude to do it",
-    "note": "4.5.0 is the latest release, out on 24 December 2026: with Claude Desktop or Claude Code connected, ask it to send a finished book to RT Press, export, rename, move and most of what you’d do by hand. It never deletes. The looks are drawn again, with Light, Dark or Auto. Claude and AI inside the app is now 4.6 and waits for your go. Next: two computers and files kept in step.",
+    "note": "4.5.1 is the latest release, out on 24 December 2026: it adds a Support us on Patreon button in About and fixes two looks under more contrast. Since 4.5.0, with Claude Desktop or Claude Code connected, ask it to send a finished book to RT Press, export, rename, move and most of what you’d do by hand. It never deletes. The looks are drawn again, with Light, Dark or Auto. Claude and AI inside the app is now 4.6 and waits for your go. Next: two computers and files kept in step.",
     "items": [
       {"title": "4.5.0: ask Claude to do it", "text": "Say “Send my book to RT Press” and Claude asks whether it’s finished, then sends it. It can export, rename, move, keep the catalog and read a chapter aloud, and never delete. Fourteen colours, each light or dark, in redrawn looks."},
       {

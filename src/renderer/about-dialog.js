@@ -23,6 +23,8 @@ export async function openAbout(api) {
       el('div', {}, el('h2', { id: 'about-title' }, APP_NAME), el('p', { id: 'about-version', class: 'about-version' }, versionWords(info)))),
     el('p', { id: 'about-blurb', class: 'about-blurb' }, BLURB),
     el('ul', { class: 'about-links' }, ABOUT.rows.map((row) => el('li', {}, link(row.id, row.label), el('span', {}, row.note)))),
+    // The same button in every Recon Towers app. It opens in the person's own browser, and nothing here depends on it.
+    el('button', { id: 'about-support', class: 'about-support', type: 'button', onclick: () => api.openLink('support') }, ABOUT.support),
     el('p', { id: 'about-tech', class: 'about-tech' }, `${engineLine(info)} · ${info.os}`),
     el('p', { class: 'about-legal' }, el('span', { id: 'about-copyright' }, copyright(info.year)), ' · ', link('license', ABOUT.license), ' · ', link('notices', ABOUT.notices)),
     // The MP3 encoder's licence asks that its notice is shown wherever the app shows copyright notices.

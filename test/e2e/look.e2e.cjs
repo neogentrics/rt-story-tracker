@@ -279,11 +279,7 @@ const PASSWORD = 'nine quiet lanterns';
       await set({ theme: 'light', surface: 'solid' });
       const without = await drawn();
       await set({ theme: 'light', surface: look });
-      // The shared buttons.css (recon-theme 0.12.0) keeps Neon Glow’s and Retro CRT’s buttons dark glass, white words and all, when
-      // more contrast is asked for; the bars, panels and page are still off. For recon-theme to take up.
-      const theirs = what === 'a request for more contrast' && (look === 'neon' || look === 'retro');
-      const kept = (parts) => parts.filter((part) => !theirs || !/^(#add-book|\.room-header \.bar-button):/.test(part));
-      assert.deepEqual(kept(await drawn()), kept(without), `${look} is off for ${what}`);
+      assert.deepEqual(await drawn(), without, `${look} is off for ${what}`);
     }
   }
   await media(NORMAL);
