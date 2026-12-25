@@ -5,6 +5,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.5.2] - 2026-12-24
+
+### In short
+- **A new comment can be read as you type it** in light themes with Carbon, Retro CRT or Neon Glow.
+- **Linux and Mac:** nothing of the app stays running for Claude while the app is closed.
+
+### Fixed
+- In a light theme with the Carbon, Retro CRT or Neon Glow look, the words typed into a new comment couldn’t be seen.
+- The way back from a record (“All records”) can be read on the woven and shaded backdrops.
+- **Linux and Mac:** the connection Claude starts is now a small Perl script, so no copy of RT Story Tracker runs while the app is closed. Where it was added before, Claude’s settings are moved to it when the app next opens. A computer without Perl keeps the old connection.
+
 ## [4.5.1] - 2026-12-24
 
 ### In short

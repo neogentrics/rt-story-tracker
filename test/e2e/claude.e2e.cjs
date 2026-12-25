@@ -164,11 +164,16 @@ function startHelper(entry) {
     const entry = settings.mcpServers['rt-story-tracker'];
     // On Windows Claude gets a PowerShell helper, so none of this app's program is left running once it's closed.
     if (process.platform === 'win32') assert.match(entry.command, /powershell\.exe$/i);
-    else assert.deepEqual(entry.env, { ELECTRON_RUN_AS_NODE: '1' });
+    else {
+      // Perl runs the helper, so nothing of the app is running while the app is closed.
+      assert.equal(entry.command, '/usr/bin/perl');
+      assert.match(entry.args[0], /claude-helper\.pl$/);
+      assert.deepEqual(entry.env, {});
+    }
 
     await window.click('#pref-claude-code');
     await window.waitForSelector('.claude-app[data-app="code"][data-added="true"]', { timeout: 30000 });
-    assert.match(told(), process.platform === 'win32' ? /mcp add --scope user rt-story-tracker -- .*powershell\.exe -NoProfile/i : /mcp add --scope user rt-story-tracker -e ELECTRON_RUN_AS_NODE=1 -- /);
+    assert.match(told(), process.platform === 'win32' ? /mcp add --scope user rt-story-tracker -- .*powershell\.exe -NoProfile/i : /mcp add --scope user rt-story-tracker -- \/usr\/bin\/perl .*claude-helper\.pl/);
     assert.equal(await window.inputValue('#pref-claude-level'), 'off');
     await window.click('#pref-close');
     await window.waitForSelector('#preferences', { state: 'detached' });
