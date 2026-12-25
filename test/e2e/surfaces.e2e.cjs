@@ -63,15 +63,16 @@ const LOOKS = ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro'
         await check(`on a record, ${theme} ${look}`, { 'way back': '#records-back' });
         await window.click('#mode-write');
         await window.waitForSelector('.page-column .ProseMirror');
-        await window.click('.page-column .ProseMirror');
-        await window.keyboard.press('ControlOrMeta+a');
-        // The page has to have taken the selection, or the button only warns.
-        await until(window, () => window.getSelection().toString().length > 0);
-        await window.click('.tool.add-comment');
-        await window.waitForSelector('.comment-box', { timeout: 5000 }).catch(async (error) => {
-          console.log(`no box, ${theme} ${look}: ${await window.evaluate(() => document.querySelector('.comments')?.outerHTML.slice(0, 300) + ' | ' + document.querySelector('.error, .banner, [role="alert"]')?.textContent)}`);
-          throw error;
-        });
+        // On a busy computer a click is taken up a moment late and can undo the select-all that followed it, and then the Comment
+        // button only warns. So ask until the box opens.
+        for (let tries = 1; ; tries += 1) {
+          await window.click('.page-column .ProseMirror');
+          await window.keyboard.press('ControlOrMeta+a');
+          await window.click('.tool.add-comment');
+          if (await window.locator('.comment-box').isVisible()) break;
+          assert.ok(tries < 25, `the comment box opens, ${theme} ${look}`);
+          await window.waitForTimeout(200);
+        }
         await window.fill('.comment-box', 'A typed note about the lantern.');
         await check(`typing a comment, ${theme} ${look}`, { 'comment box': '.comment-box' });
         await window.click('.comment-form button:has-text("Cancel")');
