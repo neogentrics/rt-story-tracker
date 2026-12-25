@@ -3,9 +3,10 @@
 // to with everything else in it left as it was, after a copy of it is kept beside it. Claude Code has its own command for this.
 const fs = require('node:fs');
 const path = require('node:path');
+const childProcess = require('node:child_process');
 const { writeFileSafely } = require('../storage/keys');
 const { NAME } = require('./bridge');
-const { SCRIPT } = require('./helper');
+const { PERL_SCRIPT, SCRIPT } = require('./helper');
 const { ToolError } = require('./text');
 
 const BACKUP = '.before-rt-story-tracker';
@@ -13,15 +14,26 @@ const UNREADABLE = 'Claude Desktop’s settings file couldn’t be read, so it w
 const NO_DESKTOP = 'Claude Desktop doesn’t seem to be installed.';
 const NO_CODE = 'Claude Code wasn’t found on this computer.';
 
-// How Claude starts the helper. On Windows it's a script run by Windows PowerShell (relay.ps1), so that no copy of this app's program
-// runs while the app is closed. Elsewhere it's this app's own program, run as plain Node.
-function serverEntry({ exe, bridge, dir, platform = process.platform, env = process.env }) {
-  if (platform !== 'win32') return { command: exe, args: [bridge, '--dir', dir], env: { ELECTRON_RUN_AS_NODE: '1' } };
+// Perl with its socket part, which Linux and macOS come with, or '' where it isn't there.
+const PERL = '/usr/bin/perl';
+function findPerl({ platform = process.platform, spawnSync = childProcess.spawnSync } = {}) {
+  if (platform === 'win32') return '';
+  const tried = spawnSync(PERL, ['-Mstrict', '-Mwarnings', '-MIO::Socket::UNIX', '-e', '1'], { stdio: 'ignore', timeout: 5000 });
+  return tried.status === 0 ? PERL : '';
+}
+
+// How Claude starts the helper: a script run by Windows PowerShell (relay.ps1) or, elsewhere, by Perl (relay.pl), so that no copy of
+// this app's program runs while the app is closed. A computer without that Perl gets this app's own program, run as plain Node.
+function serverEntry({ exe, bridge, dir, platform = process.platform, env = process.env, perl = '' }) {
+  if (platform !== 'win32') {
+    if (perl) return { command: perl, args: [path.posix.join(dir, PERL_SCRIPT), dir], env: {} };
+    return { command: exe, args: [bridge, '--dir', dir], env: { ELECTRON_RUN_AS_NODE: '1' } };
+  }
   const command = path.win32.join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   return { command, args: ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.win32.join(dir, SCRIPT), '-Dir', dir], env: {} };
 }
 
-// An entry this app wrote before 4.0.8, which runs the app's own program.
+// An entry that runs the app's own program, as this app wrote before it had a helper of its own for the computer.
 const isOldEntry = (entry) => Boolean(entry?.env?.ELECTRON_RUN_AS_NODE) && /bridge\.js$/.test(String(entry.args?.[0] ?? ''));
 
 const hasOldEntry = (files) => files.some((file) => {
@@ -182,4 +194,4 @@ async function removeFromCode({ spawn, bin }) {
   if (code !== 0 && !/no .*(server|mcp).*found|not found/i.test(said)) throw new ToolError(`Claude Code couldn’t remove the connector. ${said.trim().slice(0, 300)}`.trim());
 }
 
-module.exports = { BACKUP, addToCode, addToDesktop, changedSettings, desktopFiles, findClaudeCode, hasOldEntry, inDesktop, installable, isOldEntry, removeFromCode, removeFromDesktop, serverEntry };
+module.exports = { BACKUP, addToCode, addToDesktop, changedSettings, desktopFiles, findClaudeCode, findPerl, hasOldEntry, inDesktop, installable, isOldEntry, removeFromCode, removeFromDesktop, serverEntry };

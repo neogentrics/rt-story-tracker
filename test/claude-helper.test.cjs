@@ -1,6 +1,7 @@
 'use strict';
-// The Windows helper (claude/relay.ps1): with the app open it passes each message on and writes back the answer; with the app closed it
-// still starts, offers the tools and says the app can't be reached. It only runs where Windows PowerShell is.
+// The helper Claude starts (claude/relay.ps1 on Windows, claude/relay.pl elsewhere): with the app open it passes each message on and
+// writes back the answer; with the app closed it still starts, offers the tools and says the app can't be reached. Each system's CI
+// runs its own.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -24,10 +25,23 @@ test('on Windows Claude is given PowerShell, not this app’s program, and an ol
   assert.equal(setup.isOldEntry(setup.serverEntry({ exe: '/a', bridge: '/a/bridge.js', dir: '/d', platform: 'linux' })), true);
 });
 
-test('the Windows helper answers with the app closed, and passes messages to it when open', { skip: process.platform !== 'win32' }, async () => {
+test('elsewhere Claude is given Perl where there is one, and this app’s program only where there isn’t', () => {
+  const given = { exe: '/opt/app', bridge: '/opt/bridge.js', dir: '/home/a/data', platform: 'linux' };
+  const made = setup.serverEntry({ ...given, perl: '/usr/bin/perl' });
+  assert.deepEqual(made, { command: '/usr/bin/perl', args: ['/home/a/data/claude-helper.pl', '/home/a/data'], env: {} });
+  assert.equal(setup.isOldEntry(made), false);
+  assert.equal(setup.serverEntry(given).command, '/opt/app');
+  assert.equal(setup.findPerl({ platform: 'win32' }), '');
+  assert.equal(setup.findPerl({ platform: 'linux', spawnSync: () => ({ status: 2 }) }), '');
+  assert.equal(setup.findPerl({ platform: 'darwin', spawnSync: () => ({ status: 0 }) }), '/usr/bin/perl');
+});
+
+test('the helper answers with the app closed, and passes messages to it when open', async () => {
+  const perl = setup.findPerl();
+  if (process.platform !== 'win32') assert.ok(perl, 'Perl is on every Linux and Mac the app is tested on');
   const dir = folder();
   await writeHelper(dir);
-  const { command, args } = setup.serverEntry({ exe: 'unused', bridge: 'unused', dir });
+  const { command, args } = setup.serverEntry({ exe: 'unused', bridge: 'unused', dir, perl });
   const talk = async (messages) => {
     const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
     let said = '';
@@ -50,6 +64,12 @@ test('the Windows helper answers with the app closed, and passes messages to it 
   assert.equal(closed[1].result.tools.length, TOOLS.length);
   assert.deepEqual(closed[2].result, { content: [{ type: 'text', text: NOT_RUNNING }], isError: true });
   assert.equal(closed[3].error.code, -32700);
+
+  // A whole chapter's worth of words, with everything JSON has to mark, is read through to the end.
+  const long = { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'search', arguments: { query: 'a "quoted" \\ line\n'.repeat(20000), list: [1, -2.5e3, true, null, {}, []] } } };
+  const [answered] = await talk([long]);
+  assert.equal(answered.id, 9);
+  assert.equal(answered.result.isError, true);
 
   const asked = [];
   const server = new ConnectorServer({
