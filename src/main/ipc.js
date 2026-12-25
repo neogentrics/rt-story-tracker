@@ -761,4 +761,4 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('update:install', () => updater.installNow());
 }
 
-module.exports = { registerIpc };
+module.exports = { readZotero, registerIpc };

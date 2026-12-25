@@ -5,6 +5,21 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.6.0] - 2026-12-25
+
+### In short
+- **Claude can do much more for you:** your calendar, your own kinds of record, the Timeline, sources and citations, what RT Press sends back, and a new project.
+
+### Added
+- **Calendar:** Claude can read it, set it up or change it, and keep it for other projects.
+- **Your own kinds of record:** make one, add and rename fields, add choices, and say which fields the Timeline reads.
+- **Timeline:** read the events in order with their clashes, set it up, and mark a clash as meant.
+- **Sources:** add one, bring many in from Zotero, BibTeX or CSL JSON, cite one in a chapter and choose the citation style.
+- **RT Press:** hear the changes it sent back and keep or leave each one.
+- **A new project** by asking. Claude isn’t let into it until you choose a level for it.
+
+Claude still takes nothing away: no field, choice or source is removed, and it can’t reach the Trash, a project with a password or what is for you alone.
+
 ## [4.5.2] - 2026-12-24
 
 ### In short

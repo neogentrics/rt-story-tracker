@@ -8,11 +8,11 @@ Suggestions wait in that window until you accept or reject them. What Claude cha
 
 ## What you can ask Claude to do, level by level
 
-**At Read only:** find and read chapters and records, say what’s left to do, show you a page, read a chapter aloud, and open another project you’ve let Claude into.
+**At Read only:** find and read chapters and records, say what’s left to do, show you a page, read a chapter aloud, read your calendar, the Timeline and its clashes, your sources and what RT Press sent back, and open another project you’ve let Claude into.
 
 **At Suggest, also:** send a finished book to RT Press, export a book, chapter or project, save the Universe Bible, back up, open something in RT Markdown Reader, and add a comment.
 
-**At Read and write, also:** change words and records, replace words everywhere, add, rename, move and copy, set a book’s status and details, keep to-dos and word goals, mark chapters done, jot down an idea, and accept a suggestion or put back one of its own changes.
+**At Read and write, also:** change words and records, replace words everywhere, add, rename, move and copy, set a book’s status and details, keep to-dos and word goals, mark chapters done, jot down an idea, and accept a suggestion or put back one of its own changes. Also: set up your calendar, make and change your own kinds of record, set up the Timeline and mark a clash as meant, add and cite sources and choose the citation style, keep or leave the changes RT Press sent back, and start a new project. Claude isn’t let into a project it started until you choose a level for it.
 
 To send a book, say “Send my book to RT Press.” Claude asks whether it’s finished and ready, and sends it once you say yes. RT Press then asks whether to open it. With RT Press connected to Claude too, you can answer by voice; otherwise click Open there.
 
@@ -25,7 +25,8 @@ Copies Claude saves go in the RT Story Tracker exports folder in your Documents.
 - **Bring files in** (Import, Find My Files, Book Folder, Notion, pictures, covers, recordings): you pick the files.
 - **Print**, which needs a click in the print window, and saving a file for RT Press, which asks about a password.
 - **Earlier versions** of a chapter: they can hold words you took out, so Claude isn’t shown them.
-- **Not built for Claude yet:** setting up the calendar or your own kinds of record, arranging the Timeline, sources and citations, the changes RT Press sends back, and starting a new project.
+- **Take away** a field, a choice, or an era or month a date uses: that would be deleting.
+- **Not built for Claude yet:** saved views of a list of records, and the ranges of record numbers.
 - **Support us on Patreon** in About: a page about giving money is yours to open.
 - **How the app looks:** themes, fonts, the toolbar, keys and other settings, which are a matter for your own eyes.
 

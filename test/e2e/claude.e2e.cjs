@@ -352,6 +352,26 @@ function startHelper(entry) {
     await until(window, () => document.body.dataset.state === 'ready' && Boolean(document.querySelector('.ProseMirror')));
     assert.equal((await helper.use('get_project')).project, projects[0].title);
 
+    // A calendar, the Timeline, a source cited on the open page, and a new project (claude/story.js).
+    await helper.use('set_calendar', { preset: 'normal' });
+    await helper.use('set_up_timeline');
+    const listed = await helper.use('list_records');
+    const eventKind = listed.kinds.find((kind) => /event/i.test(kind.name));
+    await menu('show-timeline');
+    await helper.use('add_record', { kind_id: eventKind.id, name: 'The lamp goes out', fields: { When: '1900-05-02' } });
+    await until(window, () => document.body.innerText.includes('The lamp goes out'));
+    await menu('show-write');
+    await helper.use('show', { id: chapterId });
+    await window.waitForSelector('.page-column .ProseMirror');
+    const source = await helper.use('add_source', { type: 'book', title: 'A History of Lamps', authors: 'Smith, Ann', year: '2019' });
+    const words = (await helper.use('read_chapter', { chapter_id: chapterId })).text.split('\n')[0].slice(-12);
+    await helper.use('cite_source', { chapter_id: chapterId, source_id: source.id, after_text: words });
+    await until(window, () => /Smith/.test(document.querySelector('.page-column .ProseMirror .cite-mark')?.textContent ?? ''));
+    await helper.use('set_citation_style', { style: (await helper.use('list_sources')).styles.at(-1).name });
+    await helper.use('create_project', { title: 'Another Made Up Story' });
+    await until(window, () => document.body.innerText.includes('Another Made Up Story') && Boolean(document.querySelector('.ProseMirror')));
+    assert.match(await helper.refused('get_project'), /Claude/);
+
     doing = 'removing the connection';
     // The Apps panel shows the connection, and takes it out of Claude's apps.
     await tool(window, '.apps-button');
