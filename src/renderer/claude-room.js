@@ -75,8 +75,9 @@ export class ClaudeInRoom {
     });
   }
 
+  // '*' is every page with something on it, for a change that can reach more than one chapter.
   pagesShowing(itemId) {
-    return this.room.savingPages().filter((page) => (page.chapterId ?? page.id) === itemId);
+    return this.room.savingPages().filter((page) => (itemId === '*' ? Boolean(page.chapterId ?? page.id) : (page.chapterId ?? page.id) === itemId));
   }
 
   typingIn(pages) {
@@ -93,7 +94,8 @@ export class ClaudeInRoom {
     const until = Date.now() + LONGEST_WAIT_MS;
     for (;;) {
       if (room.left || room.stopped) return { ok: false, why: 'closed' };
-      if (room.reading.playing && room.reading.page?.chapterId === itemId) return { ok: false, why: 'reading' };
+      const read = room.reading.page?.chapterId;
+      if (room.reading.playing && (itemId === '*' ? Boolean(read) : read === itemId)) return { ok: false, why: 'reading' };
       if (!this.typingIn(this.pagesShowing(itemId))) break;
       if (Date.now() >= until) return { ok: false, why: 'typing' };
       await sleep(LOOK_AGAIN_MS);
@@ -181,7 +183,7 @@ export class ClaudeInRoom {
   async readAgain(itemId) {
     for (const page of this.pagesShowing(itemId)) await page.refresh();
     const { readingMode, reading } = this.room;
-    if (readingMode.open && readingMode.shown?.id === itemId && !reading.playing) await readingMode.reload();
+    if (readingMode.open && (itemId === '*' ? Boolean(readingMode.shown) : readingMode.shown?.id === itemId) && !reading.playing) await readingMode.reload();
   }
 
   async takeAway(itemId) {

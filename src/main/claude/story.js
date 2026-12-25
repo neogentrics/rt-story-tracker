@@ -295,16 +295,12 @@ function createStoryActions({ gate, changes, holding, tell, app, string, titleOf
       const { styles } = workspace.citations.overview();
       const wanted = styles.find((one) => same(one.key, style) || same(one.name, style));
       if (!wanted) throw new ToolError(`style is one of: ${styles.map((one) => one.name).join(', ')}.`);
-      // The chapter that's open is kept still and saved first, as writing the citations out again changes chapters.
-      const open = workspace.activity?.chapterId;
-      const work = () => {
+      // Writing the citations out again can change any chapter, so every page that's open, also one beside, is saved and kept still
+      // first and read again after.
+      return holding(project, '*', 'write', () => {
         const { changed } = workspace.citations.setStyle(wanted.key);
-        return { result: { outcome: 'saved', style: wanted.name, chapters_rewritten: changed }, happened: { itemId: open, records: true, outline: project.outline(), notice: `Claude set the citation style to ${wanted.name}.` } };
-      };
-      if (open) return holding(project, open, 'write', work);
-      const { result, happened } = work();
-      tell(happened);
-      return result;
+        return { result: { outcome: 'saved', style: wanted.name, chapters_rewritten: changed }, happened: { itemId: '*', records: true, outline: project.outline(), notice: `Claude set the citation style to ${wanted.name}.` } };
+      });
     },
 
     async finish_press_changes({ book_id: id, sign, choices }) {
@@ -321,16 +317,12 @@ function createStoryActions({ gate, changes, holding, tell, app, string, titleOf
         if (result.stale) throw new ToolError('The book changed since those changes were listed. Call list_press_changes again.');
         return result;
       };
-      const open = workspace.activity?.chapterId;
-      const work = () => {
+      // As above: the changes can be in any chapter of the book.
+      return holding(project, '*', 'write', () => {
         const { changed } = finish();
         const taken = review.changes.filter((change) => choices[change.key]).length;
-        return { result: { outcome: 'finished', kept: taken, left: review.changes.length - taken, note: changed ? 'The chapters as they were are kept in their versions.' : 'Nothing in the book changed.' }, happened: { itemId: open, outline: project.outline(), notice: `Claude finished RT Press’s changes to “${book.title}”.` } };
-      };
-      if (open) return holding(project, open, 'write', work);
-      const { result, happened } = work();
-      tell(happened);
-      return result;
+        return { result: { outcome: 'finished', kept: taken, left: review.changes.length - taken, note: changed ? 'The chapters as they were are kept in their versions.' : 'Nothing in the book changed.' }, happened: { itemId: '*', outline: project.outline(), notice: `Claude finished RT Press’s changes to “${book.title}”.` } };
+      });
     },
 
     create_project({ title }) {

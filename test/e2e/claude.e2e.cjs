@@ -379,6 +379,20 @@ function startHelper(entry) {
     await helper.use('cite_source', { chapter_id: chapterId, source_id: source.id, after_text: words });
     await until(window, () => /Smith/.test(document.querySelector('.page-column .ProseMirror .cite-mark')?.textContent ?? ''));
     await helper.use('set_citation_style', { style: (await helper.use('list_sources')).styles.at(-1).name });
+    // A chapter open beside is read again too. It was once left as it was, and the next words typed there undid Claude's change.
+    const beside = await helper.use('add_chapter', { book_id: bookId, title: 'The Drawer', text: 'Kept in the drawer.' });
+    await window.waitForSelector('[aria-label="Open The Drawer beside"]', { state: 'attached' });
+    await window.evaluate(() => document.querySelector('[aria-label="Open The Drawer beside"]').click());
+    await until(window, () => document.querySelectorAll('.ProseMirror').length > 1 && document.querySelectorAll('.ProseMirror')[1].innerText.includes('drawer'));
+    await helper.use('cite_source', { chapter_id: beside.id, source_id: source.id, after_text: 'the drawer.' });
+    await until(window, () => Boolean(document.querySelectorAll('.ProseMirror')[1].querySelector('.cite-mark')));
+    const marks = () => window.evaluate(() => [...document.querySelectorAll('.ProseMirror .cite-mark')].map((mark) => mark.textContent));
+    const before = await marks();
+    await helper.use('set_citation_style', { style: 'IEEE' });
+    await until(window, (old) => {
+      const now = [...document.querySelectorAll('.ProseMirror .cite-mark')].map((mark) => mark.textContent);
+      return now.length === old.length && now.every((text, index) => text !== old[index]);
+    }, before);
     await helper.use('create_project', { title: 'Another Made Up Story' });
     await until(window, () => document.body.innerText.includes('Another Made Up Story') && Boolean(document.querySelector('.ProseMirror')));
     assert.match(await helper.refused('get_project'), /Claude/);
