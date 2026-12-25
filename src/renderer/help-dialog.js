@@ -80,7 +80,7 @@ export function openHelp({ page = 'center', api } = {}) {
   };
   const dialog = el(
     'dialog',
-    { id: 'help-dialog', class: 'dialog help-dialog', 'aria-label': 'Help' },
+    { id: 'help-dialog', class: 'dialog help-dialog rt-window', 'aria-label': 'Help' },
     el('div', { class: 'help-head' }, el('div', { class: 'mode-tabs', role: 'group', 'aria-label': 'Help' }, tabs.center, tabs.shortcuts)),
     body,
     el('div', { class: 'dialog-actions' }, el('button', { id: 'help-done', class: 'primary', onclick: () => dialog.close() }, 'Done')),

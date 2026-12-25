@@ -18,6 +18,11 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - **RT Press:** hear the changes it sent back and keep or leave each one.
 - **A new project** by asking. Claude isn’t let into it until you choose a level for it.
 
+### Changed
+- **Preferences, About and Help are one size**, taken from the app’s window, and grow with it.
+- The shared Recon Towers theme (v0.13.1): a darker button edge in the Metallic look.
+- When GitHub is busy, the update check now says it could not check just now. What’s New wears the theme’s look.
+
 Claude still takes nothing away: no field, choice or source is removed, and it can’t reach the Trash, a project with a password or what is for you alone.
 
 ## [4.5.2] - 2026-12-24

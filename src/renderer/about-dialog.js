@@ -16,7 +16,7 @@ export async function openAbout(api) {
   } }, text);
   const dialog = el(
     'dialog',
-    { id: 'about-dialog', class: 'dialog about-dialog', 'aria-labelledby': 'about-title' },
+    { id: 'about-dialog', class: 'dialog about-dialog rt-window', 'aria-labelledby': 'about-title' },
     el('button', { id: 'about-x', class: 'quiet about-x', type: 'button', 'aria-label': 'Close', onclick: () => dialog.close() }, icon('close')),
     el('div', { class: 'about-top' },
       el('img', { class: 'about-logo', src: 'icon.png', alt: '', width: '64', height: '64' }),
@@ -47,5 +47,6 @@ export async function openAbout(api) {
   dialog.addEventListener('close', () => dialog.remove());
   document.body.append(dialog);
   dialog.showModal();
-  document.getElementById('about-done').focus();
+  // In a short window About is taller than the window: it opens at its top, on the name, and not scrolled down to the button.
+  document.getElementById('about-done').focus({ preventScroll: true });
 }

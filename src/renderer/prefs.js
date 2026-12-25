@@ -275,7 +275,7 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
 
   const dialog = el(
     'dialog',
-    { id: 'preferences', class: 'dialog prefs-window', 'aria-labelledby': 'prefs-title' },
+    { id: 'preferences', class: 'dialog prefs-window rt-window', 'aria-labelledby': 'prefs-title' },
     el('div', { class: 'prefs-head' },
       el('h2', { id: 'prefs-title' }, 'Preferences'),
       el('button', { id: 'prefs-x', class: 'quiet', type: 'button', 'aria-label': 'Close', onclick: () => dialog.close() }, icon('close'))),
