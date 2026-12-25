@@ -403,3 +403,8 @@ The roadmap puts writing first, because that's his main reason for the app.
 ✅ **Chosen 4 November 2026: Step zero, then v3.0.**
 
 **Step zero, then v3.0.** Step zero can't start until 10 to 15 are settled, and 21 is needed for v3.0.
+
+## 2026-12-25: version numbers after 4.5
+
+4.6 went to the rest of what Claude can do (issue 152), so what was planned as 4.6 to 4.12 is now 4.7 to 4.13. Older entries here keep
+the numbers they had.
