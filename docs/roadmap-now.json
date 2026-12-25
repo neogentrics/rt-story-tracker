@@ -1,7 +1,7 @@
 {
   "now": {
     "title": "4.6 is out: Claude does the rest",
-    "note": "4.6.1 is the latest release, out on 25 December 2026: with Claude Desktop or Claude Code connected, Claude can now set up your calendar and kinds of record, arrange the Timeline, keep sources and citations, take or refuse what RT Press sends back start a new project, save views of your records and use ranges of record numbers. It never deletes. Claude and AI inside the app is now 4.7 and waits for your go. Next: two computers and files kept in step.",
+    "note": "4.6.1 is the latest release, out on 25 December 2026: with Claude Desktop or Claude Code connected, Claude can now set up your calendar and kinds of record, arrange the Timeline, keep sources and citations, take or refuse what RT Press sends back, start a new project, save views of your records and use ranges of record numbers. It never deletes. Claude and AI inside the app is now 4.7 and waits for your go. Next: two computers and files kept in step.",
     "items": [
       {"title": "4.6.0: Claude does the rest", "text": "The calendar, your own kinds of record, the Timeline, sources and citations, the changes RT Press sends back and new projects. Preferences, About and Help are one size."},
       {"title": "4.5.0: ask Claude to do it", "text": "Say “Send my book to RT Press” and Claude asks whether it’s finished, then sends it. It can export, rename, move, keep the catalog and read a chapter aloud, and never delete. Fourteen colours, each light or dark, in redrawn looks."},
