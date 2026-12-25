@@ -24,14 +24,14 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
   const files = Object.keys(lock.pieces.theme.files);
-  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json']) assert.ok(files.includes(name), name);
+  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json', 'foil.svg', 'look-check.js', 'looks.css', 'preferences.js', 'ribbon.js', 'settings.css', 'shape.css', 'shell-check.js', 'shell-colors.json', 'shell.css', 'shell.js', 'theme-button.js', 'tips.js']) assert.ok(files.includes(name), name);
   // The six families of font, each with its licence beside it.
   const families = ['atkinson-hyperlegible-next', 'inter', 'jetbrains-mono', 'lexend', 'literata', 'opendyslexic'];
   for (const family of families) {
     assert.ok(files.includes(`fonts/${family}/LICENSE.txt`), `${family} keeps its licence`);
     assert.ok(files.some((name) => name.startsWith(`fonts/${family}/`) && name.endsWith('.woff2')), family);
   }
-  assert.equal(files.length, 22 + families.length * 4, 'the 22 files above and four for each family: nothing else came in');
+  assert.equal(files.length, 35 + families.length * 4, 'the 35 files above and four for each family: nothing else came in');
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -52,7 +52,7 @@ test('theme: an edited, missing or added file is caught', () => {
 
 test('theme: the app loads the shared looks after its own styles, and has no other copy beside them', () => {
   const loaded = [...read('src/renderer/page-styles.css').matchAll(/@import '([^']+)';/g)].map((m) => m[1]);
-  assert.deepEqual(loaded, ['./style.css', './shared/theme/glass.css', './shared/theme/metallic.css', './shared/theme/crystal.css', './shared/theme/neon.css', './shared/theme/matte.css', './shared/theme/retro.css', './shared/theme/holographic.css', './shared/theme/carbon.css', './looks-fit.css', '../main/core/update-notice/update-notice.css', '../main/core/whats-new/whats-new.css', './shared/theme/backdrop.css', './shared/theme/fonts.css', './shared/theme/picker.css', './shared/theme/buttons.css'], 'the app’s own styles, the looks, what its themes need on top, the backdrop, the fonts, the picker, and the shared buttons last');
+  assert.deepEqual(loaded, ['./style.css', '../main/core/update-notice/update-notice.css', '../main/core/whats-new/whats-new.css', './shared/theme/fonts.css', './shared/theme/looks.css', './looks-fit.css'], 'the app’s own styles, the fonts, every look and the shared buttons by looks.css, then what this app needs on top');
   assert.match(read('scripts/build-renderer.mjs'), /style: join\(root, 'src\/renderer\/page-styles\.css'\)/, 'and that is what the window is built with');
   // Without this on the root, the looks leave every part of this app unstyled.
   assert.match(read('src/renderer/index.html'), /<html lang="en" data-app="story-tracker">/);

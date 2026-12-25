@@ -74,7 +74,7 @@ const INBOX = { 'inbox words': '#inbox .quiet-note, #inbox-source, #inbox .field
     await menu(app, 'settings-changed');
     await until(window, async () => {
       const saved = await window.storyTracker.settings();
-      return saved.theme === 'system' || window.document.documentElement.dataset.theme === saved.theme;
+      return saved.mode === 'auto' || window.document.documentElement.dataset.theme === saved.theme;
     });
     await frames(window);
   };

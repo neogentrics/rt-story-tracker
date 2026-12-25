@@ -32,7 +32,7 @@ scratch. Versions 1.0 to 2.3 were a Windows-only app called StoryTracker that ne
 </tr>
 <tr>
 <td><img src="docs/screenshots/lookup.png" alt="A chapter open with a character looked up beside it"><br><b>Look it up while you write.</b> Type @ to link a name, then check it without leaving the page.</td>
-<td><img src="docs/screenshots/theme-glass.png" alt="A chapter in the Dusk theme with Glass on"><br><b>Make it yours.</b> Twenty-six themes in a Solid, Metallic, Glass or Crystal look, and seventeen fonts.</td>
+<td><img src="docs/screenshots/theme-glass.png" alt="A chapter in the Dusk theme with Glass on"><br><b>Make it yours.</b> Fourteen colours, each light or dark, in nine looks, and seventeen fonts.</td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/timeline.png" alt="A timeline with a row for each series, and one event open beside it"><br><b>Timeline.</b> Your story’s events on one line, a row for each series, with warnings when dates contradict each other.</td>
@@ -132,7 +132,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Search everything** | One box for chapters, records and their notes, and the words of attached PDFs. Choosing a result opens it at the match |
 | **Smart search** | Find a page by what it means, not only by its words, in about 90 languages. Off until you turn it on. It downloads a model of about 140 MB once, after you agree, and works on your computer. What it works out stays inside the project, encrypted with it, and a locked project has none |
 | **Check links** | Lists every `@` and link that points at a record in the Trash or gone for good, to mend or to drop |
-| **Themes and fonts** | Twenty-six themes, shared with the other Recon Towers apps, a Look of Solid, Metallic, Glass or Crystal, seventeen fonts, and control of text size and page width |
+| **Themes and fonts** | Fourteen colour families, each light, dark or following the computer, shared with the other Recon Towers apps, nine Looks, seventeen fonts, and control of text size and page width |
 | **Focus mode** | Just the page, until you press Esc |
 | **Tutorial** | A hands-on tour on a practice book, from *Help → Tutorial*, so you can try things without touching your own writing |
 | **Goals** | Words a day and words for a chapter |
@@ -158,7 +158,7 @@ open the app from *System Settings → Privacy & Security*.
 | **The `.rtstory` file** | A whole project in one encrypted file, to move or back up. Double-click to open |
 | **Picks up where you left off** | Reopens the project and chapter you were in |
 | **Private by default** | Every project is encrypted on your own computer |
-| **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, as you choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
+| **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, and do what you would: send a book to RT Press, export, rename, move and more, never delete. You choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
 | **RT Markdown Reader** | Send a document here, or open a chapter or a book there. Link the two apps once, or don't: it works either way. A locked project is never sent |
 | **Password lock** | Lock any project, and without your password or recovery key its files are a garbled mess, backups included. Trust a computer, add an authenticator, and lock by hand or when you step away |
 | **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project: what it reads then goes to Anthropic through Claude’s own app |

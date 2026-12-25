@@ -29,7 +29,8 @@ await build({
   minify: true,
   legalComments: 'linked',
   logLevel: 'warning',
-  loader: { '.woff2': 'file', '.woff': 'file' },
+  // The shared looks have a picture of their own (foil.svg), kept beside the fonts.
+  loader: { '.woff2': 'file', '.woff': 'file', '.svg': 'file' },
   assetNames: 'fonts/[name]-[hash]',
   define: { 'process.env.NODE_ENV': '"production"' },
 });

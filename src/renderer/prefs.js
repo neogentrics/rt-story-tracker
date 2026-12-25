@@ -58,22 +58,21 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
     applyLook(settings);
     showLook();
   };
-  // The shared picker: colours, look and typeface, each chosen on its own (recon-theme v0.7.0). Following the computer is this app's own
-  // first choice above the colours. The look is the one drawn, so a flat theme shows Solid; the choice comes back with another theme.
+  // The shared picker: colours, look and typeface, each chosen on its own (recon-theme v0.7.0). Light, dark or auto (what the computer is set
+  // to) is a choice of its own. The look is the one drawn, so a flat theme shows Solid; the choice comes back with another theme.
   const picker = el('div', { id: 'pref-picker' });
-  const choiceOf = (saved) => ({ theme: saved.theme, look: surfaceFor(saved.theme === 'system' ? 'light' : saved.theme, saved.surface), crystal: saved.crystal, font: saved.font });
+  const choiceOf = (saved) => ({ theme: saved.theme, mode: saved.mode, look: surfaceFor(saved.theme, saved.surface), crystal: saved.crystal, font: saved.font });
   const pickerOptions = {
     themes: lists.themes,
     looks: lists.looks,
     fonts,
     userFonts: addedFonts,
-    auto: { id: 'system', label: 'Same as this computer' },
     text: { themeOwnNote: 'Uses the Page font chosen below.', fontsHint: 'The typeface for the page you write on. The theme’s own uses the Page font chosen below.' },
     choice: choiceOf(settings),
     onChange: async (picked) => {
       // A flat theme draws Solid whatever was chosen. Picking it must not overwrite the look the person chose, so it comes back with another theme.
       const shown = choiceOf(settings).look;
-      const patch = { theme: picked.theme, crystal: picked.crystal, font: picked.font };
+      const patch = { theme: picked.theme, mode: picked.mode, crystal: picked.crystal, font: picked.font };
       if (picked.look !== shown) patch.surface = picked.look;
       settings = await api.saveSettings(patch);
       applyLook(settings);

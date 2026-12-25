@@ -5,6 +5,7 @@ import { IdleClock } from '../shared/idle.js';
 import { LAST_SAVE_MS, LOCK_WAIT_MS, within } from '../shared/saver.js';
 import { el } from './dom.js';
 import { applyLook, useAddedFonts } from './look.js';
+import { showThemeNote } from './theme-note.js';
 import { createAddedFonts } from './appearance.js';
 import { openAbout } from './about-dialog.js';
 import { openCatalog } from './catalog-dialog.js';
@@ -711,6 +712,28 @@ function onMenu(command) {
   if (command === 'auto-lock') lockProject();
 }
 
+// Something the writer asked Claude for that happens in the window: a page shown or read aloud, or another project opened.
+async function claudeDoes({ do: what, id, kind }) {
+  if (what === 'open') {
+    if (room) await leaveRoom();
+    // Unsaved words keep the window where it is.
+    if (room) return;
+    await run(async () => enterRoom(await api.openProject(id)));
+    return;
+  }
+  if (!room) return;
+  if (what === 'stop') room.reading.stop();
+  else if (kind === 'record') await room.attempt(async () => {
+    await room.showMode('records');
+    await room.records.openRecord(id);
+  });
+  else {
+    if (what === 'read') room.reading.stop();
+    await room.attempt(() => room.openChapterFromRecords(id));
+    if (what === 'read') await room.readAloud();
+  }
+}
+
 async function start() {
   api.onFlush(async () => {
     // Something typed in a dialog is asked about. That can take longer than a close waits, so this close is called off,
@@ -726,6 +749,7 @@ async function start() {
     const answer = room ? room.claude.hold(token, itemId) : Promise.resolve({ ok: true });
     answer.catch(() => ({ ok: false, why: 'unsaved' })).then((said) => api.claudeHeld({ token, ...said }));
   });
+  api.onClaudeDo((request) => claudeDoes(request));
   api.onClaudeChanged((event) => room?.claude.changed(event).catch((error) => room?.showMessage(error.message)));
   api.onUpdate(showUpdate);
   api.onMenu(onMenu);
@@ -770,6 +794,7 @@ async function start() {
   if (!openedWithFile && document.body.dataset.state === 'ready') {
     // After an update, what changed comes first; the other questions wait until it's closed.
     await showWhatsNew(true).catch(() => {});
+    await showThemeNote(api).catch(() => {});
     await askFirstStartQuestion();
     // Link all is asked next, once, and the Tutorial waits for the answer.
     await offerLinkAll(api);

@@ -69,6 +69,12 @@ class ClaudeAccess {
     return this.saved.levels[id] ?? 'off';
   }
 
+  // The level a project was given, open or not. A project with a password has none, and is left out before this is asked.
+  levelOf(id) {
+    if (this.writing.has(id)) return 'write';
+    return this.saved.levels[id] ?? 'off';
+  }
+
   setLevel(space, level) {
     if (!LEVEL_IDS.includes(level)) throw new Error('That isn’t a level.');
     const { id } = space.open();

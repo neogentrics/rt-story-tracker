@@ -282,6 +282,7 @@ contextBridge.exposeInMainWorld('storyTracker', {
   rejectSuggestion: (id) => call('claude:reject', id),
   putChangeBack: (id, options) => call('claude:putBack', id, options),
   claudeHeld: (answer) => call('claude:held', answer),
+  onClaudeDo: (callback) => listen('claude:do', callback),
   onClaudeHold: (callback) => listen('claude:hold', callback),
   onClaudeChanged: (callback) => listen('claude:changed', callback),
   onUpdate: (callback) => listen('update:status', callback),

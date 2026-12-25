@@ -23,7 +23,7 @@ const NOT_HELD = {
 class Claude {
   // `send` tells the window something, and says whether there is one. `installable`, `desktopFiles` and `findCode` say where this copy
   // and Claude's apps are.
-  constructor({ dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs = HOLD_MS, platform = process.platform }) {
+  constructor({ dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, app, holdMs = HOLD_MS, platform = process.platform }) {
     Object.assign(this, { dir, workspace, send, exe, bridge, installable, desktopFiles, findCode, spawn, holdMs, platform });
     this.access = new ClaudeAccess(path.join(dir, 'claude.json'));
     this.changes = new Changes(workspace);
@@ -32,7 +32,8 @@ class Claude {
     this.startError = '';
     this.server = new ConnectorServer({
       dir,
-      handle: createTools({ space: workspace, access: this.access, changes: this.changes, hold: (itemId) => this.hold(itemId), tell: (event) => this.tell(event) }),
+      // `app` is the rest of the app, for what Claude may ask it to do (actions.js).
+      handle: createTools({ space: workspace, access: this.access, changes: this.changes, hold: (itemId) => this.hold(itemId), tell: (event) => this.tell(event), app: { ...app, window: (request) => this.send('claude:do', request) } }),
     });
     workspace()?.whenClosed(() => this.dropHolds('closed'));
   }

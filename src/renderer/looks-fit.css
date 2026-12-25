@@ -9,44 +9,45 @@
   z-index: 6;
 }
 
-/* Words of a window's own on a finish. */
+/* Words of a window's own on a finish. A link at the foot of a window is filled like the buttons beside it, and keeps the
+   fill's own words. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root:not([data-surface='solid']):not([data-theme='contrast']) .dialog button.link:not(:hover) { color: var(--sheet-ink); }
+  :root:not([data-surface='solid']):not([data-theme|='contrast']) .dialog button.link:not(:hover, .dialog-actions > button) { color: var(--sheet-ink); }
 
-  :root:not([data-surface='solid']):not([data-theme='contrast']) .files-count { color: var(--sheet-ink); }
+  :root:not([data-surface='solid']):not([data-theme|='contrast']) .files-count { color: var(--sheet-ink); }
 
   /* A link keeps its colour, taken part of the way to the window's own words. */
-  :root:not([data-surface='solid']):not([data-theme='contrast']) .dialog a { color: color-mix(in srgb, var(--accent) 75%, var(--sheet-ink)); }
+  :root:not([data-surface='solid']):not([data-theme|='contrast']) .dialog a { color: color-mix(in srgb, var(--accent) 75%, var(--sheet-ink)); }
 }
 
 /* A formatting button that's on. The looks give every button its own background, which takes the place of the tint that says it's
    on, and pressing it in is faint on a dark bar. So it has a line round it too, except where the keyboard's own ring is. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root:not([data-surface='solid']):not([data-theme='contrast']) .format-bar button[aria-pressed='true']:not(:focus-visible) {
+  :root:not([data-surface='solid']):not([data-theme|='contrast']) .format-bar button[aria-pressed='true']:not(:focus-visible) {
     outline: 2px solid currentcolor;
     outline-offset: -3px;
   }
 }
 
-/* The top bar's two colours, a little deeper under a look: a highlight on them takes from white words, and the bright end of some
-   bars has little to spare. */
-:root {
-  --bar-start-deep: color-mix(in srgb, var(--bar-start) 88%, #000);
-  --bar-end-deep: color-mix(in srgb, var(--bar-end) 88%, #000);
+/* Some looks give the bars and side panels colours of their own: always pale (Metallic, Holographic) or always dark (Neon Glow,
+   Retro CRT, Carbon), whatever the theme. They say which words go on them in --text and --text-soft, and this app's own names for
+   those words follow, or they’d be dark on dark. The selected and pointed-at rows are tinted from the same words. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:is([data-surface='metallic'], [data-surface='holographic'], [data-surface='neon'], [data-surface='retro'], [data-surface='carbon']):not([data-theme|='contrast']) :is(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) {
+    --on-bar: var(--text);
+    --on-panel: var(--text);
+    --ink: var(--text);
+    --ink-soft: var(--text-soft);
+    --selected: color-mix(in srgb, var(--text) 16%, transparent);
+    --hover: color-mix(in srgb, var(--text) 9%, transparent);
+    color: var(--text);
+  }
 }
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root[data-surface='metallic']:not([data-theme='contrast']) {
+  :root[data-surface='metallic']:not([data-theme|='contrast']) {
     /* The read-aloud bar's lists: the look fills them from the bar's colour, so their words are the bar's. */
     .speak-bar select { color: var(--inverse-fg); }
-
-    /* A gentler highlight and reflection on the top bar: its words are on colours that run to a bright end. */
-    :is(.room-header, .library-bar) {
-      --toolbar-fill: linear-gradient(100deg, var(--bar-start-deep), var(--bar-end-deep));
-      --m-top: oklch(from var(--m-ink) 1 0 0 / clamp(.07, calc(1.22 - 1.444 * l), .80));
-      --m-top-2: oklch(from var(--m-ink) 1 0 0 / clamp(.02, calc(.34 - .4 * l), .22));
-      --m-low: oklch(from var(--m-ink) 1 0 0 / clamp(.04, calc(.533 - .644 * l), .34));
-    }
 
     /* Small headings and the status bar in the panel's full-strength words: the softer ones fall short on the finish. So does the
        line under the title where it's faded, so it isn't. */
@@ -58,8 +59,15 @@
   }
 }
 
+/* The top bar's two colours, a little deeper under Glass: a highlight on them takes from white words, and the bright end of some
+   bars has little to spare. */
+:root {
+  --bar-start-deep: color-mix(in srgb, var(--bar-start) 88%, #000);
+  --bar-end-deep: color-mix(in srgb, var(--bar-end) 88%, #000);
+}
+
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
-  :root[data-surface='glass']:not([data-theme='contrast']) {
+  :root[data-surface='glass']:not([data-theme|='contrast']) {
     .speak-bar select { color: var(--inverse-fg); }
 
     /* The read-aloud bar and the export box are nearly solid, with a gentler highlight: a pale page showed through them. */
@@ -95,7 +103,7 @@
 }
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root[data-surface='crystal']:not([data-theme='contrast']) {
+  :root[data-surface='crystal']:not([data-theme|='contrast']) {
     /* As in the other looks: the read-aloud bar's lists are filled from the bar's colour, so their words are the bar's. Light or
        dark is the bar's too, not the page's that other lists in that column go by. */
     .speak-bar select {
@@ -118,6 +126,33 @@
   :root[data-surface='glass'] :is(.tb-btn, .bar-button, .bar-primary, .mode-tab, :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet)) { background-image: none !important; }
 }
 
+/* Metallic's steel bars (recon-theme v0.12.0) are darker in their bands than the shared buttons' 0.4 allows for: in Red, Yellow
+   and others this app's buttons fell short of standing out (2.6 to 1, of 3). They go a shade deeper. For recon-theme to take up. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) :is(.room-header, .library-bar, .format-bar, .column:not(.page-column)) { --btn-deep: 0.34; }
+}
+
+/* A box to type in on a steel panel is pale whatever the theme, so its words are the panel's dark ones, not the page's. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) .column:not(.page-column) input:not([type='checkbox']) {
+    color: oklch(from var(--accent) 0.19 0.012 h);
+    color-scheme: light;
+  }
+  :root:root[data-surface='metallic']:not([data-theme|='contrast']) .column:not(.page-column) input::placeholder { color: oklch(from var(--accent) 0.3 0.012 h); }
+}
+
+/* Storm (light) has mid-dark lists, and under Glass the chosen row’s words came a hair short (4.4 to 1, of 4.5). They are pure
+   white there, on a chosen row that is shaded and not lit. */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  :root:root[data-surface='glass'][data-theme='mist'] .column:not(.page-column) {
+    --on-panel: #fff;
+    --selected: rgb(0 0 0 / 0.16);
+    --ink: #fff;
+    --ink-soft: #fff;
+    color: #fff;
+  }
+}
+
 /* Yellow's bar is brightest in Metallic's bands, where Reading mode's buttons in a small window came a hair short of standing out
    (2.98 to 1, of 3). They're a shade deeper. */
 :root[data-theme='yellow'][data-surface='metallic'] .reading-header {
@@ -127,10 +162,10 @@
 /* Retro CRT's buttons drop a hard shadow. When the formatting bar wraps, the rows need room for it, or the shadow of the row
    above runs up against the buttons below and they stop standing out. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root[data-surface='retro']:not([data-theme='contrast']) .format-bar { row-gap: 0.55rem; }
+  :root[data-surface='retro']:not([data-theme|='contrast']) .format-bar { row-gap: 0.55rem; }
 }
 
 /* Carbon’s weave greys a light bar, and the shared buttons’ lightest colour falls just short of standing out from it. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root[data-surface='carbon'][data-tone='light']:not([data-theme='contrast'], [data-theme='yellow']) .format-bar button { --btn-deep: 0.48; }
+  :root[data-surface='carbon'][data-tone='light']:not([data-theme|='contrast'], [data-theme='yellow']) .format-bar button { --btn-deep: 0.48; }
 }

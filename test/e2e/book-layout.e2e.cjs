@@ -12,6 +12,7 @@ const path = require('node:path');
 const book = require('../../src/shared/book-layout');
 const { contrast } = require('../../src/shared/colour');
 const until = require('./until.cjs');
+const pickTheme = require('./pick-theme.cjs');
 
 const root = path.join(__dirname, '..', '..');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-book-'));
@@ -145,8 +146,7 @@ const ARABIC = 'كان الميناء هادئا. نزلت ماريت الدرج
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('menu:command', 'preferences'));
     await window.waitForSelector('#preferences[open]');
     await window.click('#prefs-tab-appearance');
-    await window.click(`#pref-picker [data-sec="colours"] .rt-opt[data-value="${theme}"]`);
-    await window.waitForFunction((id) => document.documentElement.dataset.theme === id, theme);
+    await pickTheme(window, theme);
     await window.click('#pref-close');
     await window.waitForSelector('#preferences', { state: 'detached' });
   };

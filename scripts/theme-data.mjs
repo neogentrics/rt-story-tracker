@@ -79,6 +79,9 @@ function coloursOfTheme(rules, theme) {
     onBar: colourOf(panel('--text')),
     accent: colourOf(get('--accent')),
     onAccent: colourOf(get('--on-accent')),
+    // Two the shared looks use for themselves (Neon Glow's second tube, a button that deletes), which only theme.css would give them.
+    accent2: colourOf(get('--accent-2')),
+    delText: colourOf(get('--del-text')),
     link: colourOf(get('--link')),
     desk: colourOf(get('--desk')),
     ...(desk.length > 1 ? { deskStops: desk } : {}),
@@ -100,8 +103,8 @@ export function themeData(root) {
   const rules = rulesOf(read('theme.css'));
   return {
     groups: list.groups,
-    themes: list.themes.map(({ id, label, tone, group, flat, aliases, swatch }) => ({
-      id, label, tone, group, flat, aliases, swatch, colours: coloursOfTheme(rules, { id, tone, flat }),
+    themes: list.themes.map(({ id, label, tone, group, flat, aliases, replaces, swatch }) => ({
+      id, label, tone, group, flat, aliases, ...(replaces ? { replaces } : {}), swatch, colours: coloursOfTheme(rules, { id, tone, flat }),
     })),
   };
 }

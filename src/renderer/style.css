@@ -1720,7 +1720,7 @@ textarea {
   background: var(--accent);
 }
 
-:root[data-theme='contrast'] .reading-page .reading-paragraph {
+:root[data-theme|='contrast'] .reading-page .reading-paragraph {
   background: none;
   box-shadow: none;
 }
@@ -3226,7 +3226,7 @@ mark,
   }
 }
 
-html[data-theme='contrast'] :is(button, input, select, textarea) {
+html[data-theme|='contrast'] :is(button, input, select, textarea) {
   border-color: var(--panel-edge);
 }
 
@@ -3324,6 +3324,25 @@ html[data-theme='contrast'] :is(button, input, select, textarea) {
 }
 
 /* Documents sent here */
+/* Said once when a release replaced the chosen theme (theme-note.js). */
+.theme-note {
+  position: fixed;
+  inset: auto auto 2.5rem 1rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(30rem, calc(100vw - 2rem));
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.6rem;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+
+.theme-note p { margin: 0; }
+
 .inbox-note {
   margin: 8px 0;
   padding: 10px 12px;
@@ -5105,7 +5124,7 @@ kbd {
   clip-path: inset(50%);
 }
 
-html[data-theme='contrast'] .tour-ring {
+html[data-theme|='contrast'] .tour-ring {
   box-shadow: 0 0 0 2px var(--sheet);
 }
 
@@ -6410,12 +6429,12 @@ button.tree-fold {
   box-shadow: inset -0.22em 0 0 var(--paper-ink);
 }
 
-:root[data-theme='contrast'] .book-view.reading-page .reading-paragraph {
+:root[data-theme|='contrast'] .book-view.reading-page .reading-paragraph {
   background: none;
   box-shadow: inset 0.3em 0 0 var(--accent);
 }
 
-:root[data-theme='contrast'] .book-view.reading-page .reading-paragraph:dir(rtl) {
+:root[data-theme|='contrast'] .book-view.reading-page .reading-paragraph:dir(rtl) {
   box-shadow: inset -0.3em 0 0 var(--accent);
 }
 

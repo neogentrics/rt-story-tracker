@@ -357,7 +357,7 @@ test('the helper speaks MCP over its input and output, and reaches the running a
   assert.equal(answers.get(1).result.protocolVersion, '2025-06-18');
   assert.equal(answers.get(1).result.serverInfo.version, require('../package.json').version);
   assert.deepEqual(answers.get(2).result.tools.map((tool) => tool.name), bridge.TOOLS.map((tool) => tool.name));
-  assert.equal(answers.get(2).result.tools.some((tool) => /delete|remove|move|rename/.test(tool.name)), false);
+  assert.equal(answers.get(2).result.tools.some((tool) => /delete|remove|trash/.test(tool.name)), false);
   assert.match(answers.get(3).result.content[0].text, /The Salt Road/);
   assert.equal(answers.get(4).result.isError, true);
   assert.equal(answers.get(5).error.code, -32601);

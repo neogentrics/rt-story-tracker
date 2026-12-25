@@ -7,6 +7,7 @@ const path = require('node:path');
 const { Backups } = require('./backups');
 const { BookFolder } = require('./book-folder');
 const { Claude } = require('./claude');
+const { sendToPress } = require('./send-to-press');
 const { SAY } = require('./claude/tools');
 const { desktopFiles, findClaudeCode, installable } = require('./claude/setup');
 const { exportFile } = require('./export');
@@ -186,6 +187,15 @@ function makeClaude() {
     desktopFiles: () => desktopFiles({ home, override: test('RTST_CLAUDE_DESKTOP_CONFIG') }),
     findCode: () => findClaudeCode({ home, override: test('RTST_CLAUDE_BIN') }),
     spawn,
+    // What Claude may ask the rest of the app to do (claude/actions.js).
+    app: {
+      pressApp: async () => (await linking.apps()).find((row) => row.id === 'rt-press'),
+      sendToPress: (input) => sendToPress(workspace, linking, input),
+      openInReader: (input) => linking.openInReader(input),
+      backupNow: () => backups.runNow(),
+      // A test that is not the writer says where its copies go, so none land among their documents.
+      exportFolder: () => test('RTST_EXPORT_DIR') || path.join(app.getPath('documents'), 'RT Story Tracker exports'),
+    },
   });
 }
 

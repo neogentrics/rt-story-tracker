@@ -51,9 +51,11 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-family-'));
   await window.click('#prefs-tab-appearance');
   const before = await window.evaluate(() => document.documentElement.dataset.theme);
   const options = await window.locator('#pref-picker [data-sec="colours"] .rt-opt').evaluateAll((list) => list.map((option) => option.dataset.value));
-  const other = options.find((value) => value !== before && value !== 'system');
+  // The colours are families, each with a light and a dark theme, so choosing one gives the theme of that family.
+  const other = before.startsWith('forest') ? 'ocean' : 'forest';
+  assert.ok(options.includes(other));
   await window.click(`#pref-picker [data-sec="colours"] .rt-opt[data-value="${other}"]`);
-  assert.equal(await window.evaluate(() => document.documentElement.dataset.theme), other, 'a theme chosen from the library applies at once');
+  assert.match(await window.evaluate(() => document.documentElement.dataset.theme), new RegExp(`^${other}(-light)?$`), 'a theme chosen from the library applies at once');
   assert.ok(await window.locator('#pref-ui-font, #pref-page-font, [id^="pref-"][id$="font"]').count() >= 1, 'and so are the fonts');
   await window.click('#pref-close');
   await window.click('.library-bar .apps-button');
