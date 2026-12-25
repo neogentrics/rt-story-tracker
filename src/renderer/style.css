@@ -2122,6 +2122,12 @@ mark,
   background: transparent;
 }
 
+/* A new note is typed straight onto the panel, which some looks keep dark in a light theme, so its box has a page of its own for
+   the page’s lettering. A note already made sits on its card. */
+.comment-box {
+  background: var(--sheet);
+}
+
 .comment-form {
   display: grid;
   gap: 0.35rem;
@@ -3483,8 +3489,11 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
   font-size: 0.85rem;
 }
 
+/* It sits on the backdrop, which some looks weave or shade, so it has a page of its own. */
 .back-button {
   border-color: transparent;
+  background: var(--sheet);
+  color: var(--sheet-ink);
 }
 
 /* Browsing */
