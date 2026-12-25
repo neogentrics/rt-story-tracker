@@ -20,7 +20,7 @@ tested on their own. The rebuilt app is called RT Story Tracker, and this replac
 **Version numbers:** new features are 3.x releases (3.9 is followed by 3.10, 3.11…). 3.0 is a new major version because
 it's a new app. Version 4.0 is the next big one: Reading mode as an open book, the Book catalog and the rest of *Where every
 book stands*. It goes out as 4.0.0 as soon as its first set is done and every check is green, and the rest of its section follows
-as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now numbered 4.2 to 4.4 and 4.6 to 4.12: 4.1 took in what writers asked for, pictures and tables went out early as 4.3 and finding your way around as 4.4, and 5.0 is kept
+as 4.0.1, 4.0.2 and so on, so nothing waits for the whole list. What the plan called 3.18 to 3.26 is now numbered 4.2 to 4.4 and 4.7 to 4.13: 4.1 took in what writers asked for, pictures and tables went out early as 4.3, finding your way around as 4.4 and the rest of what Claude can do as 4.6, and 5.0 is kept
 for a change as big: the companion on phones and Chromebooks. Released notes and old links keep the numbers they had.
 
 **Every release must:** install on a clean computer with nothing else set up, update from the release before it without
@@ -53,13 +53,14 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v4.3](#v43--pictures-and-tables-on-the-page) | Pictures and tables on the page | ✅ Released ([4.3.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.3.0), 2026-12-24) |
 | [v4.4](#v44--find-your-way-around) | Find your way around | ✅ Released ([4.4.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.4.0), 2026-12-24) |
 | [v4.5](#v45--claude-does-what-you-can) | Claude does what you can | ✅ Released ([4.5.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.5.0), 2026-12-24) |
-| [v4.6](#v46--claude-and-ai) | Claude and AI | Waiting for the owner’s go |
-| [v4.7](#v47--two-computers) | Two computers | Planned |
-| [v4.8](#v48--files-kept-in-step) | Files kept in step | Planned |
-| [v4.9](#v49--hear-it-and-say-it) | Hear it and say it | Planned |
-| [v4.10](#v410--themes-of-your-own) | Themes of your own | Planned |
-| [v4.11](#v411--writing-patterns) | Writing patterns | Waiting for the owner's go |
-| [v4.12](#v412--publish-from-this-app) | Publish from this app | Planned |
+| [v4.6](#v46--claude-does-the-rest) | Claude does the rest | ✅ Released ([4.6.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.6.0), 2026-12-25) |
+| [v4.7](#v47--claude-and-ai) | Claude and AI | Waiting for the owner’s go |
+| [v4.8](#v48--two-computers) | Two computers | Planned |
+| [v4.9](#v49--files-kept-in-step) | Files kept in step | Planned |
+| [v4.10](#v410--hear-it-and-say-it) | Hear it and say it | Planned |
+| [v4.11](#v411--themes-of-your-own) | Themes of your own | Planned |
+| [v4.12](#v412--writing-patterns) | Writing patterns | Waiting for the owner's go |
+| [v4.13](#v413--publish-from-this-app) | Publish from this app | Planned |
 | [v5.0](#v50--the-companion) | The companion | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -226,7 +227,7 @@ there is no 3.8. The plan, the owner's four decisions (all as recommended) and w
 | ✅ 🙋 Apps panel | M | The same panel in every app: which Recon Towers apps are on this computer, which are running, and which are linked. It offers to link one or open one. Finding an app never links it. |
 | ✅ 🙋 What it's doing | S | A linked app can ask for a short status, such as what's open. A locked project says nothing about itself, and no writing is ever in the answer. |
 | ✅ 🙋 Asking for facts | M | A linked app can ask for what this one owns: word counts, draft status, dictionary pronunciations. This app can ask RT Author Desk for a book's published facts. |
-| ✅ 🙋 Publish through RT Markdown Reader | S | A bonus when RT Markdown Reader is installed too: this app hands it the chapter over App Link, to send to WordPress, Ghost, Discord or a wiki. Today that's the only way to publish from this app. Publishing to blogs and wikis by itself is planned for [v4.12](#v412--publish-from-this-app). Never a locked project. |
+| ✅ 🙋 Publish through RT Markdown Reader | S | A bonus when RT Markdown Reader is installed too: this app hands it the chapter over App Link, to send to WordPress, Ghost, Discord or a wiki. Today that's the only way to publish from this app. Publishing to blogs and wikis by itself is planned for [v4.13](#v413--publish-from-this-app). Never a locked project. |
 | Automations | M | Webhooks and n8n can start an export or a backup, or add a note to a project. Off until you turn it on, and locked projects stay out. **Not in 3.9, as decided:** it opens a listener on this computer, so it gets its own design first. |
 
 **Test:** install each app on a clean computer, in either order, and each finds the other. Uninstall one and it goes from
@@ -294,22 +295,22 @@ attachments. Issues 37 to 40, and 42 to 49.
 | 🙋 A files view | M | After a book is brought in, a list of every file in it, with a preview and a menu to change what a file is (chapter, cover, art, record, audio, attachment) or to remove it. Files that were not sorted in the preview can be sorted later. |
 | 🙋 Audio, art and cover sections | M | A place for audio files, art and covers in each book, so they are sorted on the way in and browsed afterwards. |
 | The number means words | S | The count beside a book, part or chapter says *words*, so it is not read as a file count. |
-| 🙋🛡️ Check the folder for changes | M | A book remembers the folder Find my files read it from, because files get changed there outside the app. *Check folder for changes*, and a check when the project opens, list files that changed, are new or are gone. Nothing is applied by itself: a changed file can be taken from the folder, left as it is in the app, or kept as both, a new one is sorted into a section, and a missing one is only reported. Where a chapter changed in both places both are kept, and replaced text goes into its earlier versions. A locked project reads nothing until it's unlocked. Watching the folder and editing in both places stay in [v4.8](#v48--files-kept-in-step). |
+| 🙋🛡️ Check the folder for changes | M | A book remembers the folder Find my files read it from, because files get changed there outside the app. *Check folder for changes*, and a check when the project opens, list files that changed, are new or are gone. Nothing is applied by itself: a changed file can be taken from the folder, left as it is in the app, or kept as both, a new one is sorted into a section, and a missing one is only reported. Where a chapter changed in both places both are kept, and replaced text goes into its earlier versions. A locked project reads nothing until it's unlocked. Watching the folder and editing in both places stay in [v4.9](#v49--files-kept-in-step). |
 | 🙋 Works at any window size | M | The app works in a small window and on a small screen, including Windows with the display scaled to 125 or 150 percent. In the top bar the title is shortened rather than running into the word counts, which shorten and then hide, and buttons that don't fit move into a *More* menu, the least used first, each still reachable from the keyboard and named for screen readers. Long headings wrap. The window never opens larger than the screen, and where room runs out things scroll rather than going out of reach. |
 | 🙋 Lists you can arrange | M | The books list and the chapters list can each be made wider or narrower by dragging the line beside it, or from the keyboard, with a reset, and the widths are remembered on this computer. They stop before they push the page off a small window. Every series and part folds away with an arrow, and stays as you left it, with *Collapse all* and *Expand all*. A series looks clearly different from a book, with its books indented under it. |
 | 🙋 Right-click menus | M | Right-clicking a series, book, part or chapter shows the app's own menu with what can be done to it, such as rename, add, move, fold, book details, export, duplicate and Trash, in place of the browser's. The Menu key or Shift+F10 opens the same menu. On the writing page the menu keeps Cut, Copy, Paste and Select All, and adds ones that fit, such as Comment. Anything destructive asks first or goes to the Trash. |
 | 🙋 A readable apps window | S | The Recon Towers apps window is as wide and readable as Preferences, with larger text and buttons and every app shown, with no scrolling box inside it. |
-| 🙋 A Look choice | S | *Look* takes the place of the Glass tick box: **Solid**, **Metallic** or **Glass**, in Preferences under Appearance, directly below the theme, as in RT Markdown Reader, and in the View menu. Anyone who had Glass ticked keeps Glass, everyone else keeps Solid, and Aero is always Glass. Light and Dark are now called **Paper** and **Night**, as in the Reader, and the five themes the Reader doesn’t have stay. *Colour-safe* and *Customize Theme* are not part of this: they stay in [v4.10](#v410--themes-of-your-own). |
+| 🙋 A Look choice | S | *Look* takes the place of the Glass tick box: **Solid**, **Metallic** or **Glass**, in Preferences under Appearance, directly below the theme, as in RT Markdown Reader, and in the View menu. Anyone who had Glass ticked keeps Glass, everyone else keeps Solid, and Aero is always Glass. Light and Dark are now called **Paper** and **Night**, as in the Reader, and the five themes the Reader doesn’t have stay. *Colour-safe* and *Customize Theme* are not part of this: they stay in [v4.11](#v411--themes-of-your-own). |
 | 🙋 Metallic look | S | A brushed-metal finish on the app's toolbar, columns, windows and Find bar, copied from RT Markdown Reader's 3.13, on top of any theme. The page you write on stays flat, and High Contrast, forced colours, increased contrast and printing are left alone. A test measures the real text over the finish in every theme, for Solid, Metallic and Glass. Glass is now left off in the same cases as Metallic. |
 | 🙋🛡️ App Link: what this app does with each kind | S | An **App Link capability change**. When another Recon Towers app asks what this one is, the answer now also lists `kinds`: the kinds of document it does something special with, so a sender can offer an action for one kind only where it will mean something. Here that is `research` alone, for web clips. Any other kind still arrives as a plain document. `kinds` never decides whether two apps link: the App Link version does. |
 
 **What this app leaves out of the shared theming rules** (RT Markdown Reader's `docs/app-theming.md`), and why:
 
-- **Colour-safe** and **Customize Theme** stay in [v4.10](#v410--themes-of-your-own). Until then there are no themes of your own, so the themes measured are the fifteen the app comes with.
+- **Colour-safe** and **Customize Theme** stay in [v4.11](#v411--themes-of-your-own). Until then there are no themes of your own, so the themes measured are the fifteen the app comes with.
 - **One theme button on the main screen**, holding Theme, Look, Typeface and Page width. This app has no theme button or pop-up, so Look is in Preferences and under View. It also has no View, Theme menu.
 - **Parts the Reader has and this app doesn't:** a tab strip, a read-aloud bar, export progress, a command palette and add-on themes, so the finish has nothing to go on there.
 - **Shared colour names not defined**, because this app has no colour of its own for them: `--desk-grain`, `--tabstrip-fill`, `--accent-2`, `--accent-soft`, `--mark`, `--code-bg`, `--code-border`, `--inline-code-bg`, `--inline-code-text`, `--table-head`, `--table-stripe`, `--quote-bar`, `--quote-bg`, `--add-fill`, `--del-fill`, `--add-text` and `--del-text`. The rest are other names for this app's own colours, which keep their names.
-- **Keeping the colours and looks in one shared place** was left to the *Themes shared across the apps* row in [v4.10](#v410--themes-of-your-own). The owner has since allowed the shared looks in [3.12](#v312--read-aloud). The rest of that row still waits.
+- **Keeping the colours and looks in one shared place** was left to the *Themes shared across the apps* row in [v4.11](#v411--themes-of-your-own). The owner has since allowed the shared looks in [3.12](#v312--read-aloud). The rest of that row still waits.
 
 **Test:** run Find my files on a large folder with pictures and audio. Cover art and audio land in their own sections, and a file wrongly marked as an attachment can be changed afterwards. Then change, add and remove files in the folder, edit one of the same chapters in the app, and check the folder: nothing changes without your choice, and no text is lost. At 1024 by 768 every app in the apps window can be read. Try each look in light, dark and High Contrast. Open the app at 640, 800, 1000 and 1280 wide, at 1024 by 600, and on a 1280 by 720 screen scaled to 125 and 150 percent: nothing in the top bar overlaps or is cut off, and every command can be reached. Make each list wider and narrower, fold a series and a part, restart, and find them as you left them. Do every right-click action with the mouse and again from the keyboard.
 
@@ -524,13 +525,26 @@ Released as 4.5.0, with the Recon Towers theme's colour families and redrawn loo
 | 🙋 The rest of the app | M | **Released in 4.5.0.** Export, rename, move, add, copy, the book catalog, to-dos, comments, read aloud and opening a page. Never delete. |
 | 🙋 Light, Dark or Auto | S | **Released in 4.5.0.** A choice of its own, beside fourteen colours. |
 
-Not yet for Claude: setting up the calendar and your own kinds of record, arranging the Timeline, sources and citations, the
-changes RT Press sends back, and starting a new project. Never: deleting, passwords and locking, the Trash, and choosing what
+What Claude couldn’t do yet in 4.5 came in [v4.6](#v46--claude-does-the-rest). Never: deleting, passwords and locking, the Trash, and choosing what
 Claude may do.
 
 **Test:** with a real Claude client and made-up text, ask it to send a book, export it, rename and move things.
 
-## v4.6 — Claude and AI
+## v4.6 — Claude does the rest
+
+🙋 The rest of *Claude does what you can*. Released as 4.6.0, with the Recon Towers theme 0.13.1; Preferences, About and Help are one size.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Calendar and your own kinds of record | M | **Released in 4.6.0.** Claude reads and sets the story’s calendar, and adds and changes kinds of record. It takes nothing away that a record or a date uses. |
+| 🙋 Timeline, sources and citations | M | **Released in 4.6.0.** Arrange the Timeline, mark clashes, add and bring in sources, cite one and choose the citation style. |
+| 🙋 RT Press’s changes and new projects | S | **Released in 4.6.0.** Take or refuse what RT Press sends back, and start a new project, which stays closed to Claude until you choose a level for it. |
+
+Not yet for Claude: saved views of a list of records, and the ranges of record numbers.
+
+**Test:** with a real Claude client and made-up text, set up a calendar, put events on the Timeline and cite a source.
+
+## v4.7 — Claude and AI
 
 🙋 Must be in the app, with settings for how far it goes. The AI services are built into this app, with no other app needed, and are to
 come from the [shared code module](#ongoing--polish--distribution), though these pieces aren't in it yet: they move in only on the owner's go. Connecting Claude Desktop and Claude
@@ -545,7 +559,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 
 **Test:** proofread a selection with a local model, with the computer offline.
 
-## v4.7 — Two computers
+## v4.8 — Two computers
 
 🙋 Same work on a desktop and a laptop, with no account.
 
@@ -558,7 +572,7 @@ add-on: it's off until you turn it on, and the app is complete without it.
 
 **Test:** change different things on two computers offline, reconnect, and check both. Then change the same chapter.
 
-## v4.8 — Files kept in step
+## v4.9 — Files kept in step
 
 🙋 Optional sync of a file with RT Markdown Reader. Needs App Link version 2.
 
@@ -566,11 +580,11 @@ add-on: it's off until you turn it on, and the app is complete without it.
 |---|:-:|---|
 | 🙋🛡️ Linked files | M | A chapter or record tied to one Markdown file, per item. Off in locked projects. |
 | 🙋 Changes to accept | M | A change in the file shows up as something to accept or reject. |
-| RT Markdown Reader on another computer | M | Using the same pairing as v4.7. |
+| RT Markdown Reader on another computer | M | Using the same pairing as v4.8. |
 
 **Test:** edit in each app, then in both at once. Comments in StoryTracker survive an edit from the file.
 
-## v4.9 — Hear it and say it
+## v4.10 — Hear it and say it
 
 🙋 Read aloud itself moved up to 3.12. This release is the rest: names said right, and dictation, with offline voices and speech to text,
 so nothing leaves the computer. Both are built into this app, with no other app needed. They're to come from the
@@ -583,7 +597,7 @@ so nothing leaves the computer. Both are built into this app, with no other app 
 
 **Test:** with the computer offline, hear a chapter with an invented name said right, and dictate a page.
 
-## v4.10 — Themes of your own
+## v4.11 — Themes of your own
 
 🙋 The rest of *Find your way around*, which waits on the themes shared across the apps.
 
@@ -595,7 +609,7 @@ so nothing leaves the computer. Both are built into this app, with no other app 
 
 **Test:** pass the contrast test with a custom theme, with each of the three looks.
 
-## v4.11 — Writing patterns
+## v4.12 — Writing patterns
 
 🙋 **Waiting for the owner's go. Nothing here is being built.** When he says go, it moves up to just after [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial).
 It finds what makes writing sound machine-made or careless, across a whole book or series, so you can correct, edit or keep each one and
@@ -613,7 +627,7 @@ the writing sounds like you. RT Story Tracker and RT Markdown Reader are the fir
 **Test:** with the computer offline, check a whole series: each flag says why, a banned phrase is counted across every book, and no word
 of the writing changes until you accept a change. Turn a rule off and its flags go. With the AI pass off, nothing is sent anywhere.
 
-## v4.12 — Publish from this app
+## v4.13 — Publish from this app
 
 🙋 Publishing to blogs and wikis won't need a second app. The owner decided on 27 November 2026 that it joins the
 [shared code module](#ongoing--polish--distribution) ([decision 32](docs/decisions.md)). **It depends on that module.** The module
@@ -663,7 +677,7 @@ these devices sync with it.
 | 🙋 Shared code module | L | **Started: it's `recon-core`. So far it holds seven pieces: the engine for read aloud, which this app took in with 3.12, the update card, citations, smart search and Link all (the last three in 3.16.0), the encrypted book file, which Export for RT Press takes in (built, not released), and the book folder, which this app takes in too (built, not released). Each further piece waits for the owner's go.** It's one private repository, like the one for themes, for the code more than one app needs: read aloud, dictation, your own AI service, citations, document formats, publishing to blogs and wikis, and the other overlaps. Each app that needs a piece takes in its own copy, so it works with only that app installed. Hand-offs between apps over App Link stay a bonus. [Decision 31](docs/decisions.md). |
 | 🙋 Moving code into the shared module | M | The code RT Markdown Reader already has moves into `recon-core`, one piece at a time, and each app takes in its own copy: citations and smart search came in for 3.16.0, released 2026-12-10. **Link all is the first piece written in the module,** for every app to use. RT Markdown Reader isn't changed by any of this: how it switches over to its copy is written down for its own session. |
 | Code signing | S | Windows and Mac, as for RT Markdown Reader. |
-| Tutorial & Help Center | M | The Tutorial, with its item in the Help menu, is built in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). The longer Help Center guides are built in [v4.10](#v410--themes-of-your-own); until then the Help Center is a short page of topics. |
+| Tutorial & Help Center | M | The Tutorial, with its item in the Help menu, is built in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). The longer Help Center guides are built in [v4.11](#v411--themes-of-your-own); until then the Help Center is a short page of topics. |
 | Accessibility | S | Screen readers, contrast and keyboard use, checked in the tests. Started in 3.10: one test opens every main screen and checks every control has a name and the main flows work from the keyboard. |
 | Languages | L | Every word of the app's own in one table per feature, with Spanish, French and German and right-to-left layouts, as in RT Markdown Reader. Product names aren't translated. |
 | Recon Towers App Store | S | StoryTracker goes back on the App Store page when the rebuild is done. Until then it stays on The Bench. |
