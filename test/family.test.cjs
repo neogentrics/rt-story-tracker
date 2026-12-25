@@ -158,7 +158,9 @@ test('the About words and links are the Reader’s, pointed at this app', () => 
   assert.equal(LINKS.source(), 'https://github.com/neogentrics/rt-story-tracker');
   assert.equal(LINKS.license(), `${REPO}/blob/master/LICENSE`);
   assert.equal(LINKS.notices(), `${REPO}/blob/master/THIRD_PARTY_NOTICES.md`);
-  for (const make of Object.values(LINKS)) assert.match(make('1.2.3'), /^https:\/\/(recontowers\.com|github\.com\/neogentrics)\//);
+  assert.equal(ABOUT.support, 'Support us on Patreon');
+  assert.equal(LINKS.support(), 'https://www.patreon.com/ReconTowersSoftware');
+  for (const [id, make] of Object.entries(LINKS)) if (id !== 'support') assert.match(make('1.2.3'), /^https:\/\/(recontowers\.com|github\.com\/neogentrics)\//);
   assert.equal(WEBSITE, LINKS.website());
   assert.match(BLURB, /write a book/);
   assert.equal(copyright(2026), '© 2026 Recon Towers. All rights reserved.');

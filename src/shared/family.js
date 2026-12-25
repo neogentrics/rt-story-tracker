@@ -11,6 +11,7 @@ const REPO = 'https://github.com/neogentrics/rt-story-tracker';
 
 // Where each About link goes. `notes` is this release on GitHub, so it needs the version.
 const LINKS = {
+  support: () => 'https://www.patreon.com/ReconTowersSoftware',
   website: () => WEBSITE,
   notes: (version) => `${REPO}/releases/tag/v${version}`,
   issue: () => `${REPO}/issues/new`,
@@ -34,6 +35,7 @@ const ABOUT = {
   copy: 'Copy Version Details',
   copied: 'Version details copied — paste them into a bug report',
   done: 'Done',
+  support: 'Support us on Patreon',
 };
 
 // The Help menu, in the order the Reader has it. Find a Command is the Reader's and isn't here yet.

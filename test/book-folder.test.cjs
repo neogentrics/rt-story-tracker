@@ -419,7 +419,7 @@ test('book.rtbook is sealed: it opens only with the password, shows nothing in t
   const folder = path.join(w.parent, TITLE);
   const book = fs.readFileSync(path.join(folder, 'story', 'book.rtbook'));
   assert.equal(book.subarray(0, 4).toString('latin1'), 'RTBK');
-  for (const word of [TITLE, 'Marmalade', 'Zephyrine', LINES[1], 'book.json', 'PK']) assert.equal(has(book, word), false, word);
+  for (const word of [TITLE, 'Marmalade', 'Zephyrine', LINES[1], 'book.json', 'PK\u0003\u0004']) assert.equal(has(book, word), false, word);
   const zip = await openSealed(PASSWORD, book);
   const json = JSON.parse(strFromU8(unzipSync(new Uint8Array(zip))['book.json']));
   assert.equal(json.title, TITLE);

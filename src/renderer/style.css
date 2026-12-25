@@ -4312,6 +4312,11 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
   text-align: right;
 }
 
+.about-support {
+  display: block;
+  margin: 0 0 0.8rem;
+}
+
 .help-dialog {
   width: min(44rem, 94vw);
 }

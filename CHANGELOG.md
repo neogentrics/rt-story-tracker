@@ -5,6 +5,18 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.5.1] - 2026-12-24
+
+### In short
+- **Support us on Patreon** is now a button in Help, then About.
+- **Two looks fixed** when your computer asks for more contrast: the buttons of Neon Glow and Retro CRT are plain there.
+
+### Added
+- **A Support us on Patreon button in About.** It opens the Recon Towers page in your own browser. Nothing in the app depends on it.
+
+### Fixed
+- With more contrast asked for, Neon Glow’s and Retro CRT’s buttons no longer stay dark glass (the shared Recon Towers theme, v0.12.1).
+
 ## [4.5.0] - 2026-12-24
 
 ### In short

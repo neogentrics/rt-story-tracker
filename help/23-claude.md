@@ -26,6 +26,7 @@ Copies Claude saves go in the RT Story Tracker exports folder in your Documents.
 - **Print**, which needs a click in the print window, and saving a file for RT Press, which asks about a password.
 - **Earlier versions** of a chapter: they can hold words you took out, so Claude isn’t shown them.
 - **Not built for Claude yet:** setting up the calendar or your own kinds of record, arranging the Timeline, sources and citations, the changes RT Press sends back, and starting a new project.
+- **Support us on Patreon** in About: a page about giving money is yours to open.
 - **How the app looks:** themes, fonts, the toolbar, keys and other settings, which are a matter for your own eyes.
 
 [Open the AI and Claude settings](#do=preferences:ai) to set up the connection to Claude.

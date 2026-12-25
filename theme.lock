@@ -1,7 +1,7 @@
 {
   "source": "neogentrics/recon-theme",
-  "tag": "v0.12.0",
-  "commit": "364f764443ef97eba7ffeb199e4c5d274253060b",
+  "tag": "v0.12.1",
+  "commit": "bc0ae13174c2ce64cde893d7c5669cb21628a972",
   "into": "src/renderer/shared",
   "pieces": {
     "theme": {
@@ -9,7 +9,7 @@
       "files": {
         "backdrop.css": "93d76fcb76118e1f1d0be5b92579a1014306764ee9d48a340e534a71012e1d35",
         "brand.js": "657e20fb73b7f5d0562600bcef03de2e44f02b396a138272b5fe191c5846073a",
-        "buttons.css": "64dddc12b0e515af7ef67a1ce9fa7b1286016fab9bd6a57dc5e85f3f0862c626",
+        "buttons.css": "31f5c946fcd950c548ea38a3b5d8f0fed4501634e76ef9febe7a64dcf854c972",
         "carbon.css": "a7bb5ca54c0acc3b0b64cc0352d10dffac833a697fb2239d9010d33358f8b882",
         "crystal-colors.json": "118bf7336aed6e86b870adca52789e59223f747433a14928b5adcfb84431a9d1",
         "crystal.css": "62003b1495c52602c8dbc32b555e6df72eeeabb6c24f3506930c4e0b85a0623e",
@@ -50,8 +50,8 @@
         "looks.json": "86d39b15e0834c0e7512cde30fb82803b9b2a7e179abba029dc46c3970ed4d2a",
         "matte.css": "a48dcb5fd4b825c03bc3774d565c9a7c4c7b65d0ddf88f7cbfd284c755ee51d1",
         "metallic.css": "3b6c0228ea8b620e79886df2dd56388004b43da9860e0563f6698a7e902c86f0",
-        "neon.css": "3478c85622944b248d592ac538ca3ae145cdabf75f7228c1286a44c8ec0969a2",
-        "picker.css": "8419e204098d462156a4dda953620f6b4577dc963c4903ca77ebe730789270f6",
+        "neon.css": "f40c02ae2c861e2c7cf49e8c35a0af3c9a7d10ab9fe3c790231a86946f7f307c",
+        "picker.css": "6b0a3911b4f37d451692b43c03040357984ded3ffe093c634c7eb1703bf952a9",
         "picker.js": "0ab948280f03d7019dfc3e64f06ca2e6654e5bb6c5d3c1d53cac26d0d17d467f",
         "preferences.js": "7bfc3dce4d2a6fabeba60ddf590b5d0e0babed4c64ad02460fa41999144b141f",
         "retro.css": "5667e308d7ca5f89a8d09049a0dc83131a1c506732489a2dd0ec06e6c443673c",
@@ -69,5 +69,5 @@
       }
     }
   },
-  "hash": "16d2a6dc04a4b76e9a91e1b673c2f1f17c4c672a08630bdea5883523fc7a1b9f"
+  "hash": "a0b580e060f468f6f094d5319b49df755897d277618903efdacaec3c4c68a6dc"
 }
