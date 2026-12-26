@@ -5,6 +5,17 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.7.0] - 2026-12-26
+
+### In short
+- **AI writing help, if you want it:** proofread, rewrite, shorten, translate or summarise words you select, then accept or reject what comes back. It’s off until you turn it on in Preferences.
+
+### Added
+- **AI writing help** (Edit, then AI Writing Help, or right-click selected words): Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a model on your own computer through Ollama or LM Studio, with your own key, and a different model for a task if you like.
+- Only the words you selected are sent, the window says which AI they go to, and nothing changes until you accept it. Accepted words keep your formatting, Undo puts them back, and the chapter as it was is kept in its versions.
+- A project with a password sends nothing off this computer.
+- There is no Claude Code or claude.ai sign-in for this: Anthropic’s terms don’t allow another app to use a Claude plan that way.
+
 ## [4.6.3] - 2026-12-26
 
 ### In short

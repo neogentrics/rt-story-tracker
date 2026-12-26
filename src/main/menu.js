@@ -124,9 +124,9 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
         {
           label: 'AI Writing Help',
           submenu: [
-            ...AI_TASKS.map(([task, label]) => ({ label, click: () => send(`ai-${task}`) })),
+            ...AI_TASKS.map(([task, label]) => ({ label, accelerator: key(`ai${task[0].toUpperCase()}${task.slice(1)}`), click: () => send(`ai-${task}`) })),
             { type: 'separator' },
-            { label: 'AI Writing Help Settings…', click: () => send('ai-settings') },
+            { label: 'AI Writing Help Settings…', accelerator: key('aiSettings'), click: () => send('ai-settings') },
           ],
         },
         // Preferences ends the Edit menu, as in RT Markdown Reader. On a Mac it's in the app menu.
