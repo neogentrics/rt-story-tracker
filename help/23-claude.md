@@ -21,6 +21,7 @@ Copies Claude saves go in the RT Story Tracker exports folder in your Documents.
 ## What Claude can’t do for you, and the reasons
 
 - **Delete anything**, or see or empty the Trash. Deleting is yours.
+- **Use the app’s AI writing help** or see its keys: [AI writing help](#guide=ai-writing) is your own choice of AI, and Claude can read and suggest changes itself.
 - **Passwords and locking**, choosing how much Claude may do, and linking apps: these guard your work, so they stay with you.
 - **Bring files in** (Import, Find My Files, Book Folder, Notion, pictures, covers, recordings): you pick the files.
 - **Print**, which needs a click in the print window, and saving a file for RT Press, which asks about a password.

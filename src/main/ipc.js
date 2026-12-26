@@ -449,7 +449,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, firstStart, security, linking, inbox, claude, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, firstStart, security, linking, inbox, claude, aiHelp, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -519,6 +519,21 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     return settings().save({ backupFolder: filePaths[0] });
   });
   handle('backup:now', () => backups().runNow());
+  handle('ai:status', () => aiHelp().status());
+  handle('ai:configure', (changes) => aiHelp().configure(changes));
+  handle('ai:setKey', (provider, key) => aiHelp().setKey(provider, key));
+  handle('ai:removeKey', (provider) => aiHelp().removeKey(provider));
+  handle('ai:models', () => aiHelp().models());
+  handle('ai:describe', (task) => aiHelp().describe(task));
+  handle('ai:run', (input) => aiHelp().run(input, (text) => window()?.webContents.send('ai:text', { id: input.id, text })));
+  handle('ai:cancel', (id) => aiHelp().cancel(id));
+  // The chapter as it was, kept before an accepted change goes into it.
+  handle('ai:keepVersion', (chapterId) => {
+    const project = workspace().open();
+    const item = project.getItem(chapterId);
+    if (item?.kind !== 'chapter') throw new Error('That chapter is gone.');
+    project.keepVersion(item, 'ai');
+  });
   handle('backup:status', () => backups().status(workspace().project?.id));
   // The open project's own backup folder, or back to the shared one.
   handle('backup:chooseProjectFolder', async () => {

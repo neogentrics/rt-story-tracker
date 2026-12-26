@@ -13,6 +13,7 @@ const REASONS = {
   folder: 'Before an update from the folder',
   unused: 'From the folder, not used',
   claude: 'Before a change by Claude',
+  ai: 'Before a change by AI writing help',
   citations: 'Before citations were updated',
   reader: 'Before changes from RT Markdown Reader',
   press: 'Before changes from RT Press',

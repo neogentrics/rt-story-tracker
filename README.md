@@ -161,7 +161,7 @@ open the app from *System Settings → Privacy & Security*.
 | **Connect Claude** | Let Claude Desktop or Claude Code on your computer read your open project, suggest changes, or make them, and do what you would: send a book to RT Press, export, rename, move and more, never delete. You choose for each project. Off until you turn it on, and never for a project with a password. Every change can be put back |
 | **RT Markdown Reader** | Send a document here, or open a chapter or a book there. Link the two apps once, or don't: it works either way. A locked project is never sent |
 | **Password lock** | Lock any project, and without your password or recovery key its files are a garbled mess, backups included. Trust a computer, add an authenticator, and lock by hand or when you step away |
-| **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project: what it reads then goes to Anthropic through Claude’s own app |
+| **Works offline** | No account and no server. Your writing stays on your computer, unless you connect Claude and let it into a project (what it reads then goes to Anthropic through Claude’s own app), or turn on AI writing help and ask it to work on words you select (those go to the AI you chose) |
 | **Updates itself** | On Windows and the Linux AppImage. Mac, the `.deb` and the `.rpm` tell you when a new version is out |
 
 **New in 3.12:** read aloud and audio export; highlighting and letter colours; a safer way to pick up an unfinished

@@ -284,6 +284,21 @@ contextBridge.exposeInMainWorld('storyTracker', {
   rejectSuggestion: (id) => call('claude:reject', id),
   putChangeBack: (id, options) => call('claude:putBack', id, options),
   claudeHeld: (answer) => call('claude:held', answer),
+  // AI writing help. A key goes to the main part to be stored and never comes back.
+  aiStatus: () => call('ai:status'),
+  aiConfigure: (changes) => call('ai:configure', changes),
+  aiSetKey: (provider, key) => call('ai:setKey', provider, key),
+  aiRemoveKey: (provider) => call('ai:removeKey', provider),
+  aiModels: () => call('ai:models'),
+  aiDescribe: (task) => call('ai:describe', task),
+  aiRun: (input) => call('ai:run', input),
+  aiCancel: (id) => call('ai:cancel', id),
+  aiKeepVersion: (chapterId) => call('ai:keepVersion', chapterId),
+  onAiText: (callback) => {
+    const heard = (_event, data) => callback(data);
+    ipcRenderer.on('ai:text', heard);
+    return () => ipcRenderer.removeListener('ai:text', heard);
+  },
   onClaudeDo: (callback) => listen('claude:do', callback),
   onClaudeHold: (callback) => listen('claude:hold', callback),
   onClaudeChanged: (callback) => listen('claude:changed', callback),
