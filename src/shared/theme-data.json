@@ -625,34 +625,34 @@
    "flat": false,
    "aliases": [],
    "swatch": {
-    "desk": "#1a2028",
-    "page": "#2b3440",
-    "accent": "#8fb3d9"
+    "desk": "#23262a",
+    "page": "#34383d",
+    "accent": "#a9c3dd"
    },
    "colours": {
     "chromeTone": "dark",
-    "barStart": "#1d252d",
-    "barEnd": "#284255",
-    "onBar": "#f1f5f9",
-    "accent": "#8fb3d9",
-    "onAccent": "#0d1014",
-    "accent2": "#38bdf8",
+    "barStart": "#2a2d32",
+    "barEnd": "#3f464e",
+    "onBar": "#f3f5f7",
+    "accent": "#a9c3dd",
+    "onAccent": "#121315",
+    "accent2": "#7fc3d6",
     "delText": "#ff8787",
-    "link": "#a5c2e1",
-    "desk": "#1a2028",
+    "link": "#b8cee3",
+    "desk": "#23262a",
     "deskStops": [
-     "#1d242d",
-     "#222a34",
-     "#1c2c37"
+     "#292d32",
+     "#32373e",
+     "#2e383e"
     ],
-    "panel": "#252e39",
-    "panelEnd": "#1e252d",
-    "edge": "#3b495a",
-    "onPanel": "#f1f5f9",
-    "onPanelSoft": "#d2dbe7",
-    "ink": "#f1f5f9",
-    "inkSoft": "#d2dbe7",
-    "sheet": "#2b3440"
+    "panel": "#3b4047",
+    "panelEnd": "#2a2e33",
+    "edge": "#585f66",
+    "onPanel": "#f3f5f7",
+    "onPanelSoft": "#dde1e5",
+    "ink": "#f3f5f7",
+    "inkSoft": "#dde1e5",
+    "sheet": "#34383d"
    }
   },
   {
