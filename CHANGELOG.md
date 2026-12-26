@@ -5,6 +5,20 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.6.3] - 2026-12-26
+
+### In short
+- **A project can keep its backups in a folder of its own**, and hint text in empty boxes can be read in every theme.
+
+### Added
+- **A backup folder for one project** (Preferences, Backups, “Folder for this project…”). The other projects keep using the shared folder. (issue #129)
+
+### Changed
+- **The colour themes** (Recon Towers theme 0.14.1): the bars and side panel now use a lighter shade of the theme’s own colour, where seven themes had a second colour there, and Storm (dark) is a plain storm grey.
+
+### Fixed
+- **Hint text in an empty box can be read** in every theme.
+
 ## [4.6.2] - 2026-12-25
 
 ### In short

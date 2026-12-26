@@ -101,6 +101,8 @@ contextBridge.exposeInMainWorld('storyTracker', {
   onLockProgress: (callback) => listen('security:progress', callback),
   takeFile: () => call('app:takeFile'),
   chooseBackupFolder: () => call('backup:chooseFolder'),
+  chooseProjectBackupFolder: () => call('backup:chooseProjectFolder'),
+  useSharedBackupFolder: () => call('backup:useSharedFolder'),
   backupNow: () => call('backup:now'),
   backupStatus: () => call('backup:status'),
   loadChapter: (id) => call('chapter:load', id),

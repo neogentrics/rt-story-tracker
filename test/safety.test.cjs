@@ -321,6 +321,32 @@ test('nothing runs until a folder is chosen and a schedule is on', () => {
   assert.throws(() => backups(made, time, { backupFolder: '' }).runner.runNow(), /Choose a folder/);
 });
 
+test('a project can have a backup folder of its own, and the older ones are still found', () => {
+  const time = clock();
+  const { space: made, chapter } = book(time);
+  const { folder, runner } = backups(made, time);
+  const id = made.project.id;
+  runner.runNow();
+  const own = tempDir();
+  runner.setFolder(id, own);
+  assert.equal(runner.status(id).own, own);
+  assert.equal(runner.runNow().saved, 1, 'the new folder gets a copy at once');
+  assert.equal(fs.readdirSync(own).length, 1);
+  assert.equal(runner.earlierFolders(id).length, 2, 'both folders are searched when the project is locked');
+  runner.setFolder(id, '');
+  assert.equal(runner.folderFor(id), folder);
+  assert.equal(runner.earlierFolders(id).length, 2, 'a folder no longer in use is remembered');
+  save(made, chapter, 'later');
+});
+
+test('a project’s own folder works with no shared folder chosen', () => {
+  const time = clock();
+  const { space: made } = book(time);
+  const { runner } = backups(made, time, { backupFolder: '' });
+  runner.setFolder(made.project.id, tempDir());
+  assert.equal(runner.runIfDue().saved, 1);
+});
+
 test('a backup can be restored from the folder', () => {
   const time = clock();
   const { space: made, id, chapter } = book(time);

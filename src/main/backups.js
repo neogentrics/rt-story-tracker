@@ -56,9 +56,32 @@ class Backups {
     this.timers.forEach(clearTimeout);
   }
 
-  status() {
+  status(id) {
     const times = Object.values(this.state.projects).map((item) => item.at).filter(Boolean).sort();
-    return { last: times.at(-1) ?? null, error: this.lastError };
+    return { last: times.at(-1) ?? null, error: this.lastError, own: id ? this.ownFolder(id) : '', project: Boolean(id) };
+  }
+
+  // A project can have a backup folder of its own, so a book's backups can be kept with the book.
+  ownFolder(id) {
+    return this.state.folders?.[id]?.use ?? '';
+  }
+
+  folderFor(id) {
+    return this.ownFolder(id) || this.settings.values.backupFolder;
+  }
+
+  // An empty folder goes back to the shared one. Every folder ever used is remembered, so the unlocked backups in it can be
+  // found if the project is locked later.
+  setFolder(id, folder) {
+    const used = this.state.folders?.[id]?.used ?? [];
+    this.state.folders = { ...this.state.folders, [id]: { use: folder, used: folder && !used.includes(folder) ? [...used, folder] : used } };
+    // The new folder has no copy yet.
+    delete this.state.projects[id];
+    this.write();
+  }
+
+  anyFolder() {
+    return Boolean(this.settings.values.backupFolder) || Object.values(this.state.folders ?? {}).some((item) => item.use);
   }
 
   due(project) {
@@ -70,28 +93,29 @@ class Backups {
   }
 
   runIfDue() {
-    const { backupEvery, backupFolder } = this.settings.values;
-    if (backupEvery === 'off' || !backupFolder) return { saved: 0 };
+    const { backupEvery } = this.settings.values;
+    if (backupEvery === 'off' || !this.anyFolder()) return { saved: 0 };
     return this.run((project) => this.due(project));
   }
 
   // Backing up again when nothing has changed would only push older copies out.
   runNow() {
-    if (!this.settings.values.backupFolder) throw new Error('Choose a folder first.');
+    if (!this.anyFolder()) throw new Error('Choose a folder first.');
     return this.run((project) => this.state.projects[project.id]?.updatedAt !== project.updatedAt);
   }
 
   run(wanted) {
-    const { backupFolder, backupKeep } = this.settings.values;
+    const { backupKeep } = this.settings.values;
     let saved = 0;
     this.lastError = null;
     for (const listed of this.workspace.library.listProjects()) {
       // The Tutorial's practice book is for trying things in, and holds nothing to keep.
       if (listed.practice) continue;
       const project = this.reachable(listed);
-      if (!project || !wanted(project)) continue;
+      const root = project && this.folderFor(project.id);
+      if (!root || !wanted(project)) continue;
       try {
-        const dir = path.join(backupFolder, folderName(project));
+        const dir = path.join(root, folderName(project));
         fs.mkdirSync(dir, { recursive: true });
         this.workspace.packProject(project.id, path.join(dir, fileName(project, this.now())), { attachments: false });
         this.copyAttachments(project, dir);
@@ -115,12 +139,12 @@ class Backups {
 
   // Every folder of this project's from before it was locked, whatever it was called at the time.
   earlierFolders(id) {
-    const { backupFolder } = this.settings.values;
-    if (!backupFolder || !fs.existsSync(backupFolder)) return [];
-    return fs
-      .readdirSync(backupFolder, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name.endsWith(` ${id.slice(0, 8)}`) && !entry.name.startsWith(LOCKED_NAME))
-      .map((entry) => path.join(backupFolder, entry.name));
+    const roots = new Set([this.settings.values.backupFolder, ...(this.state.folders?.[id]?.used ?? [])].filter(Boolean));
+    return [...roots].filter((root) => fs.existsSync(root)).flatMap((root) =>
+      fs
+        .readdirSync(root, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && entry.name.endsWith(` ${id.slice(0, 8)}`) && !entry.name.startsWith(LOCKED_NAME))
+        .map((entry) => path.join(root, entry.name)));
   }
 
   countIn(folder) {
@@ -130,7 +154,7 @@ class Backups {
   // A newly locked project goes straight to a new backup, so the older unlocked ones aren't the only copies.
   backupNew(id) {
     delete this.state.projects[id];
-    return this.settings.values.backupFolder ? this.run((project) => project.id === id) : { saved: 0 };
+    return this.folderFor(id) ? this.run((project) => project.id === id) : { saved: 0 };
   }
 
   // Can take a while the first time, so it carries on behind the app.

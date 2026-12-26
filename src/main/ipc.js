@@ -519,7 +519,17 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
     return settings().save({ backupFolder: filePaths[0] });
   });
   handle('backup:now', () => backups().runNow());
-  handle('backup:status', () => backups().status());
+  handle('backup:status', () => backups().status(workspace().project?.id));
+  // The open project's own backup folder, or back to the shared one.
+  handle('backup:chooseProjectFolder', async () => {
+    const id = workspace().open().id;
+    const { canceled, filePaths } = await dialog.showOpenDialog(window(), {
+      title: 'Choose a backup folder for this project',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (!canceled) backups().setFolder(id, filePaths[0]);
+  });
+  handle('backup:useSharedFolder', () => backups().setFolder(workspace().open().id, ''));
   handle('chapter:load', (id) => workspace().loadChapter(id));
   handle('chapter:save', (input) => workspace().saveChapter(input));
   handle('item:setGoal', (input) => workspace().setGoal(input));

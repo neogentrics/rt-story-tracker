@@ -104,9 +104,19 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
 
   const folder = el('span', { id: 'backup-folder', class: 'backup-folder' });
   const backupNote = el('p', { id: 'backup-note', class: 'quiet-note', role: 'status' });
+  const ownRow = el('div', { id: 'backup-own', class: 'word-form' });
+  const showOwn = (own, projectOpen) => {
+    ownRow.replaceChildren(...[
+      el('span', { class: 'backup-folder' }, own || 'This project uses the folder above.'),
+      el('button', { id: 'backup-own-choose', onclick: async () => { await api.chooseProjectBackupFolder(); await showBackups(); } }, 'Folder for this project…'),
+      own && el('button', { id: 'backup-own-clear', onclick: async () => { await api.useSharedBackupFolder(); await showBackups(); } }, 'Use the folder above'),
+    ].filter(Boolean));
+    ownRow.hidden = !projectOpen;
+  };
   const showBackups = async () => {
     folder.textContent = settings.backupFolder || 'No folder chosen yet';
-    const { last, error } = await api.backupStatus();
+    const { last, error, own, project } = await api.backupStatus();
+    showOwn(own, project);
     if (error) backupNote.textContent = `The last backup had a problem. ${error}`;
     else backupNote.textContent = last ? `Last backup: ${new Date(last).toLocaleString()}` : 'No backups yet.';
   };
@@ -209,6 +219,7 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
         note('Each project is saved as a closed .rtstory file, which is safe in OneDrive or Dropbox. To bring one back, use File, then Open.'),
         note('To save just the project you’re in, wherever you like, use File, then Save a Copy. It offers the folder you used for that project last time.'),
         el('div', { class: 'word-form' }, folder, el('button', { id: 'backup-choose', onclick: chooseFolder }, 'Choose folder…')),
+        ownRow,
         field('How often', select('pref-backup-every', BACKUP_EVERY, settings.backupEvery, (value) => change('backupEvery', value))),
         field('Keep the newest', el('input', {
           id: 'pref-backup-keep',
