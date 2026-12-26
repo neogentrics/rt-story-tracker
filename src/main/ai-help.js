@@ -12,7 +12,7 @@ const writing = require('./core/ai/writing');
 const { writeFileSafely } = require('./storage/keys');
 
 const APP = { name: 'RT Story Tracker', url: 'https://github.com/neogentrics/rt-story-tracker' };
-const PASSWORD = 'This project has a password, so its words aren’t sent anywhere. A model running on this computer can still be used.';
+const PASSWORD = 'This project has a password, so its words aren’t sent anywhere. A model running on this computer can still be used (not one of Ollama’s cloud models).';
 
 class AiHelp {
   // `standIn` points every online service at a local server, for tests.
@@ -84,8 +84,9 @@ class AiHelp {
     const { enabled, provider } = this.values;
     const { label } = providers.PROVIDERS[provider];
     let problem = providers.setupProblem(this.values, enabled && this.keys.has(provider), task);
-    if (!problem && this.workspace().locked && !providers.staysOnThisComputer(this.values)) problem = PASSWORD;
-    return { enabled, label, model: providers.modelFor(this.values, task), here: providers.staysOnThisComputer(this.values), problem };
+    const here = providers.staysOnThisComputer(this.values, task);
+    if (!problem && this.workspace().locked && !here) problem = PASSWORD;
+    return { enabled, label, model: providers.modelFor(this.values, task), here, problem };
   }
 
   async run({ id, task, text, language }, onText) {
@@ -99,7 +100,7 @@ class AiHelp {
         ...this.where(), model, content, system: writing.systemPrompt(APP.name), signal: stop.signal, onText,
       });
       const revised = task === 'summarize' ? answer.text.trim() : writing.cleanAnswer(text, answer.text);
-      return { text: revised, note: answer.note, model: answer.model, label };
+      return { text: revised, note: answer.note, mayBeIncomplete: Boolean(answer.mayBeIncomplete), model: answer.model, label };
     } finally {
       this.running.delete(id);
     }

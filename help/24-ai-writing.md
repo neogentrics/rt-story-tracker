@@ -4,7 +4,7 @@ Proofread, rewrite, shorten, translate or summarise words you select, with an AI
 
 ## Choosing which AI does the work, and its key
 
-Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a model running on your own computer through Ollama or LM Studio. For an online one you make an API key on that company’s site and enter it in Preferences. The company bills you for what you send. A Claude Pro or Max plan, or a ChatGPT plan, can’t be used in place of a key.
+Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a model running on your own computer through Ollama or LM Studio. Ollama also offers cloud models, with names ending in “-cloud” or “:cloud”: those send your words to Ollama’s servers. For an online one you make an API key on that company’s site and enter it in Preferences. The company bills you for what you send. A Claude Pro or Max plan, or a ChatGPT plan, can’t be used in place of a key.
 
 The key is stored encrypted by your computer and is never shown again. Press **Find models** to pick a model, and give a task a model of its own if you like.
 
@@ -16,7 +16,7 @@ What comes back is shown with the words taken out struck through and the new wor
 
 ## What happens with a project that has a password
 
-Its words are never sent off this computer. Only a model running on this computer can be used with it.
+Its words are never sent off this computer. Only a model running on this computer can be used with it. Ollama’s cloud models, with names ending in “-cloud” or “:cloud”, run on Ollama’s own servers, so they don’t count.
 
 ## If you use Claude Desktop or Claude Code already
 

@@ -104,12 +104,17 @@ export async function openAiHelp({ api, page, task, onPreferences, onMessage }) 
         button('ai-close', 'Close', close));
       return;
     }
-    fill(view, answer.note ? answer.text : compare(chosen.words, answer.text));
-    // An answer that was cut off or declined must never replace the words: the rest of them would be lost.
-    note.textContent = answer.note || (same ? 'No changes suggested.' : 'Struck-through words are taken out, underlined words are put in.');
+    // An answer that was cut off or declined, or an empty one, must never replace the words: the rest of them would be lost.
+    // One the service never called finished (some local servers never do) can be accepted, with that in plain sight.
+    const unusable = !answer.text.trim() || Boolean(answer.note && !answer.mayBeIncomplete);
+    const marks = 'Struck-through words are taken out, underlined words are put in.';
+    fill(view, unusable ? answer.text : compare(chosen.words, answer.text));
+    if (unusable) note.textContent = answer.note || 'The answer was empty.';
+    else note.textContent = [answer.note, same ? 'No changes suggested.' : marks].filter(Boolean).join(' ');
+    const offered = !unusable && !same;
     fill(buttons,
-      !answer.note && !same && button('ai-accept', 'Accept', () => accept(answer.text), { class: 'primary' }),
-      button('ai-reject', same || answer.note ? 'Close' : 'Reject', close),
+      offered && button('ai-accept', 'Accept', () => accept(answer.text), answer.note ? {} : { class: 'primary' }),
+      button('ai-reject', offered ? 'Reject' : 'Close', close),
       button('ai-again', 'Try again', send));
   }
 

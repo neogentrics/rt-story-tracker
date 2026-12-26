@@ -24,6 +24,7 @@ setTimeout(() => {
 // The stand-in: puts "teh" right and turns noon to dusk in whatever it is sent.
 const asked = [];
 let cutOff = false;
+let unfinished = false;
 const service = http.createServer((req, res) => {
   let body = '';
   req.on('data', (chunk) => { body += chunk; });
@@ -39,7 +40,7 @@ const service = http.createServer((req, res) => {
     asked.push({ url: req.url, key: req.headers.authorization, model: sent.model, content, text });
     const answer = content.includes('Summarise') ? 'A cart arrives.' : text.replaceAll('teh', 'the').replaceAll('noon', 'dusk');
     res.writeHead(200, { 'content-type': 'text/event-stream' });
-    res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: answer } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: cutOff ? 'length' : 'stop' }] })}\n\ndata: [DONE]\n\n`);
+    res.end(`data: ${JSON.stringify({ choices: [{ delta: { content: answer } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: unfinished ? null : cutOff ? 'length' : 'stop' }] })}\n\ndata: [DONE]\n\n`);
     return undefined;
   });
 });
@@ -187,6 +188,19 @@ async function close(app) {
     await window.click('#ai-reject');
     await gone();
     cutOff = false;
+
+    doing = 'an answer never called finished';
+    unfinished = true;
+    await toEnd();
+    await window.keyboard.type(' Then noon.');
+    await selectAll();
+    await menu('ai-proofread');
+    await window.waitForSelector('#ai-accept');
+    assert.match(await window.textContent('#ai-note'), /may be incomplete/);
+    assert.match(await window.textContent('#ai-view ins'), /dusk/);
+    await window.click('#ai-reject');
+    await gone();
+    unfinished = false;
 
     doing = 'summarising and translating';
     await selectAll();
