@@ -101,12 +101,13 @@ function pictureBookOf(project, book, cover) {
     details: detailsOf(book.details),
     ...(cover ? { cover: { type: book.cover.type, file: cover.name, width: book.cover.width, height: book.cover.height } } : {}),
     sections: pages.map((section) => pageSectionOf(section, pictures)),
+    // Of the printers RT Press knows, only Lulu prints a 7.5 inch square, so that size names it.
     bundle: {
       version: 1,
       kind: 'picture',
       // The writer's own title and copyright pages: none are asked for.
       ...(front ? {} : { front: [], back: [] }),
-      layout: { edition: 'paperback', trim: { width_in: trim.width, height_in: trim.height }, paper: 'premium-colour', bleed: true, fontSize: Number(book.details.textSize), titlePage: front },
+      layout: { edition: 'paperback', trim: { width_in: trim.width, height_in: trim.height }, paper: 'premium-colour', bleed: true, fontSize: Number(book.details.textSize), titlePage: front, ...(book.details.trim === '7.5x7.5' ? { printer: 'lulu' } : {}) },
     },
   };
   return { json, cover, pictures, generated: project.now(), details: book.details, sections: book.sections };
