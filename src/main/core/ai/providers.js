@@ -1,6 +1,7 @@
 'use strict';
 // The AI services the apps can use for writing help, and the settings that choose among them: Claude, ChatGPT, Gemini, Mistral,
-// OpenRouter, or a model running on your own computer or network (Ollama, LM Studio, or any OpenAI-compatible server).
+// OpenRouter, or a model running on your own computer or network (Ollama, LM Studio, or any OpenAI-compatible server), which
+// is switched off for now: see LOCAL_MODELS.
 //
 // Every service is used with the person's own account and key. Signing in with a Claude plan (Claude Code or claude.ai) is
 // deliberately not offered: Anthropic's terms don't allow another product to send requests through plan credentials
@@ -8,7 +9,13 @@
 //
 // Everything here is pure.
 
-const PROVIDERS = {
+// Models on the person's own computer or network are switched off in every app for now (the owner, 26 December 2026). This is
+// the one switch: `true` brings the choice back everywhere. While it is off, `local` is not among the services, a request to
+// it is refused, and settings that had chosen it come back as AI off. They never move to an online service instead.
+const LOCAL_MODELS = false;
+const LOCAL_OFF_NOTE = 'Models on your own computer are switched off for now, so AI writing help has been turned off. Your words are not sent to any other service.';
+
+const EVERY_PROVIDER = {
   anthropic: {
     label: 'Claude (Anthropic)', name: 'Claude', kind: 'anthropic', keyName: 'Anthropic API key', keyHint: 'sk-ant-…',
     keyUrl: 'https://console.anthropic.com/settings/keys', baseURL: 'https://api.anthropic.com',
@@ -40,6 +47,7 @@ const PROVIDERS = {
     terms: 'Your words go to the server address below. A model whose name ends in “-cloud” or “:cloud” is one of Ollama’s cloud models: your words go on to ollama.com.',
   },
 };
+const PROVIDERS = Object.fromEntries(Object.entries(EVERY_PROVIDER).filter(([id]) => id !== 'local' || LOCAL_MODELS));
 const PROVIDER_IDS = Object.keys(PROVIDERS);
 const DEFAULT_CLAUDE_MODEL = 'claude-opus-5-6';
 const DEFAULT_LOCAL_URL = 'http://localhost:11434/v1';         // Ollama; LM Studio is http://localhost:1234/v1
@@ -90,18 +98,26 @@ const CLOUD_MODEL_RE = /[-:]cloud$/i;
  * that runs here. Pass the task being asked for; without one, every task's model must run here.
  */
 function staysOnThisComputer(settings, task) {
-  if (settings.provider !== 'local') return false;
+  if (!LOCAL_MODELS || settings.provider !== 'local') return false;
   if ((task ? [task] : TASKS).some((one) => CLOUD_MODEL_RE.test(modelFor(settings, one)))) return false;
   try { return isThisComputer(hostOf(new URL(settings.localUrl))); } catch { return false; }
 }
 
-/** Settings for AI writing help, cleaned: anything unknown or malformed falls back to the defaults. Off until turned on. */
+/**
+ * Settings for AI writing help, cleaned: anything unknown or malformed falls back to the defaults. Off until turned on.
+ * While local models are switched off, saved settings that were using one come back off, with `localSwitchedOff: true`: show
+ * LOCAL_OFF_NOTE, then save the cleaned settings, and it is said only once. The local model and address are kept for later.
+ */
 function cleanAiSettings(saved) {
   const out = { enabled: false, provider: 'anthropic', models: { anthropic: DEFAULT_CLAUDE_MODEL }, byTask: {}, localUrl: DEFAULT_LOCAL_URL };
   if (!isObj(saved)) return out;
   if (saved.enabled === true) out.enabled = true;
   if (PROVIDER_IDS.includes(saved.provider)) out.provider = saved.provider;
-  for (const id of PROVIDER_IDS) {
+  if (!LOCAL_MODELS && saved.provider === 'local') {
+    if (out.enabled) out.localSwitchedOff = true;
+    out.enabled = false;
+  }
+  for (const id of Object.keys(EVERY_PROVIDER)) {
     const model = saved.models?.[id];
     if (typeof model === 'string' && MODEL_ID_RE.test(model)) out.models[id] = model;
     const chosen = saved.byTask?.[id];
@@ -123,6 +139,7 @@ function modelFor(settings, task) {
 function setupProblem(settings, hasKey, task = 'proofread') {
   const provider = PROVIDERS[settings.provider];
   if (!settings.enabled) return 'AI writing help is off.';
+  if (!provider) return !LOCAL_MODELS && settings.provider === 'local' ? LOCAL_OFF_NOTE : 'Choose an AI service.';
   if (!provider.keyOptional && !hasKey) return `Add your ${provider.keyName} to use ${provider.name}.`;
   if (!modelFor(settings, task)) return `Choose a model for ${provider.name}.`;
   return '';
@@ -130,6 +147,7 @@ function setupProblem(settings, hasKey, task = 'proofread') {
 
 /** The address requests go to. Tests may point every service at a local stand-in. */
 function baseUrlFor(settings, standIn) {
+  if (!PROVIDERS[settings.provider]) return '';
   if (settings.provider === 'local') return settings.localUrl;
   if (standIn) return standIn.replace(/\/+$/, '') + (PROVIDERS[settings.provider].kind === 'openai' ? '/v1' : '');
   return PROVIDERS[settings.provider].baseURL;
@@ -139,6 +157,6 @@ function baseUrlFor(settings, standIn) {
 const estimateTokens = (chars) => Math.ceil(Math.max(0, chars) / 4);
 
 module.exports = {
-  PROVIDERS, PROVIDER_IDS, TASKS, DEFAULT_CLAUDE_MODEL, DEFAULT_LOCAL_URL, MODEL_ID_RE,
+  LOCAL_MODELS, LOCAL_OFF_NOTE, PROVIDERS, PROVIDER_IDS, TASKS, DEFAULT_CLAUDE_MODEL, DEFAULT_LOCAL_URL, MODEL_ID_RE,
   keyProblem, cleanLocalUrl, staysOnThisComputer, cleanAiSettings, modelFor, setupProblem, baseUrlFor, estimateTokens,
 };

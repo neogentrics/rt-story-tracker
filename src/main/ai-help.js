@@ -1,6 +1,6 @@
 'use strict';
 // AI writing help (4.7): proofread, rewrite, shorten, translate or summarise the words the writer selected, with the
-// writer's own AI service or a model on this computer. The services and requests come from the shared module
+// writer's own AI service. The services and requests come from the shared module
 // (core/ai/); the keys are kept by this app (ai-keys.js). Off until turned on; nothing is sent before that, and only the selected words are ever sent. Nothing here
 // changes the story: the window shows the answer and the writer accepts or rejects it.
 const fs = require('node:fs');
@@ -12,7 +12,8 @@ const writing = require('./core/ai/writing');
 const { writeFileSafely } = require('./storage/keys');
 
 const APP = { name: 'RT Story Tracker', url: 'https://github.com/neogentrics/rt-story-tracker' };
-const PASSWORD = 'This project has a password, so its words aren’t sent anywhere. A model running on this computer can still be used (not one of Ollama’s cloud models).';
+const PASSWORD = 'This project has a password, so its words aren’t sent anywhere.';
+const PASSWORD_BUT_HERE = `${PASSWORD} A model running on this computer can still be used (not one of Ollama’s cloud models).`;
 
 class AiHelp {
   // `standIn` points every online service at a local server, for tests.
@@ -25,7 +26,11 @@ class AiHelp {
     this.running = new Map();
     let saved;
     try { saved = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch { /* never set up */ }
-    this.values = providers.cleanAiSettings(saved);
+    // Models on this computer are switched off for now, by one switch in the shared module. Settings that were using one come
+    // back with the help off, and are saved that way once the writer has been told (status()).
+    const { localSwitchedOff, ...values } = providers.cleanAiSettings(saved);
+    this.values = values;
+    this.notice = localSwitchedOff ? providers.LOCAL_OFF_NOTE : '';
   }
 
   get enabled() {
@@ -34,7 +39,13 @@ class AiHelp {
 
   // What the Preferences page shows. Keys are never part of it, only which services have one.
   status() {
+    const { notice } = this;
+    if (notice) {
+      this.notice = '';
+      this.save();
+    }
     return {
+      notice,
       settings: this.values,
       saved: this.keys.saved(),
       providers: providers.PROVIDER_IDS.map((id) => ({ id, ...providers.PROVIDERS[id] })),
@@ -44,10 +55,15 @@ class AiHelp {
 
   configure(changes = {}) {
     const byTask = { ...this.values.byTask, ...changes.byTask };
-    this.values = providers.cleanAiSettings({ ...this.values, ...changes, models: { ...this.values.models, ...changes.models }, byTask });
-    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
+    const { localSwitchedOff, ...values } = providers.cleanAiSettings({ ...this.values, ...changes, models: { ...this.values.models, ...changes.models }, byTask });
+    this.values = values;
+    this.save();
     if (!this.values.enabled) this.stopAll();
     return this.status();
+  }
+
+  save() {
+    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
   }
 
   setKey(provider, key) {
@@ -85,7 +101,7 @@ class AiHelp {
     const { label } = providers.PROVIDERS[provider];
     let problem = providers.setupProblem(this.values, enabled && this.keys.has(provider), task);
     const here = providers.staysOnThisComputer(this.values, task);
-    if (!problem && this.workspace().locked && !here) problem = PASSWORD;
+    if (!problem && this.workspace().locked && !here) problem = providers.LOCAL_MODELS ? PASSWORD_BUT_HERE : PASSWORD;
     return { enabled, label, model: providers.modelFor(this.values, task), here, problem };
   }
 

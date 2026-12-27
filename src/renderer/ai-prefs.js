@@ -29,6 +29,7 @@ export function createAiSettings(api) {
 
   function show(next) {
     status = next;
+    if (next.notice) note.textContent = next.notice;
     const { settings, saved, providers, tasks } = status;
     const provider = providers.find((one) => one.id === settings.provider);
     toggle.checked = settings.enabled;

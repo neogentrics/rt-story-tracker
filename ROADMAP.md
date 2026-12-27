@@ -54,7 +54,7 @@ losing anything, and pass its automated tests on Windows, Mac and Linux.
 | [v4.4](#v44--find-your-way-around) | Find your way around | ✅ Released ([4.4.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.4.0), 2026-12-24) |
 | [v4.5](#v45--claude-does-what-you-can) | Claude does what you can | ✅ Released ([4.5.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.5.0), 2026-12-24) |
 | [v4.6](#v46--claude-does-the-rest) | Claude does the rest | ✅ Released ([4.6.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.6.0), 2026-12-25) |
-| [v4.7](#v47--claude-and-ai) | Claude and AI | ✅ Released ([4.7.0](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.7.0), 2026-12-26) |
+| [v4.7](#v47--claude-and-ai) | Claude and AI | ✅ Released ([4.7.1](https://github.com/neogentrics/rt-story-tracker/releases/tag/v4.7.1), 2026-12-26) |
 | [v4.8](#v48--two-computers) | Two computers | Planned |
 | [v4.9](#v49--files-kept-in-step) | Files kept in step | Planned |
 | [v4.10](#v410--hear-it-and-say-it) | Hear it and say it | Planned |
@@ -549,15 +549,15 @@ Saved views of a list of records and the ranges of record numbers came in 4.6.1,
 🙋 Must be in the app, with settings for how far it goes. The AI services are built into this app, with no other app needed, and come
 from the [shared code module](#ongoing--polish--distribution). Connecting Claude Desktop and Claude Code to your projects came
 earlier, in [v3.13](#v313--connect-claude-reading-mode-and-the-tutorial). AI is an add-on: it's off until you turn it on, and the app is
-complete without it. Released as 4.7.0. It was tested with a stand-in server and made-up text: no real AI service has been tried yet.
+complete without it. Released as 4.7.1. It was tested with a stand-in server and made-up text: no real AI service has been tried yet.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 AI assist (optional) | M | **Released in 4.7.0.** Proofread, rewrite, shorten, translate or summarise a selection. You see the change and accept it. |
-| 🙋 Your choice of AI | M | **Released in 4.7.0.** Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a local model through Ollama or LM Studio, with a different model for each task if you like. Your own account and key. |
+| 🙋 AI assist (optional) | M | **Released in 4.7.1.** Proofread, rewrite, shorten, translate or summarise a selection. You see the change and accept it. |
+| 🙋 Your choice of AI | M | **Released in 4.7.1.** Claude, ChatGPT, Gemini, Mistral or OpenRouter, with a different model for each task if you like. Your own account and key. |
 | 🙋 Claude Code | S | **Not in the app.** A Claude plan sign-in instead of a key is not allowed: Anthropic's terms don't let another app offer it or use your plan for you. *Open in Claude Code* from a project is not built. |
 
-**Test:** proofread a selection with a local model, with the computer offline. (Not yet done with a real model.)
+**Test:** proofread a selection with your own key, and see the change before accepting it. (Not yet done with a real service.)
 
 ## v4.8 — Two computers
 

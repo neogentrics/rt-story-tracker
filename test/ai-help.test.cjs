@@ -55,20 +55,27 @@ test('the answer comes back, the settings are kept, and the key is in no setting
   assert.deepEqual(again.status().saved, { anthropic: true });
 });
 
-test('a project with a password sends nothing off this computer', async (t) => {
+test('models on this computer are not offered for now, and a saved choice of one turns the help off, said once', async (t) => {
+  const { help, sent, root, fetch, space } = make(t);
+  assert.equal(help.status().providers.some((one) => one.id === 'local'), false);
+  help.configure({ enabled: true, provider: 'local', models: { local: 'm' } });
+  assert.equal(help.enabled, false);
+  fs.writeFileSync(path.join(root, 'ai-help.json'), JSON.stringify({ enabled: true, provider: 'local', models: { local: 'm' } }));
+  const again = new AiHelp({ root, safeStorage, fetch, workspace: () => space });
+  assert.equal(again.enabled, false);
+  await assert.rejects(again.run({ id: 'a', task: 'proofread', text: 'Teh road.' }, () => {}), /off/);
+  assert.match(again.status().notice, /switched off for now/);
+  assert.equal(again.status().notice, '');
+  assert.equal(new AiHelp({ root, safeStorage, fetch, workspace: () => space }).status().notice, '');
+  assert.equal(sent.length, 0);
+});
+
+test('a project with a password sends nothing anywhere', async (t) => {
   const { help, sent } = make(t, { locked: true });
   help.configure({ enabled: true });
   help.setKey('anthropic', KEY);
   await assert.rejects(help.run({ id: 'a', task: 'proofread', text: 'Teh road.' }, () => {}), /password/);
-  help.configure({ provider: 'local', localUrl: 'http://192.168.1.5:11434/v1', models: { local: 'm' } });
-  assert.match(help.describe('proofread').problem, /password/, 'another computer on the network is not this one');
-  help.configure({ localUrl: 'http://localhost:11434/v1' });
-  assert.equal(help.describe('proofread').problem, '');
-  help.configure({ byTask: { local: { translate: 'glm-4.6:cloud' } } });
-  assert.match(help.describe('translate').problem, /password/, 'Ollama sends a cloud model’s words on to its own servers');
-  assert.equal(help.describe('translate').here, false);
-  await assert.rejects(help.run({ id: 'c', task: 'translate', text: 'Teh road.', language: 'French' }, () => {}), /password/);
-  assert.equal(help.describe('proofread').problem, '');
+  assert.doesNotMatch(help.describe('proofread').problem, /model/);
   assert.equal(sent.length, 0);
 });
 
