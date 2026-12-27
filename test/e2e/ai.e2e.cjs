@@ -107,6 +107,7 @@ async function close(app) {
 
     doing = 'turning it on';
     await window.check('#pref-ai-on');
+    assert.equal(await window.locator('#pref-ai-provider option[value="local"]').count(), 0, 'no local models for now');
     await window.selectOption('#pref-ai-provider', 'openai');
     await until(window, () => document.querySelector('#pref-ai-terms')?.textContent.includes('OpenAI'));
     await window.fill('#pref-ai-key', KEY);

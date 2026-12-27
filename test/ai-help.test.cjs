@@ -16,7 +16,7 @@ const safeStorage = {
 };
 const KEY = `sk-ant-${'t'.repeat(30)}`;
 
-function make(t, { locked = false } = {}) {
+function make(t, { locked = false, localModels } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtst-aih-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const sent = [];
@@ -25,7 +25,7 @@ function make(t, { locked = false } = {}) {
     return new Response(JSON.stringify({ type: 'message', model: 'm', stop_reason: 'end_turn', content: [{ type: 'text', text: 'The road.' }] }), { headers: { 'content-type': 'application/json' } });
   };
   const space = { locked };
-  return { help: new AiHelp({ root, safeStorage, fetch, workspace: () => space }), sent, root, fetch, space };
+  return { help: new AiHelp({ root, safeStorage, fetch, workspace: () => space, localModels }), sent, root, fetch, space };
 }
 
 test('nothing is sent until it is turned on and has a key', async (t) => {
@@ -55,8 +55,29 @@ test('the answer comes back, the settings are kept, and the key is in no setting
   assert.deepEqual(again.status().saved, { anthropic: true });
 });
 
-test('a project with a password sends nothing off this computer', async (t) => {
+test('models on this computer are not offered for now, and a saved choice of one turns the help off', async (t) => {
+  const { help, sent, root, fetch, space } = make(t);
+  assert.equal(help.status().providers.some((one) => one.id === 'local'), false);
+  help.configure({ enabled: true, provider: 'local', models: { local: 'm' } });
+  assert.equal(help.enabled, false);
+  fs.writeFileSync(path.join(root, 'ai-help.json'), JSON.stringify({ enabled: true, provider: 'local', models: { local: 'm' } }));
+  const again = new AiHelp({ root, safeStorage, fetch, workspace: () => space });
+  assert.equal(again.enabled, false);
+  await assert.rejects(again.run({ id: 'a', task: 'proofread', text: 'Teh road.' }, () => {}), /off/);
+  assert.equal(sent.length, 0);
+});
+
+test('a project with a password sends nothing anywhere', async (t) => {
   const { help, sent } = make(t, { locked: true });
+  help.configure({ enabled: true });
+  help.setKey('anthropic', KEY);
+  await assert.rejects(help.run({ id: 'a', task: 'proofread', text: 'Teh road.' }, () => {}), /password/);
+  assert.doesNotMatch(help.describe('proofread').problem, /model/);
+  assert.equal(sent.length, 0);
+});
+
+test('with models on this computer switched back on, a password project can use only those', async (t) => {
+  const { help, sent } = make(t, { locked: true, localModels: true });
   help.configure({ enabled: true });
   help.setKey('anthropic', KEY);
   await assert.rejects(help.run({ id: 'a', task: 'proofread', text: 'Teh road.' }, () => {}), /password/);

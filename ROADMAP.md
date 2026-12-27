@@ -554,10 +554,10 @@ complete without it. Released as 4.7.0. It was tested with a stand-in server and
 | Feature | Size | Details |
 |---|:-:|---|
 | 🙋 AI assist (optional) | M | **Released in 4.7.0.** Proofread, rewrite, shorten, translate or summarise a selection. You see the change and accept it. |
-| 🙋 Your choice of AI | M | **Released in 4.7.0.** Claude, ChatGPT, Gemini, Mistral, OpenRouter, or a local model through Ollama or LM Studio, with a different model for each task if you like. Your own account and key. |
+| 🙋 Your choice of AI | M | **Released in 4.7.0.** Claude, ChatGPT, Gemini, Mistral or OpenRouter, with a different model for each task if you like. Your own account and key. |
 | 🙋 Claude Code | S | **Not in the app.** A Claude plan sign-in instead of a key is not allowed: Anthropic's terms don't let another app offer it or use your plan for you. *Open in Claude Code* from a project is not built. |
 
-**Test:** proofread a selection with a local model, with the computer offline. (Not yet done with a real model.)
+**Test:** proofread a selection with your own key, and see the change before accepting it. (Not yet done with a real service.)
 
 ## v4.8 — Two computers
 
