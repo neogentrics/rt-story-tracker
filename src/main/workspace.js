@@ -18,6 +18,7 @@ const PREVIEW_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/we
 
 const MAX_TITLE = 500;
 const MAX_BODY = 64 * 1024 * 1024;
+const { cleanPage, parsePage } = require('../shared/picture-book');
 const FIRST_CHAPTER = 'Chapter 1';
 const MAX_GOAL = 10000000;
 const MAX_RESULTS = 500;
@@ -63,12 +64,13 @@ class Workspace {
       .sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
   }
 
-  createProject(title) {
+  createProject(title, form) {
     const name = cleanTitle(title, 'Untitled project');
     const id = this.library.createProject(name);
     const opened = this.openProject(id);
     const book = this.project.addItem({ kind: 'book', parentId: id, title: name });
-    this.project.addItem({ kind: 'chapter', parentId: book.id, title: FIRST_CHAPTER });
+    if (form === 'short' || form === 'picture') this.project.putItem({ id: book.id, details: JSON.stringify(cleanDetails({ form })) });
+    this.project.addItem({ kind: 'chapter', parentId: book.id, title: form === 'picture' ? 'Page' : form === 'short' ? 'The story' : FIRST_CHAPTER });
     return { ...opened, outline: this.project.outline() };
   }
 
@@ -316,8 +318,9 @@ class Workspace {
     return this.open().outline();
   }
 
-  addItem({ kind, parentId, title }) {
+  addItem({ kind, parentId, title, form }) {
     const item = this.open().addItem({ kind, parentId: needId(parentId), title: cleanTitle(title, `New ${kind}`) });
+    if (kind === 'book' && form) this.project.putItem({ id: item.id, details: JSON.stringify(cleanDetails({ form })) });
     return { item: { id: item.id, kind: item.kind }, outline: this.outline() };
   }
 
@@ -492,7 +495,30 @@ class Workspace {
   loadChapter(id) {
     const item = this.need(id);
     if (item.kind !== 'chapter') throw new Error("That isn't a chapter.");
-    return { id: item.id, title: item.title, body: item.body, words: item.words, goal: item.goal };
+    const chapter = { id: item.id, title: item.title, body: item.body, words: item.words, goal: item.goal };
+    const book = this.bookAround(item);
+    const details = book ? parseDetails(book.details) : {};
+    if (details.form !== 'picture') return chapter;
+    return { ...chapter, page: parsePage(item.details), book: { id: book.id, trim: details.trim, textSize: Number(details.textSize) } };
+  }
+
+  // The book a chapter is in, through its part.
+  bookAround(item) {
+    let at = item;
+    for (let step = 0; at && step < 4; step += 1) {
+      if (at.kind === 'book') return at;
+      at = at.parentId ? this.project.getItem(at.parentId) : null;
+    }
+    return null;
+  }
+
+  // A picture book page's layout, picture and note. The words are saved as any chapter's are.
+  savePage({ id, page }) {
+    const item = this.need(id);
+    if (item.kind !== 'chapter') throw new Error("That isn't a page.");
+    const clean = cleanPage(page);
+    this.project.putItem({ id, details: JSON.stringify({ page: clean }) });
+    return clean;
   }
 
   saveChapter({ id, title, body }) {

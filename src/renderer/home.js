@@ -1,3 +1,4 @@
+import { FORMS } from '../shared/picture-book.js';
 import { createAppsButton } from './apps-panel.js';
 import { el, words } from './dom.js';
 import { icon } from './icons.js';
@@ -46,16 +47,18 @@ export function renderHome(root, { api, onPreferences, projects, waiting = [], o
     'aria-label': 'Project name',
     maxlength: '500',
   });
+  const kind = el('select', { id: 'new-kind', 'aria-label': 'Kind of book' }, FORMS.map((one) => el('option', { value: one.id }, one.label)));
   const form = el(
     'form',
     {
       class: 'start-form',
       onsubmit: (event) => {
         event.preventDefault();
-        onCreate(title.value);
+        onCreate(title.value, kind.value);
       },
     },
     title,
+    kind,
     el('button', { id: 'start-project', class: 'primary', type: 'submit' }, icon('plus'), 'Start a project'),
   );
 

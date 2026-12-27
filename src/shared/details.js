@@ -2,6 +2,8 @@
 // A book's details: what stores ask for, and what goes on its title and copyright pages. The window builds its form
 // from this list, and the main process cleans what comes back with it.
 
+const { DEFAULT_TEXT_SIZE, DEFAULT_TRIM, MAX_TEXT_SIZE, MIN_TEXT_SIZE } = require('./picture-book');
+
 const SECTIONS = [
   {
     title: 'The book',
@@ -48,6 +50,14 @@ function cleanDetails(input) {
   for (const name of FIELD_NAMES) {
     if (typeof source[name] === 'string' && source[name].trim()) clean[name] = source[name].trim().slice(0, MAX_FIELD);
   }
+  // What kind of book it is (4.8), and for a picture book the size of its pages and words. A chapter book says nothing.
+  if (source.form === 'short' || source.form === 'picture') clean.form = source.form;
+  if (clean.form === 'picture') {
+    clean.trim = Object.hasOwn(TRIM_SIZES, source.trim) ? source.trim : DEFAULT_TRIM;
+    const size = Number(source.textSize);
+    clean.textSize = String(Number.isFinite(size) && size >= MIN_TEXT_SIZE && size <= MAX_TEXT_SIZE ? size : DEFAULT_TEXT_SIZE);
+    if (source.frontPages === 'none') clean.frontPages = 'none';
+  }
   return clean;
 }
 
@@ -67,6 +77,11 @@ const TRIM_SIZES = {
   '6x9': { label: '6 × 9 in', width: 6, height: 9 },
   '7x10': { label: '7 × 10 in', width: 7, height: 10 },
   '8.5x11': { label: '8.5 × 11 in', width: 8.5, height: 11 },
+  '7.5x7.5': { label: '7.5 × 7.5 in (square)', width: 7.5, height: 7.5 },
+  '8x10': { label: '8 × 10 in', width: 8, height: 10 },
+  '8.25x6': { label: '8.25 × 6 in (wide)', width: 8.25, height: 6 },
+  '8.25x8.25': { label: '8.25 × 8.25 in (square)', width: 8.25, height: 8.25 },
+  '8.5x8.5': { label: '8.5 × 8.5 in (square)', width: 8.5, height: 8.5 },
 };
 
 const EXPORT_FORMATS = {

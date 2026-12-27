@@ -475,7 +475,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('app:whatsNew', (onStart) => aboutApp.whatsNew(onStart === true));
   handle('library:list', () => workspace().listProjects());
   handle('library:removeSample', (id) => workspace().removeSample(id));
-  handle('project:create', (title) => workspace().createProject(title));
+  handle('project:create', (title, form) => workspace().createProject(title, form));
   handle('project:createSample', () => workspace().createSample());
   handle('tutorial:status', () => tutorial().status());
   handle('tutorial:offered', () => tutorial().offered());
@@ -547,6 +547,8 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('backup:useSharedFolder', () => backups().setFolder(workspace().open().id, ''));
   handle('chapter:load', (id) => workspace().loadChapter(id));
   handle('chapter:save', (input) => workspace().saveChapter(input));
+  handle('page:save', (input) => workspace().savePage(input));
+  handle('outline:get', () => workspace().outline());
   handle('item:setGoal', (input) => workspace().setGoal(input));
   handle('comment:list', (id) => workspace().listComments(id));
   handle('bookmarks:list', unlocked(() => workspace().bookmarks()));

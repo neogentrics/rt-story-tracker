@@ -1,4 +1,6 @@
 'use strict';
+const { parseDetails } = require('../../shared/details');
+const { parsePage } = require('../../shared/picture-book');
 const crypto = require('node:crypto');
 const { canHold } = require('../../shared/outline');
 const { cleanPronunciations } = require('../../shared/reading');
@@ -32,6 +34,14 @@ const SMALLEST_GAP = 1e-6;
 const KEPT_REASONS = ['imported', 'folder', 'unused', 'claude', 'reader', 'press', 'ai'];
 
 const wordsIn = (body) => countWords(plainText(body));
+
+// A book that isn't a chapter book says which kind it is, and a page across two says so, so the lists can number pages.
+function aboutOf(kind, about) {
+  if (!about) return {};
+  if (kind === 'chapter') return parsePage(about).layout === 'spread' ? { spread: true } : {};
+  const { form, frontPages } = parseDetails(about);
+  return form ? { form, ...(frontPages === 'none' ? { noFront: true } : {}) } : {};
+}
 
 function toItem(row) {
   if (!row) return null;
@@ -152,12 +162,12 @@ class Project {
   // The whole tree without the writing itself, with word totals added up from the chapters.
   outline() {
     const rows = this.db
-      .prepare(`SELECT id, kind, parent_id, title, words FROM items
+      .prepare(`SELECT id, kind, parent_id, title, words, CASE WHEN kind IN ('book', 'chapter') THEN details ELSE '' END AS about FROM items
                 WHERE kind NOT IN ('comment', 'attachment', 'recordtype', 'record', 'recordversion', 'calendar') AND trashed_at IS NULL
                 ORDER BY position, created_at`)
       .all();
     const nodes = new Map(
-      rows.map((row) => [row.id, { id: row.id, kind: row.kind, title: row.title, words: row.words, children: [] }]),
+      rows.map((row) => [row.id, { id: row.id, kind: row.kind, title: row.title, words: row.words, ...aboutOf(row.kind, row.about), children: [] }]),
     );
     for (const row of rows) nodes.get(row.parent_id)?.children.push(nodes.get(row.id));
     const total = (node) => {

@@ -6951,3 +6951,42 @@ button.tree-fold {
 .ai-view del { text-decoration: line-through; color: var(--ink-soft); }
 .pref-ai-tasks summary { cursor: pointer; margin: 6px 0; }
 .ai-dialog .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Picture books (4.8): the sheet shows the page at its printed shape. The page itself is paper, white in every theme, as it prints. */
+.sheet.picture-sheet { width: min(820px, 100%); padding: 1rem 1.75rem 3rem; gap: .5rem; }
+.picture-sheet .chapter-title { font-size: 1.15rem; margin: 0; }
+.picture-sheet .pb-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.picture-sheet .pb-controls select { max-width: 100%; }
+.pb-keep { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.pb-keep label { display: flex; gap: .5rem; align-items: center; }
+.pb-warning { margin: 0; font-weight: 600; }
+.pb-frame { position: relative; display: flex; flex-direction: column; flex: none; align-self: center; width: 100%; overflow: hidden; background: #fff; color: #000; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 .5rem 1.5rem rgb(0 0 0 / .18); }
+.pb-frame [hidden] { display: none; }
+.pb-art { position: relative; flex: 1; min-height: 0; background: #eee; }
+.pb-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pb-empty { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; }
+.pb-words { overflow: hidden; padding: calc(var(--pb-safe) / 2) var(--pb-safe); min-height: 0; }
+.pb-words .editor-host { display: block; }
+.pb-words .page-text { font-size: var(--pb-font); line-height: 1.35; color: #000; caret-color: #000; min-height: 1.35em; }
+.pb-frame[data-layout="words-below"] .pb-words { max-height: 60%; padding-bottom: var(--pb-safe); }
+.pb-frame[data-layout="words-above"] { flex-direction: column-reverse; }
+.pb-frame[data-layout="words-above"] .pb-words { max-height: 60%; padding-top: var(--pb-safe); }
+.pb-frame[data-layout="words-only"] .pb-words { flex: 1; padding-top: var(--pb-safe); padding-bottom: var(--pb-safe); }
+.pb-frame[data-layout="words-around"] .pb-words { flex: 1; padding-top: var(--pb-safe); padding-bottom: var(--pb-safe); }
+.pb-frame[data-layout="words-around"] .pb-art { float: left; width: 55%; aspect-ratio: 1; margin: 0 var(--pb-safe) calc(var(--pb-safe) / 2) 0; }
+.pb-frame[data-layout="words-around"][data-side="right"] .pb-art { float: right; margin: 0 0 calc(var(--pb-safe) / 2) var(--pb-safe); }
+.pb-frame[data-layout="words-on-picture"] .pb-art, .pb-frame[data-layout="spread"] .pb-art, .pb-frame[data-layout="picture-only"] .pb-art { position: absolute; inset: 0; }
+.pb-frame[data-layout="words-on-picture"] .pb-words, .pb-frame[data-layout="spread"] .pb-words { position: absolute; left: var(--pb-safe); right: var(--pb-safe); max-height: 45%; padding: calc(var(--pb-safe) / 4) calc(var(--pb-safe) / 2); border-radius: 6px; }
+.pb-frame[data-layout="spread"] .pb-words { right: auto; width: calc(50% - var(--pb-safe) * 2); }
+.pb-frame[data-layout="spread"][data-side="right"] .pb-words { left: auto; right: var(--pb-safe); }
+.pb-frame[data-place="top"] .pb-words { top: var(--pb-safe); }
+.pb-frame[data-place="middle"] .pb-words { top: 50%; transform: translateY(-50%); }
+.pb-frame[data-place="bottom"] .pb-words { bottom: var(--pb-safe); }
+.pb-frame[data-layout="words-below"] .pb-words, .pb-frame[data-layout="words-above"] .pb-words, .pb-frame[data-layout="words-only"] .pb-words, .pb-frame[data-layout="words-around"] .pb-words { position: static; transform: none; }
+.pb-frame[data-panel="light"][data-layout="words-on-picture"] .pb-words, .pb-frame[data-panel="light"][data-layout="spread"] .pb-words { background: rgb(255 255 255 / .85); }
+.pb-frame[data-panel="dark"][data-layout="words-on-picture"] .pb-words, .pb-frame[data-panel="dark"][data-layout="spread"] .pb-words { background: rgb(0 0 0 / .72); }
+.pb-frame[data-panel="dark"][data-layout="words-on-picture"] .page-text, .pb-frame[data-panel="dark"][data-layout="spread"] .page-text { color: #fff; caret-color: #fff; }
+/* The line down the middle of two facing pages. */
+.pb-frame[data-layout="spread"]::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed #888; pointer-events: none; }
+.pb-notes { display: flex; flex-direction: column; gap: .5rem; }
+.row-page { font-variant-numeric: tabular-nums; margin-right: .4em; opacity: .85; }

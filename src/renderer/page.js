@@ -10,6 +10,7 @@ import { FindBar } from './find-bar.js';
 import { FindHighlight } from './find-plugin.js';
 import { TOOLS, toolButton } from './format-tools.js';
 import { tableTools } from './table-tools.js';
+import { PicturePage } from './picture-page.js';
 import { pictureTool } from './picture-tool.js';
 import { icon } from './icons.js';
 import { mentionSuggestions } from './mentions.js';
@@ -30,7 +31,7 @@ const STATUS = {
 };
 
 export class Page {
-  constructor(root, { api, onWords, onTitle, onError, onSaved, onClose, onNewChapter, onLookUp, onRead, onEditor, find }) {
+  constructor(root, { api, onWords, onTitle, onError, onSaved, onClose, onNewChapter, onLookUp, onRead, onEditor, onLayout, find }) {
     this.api = api;
     this.onWords = onWords;
     this.onTitle = onTitle;
@@ -111,6 +112,7 @@ export class Page {
     this.host = el('div', { class: 'editor-host' });
     this.unreadNote = el('p', { class: 'unread-note', role: 'alert', hidden: true }, UNREAD_NOTE);
     this.sheet = el('div', { class: 'sheet' }, this.unreadNote, this.titleInput, this.host);
+    this.picturePage = new PicturePage({ api, sheet: this.sheet, host: this.host, onError, onLayout });
     this.scroller = el('div', { class: 'page-scroll' }, this.sheet);
     // The chapter's own recordings, to play while reading or checking it. Read aloud stays a separate thing.
     this.recordings = el('div', { class: 'recordings', role: 'group', 'aria-label': 'Recordings of this chapter', hidden: true });
@@ -233,10 +235,12 @@ export class Page {
     clearTimeout(this.countTimer);
     this.count();
     await this.saver.flush();
+    await this.picturePage.flush();
   }
 
   // For a lock that can't wait for flush(). True when what's on the page was saved.
   saveNow() {
+    this.picturePage.flush();
     return this.saver.saveNow();
   }
 
@@ -257,6 +261,7 @@ export class Page {
     this.goal = chapter.goal;
     this.titleInput.value = chapter.title;
     this.buildEditor(chapter);
+    this.picturePage.show(chapter);
     this.onEditor?.(this);
     this.showEditor(true);
     this.saveState.textContent = this.unread ? 'Not edited' : STATUS.saved;

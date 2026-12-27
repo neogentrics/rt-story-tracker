@@ -257,7 +257,7 @@ async function showHome() {
     waiting,
     onOpen: (id) => run(async () => enterRoom(await api.openProject(id))),
     onUnlock: (project) => run(() => showLock(project)),
-    onCreate: (title) => run(async () => enterRoom(await api.createProject(title))),
+    onCreate: (title, kind) => run(async () => enterRoom(await api.createProject(title, kind))),
     onSample: () => run(async () => enterRoom(await api.createSample())),
     onOpenFile: () => openProjectFile(),
     onFindFiles: () => run(async () => {

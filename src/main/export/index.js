@@ -13,7 +13,18 @@ const { documentMarkdown, toHtml, toMarkdown, toRtf, toText, toXml } = require('
 // The style an export was asked to write its citations in, or nothing to use the project's own.
 const cleanCiteStyle = (style) => (STYLE_KEYS.includes(style) ? style : undefined);
 
+const isPictureBook = (model) => model.books.some((book) => book.details.form === 'picture');
+
+// A picture book is laid out page by page, which so far only the print PDF does.
+function onlyPdf(model, format) {
+  if (!isPictureBook(model)) return false;
+  if (model.books.length > 1) throw new Error('Export a picture book by itself: choose that one book.');
+  if (format !== 'pdf') throw new Error('A picture book exports as a PDF for print for now. Choose PDF.');
+  return true;
+}
+
 async function exportToBuffer(model, format, layout) {
+  if (onlyPdf(model, format)) return (await require('./pdf').toPictureBookPdf(model)).bytes;
   switch (format) {
     case 'md':
       return Buffer.from(toMarkdown(model));
@@ -51,6 +62,11 @@ const NO_COLOUR = { md: 'Markdown', txt: 'Plain text' };
 
 function checkExport(project, { scope, id, format, citeStyle }) {
   const model = buildModel(project, { scope, id, citeStyle: cleanCiteStyle(citeStyle) });
+  if (isPictureBook(model)) {
+    if (model.books.length > 1) return ['Export a picture book by itself: choose that one book.'];
+    if (format !== 'pdf') return ['A picture book exports as a PDF for print for now.'];
+    return require('./picture-pdf').checkPictureBook(model.books[0]);
+  }
   const problems = model.books.flatMap((book) => checkBook(book, { ebook: format === 'epub' }));
   const lost = Object.hasOwn(NO_COLOUR, format) ? colouredWords(coloursIn(model)) : '';
   if (lost) problems.unshift(`${NO_COLOUR[format]} can’t keep colours, so the file won’t show them: ${lost}. Your project keeps them.`);

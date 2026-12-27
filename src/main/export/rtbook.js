@@ -13,12 +13,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { strToU8, zipSync } = require('fflate');
 const { applySend, bundleOf, cleanSend, defaultSend, pagesWithWords } = require('../../shared/bundle');
+const { TRIM_SIZES } = require('../../shared/details');
 const { findNode } = require('../../shared/outline');
+const { numberPages } = require('../../shared/picture-book');
 const { BookFileError, createSealer } = require('../core/book-file/book-file');
 const { LOCKED_WORDS } = require('../locked-words');
 const { buildModel } = require('./model');
 
 const FORMAT = 1;
+// Picture books and short books. RT Press reads it from 2.20.0, and an older one refuses the file and says to update.
+const PAGES_FORMAT = 2;
 // The details RT Press reads. Anything else the app keeps about a book stays here.
 const DETAILS = [
   'subtitle', 'seriesName', 'seriesNumber', 'author', 'language', 'publisher', 'edition', 'isbnPrint', 'copyrightYear', 'copyrightHolder',
@@ -48,27 +52,90 @@ function sectionOf(section, pictures) {
   return { type: 'chapter', id: section.id, title: section.title, ...(section.role ? { role: section.role } : {}), document: pressDocument(section.document, pictures) };
 }
 
+// Where words on a picture stand, as RT Press takes it: top left and width, in fractions of the page, or of the two pages of a
+// picture across both. Press keeps the words inside its margins.
+function boxOf(page) {
+  const y = { top: 0, middle: 0.4, bottom: 1 }[page.place];
+  const [x, width] = page.layout !== 'spread' ? [0.1, 0.8] : [page.side === 'right' ? 0.55 : 0.05, 0.4];
+  return { x, y, width, panel: page.panel };
+}
+
+function pageSectionOf(section, pictures) {
+  const { page, art, words } = section;
+  const placed = art && page.layout !== 'words-only';
+  if (placed) pictures.set(art.href, art.data);
+  return {
+    type: 'page',
+    id: section.id,
+    title: section.title,
+    layout: page.layout,
+    document: pressDocument(words, pictures),
+    ...(placed ? { image: { file: art.href, ...(page.alt ? { alt: page.alt } : {}) }, fit: page.fit === 'whole' ? 'margins' : 'bleed', focus: { x: page.x / 100, y: page.y / 100 } } : {}),
+    ...(page.layout === 'words-on-picture' || page.layout === 'spread' ? { box: boxOf(page) } : {}),
+  };
+}
+
+// What RT Press couldn't set is said here, by the page numbers the list shows, before anything is made.
+function refusePages(pages, front) {
+  if (!pages.length) throw new Error('This book has no pages yet. Add one first.');
+  const numbers = numberPages(pages.map((section) => section.page), front ? 3 : 1);
+  const which = (test) => pages.flatMap((section, at) => (test(section) ? [numbers[at].from] : [])).join(', ');
+  const around = which((section) => section.page.layout === 'words-around');
+  if (around) throw new Error(`RT Press can’t set words around a picture yet (page ${around}). Choose another layout there, or export a PDF for print.`);
+  const bare = which((section) => section.page.layout !== 'words-only' && !section.art);
+  if (bare) throw new Error(`There’s no picture yet on page ${bare}. Choose one, or make the page words only.`);
+}
+
+// A picture book, page by page. It asks none of the questions a book of chapters does.
+function pictureBookOf(project, book, cover) {
+  const front = book.details.frontPages !== 'none';
+  const pages = book.sections.filter((section) => section.type === 'chapter');
+  refusePages(pages, front);
+  const pictures = new Map();
+  const trim = TRIM_SIZES[book.details.trim];
+  const json = {
+    format: PAGES_FORMAT,
+    id: book.id,
+    title: book.title,
+    language: book.language,
+    details: detailsOf(book.details),
+    ...(cover ? { cover: { type: book.cover.type, file: cover.name, width: book.cover.width, height: book.cover.height } } : {}),
+    sections: pages.map((section) => pageSectionOf(section, pictures)),
+    bundle: {
+      version: 1,
+      kind: 'picture',
+      // The writer's own title and copyright pages: none are asked for.
+      ...(front ? {} : { front: [], back: [] }),
+      layout: { edition: 'paperback', trim: { width_in: trim.width, height_in: trim.height }, paper: 'premium-colour', bleed: true, fontSize: Number(book.details.textSize), titlePage: front },
+    },
+  };
+  return { json, cover, pictures, generated: project.now(), details: book.details, sections: book.sections };
+}
+
 // The book as `book.json` says it, and its cover's bytes if it has one. `send`, when it is there, is what the author chose when
 // sending to RT Press (see ../../shared/bundle.js): the order and the chapters that go, and the `bundle` that says the rest. Without it
 // the file is the one *Export for RT Press* has always written.
 function rtbookOf(project, id, { send = null } = {}) {
   if (findNode(project.outline(), id)?.kind !== 'book') throw new Error('Choose a book to send.');
   const [book] = buildModel(project, { scope: 'book', id }).books;
+  const cover = book.cover ? { name: `cover.${book.cover.extension}`, data: book.cover.data } : null;
+  if (book.details.form === 'picture') return pictureBookOf(project, book, cover);
+  const short = book.details.form === 'short';
   const chosen = send ? cleanSend(send) : null;
   const sections = chosen ? applySend(book.sections, chosen) : book.sections;
   if (!sections.some((section) => section.type === 'chapter')) throw new Error('This book has no chapters yet. Add one first.');
-  const cover = book.cover ? { name: `cover.${book.cover.extension}`, data: book.cover.data } : null;
   const pictures = new Map();
-  const written = sections.map((section) => sectionOf(section, pictures));
+  // A short book has no headings, so its chapter goes with no title.
+  const written = sections.map((section) => sectionOf(short && section.type === 'chapter' ? { ...section, title: '' } : section, pictures));
   const json = {
-    format: FORMAT,
+    format: short ? PAGES_FORMAT : FORMAT,
     id: book.id,
     title: book.title,
     language: book.language,
     details: detailsOf(book.details),
     ...(cover ? { cover: { type: book.cover.type, file: cover.name, width: book.cover.width, height: book.cover.height } } : {}),
     sections: written,
-    ...(chosen ? { bundle: bundleOf(chosen) } : {}),
+    ...(short ? { bundle: { ...(chosen ? bundleOf(chosen) : { version: 1 }), kind: 'short' } } : chosen ? { bundle: bundleOf(chosen) } : {}),
   };
   return { json, cover, pictures, generated: project.now(), details: book.details, sections: book.sections };
 }
@@ -104,12 +171,18 @@ function pressQuestions(workspace, id) {
   const { json, sections, details } = rtbookOf(project, id);
   const outline = project.outline();
   const words = (sectionId) => findNode(outline, sectionId)?.words ?? 0;
+  if (details.form === 'picture') {
+    const pages = json.sections.length;
+    const total = sections.reduce((sum, section) => sum + words(section.id), 0);
+    return { id, title: json.title, author: json.details.author ?? '', hasCover: Boolean(json.cover), picture: true, newer: true, pageCount: pages, chapters: pages, words: total, sections: [], pages: [], answers: null };
+  }
   const list = sections.map((section) => ({ id: section.id, type: section.type, title: section.title, words: section.type === 'chapter' ? words(section.id) : 0 }));
   return {
     id,
     title: json.title,
     author: json.details.author ?? '',
     hasCover: Boolean(json.cover),
+    newer: json.format === PAGES_FORMAT,
     hasParts: list.some((section) => section.type === 'part'),
     sections: list,
     words: list.reduce((sum, section) => sum + section.words, 0),

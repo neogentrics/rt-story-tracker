@@ -187,7 +187,11 @@ export function openSendToPress({ api, book, onSaveFile, onBack }) {
       ];
     }
 
+    // Picture books and short books need the RT Press that reads them.
+    const needs = () => (facts.newer ? el('p', { id: 'send-press-needs', class: 'quiet-note' }, 'This kind of book needs RT Press 2.20.0 or later.') : null);
+
     function summary() {
+      if (facts.picture) return `“${facts.title}”: ${facts.pageCount} ${facts.pageCount === 1 ? 'page' : 'pages'}, ${formatCount(facts.words)} ${facts.words === 1 ? 'word' : 'words'}, ${facts.hasCover ? 'with its cover' : 'no cover'}.`;
       const chosen = chapters();
       const total = chosen.reduce((sum, one) => sum + wordsOf(one.id), 0);
       return `“${facts.title}”: ${chosen.length} ${chosen.length === 1 ? 'chapter' : 'chapters'}, ${formatCount(total)} ${total === 1 ? 'word' : 'words'}, ${facts.hasCover ? 'with its cover' : 'no cover'}.`;
@@ -219,12 +223,13 @@ export function openSendToPress({ api, book, onSaveFile, onBack }) {
         el('h2', { id: 'send-press-title' }, 'Have you finished the book, and is it ready to be sent?'),
         el('p', { id: 'send-press-summary' }, summary()),
         el('p', { class: 'quiet-note' }, 'It goes to RT Press on this computer, and RT Press asks you before it opens it. Nothing leaves this computer.'),
+        needs(),
         problem,
         el(
           'div',
           { class: 'dialog-actions' },
           el('button', { id: 'send-press-no', type: 'button', onclick: () => dialog.close(), disabled: working }, 'No'),
-          el('button', { id: 'send-press-choose-first', type: 'button', onclick: () => go(1), disabled: working }, 'Choose what goes'),
+          facts.picture ? null : el('button', { id: 'send-press-choose-first', type: 'button', onclick: () => go(1), disabled: working }, 'Choose what goes'),
           el('button', { id: 'send-press-yes', type: 'button', class: 'primary', onclick: send, disabled: working }, working ? 'Sending…' : 'Yes, send it'),
         ),
       ];

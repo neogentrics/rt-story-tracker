@@ -25,7 +25,10 @@ const { ToolError } = require('./text');
 // book, and that someone may be Claude, so waiting here would leave both sides stuck.
 const SEND_WAIT_MS = 2000;
 // Details of a book that Claude may set.
-const BOOK_DETAILS = SECTIONS.flatMap((section) => section.fields.map((field) => field.name));
+const { FITS, LAYOUTS, PANELS, PLACES, SIDES, cleanPage } = require('../../shared/picture-book');
+const PAGE_CHOICES = { layout: LAYOUTS, side: SIDES, place: PLACES, panel: PANELS, fit: FITS };
+const BOOK_DETAILS = [...SECTIONS.flatMap((section) => section.fields.map((field) => field.name)), 'form', 'trim', 'textSize', 'frontPages'];
+const PAGE_SETTINGS = ['layout', 'side', 'place', 'panel', 'fit', 'note', 'alt'];
 const MOVABLE = ['series', 'book', 'part', 'chapter'];
 const NAMED = ['project', 'series', 'book', 'part', 'chapter', 'recordtype'];
 
@@ -163,6 +166,8 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
           chapters: questions.chapters,
           words: questions.words,
           has_cover: questions.hasCover,
+          ...(questions.picture ? { picture_book: true, note_pages: 'chapters counts its pages.' } : {}),
+          ...(questions.newer ? { needs: 'RT Press 2.20.0 or later' } : {}),
           note: 'Ask the writer this, telling them the book, its chapters, its words and whether it has a cover. Call send_to_press again with confirmed true only after they say yes.',
         };
       }
@@ -304,6 +309,22 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
       setChapterDone(workspace, { projectId: project.id, chapterId: chapter.id, done: done !== false });
       refreshed(project, `Claude marked “${chapter.title}” ${done === false ? 'not done' : 'done'}.`);
       return { outcome: done === false ? 'not done' : 'done', title: chapter.title };
+    },
+
+    set_page({ chapter_id: id, ...wanted }) {
+      const { project, workspace } = gate('write');
+      const chapter = found(project, id, ['chapter'], 'chapter');
+      const now = workspace.loadChapter(chapter.id).page;
+      if (!now) throw new ToolError('That isn’t a page of a picture book. set_book_details with form “picture” makes a book one.');
+      const changes_ = Object.fromEntries(Object.entries(wanted).filter(([key]) => PAGE_SETTINGS.includes(key)));
+      for (const [key, list] of Object.entries(PAGE_CHOICES)) {
+        if (key in changes_ && !list.some((one) => one.id === changes_[key])) throw new ToolError(`${key} is one of: ${list.map((one) => one.id).join(', ')}.`);
+      }
+      const after = cleanPage({ ...now, ...changes_ });
+      if (JSON.stringify(after) === JSON.stringify(now)) throw new ToolError('Nothing there is different from what the page already has.');
+      workspace.savePage({ id: chapter.id, page: after });
+      refreshed(project, `Claude changed how “${chapter.title}” is laid out.`);
+      return { outcome: 'saved', before: Object.fromEntries(Object.keys(changes_).map((key) => [key, now[key]])) };
     },
 
     set_book_status({ book_id: id, status }) {

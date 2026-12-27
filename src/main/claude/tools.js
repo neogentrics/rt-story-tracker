@@ -2,6 +2,8 @@
 // What Claude can ask for, and the one place it's decided what it gets. Every call is checked again from the start: that the connector
 // is on, that a project without a password is open, that its level allows what's asked, and that what's named is there to be seen.
 // Nothing here deletes. The rest of what the app does, for Claude, is in actions.js.
+const { parsePage } = require('../../shared/picture-book');
+const { parseDetails } = require('../../shared/details');
 const { atLeast, levelLabel } = require('../../shared/claude');
 const { findNode } = require('../../shared/outline');
 const { cleanValues, formatNumber, parseRecord, parseType } = require('../../shared/records');
@@ -162,7 +164,10 @@ function createTools({ space, access, changes, hold, tell, app, waitMs }) {
       const { project } = gate();
       const chapter = chapterOf(project, id);
       const text = documentText(toDocument(chapter.body));
-      return { id: chapter.id, title: chapter.title, book: project.ancestor(chapter.id, 'book')?.title ?? '', words: chapter.words, text: text.slice(0, MAX_TEXT), truncated: text.length > MAX_TEXT };
+      const book = project.ancestor(chapter.id, 'book');
+      // A picture book's page also says how it is laid out.
+      const page = book && parseDetails(project.getItem(book.id).details).form === 'picture' ? parsePage(chapter.details) : null;
+      return { id: chapter.id, title: chapter.title, book: book?.title ?? '', words: chapter.words, text: text.slice(0, MAX_TEXT), truncated: text.length > MAX_TEXT, ...(page ? { page: { ...page, picture: Boolean(page.picture) } } : {}) };
     },
 
     search({ query }) {

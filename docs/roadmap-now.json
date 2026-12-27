@@ -1,8 +1,9 @@
 {
   "now": {
-    "title": "4.7 is out: AI writing help, if you want it",
-    "note": "4.7.0 is the latest release, out on 26 December 2026. It adds AI writing help that is off until you turn it on: proofread, rewrite, shorten, translate or summarise words you select, with your own key, and accept or reject what comes back. No real AI service has been tried yet. Claude Desktop and Claude Code can still work with your project through Connect Claude. Next: two computers and files kept in step.",
+    "title": "4.8 is out: picture books",
+    "note": "4.8.0 is the latest release, out on 26 December 2026. It adds picture books, laid out page by page with your choice of layout on each page, and short books with no chapters. A picture book exports as a print PDF or goes to RT Press 2.20.0. 4.7.0 added AI writing help that is off until you turn it on. Next: what’s left of the open requests, two computers and files kept in step.",
     "items": [
+      {"title": "4.8.0: picture books", "text": "Page by page, with words under, over, around or on top of each picture, pictures across two pages and a print PDF. Short books need no chapters."},
       {"title": "4.7.0: AI writing help", "text": "Claude, ChatGPT, Gemini, Mistral or OpenRouter, with your own key. Only the words you select are sent, nothing changes until you accept it, and a project with a password sends nothing anywhere."},
       {"title": "4.6.0: Claude does the rest", "text": "The calendar, your own kinds of record, the Timeline, sources and citations, the changes RT Press sends back and new projects. Preferences, About and Help are one size."},
       {"title": "4.5.0: ask Claude to do it", "text": "Say “Send my book to RT Press” and Claude asks whether it’s finished, then sends it. It can export, rename, move, keep the catalog and read a chapter aloud, and never delete. Fourteen colours, each light or dark, in redrawn looks."},

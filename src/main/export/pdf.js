@@ -97,9 +97,10 @@ function contentsHtml(book, numbers) {
 function marksOf(book, layout) {
   const marks = [];
   if (matterOf(book).dedication.length) marks.push({ key: `${book.id}:dedication`, title: 'Dedication', right: true });
-  if (layout.contents) marks.push({ key: `${book.id}:contents`, title: 'Contents', right: true });
+  const short = book.details.form === 'short';
+  if (layout.contents && !short) marks.push({ key: `${book.id}:contents`, title: 'Contents', right: true });
   for (const section of book.sections) {
-    marks.push({ key: section.id, title: section.title, right: section.type === 'part' || layout.chapterStart === 'right' });
+    marks.push({ key: section.id, title: section.title, right: section.type === 'part' || (layout.chapterStart === 'right' && !short) });
   }
   return marks;
 }
@@ -118,13 +119,15 @@ function bookHtml(book, year, layout, { numbers, fillers, outline }) {
     const ghost = outline ? '<h2 class="ghost">Dedication</h2>' : '';
     out.push(`${filler(`${book.id}:dedication`)}<section class="plain dedication">${ghost}${paragraphs(matter.dedication)}</section>`);
   }
-  if (layout.contents) out.push(filler(`${book.id}:contents`), contentsHtml(book, numbers));
+  const short = book.details.form === 'short';
+  if (layout.contents && !short) out.push(filler(`${book.id}:contents`), contentsHtml(book, numbers));
   for (const section of book.sections) {
     out.push(filler(section.id));
     if (section.type === 'part') {
       out.push(`<section class="plain part-page"><h1>${escapeXml(section.title)}</h1></section>`);
     } else {
-      out.push(`<section class="chapter"><h2>${escapeXml(section.title)}</h2>\n${documentHtml(section.document)}</section>`);
+      // A short book has no chapter heading. The hidden one is only how its page is found.
+      out.push(`<section class="chapter"><h2${short ? ' class="ghost"' : ''}>${escapeXml(section.title)}</h2>\n${documentHtml(section.document)}</section>`);
     }
   }
   const back = (title, lines) => (lines.length ? `<section class="plain matter"><h2>${escapeXml(title)}</h2>${paragraphs(lines)}</section>` : '');
@@ -144,7 +147,7 @@ function pageHtml(model, layout, { gutter, numbers, fillers, blanks, outline }) 
   <body>${bodies.join('\n')}${'<div class="blank"></div>'.repeat(blanks)}</body></html>`;
 }
 
-async function render(html, outline) {
+async function render(html, outline, { printBackground = false } = {}) {
   const file = path.join(os.tmpdir(), `rtst-print-${process.pid}-${Date.now()}.html`);
   fs.writeFileSync(file, html);
   const window = new BrowserWindow({
@@ -154,7 +157,7 @@ async function render(html, outline) {
   try {
     await window.loadFile(file);
     return await window.webContents.printToPDF({
-      printBackground: false,
+      printBackground,
       preferCSSPageSize: true,
       generateDocumentOutline: outline,
       generateTaggedPDF: outline,
@@ -270,4 +273,10 @@ async function toPdf(model, layout) {
   return finish(await render(pageHtml(model, layout, { gutter, numbers, fillers, blanks, outline: false }), false), model);
 }
 
-module.exports = { blanksNeeded, fillersFor, render, toPdf };
+// A picture book has its own pages (picture-pdf.js): each is set as the writer laid it out.
+function toPictureBookPdf(model) {
+  const fonts = pathToFileURL(path.join(app.getAppPath(), 'dist', 'renderer', 'fonts.css')).href;
+  return require('./picture-pdf').toPicturePdf(model, { render, fonts });
+}
+
+module.exports = { blanksNeeded, fillersFor, render, toPdf, toPictureBookPdf };

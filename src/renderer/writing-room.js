@@ -7,6 +7,7 @@ import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visi
 import { el, formatCount, shortCount, words } from './dom.js';
 import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
+import { numberPages } from '../shared/picture-book.js';
 import { openExport } from './export-dialog.js';
 import { openRtbookExport } from './rtbook-dialog.js';
 import { WAYS, openSendToPress } from './send-to-press-dialog.js';
@@ -272,6 +273,7 @@ export class WritingRoom {
       onError: (text) => this.showMessage(text),
       onSaved: ({ progress }) => this.setProgress(progress),
       onNewChapter: () => this.addChapter(),
+      onLayout: () => this.bookChanged({ reopen: false }),
       onLookUp: (id) => this.lookUp(id),
       onRead: (page) => this.readAloud(page),
       onEditor: (page) => this.reading?.pageChanged(page),
@@ -986,7 +988,17 @@ export class WritingRoom {
       this.showMessage('Choose a book first.');
       return null;
     }
-    return this.attempt(() => openDetails({ api: this.api, bookId: id, onError: (text) => this.showMessage(text) }));
+    return this.attempt(async () => {
+      await this.flush();
+      await openDetails({ api: this.api, bookId: id, onError: (text) => this.showMessage(text), onSaved: () => this.bookChanged() });
+    });
+  }
+
+  // The kind of book, its page size or a page's layout changed: the list is numbered again and the page on screen redrawn.
+  async bookChanged({ reopen = true } = {}) {
+    this.outline = await this.api.outline();
+    this.renderLists();
+    if (reopen && this.chapterId) await this.openChapter(this.chapterId);
   }
 
   showTrash() {
@@ -1178,6 +1190,8 @@ export class WritingRoom {
   renderChapters() {
     const book = this.bookId && findNode(this.outline, this.bookId);
     this.bookHeading.textContent = book ? book.title : 'Chapters';
+    const adds = document.getElementById('add-chapter');
+    if (adds) adds.lastChild.textContent = book?.form === 'picture' ? 'Page' : 'Chapter';
     // A search looks everywhere, so nothing stays folded while there are words in the filter.
     const chapters = book ? visibleRows(book.children, { folded: this.filter.value.trim() ? new Set() : this.folded }) : [];
     this.chapterList.replaceChildren(...chapters.map(({ node, depth }) => this.row(node, depth)));
@@ -1189,8 +1203,18 @@ export class WritingRoom {
     this.partFolds.hidden = this.idsOf('part').length === 0;
   }
 
+  // Which printed pages each page of a picture book falls on, for the list.
+  pageNumbers() {
+    const book = this.bookId && findNode(this.outline, this.bookId);
+    if (book?.form !== 'picture') return new Map();
+    const pages = chaptersOf(book);
+    const numbers = numberPages(pages.map((node) => ({ layout: node.spread ? 'spread' : '' })), book.noFront ? 1 : 3);
+    return new Map(pages.map((node, at) => [node.id, numbers[at].from === numbers[at].to ? `${numbers[at].from}` : `${numbers[at].from}–${numbers[at].to}`]));
+  }
+
   row(node, depth) {
     const title = el('span', { class: 'row-title' }, node.title);
+    const number = node.kind === 'chapter' ? this.pageNumbers().get(node.id) : undefined;
     const folds = FOLDS.has(node.kind);
     // While there are words in the chapter filter, parts show what's in them.
     const folded = folds && this.folded.has(node.id) && !(node.kind === 'part' && this.filter.value.trim());
@@ -1214,6 +1238,7 @@ export class WritingRoom {
         },
       },
       icon(KIND_ICONS[node.kind]),
+      number ? el('span', { class: 'row-page', title: 'Printed page' }, `p. ${number}`) : null,
       title,
       el('span', { class: 'row-words', dataset: { wordsFor: node.id } }, words(node.words)),
     );
@@ -1468,13 +1493,21 @@ export class WritingRoom {
       label: list === 'books' ? 'Actions for the list of books' : 'Actions for the list of chapters',
       items: [
         ...(list === 'books'
-          ? [{ label: 'Add a book', run: () => this.addBook(this.outline.id) }, { label: 'Add a series', run: () => this.addSeries() }]
+          ? [...this.newBooks(this.outline.id), { label: 'Add a series', run: () => this.addSeries() }]
           : [{ label: 'Add a chapter', run: () => this.addChapter(), disabled: !this.bookId }, { label: 'Add a part', run: () => this.addPart(), disabled: !this.bookId }]),
         'separator',
         { label: `Collapse all ${what}`, run: () => this.foldAll(kind, true), disabled: none },
         { label: `Expand all ${what}`, run: () => this.foldAll(kind, false), disabled: none },
       ],
     });
+  }
+
+  newBooks(into) {
+    return [
+      { label: 'Add a book', run: () => this.addBook(into) },
+      { label: 'Add a short book', run: () => this.addBook(into, 'short') },
+      { label: 'Add a picture book', run: () => this.addBook(into, 'picture') },
+    ];
   }
 
   menuFor(node) {
@@ -1496,7 +1529,7 @@ export class WritingRoom {
     const exportIt = { label: 'Export…', run: () => this.showExport({ target: node.id }) };
 
     if (node.kind === 'series') {
-      return [rename, { label: 'Add a book', run: () => this.addBook(node.id) }, fold, 'separator', ...moving, 'separator', trash];
+      return [rename, ...this.newBooks(node.id), fold, 'separator', ...moving, 'separator', trash];
     }
     if (node.kind === 'part') {
       return [{ label: 'Add a chapter', run: () => this.addChapter(node.id) }, rename, fold, 'separator', ...moving, 'separator', trash];
@@ -1641,21 +1674,22 @@ export class WritingRoom {
 
   // Adding
 
-  async add(kind, parentId, title) {
+  async add(kind, parentId, title, form) {
     return this.attempt(async () => {
       await this.flush();
-      const { item, outline } = await this.api.addItem({ kind, parentId, title });
+      const { item, outline } = await this.api.addItem({ kind, parentId, title, form });
       this.outline = outline;
       return item;
     });
   }
 
-  async addBook(into = null) {
+  // `form` is '' for a chapter book, 'short' for a short one and 'picture' for a picture book.
+  async addBook(into = null, form = '') {
     const current = this.bookId && indexTree(this.outline).get(this.bookId);
     const parentId = into ?? current?.parent?.id ?? this.outline.id;
-    const book = await this.add('book', parentId, 'New book');
+    const book = await this.add('book', parentId, 'New book', form);
     if (!book) return;
-    const chapter = await this.add('chapter', book.id, 'Chapter 1');
+    const chapter = await this.add('chapter', book.id, form === 'picture' ? 'Page' : form === 'short' ? 'The story' : 'Chapter 1');
     this.reveal(book.id);
     if (chapter) await this.openChapter(chapter.id);
     this.startRenameOf(book.id);
@@ -1676,7 +1710,7 @@ export class WritingRoom {
     const book = findNode(this.outline, this.bookId);
     const open = this.chapterId && indexTree(this.outline).get(this.chapterId);
     const parentId = into ?? (open?.parent?.kind === 'part' ? open.parent.id : this.bookId);
-    const chapter = await this.add('chapter', parentId, `Chapter ${chaptersOf(book).length + 1}`);
+    const chapter = await this.add('chapter', parentId, book.form === 'picture' ? 'Page' : `Chapter ${chaptersOf(book).length + 1}`);
     if (!chapter) return;
     this.reveal(chapter.id);
     await this.openChapter(chapter.id, { focus: true });

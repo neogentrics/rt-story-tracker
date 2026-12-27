@@ -5,6 +5,7 @@ const { countColoured } = require('../../shared/colour');
 const { parseDetails } = require('../../shared/details');
 const { findNode } = require('../../shared/outline');
 const { toDocument } = require('../../shared/text');
+const { parsePage } = require('../../shared/picture-book');
 const { citeBook, sourcesOf } = require('../citations');
 const { withPictures } = require('./pictures');
 
@@ -23,12 +24,25 @@ function stripComments(node) {
 
 const chapterDocument = (project, title, body, held) => withPictures(project, title, stripComments(toDocument(body)), held);
 
-function sectionsOf(project, node, held) {
+// A picture book's page, with its picture. `document` also holds the picture among the words, so that anything written from the
+// words alone (Export Everything) keeps both; `words` is what the print layout sets.
+function pageOf(project, title, item, held) {
+  const page = parsePage(item.details);
+  const words = chapterDocument(project, title, item.body, held);
+  if (!page.picture) return { page, words, art: null, document: words };
+  const picture = withPictures(project, title, { type: 'picture', attrs: { attachment: page.picture, alt: page.alt } }, held);
+  const blocks = words.content ?? [];
+  const content = page.layout === 'words-above' ? [...blocks, picture] : [picture, ...blocks];
+  return { page, words, art: picture.file, document: { ...words, content } };
+}
+
+function sectionsOf(project, node, held, pictureBook) {
   return node.children.flatMap((child) => {
-    if (child.kind === 'part') return [{ type: 'part', id: child.id, title: child.title }, ...sectionsOf(project, child, held)];
+    if (child.kind === 'part') return [{ type: 'part', id: child.id, title: child.title }, ...sectionsOf(project, child, held, pictureBook)];
     if (child.kind !== 'chapter') return [];
     const item = project.getItem(child.id);
-    return [{ type: 'chapter', id: child.id, title: child.title, document: chapterDocument(project, child.title, item.body, held) }];
+    const body = pictureBook ? pageOf(project, child.title, item, held) : { document: chapterDocument(project, child.title, item.body, held) };
+    return [{ type: 'chapter', id: child.id, title: child.title, ...body }];
   });
 }
 
@@ -38,7 +52,8 @@ function bookOf(project, node, projectDetails, held) {
   const chapterOnly = node.kind === 'chapter';
   const sections = chapterOnly
     ? [{ type: 'chapter', id: node.id, title: node.title, document: chapterDocument(project, node.title, item.body, held) }]
-    : sectionsOf(project, node, held);
+    : sectionsOf(project, node, held, details.form === 'picture');
+  if (details.form === 'short' && sections.length === 1) sections[0] = { ...sections[0], title: node.title };
   return {
     id: node.id,
     title: node.title,

@@ -5,6 +5,20 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
+## [4.8.0] - 2026-12-26
+
+### In short
+- **Picture books**, laid out page by page, and **short books** with no chapters.
+
+### Added
+- **Picture books.** Each page has its picture, its words and a note to the illustrator, and you choose its layout: words under, over, around or on top of the picture, picture only, words only, or one picture across two pages. It prints to a PDF with bleed, with a title and copyright page, and says which pictures are too small to print sharply.
+- **Short books**, one run of words with no chapter headings or contents page.
+- **Square page sizes** (8.25 and 8.5 inches), 8 × 10 and a wide 8.25 × 6.
+- Claude can set a book’s kind and lay out its pages.
+- Send a picture book or a short book to RT Press 2.20.0 or later.
+
+A picture book exports only as a PDF. RT Press can’t set words around a picture yet. A printer’s own previewer has not been tried. Projects opened by 4.8 can’t be opened by older versions.
+
 ## [4.7.0] - 2026-12-26
 
 ### In short

@@ -242,6 +242,12 @@ const STEPS = [
     version: 17,
     up() {},
   },
+  {
+    // No tables change. 4.8 keeps a picture book page's layout and picture on its chapter, and the kind of book in Book Details,
+    // which older versions would drop the next time they saved it. So they mustn't open a project once this has.
+    version: 18,
+    up() {},
+  },
 ];
 
 module.exports = { STEPS };
