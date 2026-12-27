@@ -5,7 +5,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ## [Unreleased]
 
-## [4.7.0] - 2026-12-26
+## [4.7.1] - 2026-12-26
+
+4.7.0 was built but never published.
 
 ### In short
 - **AI writing help, if you want it:** proofread, rewrite, shorten, translate or summarise words you select, then accept or reject what comes back. It’s off until you turn it on in Preferences.

@@ -2,7 +2,7 @@
 // One request to an AI service, streamed, and the list of models a service offers. Claude takes Anthropic's Messages request;
 // every other service takes the same "chat completions" request as OpenAI. No packages: the app passes in `fetch`.
 
-const { PROVIDERS, MODEL_ID_RE } = require('./providers');
+const { LOCAL_OFF_NOTE, PROVIDERS, MODEL_ID_RE } = require('./providers');
 
 const ANTHROPIC_VERSION = '2023-06-01';
 const MAX_OUTPUT = 32_000;
@@ -12,6 +12,7 @@ class AiError extends Error {
 }
 
 const whereOf = (provider) => (provider === 'local' ? 'Your local server' : PROVIDERS[provider].name);
+const whereInside = (provider) => (provider === 'local' ? 'your local server' : PROVIDERS[provider].name);   // inside a sentence
 
 function headersFor(provider, apiKey, app = {}) {
   const headers = { 'content-type': 'application/json', accept: 'text/event-stream, application/json' };
@@ -31,8 +32,10 @@ function headersFor(provider, apiKey, app = {}) {
 function httpProblem(provider, status, detail) {
   const where = whereOf(provider);
   const more = detail ? `: ${String(detail).slice(0, 300)}` : '';
-  if (status === 401 || (status === 403 && provider !== 'local')) return `${where} didn’t accept the API key. Check it in Preferences, under AI writing help.`;
-  if (status === 404) return `That model isn’t available from ${where}. Pick another one in Preferences${more}.`;
+  // Gemini answers a wrong key with 400 and "Please pass a valid API key".
+  const badKey = status === 400 && provider !== 'local' && /\bapi[ _-]?key\b/i.test(String(detail || ''));
+  if (status === 401 || badKey || (status === 403 && provider !== 'local')) return `${where} didn’t accept the API key. Check it in Preferences, under AI writing help.`;
+  if (status === 404) return `That model isn’t available from ${whereInside(provider)}. Pick another one in Preferences${more}.`;
   if (status === 402) return `${where} says the account needs credit${more}.`;
   if (status === 429) return 'Too many requests right now. Try again in a minute.';
   if (status === 400 || status === 422) return `${where} couldn’t process the request${more}`;
@@ -52,7 +55,8 @@ async function failure(provider, res, apiKey) {
   try {
     const body = await res.text();
     try {
-      const parsed = JSON.parse(body);
+      const whole = JSON.parse(body);
+      const parsed = Array.isArray(whole) ? whole[0] : whole;         // Gemini wraps its error in a list
       detail = parsed?.error?.message || parsed?.message || (typeof parsed?.error === 'string' ? parsed.error : '') || parsed?.detail || '';
     } catch { detail = body.trim().slice(0, 200); }
     if (Array.isArray(detail)) detail = detail[0]?.message || '';
@@ -126,7 +130,7 @@ function take(answer, json, onText) {
  * `mayBeIncomplete` is true, as some local servers never say).
  */
 async function complete({ fetch, provider, baseURL, apiKey, model, system, content, onText = () => {}, signal, app }) {
-  if (!PROVIDERS[provider]) throw new AiError('Unknown AI service.');
+  if (!PROVIDERS[provider]) throw new AiError(provider === 'local' ? LOCAL_OFF_NOTE : 'Unknown AI service.');
   const { url, body } = requestFor(provider, baseURL, model, system, content);
   let res;
   try {
@@ -154,7 +158,7 @@ async function complete({ fetch, provider, baseURL, apiKey, model, system, conte
   else if (stopReason === 'content_filter' || stopReason === 'refusal') note = `${whereOf(provider)} declined to answer this request.`;
   if (!text.trim() && !note) throw new AiError(`${whereOf(provider)} sent back nothing. Try again, or pick another model.`);
   const mayBeIncomplete = !stopReason;
-  if (mayBeIncomplete) note = `The answer may be incomplete: ${provider === 'local' ? 'your local server' : whereOf(provider)} didn’t say it had finished.`;
+  if (mayBeIncomplete) note = `The answer may be incomplete: ${whereInside(provider)} didn’t say it had finished.`;
   return { text, stopReason, model: answer.model, note, mayBeIncomplete };
 }
 
@@ -163,7 +167,7 @@ const NOT_CHAT = /(embed|whisper|tts|dall-e|davinci|babbage|moderation|image|aud
 
 /** The models a service offers: [{ id, label, price? }]. price is US dollars per million input tokens, when the service says. */
 async function listModels({ fetch, provider, baseURL, apiKey, signal, app }) {
-  if (!PROVIDERS[provider]) throw new AiError('Unknown AI service.');
+  if (!PROVIDERS[provider]) throw new AiError(provider === 'local' ? LOCAL_OFF_NOTE : 'Unknown AI service.');
   const url = provider === 'anthropic' ? `${baseURL}/v1/models?limit=100` : `${baseURL}/models`;
   let res;
   try { res = await fetch(url, { headers: headersFor(provider, apiKey, app), signal, redirect: 'error' }); } catch (err) { throw unreachable(provider, err, signal); }
@@ -177,13 +181,14 @@ async function listModels({ fetch, provider, baseURL, apiKey, signal, app }) {
     const id = typeof row === 'string' ? row : row?.id || row?.name;
     if (typeof id !== 'string' || !MODEL_ID_RE.test(id) || seen.has(id)) continue;
     if (provider === 'openai' && NOT_CHAT.test(id)) continue;
+    if (provider === 'local' && /embed/i.test(id)) continue;         // Ollama lists its search models too
     if (provider === 'mistral' && (/embed|moderation|ocr/i.test(id) || row?.capabilities?.completion_chat === false)) continue;
     if (provider === 'gemini' && /embed|aqa|imagen|veo|tts/i.test(id)) continue;
     seen.add(id);
     const name = row?.display_name ?? row?.name;
     const model = { id, label: (typeof name === 'string' && name !== id ? name : id).slice(0, 120) };
     const price = Number(row?.pricing?.prompt);
-    if (Number.isFinite(price) && price >= 0) model.price = price * 1e6;
+    if (Number.isFinite(price) && price >= 0) model.price = Number((price * 1e6).toFixed(4));
     out.push(model);
   }
   // Anthropic lists the newest first, which is the useful order; the rest come in no order at all.
