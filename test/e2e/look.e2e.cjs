@@ -61,6 +61,17 @@ const viewLook = (app) => app.evaluate(({ Menu }) => {
 });
 const surface = (window) => window.evaluate(() => document.documentElement.dataset.surface);
 
+// A page of a picture book: the choices above it, the page itself, and the boxes under it.
+const PICTURE_PAGE = {
+  'page layout lists': '.pb-controls select',
+  'page picture buttons': '.pb-controls button:not(:disabled)',
+  'page words': '.pb-frame .ProseMirror p',
+  'page box labels': '.pb-notes .field > span',
+  'page boxes': '.pb-notes input, .pb-notes textarea',
+  'add a picture button': '.pb-empty',
+  'page warning': '.pb-warning',
+  'page keep labels': '.pb-keep label',
+};
 // Each place the finish shows, with the text on it. `needs` are the groups that have to be found there, or the test is looking at nothing.
 const LIBRARY = { 'library bar': '.library-bar-name', 'library bar button': '.library-bar .bar-primary', 'library heading': '.home-card .brand', 'library text': '.home-card .lead, .project-title, .project-note', 'library links': '.home-links button', 'library field': '#new-title', 'library main button': '#start-project' };
 const ROOM = {
@@ -528,6 +539,43 @@ const PASSWORD = 'nine quiet lanterns';
   }
 
   took('the lock screen');
+
+  // A page of a picture book: without its picture, then with words on it, on a light panel and on a dark one.
+  await window.getByRole('button', { name: 'Back to the library' }).click();
+  await window.waitForSelector('#new-title');
+  await window.fill('#new-title', 'The Red Kite');
+  await window.selectOption('#new-kind', 'picture');
+  await window.click('#start-project');
+  await window.waitForSelector('.pb-frame .ProseMirror');
+  await holdStill(window);
+  await window.focus('.pb-frame .ProseMirror');
+  await window.keyboard.type('A red kite went up.');
+  await window.waitForSelector('.save-state[data-state="saved"]', { timeout: 15000 });
+  const kite = path.join(profile, 'kite.png');
+  fs.writeFileSync(kite, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNoaGgAAAMEAYFL09IQAAAAAElFTkSuQmCC', 'base64'));
+  await app.evaluate(({ dialog }, file) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
+  }, kite);
+  // A tall window, so the whole page and the boxes under it are on screen at once and each pair is measured once.
+  await resize(window, 1200, 1400);
+  const pages = async (state, needs) => {
+    for (const [theme, look] of combos) {
+      await set({ theme, surface: look });
+      await window.mouse.move(1195, 5);
+      await check(`on a picture book page ${state}, ${theme} ${look}`, PICTURE_PAGE, Object.keys(PICTURE_PAGE));
+    }
+    for (const name of needs) assert.ok(seen[name] > 0, `nothing to measure for “${name}” ${state}`);
+  };
+  // A layout that prints no words says so, so the warning is on screen too.
+  await window.selectOption('#page-layout', 'picture-only');
+  await pages('with no picture', ['page warning', 'page layout lists', 'page picture buttons', 'add a picture button', 'page box labels', 'page boxes']);
+  await window.click('#page-picture');
+  await window.waitForSelector('.pb-art img[src]');
+  await window.selectOption('#page-layout', 'words-on-picture');
+  await pages('with words on its picture', ['page words', 'page keep labels']);
+  await resize(window, 1200, 800);
+
+  took('picture book pages');
 
   if (!only) assert.deepEqual(Object.entries(seen).filter(([, count]) => count === 0).map(([name]) => name), [], 'every kind of control was measured somewhere');
   const report = bad.map((one) => `${one.where}: ${one.name} ${one.who} ${one.worst} of ${one.need} (text ${one.colour} on ${one.behind})`);
