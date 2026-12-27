@@ -13,13 +13,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 ### Added
 - **Picture books.** Each page has its picture, its words and a note to the illustrator, and you choose its layout: words under, over, around or on top of the picture, picture only, words only, or one picture across two pages. It prints to a PDF with bleed, with a title and copyright page, and says which pictures are too small to print sharply.
 - **Short books**, one run of words with no chapter headings or contents page.
-- **Square page sizes** (8.25 and 8.5 inches), 8 × 10 and a wide 8.25 × 6.
+- **Square page sizes** (7.5, 8.25 and 8.5 inches), 8 × 10 and a wide 8.25 × 6.
 - Claude can set a book’s kind and lay out its pages.
 - Send a picture book or a short book to RT Press 2.20.0 or later.
 
 A picture book exports only as a PDF. RT Press can’t set words around a picture yet. A printer’s own previewer has not been tried. Projects opened by 4.8 can’t be opened by older versions.
 
-## [4.7.0] - 2026-12-26
+## [4.7.1] - 2026-12-26
+
+4.7.0 was built but never published.
 
 ### In short
 - **AI writing help, if you want it:** proofread, rewrite, shorten, translate or summarise words you select, then accept or reject what comes back. It’s off until you turn it on in Preferences.

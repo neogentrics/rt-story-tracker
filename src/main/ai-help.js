@@ -12,34 +12,25 @@ const writing = require('./core/ai/writing');
 const { writeFileSafely } = require('./storage/keys');
 
 const APP = { name: 'RT Story Tracker', url: 'https://github.com/neogentrics/rt-story-tracker' };
-// Models on this computer (Ollama, LM Studio) are switched off for now: the owner's rule of 26 December 2026. This is the one
-// switch; turn it on again when they say so, and put them back in the help.
-const LOCAL_MODELS = false;
 const PASSWORD = 'This project has a password, so its words aren’t sent anywhere.';
 const PASSWORD_BUT_HERE = `${PASSWORD} A model running on this computer can still be used (not one of Ollama’s cloud models).`;
 
 class AiHelp {
   // `standIn` points every online service at a local server, for tests.
-  constructor({ root, safeStorage, fetch, workspace, standIn = '', localModels = LOCAL_MODELS }) {
+  constructor({ root, safeStorage, fetch, workspace, standIn = '' }) {
     this.file = path.join(root, 'ai-help.json');
     this.keys = createKeyStore({ safeStorage, file: path.join(root, 'ai-help-keys') });
     this.fetch = fetch;
     this.workspace = workspace;
     this.standIn = standIn;
-    this.localModels = localModels;
     this.running = new Map();
     let saved;
     try { saved = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch { /* never set up */ }
-    this.values = this.allowed(providers.cleanAiSettings(saved));
-  }
-
-  get serviceIds() {
-    return providers.PROVIDER_IDS.filter((id) => this.localModels || id !== 'local');
-  }
-
-  // A choice that isn't offered turns the help off. The words are never sent to another service instead.
-  allowed(values) {
-    return this.serviceIds.includes(values.provider) ? values : { ...values, enabled: false, provider: this.serviceIds[0] };
+    // Models on this computer are switched off for now, by one switch in the shared module. Settings that were using one come
+    // back with the help off, and are saved that way once the writer has been told (status()).
+    const { localSwitchedOff, ...values } = providers.cleanAiSettings(saved);
+    this.values = values;
+    this.notice = localSwitchedOff ? providers.LOCAL_OFF_NOTE : '';
   }
 
   get enabled() {
@@ -48,20 +39,31 @@ class AiHelp {
 
   // What the Preferences page shows. Keys are never part of it, only which services have one.
   status() {
+    const { notice } = this;
+    if (notice) {
+      this.notice = '';
+      this.save();
+    }
     return {
+      notice,
       settings: this.values,
       saved: this.keys.saved(),
-      providers: this.serviceIds.map((id) => ({ id, ...providers.PROVIDERS[id] })),
+      providers: providers.PROVIDER_IDS.map((id) => ({ id, ...providers.PROVIDERS[id] })),
       tasks: providers.TASKS,
     };
   }
 
   configure(changes = {}) {
     const byTask = { ...this.values.byTask, ...changes.byTask };
-    this.values = this.allowed(providers.cleanAiSettings({ ...this.values, ...changes, models: { ...this.values.models, ...changes.models }, byTask }));
-    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
+    const { localSwitchedOff, ...values } = providers.cleanAiSettings({ ...this.values, ...changes, models: { ...this.values.models, ...changes.models }, byTask });
+    this.values = values;
+    this.save();
     if (!this.values.enabled) this.stopAll();
     return this.status();
+  }
+
+  save() {
+    writeFileSafely(this.file, `${JSON.stringify(this.values, null, 2)}\n`);
   }
 
   setKey(provider, key) {
@@ -99,7 +101,7 @@ class AiHelp {
     const { label } = providers.PROVIDERS[provider];
     let problem = providers.setupProblem(this.values, enabled && this.keys.has(provider), task);
     const here = providers.staysOnThisComputer(this.values, task);
-    if (!problem && this.workspace().locked && !here) problem = this.localModels ? PASSWORD_BUT_HERE : PASSWORD;
+    if (!problem && this.workspace().locked && !here) problem = providers.LOCAL_MODELS ? PASSWORD_BUT_HERE : PASSWORD;
     return { enabled, label, model: providers.modelFor(this.values, task), here, problem };
   }
 
