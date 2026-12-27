@@ -1,4 +1,5 @@
 // The three columns: books, then the chapters of the chosen book, then the page.
+import { openAiHelp } from './ai-dialog.js';
 import { openQuick } from './quick-dialog.js';
 import { openPressReturnDialog } from './press-return-dialog.js';
 import { openTripDialog } from './trip-dialog.js';
@@ -126,6 +127,7 @@ export class WritingRoom {
     // The apps icon: a dot that only summarises, with the same words as its name. The panel it opens carries the words.
     this.apps = createAppsButton(api);
     this.claude = new ClaudeInRoom(this, { api, preferences: () => onPreferences('ai') });
+    this.onPreferences = onPreferences;
     this.writeButton = el('button', { id: 'mode-write', class: 'mode-tab active', 'aria-pressed': 'true', onclick: () => this.showMode('write') }, 'Write');
     this.recordsButton = el('button', { id: 'mode-records', class: 'mode-tab', 'aria-pressed': 'false', onclick: () => this.showMode('records') }, 'Records');
     this.recordsRoot = el('div', { class: 'records-room', hidden: true });
@@ -1579,6 +1581,17 @@ export class WritingRoom {
 
   commentOnSelection() {
     if (this.mode === 'write') this.activePage.comments.start();
+  }
+
+  aiHelp(task) {
+    if (this.mode !== 'write') return undefined;
+    return this.attempt(() => openAiHelp({
+      api: this.api,
+      page: this.activePage,
+      task,
+      onPreferences: () => this.onPreferences('ai'),
+      onMessage: (words) => this.showMessage(words),
+    }));
   }
 
   addBookmark() {

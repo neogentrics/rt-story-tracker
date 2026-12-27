@@ -653,6 +653,8 @@ function onMenu(command) {
   if (command === 'sources') room?.showSources();
   if (command === 'replace') room?.find({ replacing: true });
   if (command === 'context-comment') room?.commentOnSelection();
+  if (command === 'ai-settings') openPreferences(api, { section: 'ai' }, addedFonts);
+  else if (command.startsWith('ai-')) room?.aiHelp(command.slice(3));
   if (command === 'bookmark-add') room?.addBookmark();
   if (command === 'bookmarks') room?.bookmarks();
   if (command === 'find-next') room?.findStep(1);

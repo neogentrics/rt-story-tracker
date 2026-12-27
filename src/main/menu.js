@@ -1,5 +1,6 @@
 'use strict';
 const { Menu } = require('electron');
+const { AI_TASKS } = require('./context-menu');
 const { HELP_MENU } = require('../shared/family');
 const { resolveKeys } = require('../shared/shortcuts');
 const { LOOKS, THEMES, surfaceFor } = require('../shared/themes');
@@ -120,6 +121,14 @@ function buildMenu({ send, checkForUpdates, about, version, updateReady = null, 
         { label: 'Add Bookmark', accelerator: key('addBookmark'), click: () => send('bookmark-add') },
         { label: 'Bookmarks…', accelerator: key('bookmarks'), click: () => send('bookmarks') },
         { label: 'Insert Citation…', accelerator: key('insertCitation'), click: () => send('insert-citation') },
+        {
+          label: 'AI Writing Help',
+          submenu: [
+            ...AI_TASKS.map(([task, label]) => ({ label, accelerator: key(`ai${task[0].toUpperCase()}${task.slice(1)}`), click: () => send(`ai-${task}`) })),
+            { type: 'separator' },
+            { label: 'AI Writing Help Settings…', accelerator: key('aiSettings'), click: () => send('ai-settings') },
+          ],
+        },
         // Preferences ends the Edit menu, as in RT Markdown Reader. On a Mac it's in the app menu.
         ...(isMac ? [] : [{ type: 'separator' }, { label: 'Preferences…', accelerator: key('preferences'), click: () => send('preferences') }]),
       ],

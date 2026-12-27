@@ -169,6 +169,7 @@ textarea::placeholder {
 }
 
 input[type='text'],
+input[type='password'],
 input[type='search'],
 input[type='number'],
 input[type='date'],
@@ -6941,3 +6942,12 @@ button.tree-fold {
 .press-note {
   white-space: pre-wrap;
 }
+
+/* AI writing help: the answer beside what was there. Changes are marked by line-through and underline, not by colour alone. */
+.ai-dialog { width: min(760px, 92vw); }
+.ai-view { max-height: 50vh; overflow: auto; margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--panel-edge); border-radius: 6px; white-space: pre-wrap; line-height: 1.55; }
+.ai-view:empty { min-height: 3.2em; }
+.ai-view ins { text-decoration: underline; text-decoration-thickness: 2px; font-weight: 600; }
+.ai-view del { text-decoration: line-through; color: var(--ink-soft); }
+.pref-ai-tasks summary { cursor: pointer; margin: 6px 0; }
+.ai-dialog .buttons { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -1,5 +1,6 @@
 import { BACKUP_EVERY, LIMITS, LOCK_AFTER, PAGE_FONTS, UI_FONTS, surfaceFor } from '../shared/themes.js';
 import { fonts, lists } from './appearance.js';
+import { createAiSettings } from './ai-prefs.js';
 import { createAppsPanel } from './apps-panel.js';
 import { createClaudeSettings } from './claude-prefs.js';
 import { el } from './dom.js';
@@ -172,6 +173,7 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
   } }, 'Check for Updates…');
 
   const claude = createClaudeSettings(api);
+  const aiHelp = createAiSettings(api);
 
   // The sections, in the order they're listed. `shown` is run the first time a section is looked at.
   const sections = [
@@ -241,7 +243,12 @@ export async function openPreferences(api, { section = 'general' } = {}, addedFo
         note('To set or change a project’s password, open the project and choose File, then This Project, then Password and Lock.'),
       ],
     },
-    { id: 'ai', label: 'AI and Claude', body: () => claude.body(), shown: () => claude.load() },
+    {
+      id: 'ai',
+      label: 'AI and Claude',
+      body: () => [...aiHelp.body(), el('h3', { class: 'prefs-subhead' }, 'Claude'), ...[claude.body()].flat()],
+      shown: () => Promise.all([aiHelp.load(), claude.load()]),
+    },
     { id: 'apps', label: 'Linked Apps', body: () => [apps.node], shown: () => apps.load() },
     { id: 'shortcuts', label: 'Shortcuts', body: () => [], shown: (pane) => pane.append(createShortcutsEditor(api, dialog)) },
   ];

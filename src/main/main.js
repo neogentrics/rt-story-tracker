@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Backups } = require('./backups');
+const { AiHelp } = require('./ai-help');
 const { BookFolder } = require('./book-folder');
 const { Claude } = require('./claude');
 const { sendToPress } = require('./send-to-press');
@@ -60,6 +61,7 @@ let readAloud = null;
 let smart = null;
 let audioFiles = null;
 let backups = null;
+let aiHelp = null;
 let security = null;
 let bookFolder = null;
 let linking = null;
@@ -239,6 +241,14 @@ function openLibrary() {
       audioFiles.abandonAll();
     });
     backups = new Backups(workspace, settings);
+    // AI writing help. Only a test, running from the source, can point the online services at a stand-in.
+    aiHelp = new AiHelp({
+      root: app.getPath('userData'),
+      safeStorage,
+      fetch: (url, options) => net.fetch(url, options),
+      workspace: () => workspace,
+      standIn: app.isPackaged ? '' : process.env.RTST_AI_URL ?? '',
+    });
     // Closed copies of the book in the person's book folder. It hears of a password only to keep it in memory while the project is open.
     bookFolder = new BookFolder({ workspace, verifyPassword: (secret) => security.verifyPassword(secret) }).attach();
     security = new Security({
@@ -354,6 +364,7 @@ async function textMenu(window, params) {
   if (window.isDestroyed()) return;
   const template = contextTemplate(params, {
     onPage,
+    ai: window === mainWindow && Boolean(aiHelp?.enabled),
     replace: (word) => window.webContents.replaceMisspelling(word),
     learn: (word) => window.webContents.session.addWordToSpellCheckerDictionary(word),
     // The reading window has no project of its own to add to.
@@ -709,6 +720,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     openLibrary();
     registerIpc({
+      aiHelp: () => aiHelp,
       status,
       // Preferences shows the answer in its own window, so no box comes up.
       checkForUpdates: async () => {
