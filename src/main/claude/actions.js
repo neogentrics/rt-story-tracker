@@ -113,6 +113,12 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
       return { recordings: recordingsIn(project, workspace).map(({ file, about }) => ({ id: file.id, name: file.name, recording_of: about || null })) };
     },
 
+    list_found() {
+      const { workspace } = gate();
+      const { on, waiting } = workspace.found.list();
+      return { looking_at_new_writing: on, waiting: waiting.map((one) => ({ id: one.id, name: one.title, what: one.sort, sentence: one.sentence, chapter: one.chapter || null })) };
+    },
+
     list_kind_templates() {
       return { templates: gate().workspace.records.templates() };
     },
@@ -417,6 +423,27 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
       if (id) changes.added('added-record', id, '');
       tell({ records: true, notice: 'Claude jotted down an idea.' });
       return { outcome: 'added', id };
+    },
+
+    scan_for_names({ book_id: id }) {
+      const { project, workspace } = gate('write');
+      const book = bookOf(project, id);
+      const { added, waiting } = workspace.found.run({ bookId: book.id });
+      tell({ records: true, outline: project.outline(), notice: added ? `Claude scanned “${book.title}” and found ${added}.` : `Claude scanned “${book.title}”. Nothing new was found.` });
+      return { added, waiting: waiting.length, note: 'What was found is not confirmed yet. list_found gives it.' };
+    },
+
+    keep_found({ ids, name, what }) {
+      const { project, workspace } = gate('write');
+      const wanted = ids === undefined ? 'all' : ids;
+      if (wanted !== 'all' && !Array.isArray(wanted)) throw new ToolError('ids is a list, as list_found gives them. Leave it out to keep all.');
+      if ((name !== undefined || what !== undefined) && (wanted === 'all' || wanted.length !== 1)) throw new ToolError('A new name or sort is for one at a time.');
+      const before = workspace.found.list().waiting.length;
+      const changes = name !== undefined || what !== undefined ? { [wanted[0]]: { title: name, sort: what } } : {};
+      const { waiting } = workspace.found.keep({ ids: wanted, changes });
+      const kept = before - waiting.length;
+      tell({ records: true, outline: project.outline(), notice: `Claude kept ${kept} found in the writing.` });
+      return { kept, still_waiting: waiting.length };
     },
 
     add_record_kind({ template_id: template }) {

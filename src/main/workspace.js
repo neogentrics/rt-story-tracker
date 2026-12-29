@@ -8,6 +8,7 @@ const { findNode } = require('../shared/outline');
 const { parseDocument, plainText, toDocument } = require('../shared/text');
 const { Records } = require('./records');
 const { Citations } = require('./citations');
+const { Found } = require('./found');
 const { parseType } = require('../shared/records');
 const { PRACTICE_TITLE, SAMPLE_TITLE, fillSample } = require('./sample');
 
@@ -55,6 +56,7 @@ class Workspace {
     this.busy = 0;
     this.activity = { mode: 'write', chapterId: null };
     this.records = new Records(this);
+    this.found = new Found(this);
     this.citations = new Citations(this);
   }
 
@@ -87,6 +89,7 @@ class Workspace {
     const id = this.library.createProject(title, kind);
     const opened = this.openProject(id);
     fillSample(this.project, this.records, { called });
+    this.found.begin({ again: true });
     return { ...opened, outline: this.project.outline() };
   }
 
@@ -104,6 +107,12 @@ class Workspace {
       this.records.takeInPronunciations();
     } catch {
       // The old list is left where it is, and tried again next time. A project always opens.
+    }
+    try {
+      // What is written from here on is looked through for names and dates (issue 133).
+      this.found.begin();
+    } catch {
+      // Tried again when Records or the Timeline is opened.
     }
     return { id, title: this.project.title(), outline: this.project.outline(), progress: this.progress(), locked: this.locked };
   }

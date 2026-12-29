@@ -328,3 +328,25 @@ test('a view that leans on what is for the writer alone is named but not opened 
   await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'Mine', filters: [] }), /for the writer alone/);
   await assert.rejects(at.call('save_view', { kind_id: kind.id, name: 'Other', columns: ['Secret'] }), /no field called/);
 });
+
+test('names and dates found in a book can be listed and kept, never removed', async (t) => {
+  const at = setting(t);
+  await chapterIn(at, 'The rain fell when Marit Vale reached Tollmere. "Open up," said Orrin.\n\nOn 3 May 1804 Orrin saw Marit Vale leave Tollmere. "Go," said Orrin. Marit Vale walked to Tollmere.');
+  const scan = await at.call('scan_for_names', { book_id: at.bookId });
+  assert.ok(scan.added >= 3, JSON.stringify(scan));
+  const { waiting } = await at.call('list_found', {});
+  const orrin = waiting.find((one) => one.name === 'Orrin');
+  assert.match(orrin.sentence, /Orrin/);
+  await assert.rejects(at.call('keep_found', { name: 'Old Orrin' }), /one at a time/);
+  assert.equal((await at.call('keep_found', { ids: [orrin.id], name: 'Old Orrin' })).kept, 1);
+  assert.equal(at.space.records.get(orrin.id).record.title, 'Old Orrin');
+  assert.equal((await at.call('keep_found', {})).still_waiting, 0);
+  await assert.rejects(at.call('remove_found', { ids: [orrin.id] }));
+});
+
+test('at Read only, Claude can see what was found and change none of it', async (t) => {
+  const at = setting(t, { level: 'read' });
+  await at.call('list_found', {});
+  await assert.rejects(at.call('keep_found', {}), /Read/i);
+  await assert.rejects(at.call('scan_for_names', { book_id: at.bookId }), /Read/i);
+});

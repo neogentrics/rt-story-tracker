@@ -303,6 +303,7 @@ export class TimelineView {
       },
       warned ? el('span', { class: 'clash-mark', 'aria-hidden': 'true' }, '⚠') : null,
       event.title,
+      event.unconfirmed ? el('span', { class: 'unconfirmed' }, 'Not confirmed') : null,
     );
   }
 
@@ -490,7 +491,7 @@ export class TimelineView {
                 if (key.key === 'Enter') this.openRecord(event.id);
               } },
               el('td', {}, event.until ? `${text.date(event) || 'Undated'} to ${formatDate(calendar, event.until)}` : text.date(event) || 'Undated'),
-              el('td', { class: 'name-cell' }, clashing.has(event.id) ? el('span', { class: 'clash-mark', title: 'Has a clash', 'aria-label': 'Has a clash' }, '⚠') : null, event.title),
+              el('td', { class: 'name-cell' }, clashing.has(event.id) ? el('span', { class: 'clash-mark', title: 'Has a clash', 'aria-label': 'Has a clash' }, '⚠') : null, event.title, event.unconfirmed ? el('span', { class: 'unconfirmed' }, 'Not confirmed') : null),
               el('td', {}, text.series(event)),
               el('td', {}, text.where(event)),
               el('td', {}, text.who(event)),

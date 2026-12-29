@@ -9,10 +9,15 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 
 ### In short
 - **Turn a recording into text**, on your own computer.
+- **Names and dates from your writing** go into Records and the Timeline, for you to keep or remove.
 
 ### Added
 - **Turn into text** on a chapter's recording and in the Files window. It is listened to on your computer and never sent anywhere. You download a speech model once, after agreeing to its size and licence: a faster one (78 MB) or a more accurate one (250 MB). Read what it heard, put it right, and make it a new chapter or a research note. It makes mistakes, above all with names.
 - Claude can list your recordings and ask the app to turn one into text.
+- **People, places, objects, groups and dated events** are picked out of new writing and added to Records and the Timeline, marked Not confirmed. Keep, rename, re-sort or remove each one, with the sentence it came from. Removed ones stay removed, and records you already have are never changed.
+- **Scan this book** does the same for writing you already had. New writing can be left out with one tick box.
+- It is done on your computer by rules made for English, not by an AI. A name has to appear more than once, an event needs a written date, and some finds will be wrong.
+- Claude can list what was found, scan a book and keep what you say. Removing is left to you.
 
 ## [4.8.0] - 2026-12-26
 

@@ -3278,7 +3278,7 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
 .recovery-key {
   margin: 12px 0;
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--panel-edge);
   border-radius: 6px;
   font-family: 'Courier Prime', Consolas, monospace;
   font-size: 16px;
@@ -3312,7 +3312,7 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--panel-edge);
 }
 
 .way-row small {
@@ -3353,7 +3353,7 @@ html[data-theme|='contrast'] :is(button, input, select, textarea) {
 .inbox-note {
   margin: 8px 0;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--panel-edge);
   border-radius: 6px;
 }
 
@@ -6053,7 +6053,7 @@ button.tree-fold {
 
 .catalog-book {
   padding: 10px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--panel-edge);
 }
 
 .catalog-line {
@@ -6101,7 +6101,7 @@ button.tree-fold {
 .catalog-edition {
   margin: 0 0 12px;
   padding: 8px 12px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--panel-edge);
   border-radius: 8px;
   min-width: 0;
 }
@@ -7067,4 +7067,80 @@ button.tree-fold {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Names and dates found in the writing: the line above Records and the Timeline, and the window to keep or remove them. */
+.found-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.found-strip[hidden] {
+  display: none;
+}
+
+.found-message {
+  margin: 0;
+}
+
+.found-message:empty {
+  display: none;
+}
+
+.found-space {
+  flex: 1;
+}
+
+.found-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.unconfirmed {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0 0.35rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: normal;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.found-list {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.found-row {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.found-what,
+.found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.found-name {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.found-sentence {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 3px solid var(--panel-edge);
 }

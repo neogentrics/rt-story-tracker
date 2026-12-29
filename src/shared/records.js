@@ -329,20 +329,23 @@ function parseRecord(details) {
       corrections: Array.isArray(parsed.corrections) ? parsed.corrections : [],
       meant: Array.isArray(parsed.meant) ? parsed.meant.filter((key) => typeof key === 'string') : [],
       source: typeof parsed.source === 'string' ? parsed.source : '',
+      // Made from the words of a chapter and not yet kept by the writer: where it came from (issue 133).
+      found: parsed.found && typeof parsed.found === 'object' ? parsed.found : null,
     };
   } catch {
-    return { number: null, values: {}, locked: false, printNotes: '', corrections: [], meant: [], source: '' };
+    return { number: null, values: {}, locked: false, printNotes: '', corrections: [], meant: [], source: '', found: null };
   }
 }
 
 // Only what's set is written, so a record that uses none of this keeps the small details it always had.
-function writeRecord({ number, values, locked, printNotes, corrections, meant, source }) {
+function writeRecord({ number, values, locked, printNotes, corrections, meant, source, found }) {
   const out = { number: number ?? null, values: values ?? {} };
   if (locked) out.locked = true;
   if (printNotes) out.printNotes = printNotes;
   if (corrections?.length) out.corrections = corrections;
   if (meant?.length) out.meant = meant;
   if (source) out.source = source;
+  if (found) out.found = found;
   return JSON.stringify(out);
 }
 

@@ -29,6 +29,7 @@ import { selectMention } from './mentions.js';
 import { refreshProjectWords, setProjectWords } from './spell-words.js';
 import { createBarFit } from './bar-fit.js';
 import { openFiles } from './files-dialog.js';
+import { FoundStrip } from './found-strip.js';
 import { openFolderChanges, summarise } from './folder-changes.js';
 import { openFolderImport } from './folder-import.js';
 import { openImport } from './import-dialog.js';
@@ -135,6 +136,19 @@ export class WritingRoom {
     this.recordsRoot = el('div', { class: 'records-room', hidden: true });
     this.timelineButton = el('button', { id: 'mode-timeline', class: 'mode-tab', 'aria-pressed': 'false', onclick: () => this.showMode('timeline') }, 'Timeline');
     this.timelineRoot = el('div', { class: 'timeline-room', hidden: true });
+    this.foundStrip = new FoundStrip({
+      api,
+      bookId: () => this.bookId,
+      onError: (text) => this.showMessage(text),
+      onChanged: async () => {
+        if (this.mode === 'records') await this.records.show();
+        if (this.mode === 'timeline') await this.timeline.show();
+      },
+      onOpenRecord: async (id) => {
+        await this.showMode('records');
+        await this.records.openRecord(id);
+      },
+    });
     this.columns = el('div', { class: 'columns' });
 
     this.addDropZone(this.bookList, () => this.outline.id);
@@ -186,6 +200,7 @@ export class WritingRoom {
         ),
         this.message,
         this.columns,
+        this.foundStrip.element,
         this.recordsRoot,
         this.timelineRoot,
         el('button', { class: 'focus-exit', onclick: () => this.toggleFocus() }, icon('close'), 'Leave focus mode'),
@@ -324,6 +339,9 @@ export class WritingRoom {
       this.columns.hidden = mode !== 'write';
       this.recordsRoot.hidden = mode !== 'records';
       this.timelineRoot.hidden = mode !== 'timeline';
+      this.foundStrip.element.hidden = mode === 'write';
+      // Names and dates from what was just written go in before the lists are drawn.
+      if (mode !== 'write') await this.foundStrip.refresh();
       for (const [button, name] of [[this.writeButton, 'write'], [this.recordsButton, 'records'], [this.timelineButton, 'timeline']]) {
         button.classList.toggle('active', mode === name);
         button.setAttribute('aria-pressed', String(mode === name));

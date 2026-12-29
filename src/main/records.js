@@ -208,6 +208,7 @@ class Records {
       label: formatNumber(type.numbering, number),
       values: shown,
       locked,
+      unconfirmed: parseRecord(item.details).found !== null,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     };
@@ -408,7 +409,7 @@ class Records {
         const record = parseRecord(row.details);
         const value = (role) => record.values[roles[role]];
         const list = (role) => value(role) ?? [];
-        const base = { id: row.id, title: row.title || 'Untitled', typeId: typeItem.id };
+        const base = { id: row.id, title: row.title || 'Untitled', typeId: typeItem.id, unconfirmed: record.found !== null };
         if (roles.when) {
           events.push({ ...base, when: value('when'), until: value('until'), after: list('after'), where: list('where'), who: list('who'), series: list('series'), locked: record.locked, meant: record.meant });
         }
@@ -541,7 +542,9 @@ class Records {
         notesForPrint = this.checkNotes(printNotes);
       }
       if (locked !== undefined && typeof locked !== 'boolean') throw new Error('Canon lock is on or off.');
-      changes.details = writeRecord({ ...before, number: wanted, values: kept, printNotes: notesForPrint, locked: locked ?? before.locked });
+      // Changing a found record by hand is keeping it, and it then takes its number.
+      if (before.found && number === undefined && wanted === null && type.numbering) wanted = nextFreeNumber(type.numbering, new Set(this.usedNumbers(typeItem.id).keys()));
+      changes.details = writeRecord({ ...before, number: wanted, values: kept, printNotes: notesForPrint, locked: locked ?? before.locked, found: null });
       if (notes !== undefined) {
         changes.body = this.checkNotes(notes);
         // A lore page is writing, so what it said before is kept, as a chapter's is.

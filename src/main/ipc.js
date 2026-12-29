@@ -742,6 +742,11 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   handle('records:setUpTimeline', () => workspace().records.setUpTimeline());
   handle('records:applyTemplate', (id) => workspace().records.applyTemplate(id));
   handle('records:books', () => workspace().records.books());
+  // Records and events made from the words of the chapters (issue 133).
+  handle('found:run', (input) => workspace().found.run(input ?? {}));
+  handle('found:keep', (input) => workspace().found.keep(input ?? {}));
+  handle('found:remove', (input) => workspace().found.remove(input ?? {}));
+  handle('found:setOn', (on) => workspace().found.setOn(on));
   handle('research:files', (id) => sourceFiles(workspace(), id));
   handle('research:filed', () => filedClips(workspace()));
   handle('research:move', busy((ids) => moveClips(workspace(), ids)));

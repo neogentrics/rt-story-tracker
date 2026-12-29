@@ -581,6 +581,7 @@ complete without it. Released as 4.7.1. It was tested with a stand-in server and
 | Feature | Size | Details |
 |---|:-:|---|
 | 🙋 Turn a recording into text | M | **Built.** On your computer, with a speech model you download once. It becomes a new chapter or a research note, never over your writing. |
+| 🙋 Records and the Timeline from your chapters | L | **Built.** Names and written dates are picked out by rules and wait for you to keep or remove them. Events with no date written are not found. |
 
 **Test:** with a real recording of yourself and each model, read what it heard against what you said. (Not yet done.)
 

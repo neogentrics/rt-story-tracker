@@ -453,6 +453,7 @@ export class RecordBrowser {
             } }, open ? '▾' : '▸')
           : el('span', { class: 'tree-fold', 'aria-hidden': 'true' }),
         el('span', { class: 'tree-name' }, record.title || 'Untitled'),
+        record.unconfirmed ? el('span', { class: 'unconfirmed' }, 'Not confirmed') : null,
         el('span', { class: 'tree-note' }, this.visibleColumns().filter((one) => one.id !== field && one.kind !== 'longtext').slice(0, 2).map((one) => showValue(one, record.values[one.id], this.titleOf, this.data.calendar)).filter(Boolean).join(' · ')),
         move,
       );
@@ -622,7 +623,7 @@ export class RecordBrowser {
               { class: 'record-row', tabindex: '0', dataset: { id: record.id }, onclick: () => this.onOpenRecord(record.id), onkeydown: (event) => {
                 if (event.key === 'Enter') this.onOpenRecord(record.id);
               } },
-              heads.map((field) => el('td', { class: field.id === '@name' ? 'name-cell' : '' }, this.cell(field, record))),
+              heads.map((field) => el('td', { class: field.id === '@name' ? 'name-cell' : '' }, this.cell(field, record), field.id === '@name' && record.unconfirmed ? el('span', { class: 'unconfirmed' }, 'Not confirmed') : null)),
             )),
         ),
       ),
@@ -640,6 +641,7 @@ export class RecordBrowser {
           'button',
           { class: 'record-card', dataset: { id: record.id }, onclick: () => this.onOpenRecord(record.id) },
           el('span', { class: 'card-title' }, record.title || 'Untitled'),
+          record.unconfirmed ? el('span', { class: 'unconfirmed' }, 'Not confirmed') : null,
           record.label ? el('span', { class: 'card-number' }, record.label) : null,
           el(
             'dl',

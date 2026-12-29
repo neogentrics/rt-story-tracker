@@ -79,6 +79,9 @@ const SPEECH = {
   'speech buttons': '#transcribe button:not(:disabled)',
   'speech result': '#heard-text, #heard-book',
 };
+// Names and dates found in the writing: the line above Records, and the window to keep or remove them.
+const FOUND_LINE = { 'found line': '.found-message, .found-on', 'found line buttons': '.found-strip button:not([hidden]):not(:disabled)', 'found mark': '.records-room .unconfirmed' };
+const FOUND_WINDOW = { 'found headings': '#found-title', 'found notes': '#found .quiet-note, .found-sort-word', 'found sentences': '.found-sentence', 'found fields': '.found-name, .found-sort', 'found buttons': '#found button' };
 // Each place the finish shows, with the text on it. `needs` are the groups that have to be found there, or the test is looking at nothing.
 const LIBRARY = { 'library bar': '.library-bar-name', 'library bar button': '.library-bar .bar-primary', 'library heading': '.home-card .brand', 'library text': '.home-card .lead, .project-title, .project-note', 'library links': '.home-links button', 'library field': '#new-title', 'library main button': '#start-project' };
 const ROOM = {
@@ -623,6 +626,35 @@ const PASSWORD = 'nine quiet lanterns';
   await window.waitForSelector('#transcribe', { state: 'detached' });
 
   took('turning a recording into text');
+
+  // What was found in the writing.
+  await window.keyboard.press('Escape');
+  await window.waitForSelector('#attachments', { state: 'detached' });
+  await window.click('#mode-write');
+  await window.waitForSelector('.pb-frame .ProseMirror');
+  await window.click('.pb-frame .ProseMirror');
+  await window.keyboard.press('Control+End');
+  await window.keyboard.insertText(' On 3 May 1804 Marit Vale saw the kite over Tollmere. "Look," said Orrin. Marit Vale ran to Tollmere with Orrin. Orrin said nothing in Tollmere.');
+  await window.waitForSelector('.save-state[data-state="saved"]', { timeout: 15000 });
+  await window.click('#mode-records');
+  await window.waitForSelector('#found-review:not([hidden])');
+  await window.waitForSelector('.records-room .unconfirmed');
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(1195, 5);
+    await check(`names found in the writing, ${theme} ${look}`, FOUND_LINE, Object.keys(FOUND_LINE));
+  }
+  await window.click('#found-review');
+  await window.waitForSelector('.found-row');
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(1195, 5);
+    await check(`keeping or removing what was found, ${theme} ${look}`, FOUND_WINDOW, Object.keys(FOUND_WINDOW));
+  }
+  for (const name of Object.keys({ ...FOUND_LINE, ...FOUND_WINDOW })) assert.ok(seen[name] > 0, `nothing to measure for “${name}”`);
+  await window.click('#found-close');
+
+  took('names found in the writing');
 
   if (!only) assert.deepEqual(Object.entries(seen).filter(([, count]) => count === 0).map(([name]) => name), [], 'every kind of control was measured somewhere');
   const report = bad.map((one) => `${one.where}: ${one.name} ${one.who} ${one.worst} of ${one.need} (text ${one.colour} on ${one.behind})`);

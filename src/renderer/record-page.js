@@ -243,6 +243,7 @@ export class RecordPage {
       'header',
       { class: 'record-head' },
       el('span', { class: 'type-chip' }, type.title),
+      record.unconfirmed ? el('span', { class: 'unconfirmed', title: 'Found in your writing. Keep or remove it from the line above.' }, 'Not confirmed') : null,
       this.titleInput,
       type.numbering ? this.numberControl(type) : null,
       this.lockControl(),
