@@ -328,7 +328,7 @@ This is the owner's direct answer to the question: does publishing to blogs and 
 shared code module? An earlier version of this entry rested on a yes that may not have been about publishing. It also named Discord and
 left wikis out.
 
-- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v4.11, *Publish from this app*, and
+- **From inside this app:** publish to blogs and wikis, with no other app needed. It's planned as v4.15, *Publish from this app*, and
   nothing is being built yet.
 - **It depends on the shared code module.** The publishing code comes from there. The module now exists
   ([decision 31](#31-apps-stand-alone-and-shared-features-are-one-module)), but no publishing code is in it, and that moves in only when
@@ -339,7 +339,7 @@ left wikis out.
 How it fits [decision 31](#31-apps-stand-alone-and-shared-features-are-one-module): apps stand alone, so publishing can't depend on the
 Reader being installed. A feature two apps have is one shared module, not a second copy, and handing over by App Link is a bonus.
 
-Until v4.11 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
+Until v4.15 ships, publishing from this app still means handing the chapter to the Reader, as it has since 3.9.
 
 **To settle before it's built:** the Lock is a password a project may or may not have. What keeps a sign-in safe where there's no
 password, whether sign-ins belong to a project or to the app, and whether a project with a password may publish at all, are still open.
@@ -408,3 +408,8 @@ The roadmap puts writing first, because that's his main reason for the app.
 
 4.6 went to the rest of what Claude can do (issue 152), so what was planned as 4.6 to 4.12 is now 4.7 to 4.13. Older entries here keep
 the numbers they had.
+
+## 2026-12-28: version numbers after 4.7
+
+4.8 went to picture books and 4.9 to what was still open from recordings and chapters (issues 133 and 135), so what was planned as 4.8
+to 4.13 is now 4.10 to 4.15.

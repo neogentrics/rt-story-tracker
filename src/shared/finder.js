@@ -16,7 +16,7 @@ anyone everyone none much many little long new old own another either neither be
 chapter part book prologue epilogue page note monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november
 december today tomorrow yesterday tonight morning evening night afternoon noon midnight spring summer autumn fall winter god lord lady sir madam mother father mum mom dad
 stop wait listen run help know think mean want need make made take took give gave keep kept put set find found leave sure really quite rather almost already ever else whatever
-english french german spanish italian`.replace(/\s+/g, ' '));
+english french german spanish italian grandpa grandma granny grandad granddad gran mama papa mommy mummy daddy`.replace(/\s+/g, ' '));
 const TITLES = set('captain lord lady sir dame mr mrs ms miss dr doctor professor king queen prince princess master mistress aunt uncle sister brother father mother general commander lieutenant sergeant major colonel admiral emperor empress duke duchess count countess baron elder saint');
 // Words a name may have inside it: "Order of the Ash", "Anna van Leer".
 const JOINS = set('of the de del van von der la le');
@@ -34,9 +34,16 @@ const upper = (word) => /^\p{Lu}/u.test(word) && !(word.length > 3 && word === w
 const bare = (word) => word.replace(/[’']s$/u, '').replace(/[’'-]+$/u, '');
 const contraction = (word) => /[’'](t|d|ll|re|ve|m)$/iu.test(word);
 
+// The full stop after these doesn't end a sentence.
+const SHORTENED = /(?<![\p{L}])(?:Mr|Mrs|Ms|Dr|Prof|St|Mt|Capt|Lt|Sgt|Col|Gen|Fr|Sr|Jr)\.$/u;
+
 /** A chapter's words as sentences, one paragraph at a time. */
 function sentences(text) {
-  return String(text ?? '').split(/\r?\n/).flatMap((line) => line.split(/(?<=[.!?…]["”’']?)\s+(?=["“‘']?\p{Lu}|["“‘'\d])/u)).map((one) => one.trim()).filter(Boolean);
+  return String(text ?? '').split(/\r?\n/).flatMap((line) => line.split(/(?<=[.!?…]["”’']?)\s+(?=["“‘']?\p{Lu}|["“‘'\d])/u).reduce((out, part) => {
+    if (out.length && SHORTENED.test(out.at(-1))) out[out.length - 1] += ` ${part}`;
+    else out.push(part);
+    return out;
+  }, [])).map((one) => one.trim()).filter(Boolean);
 }
 
 // The capitalized runs of one sentence, with the word before and after each.
@@ -106,6 +113,8 @@ function cues(mention) {
   if (ACTS.has(mention.after)) person += 1;
   if (mention.owns && OWNED.has(mention.after)) person += 2;
   if (INTO_PLACE.has(mention.before) && !SPEECH.has(mention.before2)) place += 1;
+  // "outside the Corn Exchange"
+  if (mention.before === 'the' && INTO_PLACE.has(mention.before2)) place += 2;
   if (mention.before === 'of' && PLACE_WORDS.has(mention.before2)) place += 3;
   return { person, place };
 }

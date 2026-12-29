@@ -30,6 +30,12 @@ test('words that only open a sentence, and words also written small, are not nam
   assert.deepEqual(findNames('I don’t know. I’m sure I can’t. "Don’t," she said. Yes, Monday will do. On Monday we go, this Monday.'), []);
 });
 
+test('the full stop in “Mr.” doesn’t cut a name off from its sentence', () => {
+  const found = findNames('Mr. Osei met him outside the Corn Exchange. "You must be Ivo," Mr. Osei said. Everyone laughed, and Osei unlocked the Corn Exchange.');
+  assert.deepEqual(byName(found), { Osei: 'character', 'Corn Exchange': 'place' });
+  assert.match(found[0].sentence, /Mr\. Osei/);
+});
+
 test('dates are read with the project’s own calendar', () => {
   const normal = findDates('He was born on 12 March 1804. In 1822, the fire came. It was 200 yards off, in 300 pieces.', NORMAL);
   assert.deepEqual(normal.map((one) => one.written), ['12 March 1804', '1822']);

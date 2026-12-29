@@ -176,7 +176,7 @@
     },
     {
       "q": "Will it read text aloud?",
-      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v4.10. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
+      "a": "Yes, from v3.12, with offline voices. It’s built into this app, so no other app is needed. Names said right, from the dictionary, and dictation follow in v4.12. The engine that makes the speech comes from the shared code module, recon-core, and the controls and screens are this app’s own. The code for names said right and dictation isn’t in the module yet, and moves in only on your go. If you also use RT Markdown Reader, you can send a chapter there and have it read, as a bonus."
     },
     {
       "q": "Will the dictionary know how to say words?",
@@ -188,7 +188,7 @@
     },
     {
       "q": "Were these features taken from RT Markdown Reader?",
-      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.3, v4.4, v4.10 and v4.11, and wider v3.15 and v4.7. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
+      "a": "Partly. Most came from what you said you need. In November the two roadmaps were compared feature by feature, and what this app was missing was added: v3.8, v4.3, v4.4, v4.12 and v4.13, and wider v3.15 and v4.7. Since 27 November 2026, a feature more than one app needs is to come from one shared code module, so no app builds its own. The module now exists, as recon-core. So far it holds the engine for read aloud, and each further piece waits for your go. Nobody has to install the Reader to use this app."
     },
     {
       "q": "How do I hand an AI a chapter as Markdown?",
