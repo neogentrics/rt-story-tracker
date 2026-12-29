@@ -20,7 +20,7 @@ const filesWord = (count) => `${formatCount(count)} ${count === 1 ? 'file' : 'fi
 
 // `id` is what's being looked at and `projectId` is the whole project. `onBefore` saves the page before writing is brought in, and
 // `onOutline` shows the new chapters.
-export async function openFiles({ api, id, title, projectId, onError, onBefore = async () => {}, onOutline = () => {}, onAttached = () => {}, onCheckFolder = null }) {
+export async function openFiles({ api, id, title, projectId, onError, onBefore = async () => {}, onOutline = () => {}, onAttached = () => {}, onCheckFolder = null, onTranscribe = null }) {
   document.getElementById('attachments')?.remove();
   // Only a project that something was brought into with Find my files has a folder to check.
   const folders = onCheckFolder ? await api.watchedFolders() : [];
@@ -142,6 +142,8 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
   });
 
   const act = {
+    // Turning it into text may add a chapter or a note, so the list is read again afterwards.
+    text: (file) => attempt(() => onTranscribe(file, load)),
     chapter: makeChapter,
     record: makeRecord,
     cover: (file) => attempt(async () => {
@@ -193,6 +195,7 @@ export async function openFiles({ api, id, title, projectId, onError, onBefore =
       },
     },
     el('option', { value: '' }, 'More…'),
+    file.look === 'sound' && onTranscribe ? el('option', { value: 'text' }, 'Turn into text…') : null,
     file.writing ? el('option', { value: 'chapter' }, 'Make it a chapter…') : null,
     file.writing ? el('option', { value: 'record' }, 'Make it a record…') : null,
     file.cover ? el('option', { value: 'cover' }, 'Use as the book’s cover') : null,

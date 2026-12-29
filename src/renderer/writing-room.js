@@ -5,6 +5,7 @@ import { openPressReturnDialog } from './press-return-dialog.js';
 import { openTripDialog } from './trip-dialog.js';
 import { canHold, findNode, holdersOf, indexTree, resolveDrop, resolveStep, visibleRows } from '../shared/outline.js';
 import { el, formatCount, shortCount, words } from './dom.js';
+import { listening, openTranscribe } from './transcribe-dialog.js';
 import { ClaudeInRoom } from './claude-room.js';
 import { openDetails } from './details-dialog.js';
 import { numberPages } from '../shared/picture-book.js';
@@ -273,6 +274,7 @@ export class WritingRoom {
       onError: (text) => this.showMessage(text),
       onSaved: ({ progress }) => this.setProgress(progress),
       onNewChapter: () => this.addChapter(),
+      onTranscribe: (file) => this.attempt(() => this.transcribe(file)),
       onLayout: () => this.bookChanged({ reopen: false }),
       onLookUp: (id) => this.lookUp(id),
       onRead: (page) => this.readAloud(page),
@@ -869,6 +871,7 @@ export class WritingRoom {
         onError: (text) => this.showMessage(text),
         onBefore: () => this.flush(),
         onCheckFolder: () => this.checkFolder(),
+        onTranscribe: (file, after) => this.transcribe(file, { after }),
         onAttached: () => {
           for (const page of [this.page, this.secondPage]) page?.showRecordings().catch((error) => this.showMessage(error.message));
         },
@@ -1070,7 +1073,27 @@ export class WritingRoom {
 
   // Whether something is going on that counts as using the app, though nobody is touching it.
   inUse() {
-    return this.reading.inUse || this.audio.inUse;
+    return this.reading.inUse || this.audio.inUse || listening();
+  }
+
+  // A recording into text: a new chapter or research note, never over what's written.
+  async transcribe(file, { after = null, keepAs = null, bookId = this.bookId } = {}) {
+    await this.flush();
+    const books = this.outline.children.flatMap((node) => (node.kind === 'book' ? [node] : (node.children ?? []).filter((child) => child.kind === 'book')));
+    await openTranscribe({
+      api: this.api,
+      file,
+      books: books.map((book) => ({ id: book.id, title: book.title })),
+      bookId,
+      keepAs,
+      onError: (text) => this.showMessage(text),
+      onKept: async (made) => {
+        this.outline = made.outline;
+        this.renderLists();
+        await after?.();
+        for (const page of [this.page, this.secondPage]) await page?.showRecordings();
+      },
+    });
   }
 
   // The button on a page's formatting bar, the menu and the shortcut. The button on the other side reads that side instead.

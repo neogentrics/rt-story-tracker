@@ -30,6 +30,8 @@ const { Security } = require('./security');
 const { AudioFiles } = require('./read-aloud/audio-files');
 const { checkEngine } = require('./read-aloud/engine-check');
 const { ReadAloud, workerIn } = require('./read-aloud');
+const { Transcriber, workerIn: listenWorkerIn } = require('./transcribe');
+const { SpeechStore } = require('./core/speech-to-text/speech-store');
 const { checkSmart } = require('./smart-check');
 const { SmartSearch, workerIn: smartWorkerIn } = require('./smart');
 const { runSelfTest, writeInWindow } = require('./self-test');
@@ -58,6 +60,7 @@ let firstRun = null;
 let settings = null;
 let folderLinks = null;
 let readAloud = null;
+let transcriber = null;
 let smart = null;
 let audioFiles = null;
 let backups = null;
@@ -233,11 +236,22 @@ function openLibrary() {
       // As with the voices: only a test, running from the source, can have a model that hashes words and a download that downloads nothing.
       fake: !app.isPackaged && process.env.RTST_FAKE_SMART === '1',
     });
+    transcriber = new Transcriber({
+      // A speech model is downloaded to here, if the writer asks for one. It's never part of the app.
+      root: path.join(app.getPath('userData'), 'speech'),
+      worker: listenWorkerIn(app.getAppPath()),
+      fetch: (url, options) => net.fetch(url, options),
+      fork: forkListen,
+      open: () => Boolean(workspace.project),
+      // As with the voices: only a test, running from the source, can have a listener that hears made-up words.
+      fake: !app.isPackaged && process.env.RTST_FAKE_SPEECH === '1',
+    });
     audioFiles = new AudioFiles();
     // Closing or locking a project ends the voice, which holds its words in memory, and any audio export with it.
     workspace.whenClosed(() => {
       readAloud.hush();
       smart.hush();
+      transcriber.hush();
       audioFiles.abandonAll();
     });
     backups = new Backups(workspace, settings);
@@ -477,8 +491,22 @@ function forkVoice(script) {
 }
 
 // The process that reads for meaning (smart.js). It holds the words it's given in memory, so closing or locking a project ends it.
+function forkListen(script) {
+  return utilityProcess.fork(script, [], { serviceName: 'RT Story Tracker speech to text', stdio: 'ignore' });
+}
+
 function forkSmart(script) {
   return utilityProcess.fork(script, [], { serviceName: 'RT Story Tracker smart search', stdio: 'ignore' });
+}
+
+// The process that turns recordings into text runs its engine from inside the app too. No model is needed to show that it does.
+async function listeningFromHere() {
+  const speech = new SpeechStore({ root: app.getPath('userData'), worker: listenWorkerIn(app.getAppPath()), fork: forkListen, fetch: () => {} });
+  try {
+    return (await speech.check()) === 1.5 ? 'ready' : 'the engine gave the wrong answer';
+  } finally {
+    speech.stop();
+  }
 }
 
 // The speech engine and the MP3 encoder both load from inside the installed app, so this is only proven by doing it from there. The
@@ -622,6 +650,8 @@ async function selfTest() {
     console.log(`Self-test: voice is ${voice}`);
     const reading = await Promise.race([checkSmart({ fork: forkSmart, worker: smartWorkerIn(app.getAppPath()) }), timeout(90000, 'timed out')]);
     console.log(`Self-test: smart search is ${reading}`);
+    const listened = await Promise.race([listeningFromHere().catch((error) => error.message), timeout(90000, 'timed out')]);
+    console.log(`Self-test: speech to text is ${listened}`);
     const connector = await Promise.race([claudeFromHere().catch((error) => error.message), timeout(60000, 'timed out')]);
     console.log(`Self-test: Claude’s helper ${connector}`);
     workspace.closeProject();
@@ -634,6 +664,7 @@ async function selfTest() {
     report.checks.push({ name: 'locks a project with a password and opens it again', passed: locked === 'locked', detail: locked });
     report.checks.push({ name: 'starts the speech engine, and encodes MP3 with an encoder that can be replaced', passed: voice === 'ready', detail: voice });
     report.checks.push({ name: 'starts the smart search process from inside the app, and gets vectors from it', passed: reading === 'ready', detail: reading });
+    report.checks.push({ name: 'starts the speech-to-text process from inside the app, and runs its engine', passed: listened === 'ready', detail: listened });
     report.checks.push({ name: 'starts Claude’s helper from inside the app, and answers it', passed: connector === 'answered', detail: connector });
     report.ok = report.ok && state === 'ready' && writing === 'saved' && printed === 'exported' && imported === 'imported' && locked === 'locked' && voice === 'ready' && reading === 'ready' && connector === 'answered';
   } catch (error) {
@@ -774,6 +805,7 @@ if (!app.requestSingleInstanceLock()) {
       updater,
       folderLinks: () => folderLinks,
       readAloud: () => readAloud,
+      transcriber: () => transcriber,
       smart: () => smart,
       audioFiles: () => audioFiles,
       backups: () => backups,

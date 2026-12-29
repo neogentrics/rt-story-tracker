@@ -715,7 +715,7 @@ function onMenu(command) {
 }
 
 // Something the writer asked Claude for that happens in the window: a page shown or read aloud, or another project opened.
-async function claudeDoes({ do: what, id, kind, title }) {
+async function claudeDoes({ do: what, id, kind, title, as, bookId }) {
   if (what === 'open') {
     if (room) await leaveRoom();
     // Unsaved words keep the window where it is.
@@ -730,7 +730,8 @@ async function claudeDoes({ do: what, id, kind, title }) {
     return;
   }
   if (!room) return;
-  if (what === 'stop') room.reading.stop();
+  if (what === 'transcribe') await room.attempt(() => room.transcribe({ id, name: title }, { keepAs: as, bookId: bookId ?? room.bookId }));
+  else if (what === 'stop') room.reading.stop();
   else if (kind === 'record') await room.attempt(async () => {
     await room.showMode('records');
     await room.records.openRecord(id);

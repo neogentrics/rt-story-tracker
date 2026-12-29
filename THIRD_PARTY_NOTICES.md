@@ -117,6 +117,19 @@ none is reproduced here: the licence is the one on those pages.
 The same engine, ONNX Runtime Web, runs it, bundled into `dist/smart-worker.cjs` with its WebAssembly files in `dist/voice/`,
 the same files read aloud uses. Its notice is under *Read aloud's voices*, above.
 
+## Turning recordings into text
+
+**The speech models aren't part of the app, and aren't in the installer.** Whisper is by OpenAI. A model is downloaded only if you ask for it and agree, from huggingface.co, and each file is checked against a fixed size and SHA-256. No sound or name is sent. It is one of two:
+
+| Model | Where the files come from | Licence its page states |
+|---|---|---|
+| Whisper, base (about 78 MB) | [onnx-community/whisper-base](https://huggingface.co/onnx-community/whisper-base), revision `27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c` | Apache-2.0 |
+| Whisper, small (about 250 MB) | [Xenova/whisper-small](https://huggingface.co/Xenova/whisper-small), revision `2d67713f236afa48a18992566e7647f6ca848e13` | Apache-2.0 |
+
+Both are ONNX conversions of OpenAI's models. The Apache-2.0 licence is at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0). OpenAI publishes Whisper's code and models at [github.com/openai/whisper](https://github.com/openai/whisper) under the MIT licence; none of that code is copied here.
+
+The same engine, ONNX Runtime Web, runs them, bundled into `dist/listen-worker.cjs` with its WebAssembly files in `dist/voice/`.
+
 ## better-sqlite3-multiple-ciphers
 
 The MIT License (MIT)

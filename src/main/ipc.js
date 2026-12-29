@@ -30,6 +30,8 @@ const { registerFirstStart } = require('./first-start-ipc');
 const { registerFonts } = require('./font-storage');
 const { WORDS } = require('../shared/book-folder-words');
 const { registerReadAloud } = require('./read-aloud/ipc');
+const { keepHeard } = require('./transcribe');
+const { registerTranscribe } = require('./transcribe-ipc');
 
 const MAX_COVER = 50 * 1024 * 1024;
 const importer = new Importer();
@@ -449,7 +451,7 @@ function registerLinking({ linking, inbox, workspace }) {
   handle('inbox:drop', (id) => inbox().drop(id));
 }
 
-function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, smart, audioFiles, workspace, updater, settings, backups, bookFolder, firstStart, security, linking, inbox, claude, aiHelp, window, takeFile }) {
+function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWindow, tutorial, folderLinks, readAloud, transcriber, smart, audioFiles, workspace, updater, settings, backups, bookFolder, firstStart, security, linking, inbox, claude, aiHelp, window, takeFile }) {
   const busy = (work) => busyWhile(workspace, work);
   const unlocked = (work) => (...args) => {
     security().needExportPass();
@@ -770,6 +772,7 @@ function registerIpc({ status, checkForUpdates, aboutApp, menuKeys, setReadingWi
   const files = () => new Files(workspace());
   handle('files:list', (id) => files().list(id));
   handle('files:recordings', (id) => files().recordings(id));
+  registerTranscribe({ handle, transcriber, keep: busy((input) => keepHeard(workspace(), files(), input)), dialog, shell, window });
   handle('files:attach', busy(({ id, itemId }) => files().attachTo(id, itemId)));
   handle('files:preview', (id) => files().preview(id));
   handle('files:section', busy(({ ids, section }) => files().setSection(idsOf(ids), section)));

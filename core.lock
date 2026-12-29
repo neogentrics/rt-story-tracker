@@ -1,7 +1,7 @@
 {
   "source": "neogentrics/recon-core",
-  "tag": "v0.12.1",
-  "commit": "d3f8d5812b750daa3a7116e3ec126f683defa04e",
+  "tag": "v0.13.0",
+  "commit": "c325eb75258f9da32daf1925bed73dec3fa86271",
   "into": "src/main/core",
   "pieces": {
     "read-aloud": {
@@ -99,7 +99,21 @@
         "request.js": "48b2a00e08aa5dda249895eedc70d611e3271128cabfbb115ac27369dc9c14ea",
         "writing.js": "19d875b67cacfe07cb9f9436d9d903f55c05f99e2570c30db04499579ff5d351"
       }
+    },
+    "speech-to-text": {
+      "dependencies": {
+        "onnxruntime-web": "^1.31.1"
+      },
+      "files": {
+        "listen-worker.js": "a1a503931dca6e47a6cff00364df2d114a3a96467df2e6537634a707e683c01c",
+        "onnx-outputs.js": "491d2f8c40c514e526f66516f847b20d1c0ac4d03ed16a5617e1d423db7af5b8",
+        "recording.js": "404d01f1be899150bf8ef751bacc2433381072d2d24676315cc4aaa0bbc1a49b",
+        "resample.js": "56ce2ac367096bc50aba78c81693db82465db74d04c2fd649095029156edd616",
+        "speech-store.js": "b52f772ba01041a915f750fe4d950ca271a54e0907f46012bccb56c2d1b2731a",
+        "whisper.js": "bc135340ad8c31451f1b7dc62977a5b93302f8d8314ade805ff4c50925b79a79",
+        "word-times.js": "52a4df2f80860b2a7ac8aa20b71ae5bc2b78a16e23e69905e8508adee9a28695"
+      }
     }
   },
-  "hash": "8873cae89f84888c30686e8c643c0c950dafa3cd29ad5b37f304133de79c8ccd"
+  "hash": "19377a52322dc9241e79b568d347f4e8e36ba33142bdb57def948e5a6ab44964"
 }

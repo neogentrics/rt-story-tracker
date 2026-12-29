@@ -20,6 +20,7 @@ const { pressQuestions } = require('../export/rtbook');
 const { live } = require('./changes');
 const { createStoryActions } = require('./story');
 const { ToolError } = require('./text');
+const { Files, abilities } = require('../files');
 
 // How long a send is waited on before Claude is told it's on its way. RT Press doesn't answer until someone says whether to open the
 // book, and that someone may be Claude, so waiting here would leave both sides stuck.
@@ -39,6 +40,15 @@ function freeName(folder, name, extension = '') {
     const file = path.join(folder, `${name}${number > 1 ? ` (${number})` : ''}${tail}`);
     if (!fs.existsSync(file)) return file;
   }
+}
+
+// Every recording in the project, except those kept with something that is locked away.
+function recordingsIn(project, workspace) {
+  const files = new Files(workspace);
+  const targets = files.targets();
+  return project.listAttachments(project.id)
+    .filter((file) => abilities(file.name).look === 'sound' && !project.isHidden(file.parentId ?? file.ownerId))
+    .map((file) => ({ file, about: files.aboutOf(file, targets) }));
 }
 
 function createActions({ gate, access, space, changes, holding, tell, app, string, titleOf, reasonOf, waitMs = SEND_WAIT_MS }) {
@@ -98,6 +108,11 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
       return { bookmarks: gate().workspace.bookmarks() };
     },
 
+    list_recordings() {
+      const { project, workspace } = gate();
+      return { recordings: recordingsIn(project, workspace).map(({ file, about }) => ({ id: file.id, name: file.name, recording_of: about || null })) };
+    },
+
     list_kind_templates() {
       return { templates: gate().workspace.records.templates() };
     },
@@ -151,6 +166,18 @@ function createActions({ gate, access, space, changes, holding, tell, app, strin
 
   // Out of the project, or a note beside it: the story stays as it is.
   const sends = {
+    transcribe_recording({ recording_id: id, keep_as: as, book_id: bookId }) {
+      const { project, workspace } = gate('write');
+      const wanted = recordingsIn(project, workspace).find(({ file }) => file.id === id);
+      if (!wanted) throw new ToolError('That isn’t a recording in this project. list_recordings gives them.');
+      const book = bookId ? bookOf(project, bookId) : null;
+      inWindow({ do: 'transcribe', id: wanted.file.id, title: wanted.file.name, as: as === 'chapter' ? 'chapter' : 'note', bookId: book?.id ?? null });
+      return {
+        outcome: 'asked the app to turn it into text',
+        note: 'It is listened to on this computer, which can take about as long as the recording. The new chapter or research note appears when it is done. If the writer has not downloaded a speech model, the app asks them to; only they can.',
+      };
+    },
+
     async send_to_press({ book_id: id, confirmed }) {
       const { project, workspace } = gate('suggest');
       const book = bookOf(project, id);

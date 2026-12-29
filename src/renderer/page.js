@@ -31,7 +31,7 @@ const STATUS = {
 };
 
 export class Page {
-  constructor(root, { api, onWords, onTitle, onError, onSaved, onClose, onNewChapter, onLookUp, onRead, onEditor, onLayout, find }) {
+  constructor(root, { api, onWords, onTitle, onError, onSaved, onClose, onNewChapter, onLookUp, onRead, onEditor, onLayout, onTranscribe, find }) {
     this.api = api;
     this.onWords = onWords;
     this.onTitle = onTitle;
@@ -112,6 +112,7 @@ export class Page {
     this.host = el('div', { class: 'editor-host' });
     this.unreadNote = el('p', { class: 'unread-note', role: 'alert', hidden: true }, UNREAD_NOTE);
     this.sheet = el('div', { class: 'sheet' }, this.unreadNote, this.titleInput, this.host);
+    this.onTranscribe = onTranscribe;
     this.picturePage = new PicturePage({ api, sheet: this.sheet, host: this.host, onError, onLayout });
     this.scroller = el('div', { class: 'page-scroll' }, this.sheet);
     // The chapter's own recordings, to play while reading or checking it. Read aloud stays a separate thing.
@@ -302,6 +303,9 @@ export class Page {
         },
       }, 'Play recording');
       row.append(play);
+      if (this.onTranscribe) {
+        row.append(el('button', { type: 'button', class: 'recording-text', 'aria-label': `Turn the recording ${file.name} into text`, onclick: () => this.onTranscribe(file) }, 'Turn into text…'));
+      }
       return row;
     }));
   }

@@ -51,6 +51,8 @@ await build({
     'voice-worker': join(root, 'src/main/core/read-aloud/voice-worker.js'),
     // Smart search: the process that reads for meaning, with the same ONNX Runtime files in voice/.
     'smart-worker': join(root, 'src/main/core/smart-search/smart-worker.js'),
+    // Turning a recording into text: the process that listens, with the same ONNX Runtime files in voice/.
+    'listen-worker': join(root, 'src/main/core/speech-to-text/listen-worker.js'),
     // Fonts a person adds: the shared theme's folder side, which is an ES module, for the main process.
     'fonts-folder': join(root, 'src/renderer/shared/theme/fonts-folder.mjs'),
   },

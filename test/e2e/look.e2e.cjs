@@ -32,7 +32,7 @@ const launch = async () => {
   const app = await electron.launch({
     executablePath: require('electron'),
     args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
-    env: { ...process.env, RTST_USER_DATA: profile, NMR_LINK_DIR: path.join(profile, 'shared') },
+    env: { ...process.env, RTST_USER_DATA: profile, NMR_LINK_DIR: path.join(profile, 'shared'), RTST_FAKE_SPEECH: '1' },
   });
   const window = await app.firstWindow();
   const errors = [];
@@ -71,6 +71,13 @@ const PICTURE_PAGE = {
   'add a picture button': '.pb-empty',
   'page warning': '.pb-warning',
   'page keep labels': '.pb-keep label',
+};
+// Turning a recording into text: the models to choose from, and what was heard.
+const SPEECH = {
+  'speech headings': '#transcribe-title, .speech-name, .speech-models legend, .speech-model strong',
+  'speech notes': '#transcribe .quiet-note, .speech-model small',
+  'speech buttons': '#transcribe button:not(:disabled)',
+  'speech result': '#heard-text, #heard-book',
 };
 // Each place the finish shows, with the text on it. `needs` are the groups that have to be found there, or the test is looking at nothing.
 const LIBRARY = { 'library bar': '.library-bar-name', 'library bar button': '.library-bar .bar-primary', 'library heading': '.home-card .brand', 'library text': '.home-card .lead, .project-title, .project-note', 'library links': '.home-links button', 'library field': '#new-title', 'library main button': '#start-project' };
@@ -576,6 +583,46 @@ const PASSWORD = 'nine quiet lanterns';
   await resize(window, 1200, 800);
 
   took('picture book pages');
+
+  // The window that turns a recording into text, with one model on this computer, one not, and words heard.
+  const tone = Buffer.alloc(44 + 8000 * 2);
+  tone.write('RIFF', 0);
+  tone.writeUInt32LE(36 + 16000, 4);
+  tone.write('WAVEfmt ', 8);
+  tone.writeUInt32LE(16, 16);
+  tone.writeUInt16LE(1, 20);
+  tone.writeUInt16LE(1, 22);
+  tone.writeUInt32LE(8000, 24);
+  tone.writeUInt32LE(16000, 28);
+  tone.writeUInt16LE(2, 32);
+  tone.writeUInt16LE(16, 34);
+  tone.write('data', 36);
+  tone.writeUInt32LE(16000, 40);
+  for (let at = 0; at < 8000; at += 1) tone.writeInt16LE(Math.round(Math.sin(at / 4) * 12000), 44 + at * 2);
+  const spoken = path.join(profile, 'A walk.wav');
+  fs.writeFileSync(spoken, tone);
+  await app.evaluate(({ dialog }, file) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] });
+    dialog.showMessageBox = async () => ({ response: 0 });
+  }, spoken);
+  await menu(app, 'attachments');
+  await window.click('#attachment-add');
+  await window.locator('.file-more').filter({ has: window.locator('option[value="text"]') }).first().selectOption('text');
+  await window.locator('#transcribe .speech-download').first().click();
+  await window.waitForSelector('#transcribe .speech-remove');
+  await window.click('#speech-start');
+  await window.waitForSelector('#heard-text');
+  for (const [theme, look] of combos) {
+    await set({ theme, surface: look });
+    await window.mouse.move(1195, 5);
+    await check(`turning a recording into text, ${theme} ${look}`, SPEECH, Object.keys(SPEECH));
+  }
+  for (const name of Object.keys(SPEECH)) assert.ok(seen[name] > 0, `nothing to measure for “${name}”`);
+  await window.click('#transcribe-close');
+  await window.click('#discard-typed-yes');
+  await window.waitForSelector('#transcribe', { state: 'detached' });
+
+  took('turning a recording into text');
 
   if (!only) assert.deepEqual(Object.entries(seen).filter(([, count]) => count === 0).map(([name]) => name), [], 'every kind of control was measured somewhere');
   const report = bad.map((one) => `${one.where}: ${one.name} ${one.who} ${one.worst} of ${one.need} (text ${one.colour} on ${one.behind})`);

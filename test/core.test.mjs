@@ -26,7 +26,8 @@ test('core: the shared code here is exactly what core.lock says, taken in at a t
   assert.deepEqual(Object.keys(lock.pieces['book-folder'].dependencies), []);
   assert.deepEqual(Object.keys(lock.pieces['system-check'].files), ['system-check.js', 'system-check.nsh']);
   assert.deepEqual(Object.keys(lock.pieces['close-guard'].files), ['close-guard.js', 'drafts.js', 'forms.js', 'save-all.js']);
-  assert.equal(lock.tag, 'v0.12.1');
+  assert.deepEqual(Object.keys(lock.pieces['speech-to-text'].files), ['listen-worker.js', 'onnx-outputs.js', 'recording.js', 'resample.js', 'speech-store.js', 'whisper.js', 'word-times.js']);
+  assert.equal(lock.tag, 'v0.13.0');
 });
 
 test('core: an edited, missing or added file is caught, and so is a package that doesn’t match', () => {
@@ -73,7 +74,8 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
 
   fs.mkdirSync(repo, { recursive: true });
   git('init', '-q', '-b', 'main');
-  put('modules.json', JSON.stringify({ ai: { files: ['i.js'] }, 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] }, 'link-all': { files: ['l.js'] }, 'book-file': { files: ['b.js'] }, 'book-folder': { files: ['f.js'] }, 'system-check': { files: ['y.js'] }, 'close-guard': { files: ['g.js'] }, 'whats-new': { files: ['w.js'] }, 'whats-new-notes': { files: ['o.js'] } }));
+  put('modules.json', JSON.stringify({ ai: { files: ['i.js'] }, 'read-aloud': { files: ['a.js'], dependencies: { thing: '^1.0.0' } }, 'update-notice': { files: ['n.js'] }, citations: { files: ['c.js'] }, 'smart-search': { files: ['s.js'] }, 'link-all': { files: ['l.js'] }, 'book-file': { files: ['b.js'] }, 'book-folder': { files: ['f.js'] }, 'system-check': { files: ['y.js'] }, 'close-guard': { files: ['g.js'] }, 'whats-new': { files: ['w.js'] }, 'whats-new-notes': { files: ['o.js'] }, 'speech-to-text': { files: ['p.js'] } }));
+  put('speech-to-text/p.js', 'speech\n');
   put('ai/i.js', 'ai\n');
   put('whats-new/w.js', 'window\n');
   put('whats-new-notes/o.js', 'notes\n');

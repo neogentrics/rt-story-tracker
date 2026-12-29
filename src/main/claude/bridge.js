@@ -55,6 +55,8 @@ const TOOLS = [
   { name: 'get_reading_order', description: 'The books in publication order and in story order.', inputSchema: object({}), annotations: reads },
   { name: 'list_comments', description: 'The writer’s comments on a chapter.', inputSchema: object({ chapter_id: chapterId }, ['chapter_id']), annotations: reads },
   { name: 'list_bookmarks', description: 'The bookmarks in the open project.', inputSchema: object({}), annotations: reads },
+  { name: 'list_recordings', description: 'The recordings kept in the open project, and the chapter or record each one belongs to.', inputSchema: object({}), annotations: reads },
+  { name: 'transcribe_recording', description: 'Turn a recording into text on the writer’s computer, kept as a new research note or a new chapter. Only where the writer chose Read and write. Nothing is written over. It can take as long as the recording does.', inputSchema: object({ recording_id: string('As list_recordings gives it.'), keep_as: { type: 'string', enum: ['note', 'chapter'], description: 'What to make of it. A research note unless the writer asked for a chapter.' }, book_id: string('For a chapter, the book it goes in.') }, ['recording_id']), annotations: adds },
   { name: 'list_kind_templates', description: 'Ready-made sets of record kinds that can be added.', inputSchema: object({}), annotations: reads },
   { name: 'press_status', description: 'Whether RT Press is there, and what became of the last book sent to it.', inputSchema: object({}), annotations: reads },
   { name: 'list_projects', description: 'The projects the writer has let you into. Works with no project open.', inputSchema: object({}), annotations: reads },

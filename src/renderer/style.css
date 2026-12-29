@@ -6990,3 +6990,81 @@ button.tree-fold {
 .pb-frame[data-layout="spread"]::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px dashed #888; pointer-events: none; }
 .pb-notes { display: flex; flex-direction: column; gap: .5rem; }
 .row-page { font-variant-numeric: tabular-nums; margin-right: .4em; opacity: .85; }
+
+/* Turning a recording into text. */
+.speech-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.speech-player audio {
+  width: 100%;
+  height: 2rem;
+}
+
+.speech-models {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.speech-models legend {
+  padding: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.speech-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.speech-model label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 14rem;
+}
+
+.speech-model label span {
+  display: flex;
+  flex-direction: column;
+}
+
+.speech-model small {
+  color: var(--ink-soft);
+}
+
+#speech-progress {
+  width: 100%;
+}
+
+.speech-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.speech-result[hidden],
+#speech-progress[hidden] {
+  display: none;
+}
+
+.speech-result textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.speech-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
