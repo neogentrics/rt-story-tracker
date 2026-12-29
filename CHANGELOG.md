@@ -19,6 +19,9 @@ All notable changes to RT Story Tracker (StoryTracker until 3.0) are documented 
 - It is done on your computer by rules made for English, not by an AI. A name has to appear more than once, an event needs a written date, and some finds will be wrong.
 - Claude can list what was found, scan a book and keep what you say. Removing is left to you.
 
+### Fixed
+- The first screen no longer scrolls sideways in a small window. The list of book kinds added in 4.8.0 caused it.
+
 ## [4.8.0] - 2026-12-26
 
 ### In short

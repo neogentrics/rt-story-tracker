@@ -149,7 +149,7 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
   await nameIt(window, 'The Saga');
   await wait(window, '#book-list', ['First Book', 'The Saga']);
   await rightClick(window, book(window, 'The Saga'));
-  assert.deepEqual(await offered(window), ['Rename', 'Add a book', 'Collapse', 'Move up', 'Move down (off)', 'Move to Trash']);
+  assert.deepEqual(await offered(window), ['Rename', 'Add a book', 'Add a short book', 'Add a picture book', 'Collapse', 'Move up', 'Move down (off)', 'Move to Trash']);
   assert.equal(await window.getAttribute('.popup-menu', 'aria-label'), 'Actions for The Saga');
   await window.keyboard.press('Escape');
 
@@ -421,7 +421,7 @@ const pickFromText = (app, label) => app.evaluate((_electron, name) => global.te
     await window.waitForSelector('.popup-menu');
   };
   await below('#book-list');
-  assert.deepEqual(await offered(window), ['Add a book', 'Add a series', 'Collapse all series', 'Expand all series']);
+  assert.deepEqual(await offered(window), ['Add a book', 'Add a short book', 'Add a picture book', 'Add a series', 'Collapse all series', 'Expand all series']);
   await choose(window, 'Add a book');
   await window.waitForSelector('.rename');
   await nameIt(window, 'Loose Book');

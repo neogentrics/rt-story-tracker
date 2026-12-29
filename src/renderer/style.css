@@ -511,11 +511,13 @@ textarea {
 
 .start-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
+/* In a small window the name has its own line, and the kind and the button go under it. */
 .start-form input {
-  flex: 1;
+  flex: 1 1 14rem;
   min-width: 0;
 }
 
