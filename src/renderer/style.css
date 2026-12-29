@@ -273,6 +273,7 @@ textarea {
    inside the top bar, for one, and mustn't take the bar's. */
 .dialog,
 .home-card,
+.found-strip,
 .popup-menu,
 .more-menu,
 .column-menu,
@@ -7079,6 +7080,8 @@ button.tree-fold {
   gap: 0.5rem 0.75rem;
   padding: 0.4rem 1rem;
   border-bottom: 1px solid var(--panel-edge);
+  background: var(--sheet);
+  color: var(--sheet-ink);
 }
 
 .found-strip[hidden] {
